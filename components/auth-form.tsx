@@ -128,7 +128,7 @@ export function AuthForm({
         >
           <TabsList
             aria-label="Sign in or sign up"
-            className="h-12 w-full rounded-xl border border-border bg-muted p-1 shadow-[3px_3px_0_0_var(--neo-shadow)] md:w-full"
+            className="h-12 w-full overflow-hidden rounded-xl border border-border bg-muted p-1 shadow-[3px_3px_0_0_var(--neo-shadow)] scrollbar-none snap-none [scrollbar-width:none] [-ms-overflow-style:none] md:w-full"
           >
             <TabsTrigger
               value="signin"
