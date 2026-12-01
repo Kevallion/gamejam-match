@@ -113,7 +113,7 @@ export function LevelHero({ level, compact }: { level: BentoLevel; compact?: boo
           aria-valuemax={100}
           aria-valuenow={pct}
         >
-          <div className="h-full bg-gradient-to-r from-teal to-peach" style={{ width: `${pct}%` }} />
+          <div className="h-full bg-teal" style={{ width: `${pct}%` }} />
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
           <HeroPill icon={ICON.dates} tone="peach" label={`${level.streakDays}-day streak`} />
@@ -326,7 +326,7 @@ function DateBlock({ jam }: { jam: BentoUpcomingJam }) {
         SOLID[jam.tone],
       )}
     >
-      <span className="text-base font-black uppercase">{jam.month}</span>
+      <span className="text-base font-black">{jam.month}</span>
       <span className="text-sm font-black">{jam.day}</span>
     </span>
   )

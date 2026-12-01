@@ -98,7 +98,7 @@ function SquadCardCompact({
         </div>
 
         <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2 text-base font-semibold uppercase tracking-wide text-muted-foreground">
+          <div className="flex items-center justify-between gap-2 text-base font-semibold text-muted-foreground">
             <span>Jam readiness</span>
             <span className="tabular-nums">{readiness}%</span>
           </div>

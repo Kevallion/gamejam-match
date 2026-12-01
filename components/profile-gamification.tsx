@@ -82,7 +82,7 @@ export const BADGE_DICTIONARY: Record<string, BadgeCatalogMeta> = {
     rarity: "uncommon",
     blurb: "Created your first squad listing.",
     unlocked:
-      "border-amber-500/50 bg-gradient-to-br from-amber-500/20 via-amber-600/10 to-yellow-500/5 shadow-[0_0_24px_-4px_rgba(245,158,11,0.35)]",
+      "border-lavender bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]",
     locked: "border-border/40 bg-muted/20",
   },
   captain: {
@@ -90,7 +90,7 @@ export const BADGE_DICTIONARY: Record<string, BadgeCatalogMeta> = {
     rarity: "rare",
     blurb: "Filled every open role on your squad listing.",
     unlocked:
-      "border-violet-500/45 bg-gradient-to-br from-violet-500/20 via-purple-600/10 to-fuchsia-500/5 shadow-[0_0_24px_-4px_rgba(139,92,246,0.35)]",
+      "border-lavender bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]",
     locked: "border-border/40 bg-muted/20",
   },
   team_player: {
@@ -98,7 +98,7 @@ export const BADGE_DICTIONARY: Record<string, BadgeCatalogMeta> = {
     rarity: "common",
     blurb: "Joined a squad on GameJamCrew.",
     unlocked:
-      "border-teal/50 bg-gradient-to-br from-teal/25 via-teal/10 to-cyan-500/5 shadow-[0_0_20px_-4px_rgba(45,212,191,0.3)]",
+      "border-teal bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]",
     locked: "border-border/40 bg-muted/20",
   },
   early_bird: {
@@ -106,7 +106,7 @@ export const BADGE_DICTIONARY: Record<string, BadgeCatalogMeta> = {
     rarity: "common",
     blurb: "Completed your jammer onboarding.",
     unlocked:
-      "border-pink/40 bg-gradient-to-br from-peach/25 via-pink/15 to-lavender/10 shadow-[0_0_22px_-4px_rgba(244,114,182,0.28)]",
+      "border-pink bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]",
     locked: "border-border/40 bg-muted/20",
   },
   stalwart: {
@@ -114,7 +114,7 @@ export const BADGE_DICTIONARY: Record<string, BadgeCatalogMeta> = {
     rarity: "uncommon",
     blurb: "Logged in 5 days in a row.",
     unlocked:
-      "border-sky-500/45 bg-gradient-to-br from-sky-500/20 via-cyan-500/10 to-teal-500/5 shadow-[0_0_22px_-4px_rgba(14,165,233,0.3)]",
+      "border-teal bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]",
     locked: "border-border/40 bg-muted/20",
   },
   recruiter: {
@@ -122,7 +122,7 @@ export const BADGE_DICTIONARY: Record<string, BadgeCatalogMeta> = {
     rarity: "rare",
     blurb: "Sent 5 squad invitations to other jammers.",
     unlocked:
-      "border-orange-500/40 bg-gradient-to-br from-orange-500/20 via-amber-500/10 to-yellow-500/5 shadow-[0_0_22px_-4px_rgba(249,115,22,0.28)]",
+      "border-pink bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]",
     locked: "border-border/40 bg-muted/20",
   },
   multi_tool: {
@@ -130,7 +130,7 @@ export const BADGE_DICTIONARY: Record<string, BadgeCatalogMeta> = {
     rarity: "rare",
     blurb: "Joined squads in 3 different role slots.",
     unlocked:
-      "border-emerald-500/40 bg-gradient-to-br from-emerald-500/20 via-teal/15 to-lime-500/5 shadow-[0_0_22px_-4px_rgba(16,185,129,0.28)]",
+      "border-teal bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]",
     locked: "border-border/40 bg-muted/20",
   },
   jam_champion: {
@@ -138,7 +138,7 @@ export const BADGE_DICTIONARY: Record<string, BadgeCatalogMeta> = {
     rarity: "epic",
     blurb: "Claimed jam completion rewards on a squad you own.",
     unlocked:
-      "border-amber-500/45 bg-gradient-to-br from-amber-500/20 via-peach/15 to-teal/10 shadow-[0_0_22px_-4px_rgba(245,158,11,0.3)]",
+      "border-foreground bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]",
     locked: "border-border/40 bg-muted/20",
   },
   supporter: {
@@ -147,7 +147,7 @@ export const BADGE_DICTIONARY: Record<string, BadgeCatalogMeta> = {
     blurb: "Awarded to our Buy Me a Coffee supporters.",
     lockedHint: "Unlock by supporting the project on Buy Me a Coffee (use the email on your account).",
     unlocked:
-      "border-amber-600/45 bg-gradient-to-br from-amber-500/25 via-orange-500/15 to-rose-500/10 shadow-[0_0_24px_-4px_rgba(245,158,11,0.35)]",
+      "border-foreground bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]",
     locked: "border-border/40 bg-muted/20",
   },
   golden_heart: {
@@ -155,7 +155,7 @@ export const BADGE_DICTIONARY: Record<string, BadgeCatalogMeta> = {
     rarity: "special",
     blurb: "Verified supporter — thank you for backing the community.",
     unlocked:
-      "border-rose-500/45 bg-gradient-to-br from-rose-500/25 via-pink-500/15 to-amber-400/10 shadow-[0_0_26px_-4px_rgba(244,63,94,0.35)]",
+      "border-pink bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]",
     locked: "border-border/40 bg-muted/20",
   },
 }
@@ -212,7 +212,7 @@ function RarityPill({ rarity, muted = false }: { rarity: BadgeRarity; muted?: bo
   return (
     <span
       className={cn(
-        "inline-flex rounded-full border px-2 py-0.5 text-xs font-semibold uppercase tracking-wide",
+        "inline-flex rounded-full border px-2 py-0.5 text-xs font-semibold",
         muted
           ? "border-border/40 bg-muted/30 text-muted-foreground"
           : "border-border/50 bg-secondary/60 text-muted-foreground",
@@ -386,7 +386,7 @@ function AchievementsBadgesSections({
                   className="card-interactive relative flex min-w-0 flex-col items-center gap-2 rounded-2xl border border-border/50 bg-card p-3 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                 >
                   {isNew ? (
-                    <span className="absolute right-2 top-2 rounded-md bg-teal px-2 py-0.5 text-base font-bold uppercase tracking-wide text-teal-foreground">
+                    <span className="absolute right-2 top-2 rounded-md bg-teal px-2 py-0.5 text-base font-bold text-teal-foreground">
                       New
                     </span>
                   ) : null}
@@ -530,7 +530,7 @@ function BadgeDetailBody({
         <BadgeMedallion badgeId={badgeId} rarity={meta.rarity} size="lg" locked={!unlocked} />
         <div className="min-w-0">
           <p className="text-lg font-bold text-foreground">{meta.label}</p>
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <p className="text-xs font-semibold text-muted-foreground">
             {RARITY_LABEL[meta.rarity]}
           </p>
         </div>
@@ -538,7 +538,7 @@ function BadgeDetailBody({
       <p className="text-sm text-muted-foreground">{meta.blurb}</p>
       {!unlocked ? (
         <div className="space-y-2 rounded-xl border border-border/50 bg-muted/25 p-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">How to unlock</p>
+          <p className="text-xs font-semibold text-muted-foreground">How to unlock</p>
           <p className="text-sm text-foreground/90">
             {meta.lockedHint ?? "Keep collaborating on GameJamCrew to earn this badge."}
           </p>
@@ -953,7 +953,7 @@ export function ProfileGamification({
           <div className="flex items-center gap-3">
             <IconTile icon={ICON.achievement} tone="teal" />
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <p className="text-xs font-semibold text-muted-foreground">
                 Jammer rank
               </p>
               <p className="mb-1 mt-0.5 inline-flex max-w-full items-center rounded-full border border-lavender/35 bg-lavender/10 px-3 py-1 text-xs font-bold tracking-tight text-lavender">
@@ -982,14 +982,14 @@ export function ProfileGamification({
           className={cn(
             "space-y-2",
             "[&_[data-slot=progress]]:h-3 [&_[data-slot=progress]]:overflow-hidden [&_[data-slot=progress]]:rounded-full [&_[data-slot=progress]]:bg-muted/70 [&_[data-slot=progress]]:ring-1 [&_[data-slot=progress]]:ring-border/40",
-            "[&_[data-slot=progress-indicator]]:rounded-full [&_[data-slot=progress-indicator]]:bg-gradient-to-r [&_[data-slot=progress-indicator]]:from-teal [&_[data-slot=progress-indicator]]:via-primary [&_[data-slot=progress-indicator]]:to-lavender [&_[data-slot=progress-indicator]]:shadow-[0_0_16px_rgba(45,212,191,0.35)]",
+            "[&_[data-slot=progress-indicator]]:rounded-full [&_[data-slot=progress-indicator]]:bg-teal",
           )}
         >
           <Progress value={progress.progressPercent} className="h-3 bg-transparent" />
         </div>
 
         <div>
-          <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-muted-foreground">
+          <h3 className="mb-3 text-sm font-bold text-muted-foreground">
             Badges
           </h3>
           <GamificationBadgeGrid sortedBadgeIds={sortedBadgeIds} earnedIds={earnedIds} badges={badges} />

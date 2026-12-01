@@ -162,7 +162,7 @@ export function AuthForm({
           <div className="absolute inset-0 flex items-center">
             <span className="w-full border-t" />
           </div>
-          <div className="relative flex justify-center text-base uppercase">
+          <div className="relative flex justify-center text-base">
             <span className="bg-card px-2 text-muted-foreground">OR</span>
           </div>
         </div>

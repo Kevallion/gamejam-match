@@ -1,6 +1,8 @@
 "use client"
 
 import { UsersRound, Shield, Award } from "lucide-react"
+import { AppIcon } from "@/components/ui/app-icon"
+import { STYLE_ICON } from "@/lib/icons"
 
 const DOT_PATTERN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='2' cy='2' r='1.2' fill='%2394a3b8' fill-opacity='0.35'/%3E%3C/svg%3E")`
 
@@ -57,12 +59,11 @@ export function LandingFeatures() {
         {/* Section header */}
         <div className="mb-14 flex flex-col items-start text-left">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-2 text-sm font-bold text-foreground shadow-[3px_3px_0px_0px_var(--neo-shadow)]">
-            <span className="text-pink">⚔️</span>
+            <AppIcon icon={STYLE_ICON.competitive} size="sm" tone="pink" />
             Your Quest Toolkit
           </div>
           <h2 className="text-balance font-display text-3xl font-extrabold tracking-tight text-foreground md:text-4xl">
-            Three features. One{" "}
-            <span className="text-teal">finished game.</span>
+            Three features. One finished game.
           </h2>
           <p className="mt-4 max-w-lg text-pretty text-lg leading-relaxed text-muted-foreground">
             Everything your squad needs, from the party board to the victory screen.

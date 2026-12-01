@@ -35,7 +35,7 @@ export default function CreateTeamPage() {
             </div>
 
             <h1 className="text-balance text-4xl font-extrabold tracking-tight text-foreground md:text-5xl">
-              Form a <span className="text-pink">Squad</span>
+              Form a Squad
             </h1>
 
             <p className="mt-4 max-w-lg text-pretty text-lg leading-relaxed text-muted-foreground">

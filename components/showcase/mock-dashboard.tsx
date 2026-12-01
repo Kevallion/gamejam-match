@@ -68,7 +68,7 @@ export function MockDashboard() {
           {/* XP Progress bar */}
           <div className="h-1 w-full bg-muted/50">
             <div
-              className="h-full bg-gradient-to-r from-teal to-peach"
+              className="h-full bg-teal"
               style={{ width: "68%" }}
             />
           </div>
@@ -143,7 +143,7 @@ export function MockDashboard() {
             { icon: UsersRound, label: "Squads", color: "text-teal", active: false },
             { icon: Inbox, label: "Inbox", color: "text-peach", active: true },
             { icon: UserRoundSearch, label: "Available", color: "text-lavender", active: false },
-            { icon: Trophy, label: "Achievements", color: "text-peach", active: false },
+            { icon: Trophy, label: "Rewards", color: "text-peach", active: false },
             { icon: Settings, label: "Settings", color: "text-muted-foreground", active: false },
           ].map((tab) => (
             <div
@@ -222,7 +222,7 @@ export function MockDashboard() {
                   <div className="relative overflow-hidden rounded-lg bg-secondary/50">
                     <div className="absolute inset-y-0 left-0 w-0.5 bg-gradient-to-b from-mint/60 to-lavender/40" />
                     <div className="px-3 py-2">
-                      <div className="mb-1 flex items-center gap-1 text-[8px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                      <div className="mb-1 flex items-center gap-1 text-[8px] font-bold text-muted-foreground/80">
                         <MessageSquareText className="size-3" />
                         Motivation
                       </div>

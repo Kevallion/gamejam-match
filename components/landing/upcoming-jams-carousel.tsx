@@ -96,7 +96,7 @@ function SectionChrome({
               id={headingId}
               className="text-balance font-display text-3xl font-extrabold tracking-tight text-foreground md:text-4xl"
             >
-              Big jams on the <span className="text-teal">horizon.</span>
+              Big jams on the horizon.
             </h2>
             <p className="mt-4 text-pretty text-lg leading-relaxed text-muted-foreground">
               Featured events with open sign-ups. Each card opens the jam page
@@ -425,7 +425,7 @@ function UpcomingJamsCarouselInner({
               id={headingDomId}
               className="text-balance font-display text-3xl font-extrabold tracking-tight text-foreground md:text-4xl"
             >
-              Big jams on the <span className="text-teal">horizon.</span>
+              Big jams on the horizon.
             </h2>
             <p className="mt-4 text-pretty text-lg leading-relaxed text-muted-foreground">
               Featured events with open sign-ups. Each card opens the jam page

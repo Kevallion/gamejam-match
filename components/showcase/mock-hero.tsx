@@ -37,7 +37,7 @@ export function MockHero() {
             Browse teams looking for members
           </div>
           <h1 className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
-            Find Your Game Jam <span className="text-primary">Squad</span>
+            Find Your Game Jam Squad
           </h1>
           <p className="mx-auto mt-2 max-w-xs text-xs leading-relaxed text-muted-foreground">
             Connect with developers, artists, and designers. Build amazing games together.
@@ -63,7 +63,7 @@ export function MockHero() {
           </div>
           <div className="flex items-center gap-2">
             <SlidersHorizontal className="size-3 text-muted-foreground" />
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Filter squads</span>
+            <span className="text-xs font-semibold text-muted-foreground">Filter squads</span>
           </div>
           <div className="mt-2 flex flex-wrap gap-2">
             {["Any Engine", "Any Role", "Any Experience", "English"].map((f, i) => (

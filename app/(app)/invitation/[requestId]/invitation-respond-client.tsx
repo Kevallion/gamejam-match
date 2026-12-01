@@ -163,7 +163,7 @@ export function InvitationRespondClient(props: {
                 size="md"
               />
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <p className="text-xs font-semibold text-muted-foreground">
                   Invited by
                 </p>
                 <Link
@@ -183,7 +183,7 @@ export function InvitationRespondClient(props: {
         {props.inviteMessage?.trim() ? (
           <Card className="mb-6 rounded-2xl border-lavender/25 bg-secondary/30">
             <CardContent className="p-5">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-lavender">
+              <p className="mb-2 text-xs font-semibold text-lavender">
                 Message from the captain
               </p>
               <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
@@ -219,19 +219,19 @@ export function InvitationRespondClient(props: {
 
             {props.team.description?.trim() ? (
               <div>
-                <p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">Project</p>
+                <p className="mb-1 text-xs font-semibold text-muted-foreground">Project</p>
                 <p className="text-sm leading-relaxed text-foreground">{props.team.description.trim()}</p>
               </div>
             ) : null}
             {props.team.team_vibe?.trim() ? (
               <div>
-                <p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">Squad vibe</p>
+                <p className="mb-1 text-xs font-semibold text-muted-foreground">Squad vibe</p>
                 <p className="text-sm text-foreground">{props.team.team_vibe.trim()}</p>
               </div>
             ) : null}
             {expLabel ? (
               <div>
-                <p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">Experience level</p>
+                <p className="mb-1 text-xs font-semibold text-muted-foreground">Experience level</p>
                 <p className="text-sm text-foreground">{expLabel}</p>
               </div>
             ) : null}

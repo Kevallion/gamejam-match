@@ -24,7 +24,7 @@ export function DashboardEmptyState() {
               <IconTile
                 icon={Search}
                 tone="teal"
-                className="ring-4 ring-teal/10 transition-transform duration-200 motion-reduce:transition-none motion-reduce:transform-none group-hover:scale-105"
+                className="ring-4 ring-teal/10 transition-transform duration-200 motion-reduce:transition-none motion-reduce:transform-none group-hover:"
               />
               <h3 className="text-xl font-bold tracking-tight text-foreground">
                 I&apos;m looking for a team
@@ -35,7 +35,7 @@ export function DashboardEmptyState() {
             </div>
             <Button asChild className="w-full shrink-0 gap-2 bg-teal text-teal-foreground hover:bg-teal/90 sm:w-auto">
               <Link href="/create-profile">
-                Post Availability
+                Post availability
                 <ArrowRight className="size-4 transition-transform motion-reduce:transition-none group-hover:translate-x-0.5" />
               </Link>
             </Button>
@@ -48,7 +48,7 @@ export function DashboardEmptyState() {
               <IconTile
                 icon={UsersRound}
                 tone="pink"
-                className="ring-4 ring-pink/10 transition-transform duration-200 motion-reduce:transition-none motion-reduce:transform-none group-hover:scale-105"
+                className="ring-4 ring-pink/10 transition-transform duration-200 motion-reduce:transition-none motion-reduce:transform-none group-hover:"
               />
               <h3 className="text-xl font-bold tracking-tight text-foreground">
                 I want to create a team

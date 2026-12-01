@@ -24,8 +24,7 @@ export function LandingShowcase() {
             Your Command Center
           </div>
           <h2 className="text-balance font-display text-3xl font-extrabold tracking-tight text-foreground md:text-4xl">
-            Manage your squads{" "}
-            <span className="text-teal">in one place.</span>
+            Manage your squads in one place.
           </h2>
           <p className="mt-4 max-w-lg text-pretty text-lg leading-relaxed text-muted-foreground">
             Track applications, communicate with teammates, and level up your jam experience.

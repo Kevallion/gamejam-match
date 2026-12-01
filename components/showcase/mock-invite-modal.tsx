@@ -61,7 +61,7 @@ export function MockInviteModal() {
                   ].map((role) => (
                     <span
                       key={role.key}
-                      className={role.selected ? "ring-2 ring-primary ring-offset-2 ring-offset-card scale-105" : undefined}
+                      className={role.selected ? "ring-2 ring-primary ring-offset-2 ring-offset-card " : undefined}
                     >
                       <TagIcon kind="role" value={role.key} size="xs" showLabel withTooltip={false} />
                     </span>

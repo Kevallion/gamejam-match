@@ -42,7 +42,7 @@ export function CreateProfileAvailabilitySection() {
 
   if (!authReady) {
     return (
-      <div className="flex min-h-[240px] items-center justify-center rounded-3xl border border-border/50 bg-card/50">
+      <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-border/50 bg-card/50">
         <LoaderCircle className="size-6 animate-spin text-muted-foreground" aria-label="Loading" />
       </div>
     )
@@ -54,7 +54,7 @@ export function CreateProfileAvailabilitySection() {
 
   if (countLoading) {
     return (
-      <div className="flex min-h-[240px] items-center justify-center rounded-3xl border border-border/50 bg-card/50">
+      <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-border/50 bg-card/50">
         <LoaderCircle className="size-6 animate-spin text-muted-foreground" aria-label="Loading" />
       </div>
     )

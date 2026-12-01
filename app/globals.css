@@ -80,7 +80,6 @@ a,
 
   /* Card hover system — consumed by .card-interactive and card components */
   --card-hover-border: oklch(0.72 0.12 185 / 0.40);
-  --card-glow: oklch(0.72 0.12 185 / 0.07);
 
   --chart-1: oklch(0.72 0.12 185);
   --chart-2: oklch(0.78 0.10 330);
@@ -162,7 +161,7 @@ a,
   --muted-foreground: #5A4A34;
   /* Soft Affiche surface, ink text (replaces coral that failed AA). */
   --accent: oklch(0.92 0.04 330);
-  --accent-foreground: oklch(0.353 0.108 331.9);
+  --accent-foreground: #071418;
   --destructive: #D60000;
   --destructive-foreground: oklch(1 0 0);
 
@@ -176,7 +175,6 @@ a,
   --border: #C4B49A;
 
   --card-hover-border: oklch(0.70 0.14 185 / 0.50);
-  --card-glow: oklch(0.70 0.14 185 / 0.08);
   --input: #8F7D64;
   --ring: #009084;
   --chart-1: oklch(0.70 0.14 185);
@@ -194,9 +192,9 @@ a,
   --sidebar-ring: #009084;
   --radius: 0.5rem;
   /* Affiche (magenta) — same hue family as dark, not coral. Ink text for AA. */
-  --pink: oklch(0.831 0.086 329.5);
-  --pink-foreground: oklch(0.353 0.108 331.9);
-  --pink-text: oklch(0.353 0.108 331.9);
+  --pink: #DCA0D6;
+  --pink-foreground: #071418;
+  --pink-text: #071418;
   /* Teal fill (buttons, badges). Foreground is dark for AA on the pastel fill. */
   --teal: oklch(0.70 0.14 185);
   --teal-foreground: oklch(0.22 0.03 200);
@@ -229,7 +227,7 @@ a,
   --engine-defold: #4A4478;
   --engine-construct: #1F6B56;
   --engine-gdevelop: #7A2E48;
-  --engine-custom: #4A4338;
+  --engine-custom: #4A4C5A;
 
   /* Neo-brutalist shadow color */
   --neo-shadow: oklch(0.18 0.02 220);
@@ -293,7 +291,6 @@ a,
   --color-mint-foreground: var(--mint-foreground);
   --color-pink-text: var(--pink-text);
   --color-card-hover-border: var(--card-hover-border);
-  --color-card-glow: var(--card-glow);
   --color-role-developer: var(--role-developer);
   --color-role-artist-2d: var(--role-artist-2d);
   --color-role-artist-3d: var(--role-artist-3d);
@@ -326,6 +323,17 @@ a,
   --motion-base: 200ms;
   --motion-slow: 250ms;
   --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html *,
+  html *::before,
+  html *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @layer base {
@@ -421,7 +429,7 @@ a,
     @apply opacity-40 line-through cursor-not-allowed bg-muted text-muted-foreground;
   }
   .role-badge-selected {
-    @apply ring-2 ring-offset-2 scale-105;
+    @apply ring-2 ring-offset-2;
     ring-offset-color: var(--card);
     ring-color: var(--primary);
   }
@@ -483,42 +491,6 @@ a,
     .level-up-dialog,
     .level-up-dialog[data-state="open"],
     .level-up-dialog[data-state="closed"] {
-      animation: none !important;
-    }
-  }
-
-  /* Gamification level badge — soft pulse + sweeping shine */
-  @keyframes level-badge-glow {
-    0%,
-    100% {
-      box-shadow:
-        0 0 0 0 oklch(0.72 0.12 185 / 0.25),
-        inset 0 1px 0 oklch(0.95 0.02 280 / 0.12);
-    }
-    50% {
-      box-shadow:
-        0 0 28px 2px oklch(0.72 0.12 185 / 0.22),
-        inset 0 1px 0 oklch(0.95 0.02 280 / 0.18);
-    }
-  }
-
-  @keyframes level-badge-shine {
-    0% {
-      transform: translateX(-130%) skewX(-14deg);
-    }
-    100% {
-      transform: translateX(230%) skewX(-14deg);
-    }
-  }
-
-  .level-badge-animated {
-    position: relative;
-    overflow: hidden;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .level-badge-animated,
-    .level-badge-animated::after {
       animation: none !important;
     }
   }

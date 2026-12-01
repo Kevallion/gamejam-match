@@ -84,12 +84,11 @@ export function DashboardSquadInvitations({
                 className="group relative overflow-hidden rounded-2xl border-border/50 bg-card transition-colors duration-200 motion-reduce:transition-none hover:border-lavender/30 hover:shadow-lg hover:shadow-lavender/5 scroll-mt-24"
               >
                 {/* Subtle top accent line */}
-                <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-lavender/60 via-pink/40 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
                 <CardContent className="flex flex-col gap-4 px-6 py-5 sm:px-8 sm:py-6">
                   {inv.captainMessage?.trim() ? (
                     <div className="rounded-xl border border-lavender/25 bg-secondary/40 px-4 py-3">
-                      <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-lavender">
+                      <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-lavender">
                         <Mail className="size-3.5" aria-hidden />
                         Message from the captain
                       </p>

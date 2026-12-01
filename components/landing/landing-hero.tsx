@@ -3,6 +3,8 @@
 import Link from "next/link"
 import { track } from "@vercel/analytics"
 import { Sword, Gamepad2, CodeXml, UsersRound, PenLine } from "lucide-react"
+import { AppIcon } from "@/components/ui/app-icon"
+import { ROLE_ICON } from "@/lib/icons"
 import { Button } from "@/components/ui/button"
 import type {
   LandingFeaturedTeam,
@@ -15,7 +17,7 @@ import type {
 // ────────────────────────────────────────────────────────────
 const roleCards = [
   {
-    emoji: "💻",
+    icon: ROLE_ICON.developer.icon,
     role: "Godot Developer",
     engine: "Godot 4",
     language: "English",
@@ -25,7 +27,7 @@ const roleCards = [
     rotate: "-rotate-2",
   },
   {
-    emoji: "🎨",
+    icon: ROLE_ICON["2d-artist"].icon,
     role: "2D Pixel Artist",
     engine: "Aseprite",
     language: "Français",
@@ -35,7 +37,7 @@ const roleCards = [
     rotate: "rotate-1",
   },
   {
-    emoji: "🎵",
+    icon: ROLE_ICON.audio.icon,
     role: "Audio Wizard",
     engine: "FMOD",
     language: "Español",
@@ -157,7 +159,7 @@ export function LandingHero({
 
             {upcomingJams.length > 0 && (
               <div className="mt-6 space-y-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <p className="text-xs font-semibold text-muted-foreground">
                   Upcoming jams
                 </p>
                 <div className="space-y-2">
@@ -249,7 +251,7 @@ function RoleCard({ card }: { card: (typeof roleCards)[number] }) {
         <div
           className={`flex size-12 flex-shrink-0 items-center justify-center rounded-lg border-2 border-foreground text-2xl ${card.accent}`}
         >
-          {card.emoji}
+          <AppIcon icon={card.icon} size="xl" />
         </div>
 
         {/* Info */}

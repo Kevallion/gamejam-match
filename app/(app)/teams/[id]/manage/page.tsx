@@ -1074,7 +1074,7 @@ export default function TeamManagePage() {
             </Card>
 
             {isOwner && team && !team.jam_completion_xp_claimed ? (
-              <Card className="rounded-2xl border-border/50 border-teal/25 bg-gradient-to-br from-teal/10 via-transparent to-lavender/5">
+              <Card className="rounded-2xl border-teal/50 bg-card">
                 <CardHeader>
                   <h3 className="flex items-center gap-2 text-lg font-bold text-foreground">
                     <Trophy className="size-5 text-teal" />

@@ -458,7 +458,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
     <>
       {/* Error message when not signed in */}
       {!checkingAuth && !user && (
-        <Card className="mb-8 rounded-3xl border-destructive/50 bg-destructive/10">
+        <Card className="mb-8 rounded-2xl border-destructive/50 bg-destructive/10">
           <CardContent className="p-6 text-center">
             <h3 className="mb-2 text-lg font-bold text-destructive">You must be signed in!</h3>
             <p className="mb-4 text-muted-foreground">Please sign in to create a squad.</p>
@@ -469,11 +469,11 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
 
       {/* Form (shown only when user is signed in) */}
       {user && (
-        <Card className="rounded-3xl border-border/50 bg-card shadow-xl shadow-primary/5">
+        <Card className="rounded-2xl border-border/50 bg-card shadow-xl shadow-primary/5">
           <CardContent className="p-6 md:p-10">
             <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-6">
               <div className="mb-2 flex flex-col gap-3">
-                <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
                   <span>Step {step} of {totalSteps}</span>
                   <span>
                     {step === 1 && "Basics"}

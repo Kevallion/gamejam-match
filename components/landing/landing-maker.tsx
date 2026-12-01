@@ -2,6 +2,8 @@
 
 import Image from "next/image"
 import { Coffee, CodeXml } from "lucide-react"
+import { AppIcon } from "@/components/ui/app-icon"
+import { ICON, STYLE_ICON } from "@/lib/icons"
 
 import makerAvatar from "@/app/avataaar.png"
 
@@ -53,7 +55,7 @@ export function LandingMaker() {
           <div className="flex-1 max-w-xl">
             {/* Section label chip */}
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-3 py-1 text-xs font-bold text-foreground shadow-[2px_2px_0px_0px_var(--neo-shadow)]">
-              <span className="text-teal">✦</span>
+              <AppIcon icon={ICON.recommended} size="sm" tone="teal" />
               Meet the Maker
             </div>
 
@@ -85,7 +87,7 @@ export function LandingMaker() {
 
             {/* Signature */}
             <div className="mt-6 inline-flex items-center gap-3 rounded-xl border-2 border-foreground bg-card px-5 py-3 shadow-[3px_3px_0px_0px_var(--neo-shadow)]">
-              <span className="text-2xl">⚔️</span>
+              <AppIcon icon={STYLE_ICON.competitive} size="lg" />
               <p className="font-extrabold text-foreground">— Happy Jamming!</p>
             </div>
           </div>

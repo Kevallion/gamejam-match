@@ -113,7 +113,6 @@ export function DashboardIncomingApplications({
               className="group relative overflow-hidden rounded-2xl border-border/50 bg-card transition-colors duration-200 motion-reduce:transition-none hover:border-mint/30 hover:shadow-lg hover:shadow-mint/5 scroll-mt-24"
             >
               {/* Subtle top accent line */}
-              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-mint/60 via-teal/40 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
               <CardContent className="flex flex-col gap-5 px-6 py-5 sm:px-8 sm:py-6">
                 {/* Top row: avatar + user info */}
@@ -159,9 +158,8 @@ export function DashboardIncomingApplications({
 
                 {/* Motivation box with left accent border */}
                 <div className="relative overflow-hidden rounded-xl bg-secondary/50">
-                  <div className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-mint/60 to-lavender/40" />
                   <div className="px-5 py-4">
-                    <div className="mb-2 flex items-center gap-2 text-base font-bold uppercase tracking-widest text-muted-foreground/80">
+                    <div className="mb-2 flex items-center gap-2 text-base font-bold text-muted-foreground/80">
                       <MessageSquareText className="size-3" />
                       Motivation
                     </div>

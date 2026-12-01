@@ -360,7 +360,6 @@ export function JoinTeamModal({
     <>
       {/* Header */}
       <div className="relative overflow-hidden rounded-t-2xl px-6 pt-6 pb-4">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-teal/60 via-lavender/40 to-pink/50" />
 
         <DialogHeader className="space-y-3 text-left">
           <div className="flex items-center gap-2">
@@ -433,7 +432,7 @@ export function JoinTeamModal({
                         role.filled
                           ? "cursor-not-allowed opacity-40 line-through bg-muted text-muted-foreground"
                           : isSelected
-                          ? `ring-2 ring-offset-2 ring-offset-card ring-primary ${role.color} scale-105`
+                          ? `ring-2 ring-offset-2 ring-offset-card ring-primary ${role.color} `
                           : "cursor-pointer border border-border/70 bg-secondary/40 text-foreground hover:border-primary/40",
                       ].join(" ")}
                     >

@@ -185,7 +185,7 @@ export function MembersGrid({
         </div>
 
         {members.length === 0 ? (
-          <Empty className="rounded-3xl border-border bg-card/50">
+          <Empty className="rounded-2xl border-border bg-card/50">
             <EmptyHeader>
               <EmptyMedia variant="icon">
                 <UserRoundSearch />
@@ -204,7 +204,7 @@ export function MembersGrid({
                 ) : null}
                 {onSwitchToDirectory ? (
                   <Button type="button" variant="outline" className="rounded-xl" onClick={onSwitchToDirectory}>
-                    Search Directory
+                    Search directory
                   </Button>
                 ) : null}
                 <Button asChild className="rounded-xl">

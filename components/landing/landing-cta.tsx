@@ -43,7 +43,7 @@ export function LandingCTA() {
             <h2 className="text-balance font-display text-3xl font-extrabold tracking-tight text-foreground md:text-4xl">
               Ready to find your
               <br />
-              <span className="text-teal">dream squad?</span>
+              dream squad?
             </h2>
 
             {/* Description */}

@@ -269,7 +269,7 @@ export function DirectoryGrid({
         </div>
 
         {jammers.length === 0 ? (
-          <Empty className="rounded-3xl border-border bg-card/50">
+          <Empty className="rounded-2xl border-border bg-card/50">
             <EmptyHeader>
               <EmptyMedia variant="icon">
                 <UserRoundSearch />

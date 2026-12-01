@@ -47,7 +47,7 @@ export function DashboardNextSteps({
       label: "Publish your availability post",
       done: hasAvailability,
       href: "/create-profile",
-      action: "Post Availability",
+      action: "Post availability",
       icon: ICON.available,
     },
     {

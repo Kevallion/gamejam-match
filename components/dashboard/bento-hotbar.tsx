@@ -86,7 +86,7 @@ export function BentoHotbar({ inboxCount = 0, availabilityCount = 0 }: BentoHotb
       >
         <div
           className={cn(
-            "pointer-events-auto flex items-end gap-2 rounded-3xl border border-border bg-card px-3 py-3",
+            "pointer-events-auto flex items-end gap-2 rounded-2xl border border-border bg-card px-3 py-3",
             "shadow-[3px_3px_0_0_var(--neo-shadow)]",
           )}
         >
@@ -137,7 +137,7 @@ export function BentoHotbar({ inboxCount = 0, availabilityCount = 0 }: BentoHotb
       <nav
         className={cn(
           "fixed z-40 flex items-center justify-between app-desktop:hidden",
-          "left-3 right-3 rounded-3xl border border-border bg-card",
+          "left-3 right-3 rounded-2xl border border-border bg-card",
           "shadow-[3px_3px_0_0_var(--neo-shadow)]",
           "h-[68px] px-2",
         )}

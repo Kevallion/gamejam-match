@@ -276,7 +276,7 @@ export default async function JammerPublicProfilePage({ params }: PageProps) {
               </Link>
             </Button>
             <div className="space-y-4 sm:space-y-5">
-              <p className="text-left text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+              <p className="text-left text-xs font-semibold text-muted-foreground">
                 Public profile
               </p>
               <div className="w-full">

@@ -733,7 +733,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                           className={[
                             "inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold transition-colors motion-reduce:transition-none cursor-pointer",
                             isSelected
-                              ? `ring-2 ring-offset-2 ring-offset-card ring-primary ${role.color} scale-105`
+                              ? `ring-2 ring-offset-2 ring-offset-card ring-primary ${role.color} `
                               : "border border-border/70 bg-secondary/40 text-foreground hover:border-primary/40",
                           ].join(" ")}
                         >

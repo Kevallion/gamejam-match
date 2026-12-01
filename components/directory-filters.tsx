@@ -152,7 +152,7 @@ export function DirectoryFilters({
           <div className="mb-3 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <SlidersHorizontal className="size-4 text-muted-foreground" />
-              <span className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+              <span className="text-sm font-semibold text-muted-foreground">
                 Filter directory
               </span>
             </div>
@@ -212,7 +212,7 @@ export function DirectoryFilters({
         <div className="mb-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <SlidersHorizontal className="size-4 text-muted-foreground" />
-            <span className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            <span className="text-sm font-semibold text-muted-foreground">
               Filter directory
             </span>
           </div>

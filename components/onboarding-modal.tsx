@@ -288,7 +288,7 @@ export function OnboardingModal({ open, onOpenChange, profile, dismissible = fal
       <DialogContent
         data-onboarding-version="2"
         aria-modal="true"
-        className="flex max-h-[min(90dvh,calc(100dvh-1.5rem))] min-h-0 flex-col gap-0 overflow-hidden rounded-3xl border border-border bg-background p-0 shadow-[3px_3px_0_0_var(--neo-shadow)] sm:max-w-xl"
+        className="flex max-h-[min(90dvh,calc(100dvh-1.5rem))] min-h-0 flex-col gap-0 overflow-hidden rounded-2xl border border-border bg-background p-0 shadow-[3px_3px_0_0_var(--neo-shadow)] sm:max-w-xl"
         showCloseButton={dismissible}
         onPointerDownOutside={(e) => {
           const target = e.target as EventTarget | null

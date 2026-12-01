@@ -209,7 +209,7 @@ function LevelHeroPlaceholder({ compact }: { compact?: boolean }) {
             compact ? "h-3.5" : "h-[22px]",
           )}
         >
-          <div className="h-full w-3/5 bg-gradient-to-r from-teal to-peach" />
+          <div className="h-full w-3/5 bg-teal" />
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
           <Skeleton className="h-8 w-28 rounded-xl" />

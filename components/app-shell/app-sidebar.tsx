@@ -116,7 +116,7 @@ export function AppSidebar({
 
         <nav className="mt-6 flex-1 space-y-6 overflow-y-auto px-3 pb-4">
           <div>
-            <p className="px-3 text-base font-semibold uppercase tracking-wide text-muted-foreground">
+            <p className="px-3 text-base font-semibold text-muted-foreground">
               Dashboard
             </p>
             <ul className="mt-2 space-y-0.5">
@@ -149,7 +149,7 @@ export function AppSidebar({
           </div>
 
           <div>
-            <p className="px-3 text-base font-semibold uppercase tracking-wide text-muted-foreground">
+            <p className="px-3 text-base font-semibold text-muted-foreground">
               Explore
             </p>
             <ul className="mt-2 space-y-0.5">

@@ -238,9 +238,9 @@ export function ProfileCard({
                     className="flex flex-wrap items-center gap-2 rounded-xl border border-border/50 bg-muted/20 px-3 py-2"
                   >
                     {isPrimarySlot ? (
-                      <span className="text-xs font-bold uppercase tracking-wide text-teal">Primary</span>
+                      <span className="text-xs font-bold text-teal">Primary</span>
                     ) : (
-                      <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                      <span className="text-xs font-bold text-muted-foreground">
                         Secondary
                       </span>
                     )}

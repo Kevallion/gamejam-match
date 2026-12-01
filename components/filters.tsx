@@ -80,7 +80,7 @@ export function Filters({
           <div className="mb-3 flex items-center justify-between gap-3 sm:mb-4">
             <div className="flex items-center gap-3">
               <SlidersHorizontal className="size-4 text-muted-foreground" />
-              <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+              <span className="text-sm font-semibold text-muted-foreground">
                 Filter teams
               </span>
             </div>
@@ -221,7 +221,7 @@ export function Filters({
         <div className="mb-3 flex items-center justify-between gap-3 sm:mb-4">
           <div className="flex items-center gap-3">
             <SlidersHorizontal className="size-4 text-muted-foreground" />
-            <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+            <span className="text-sm font-semibold text-muted-foreground">
               Filter teams
             </span>
           </div>

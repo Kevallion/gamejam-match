@@ -27,7 +27,7 @@ export function FeedbackButton() {
             href={FEEDBACK_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex size-12 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-lg ring-1 ring-border/40 transition-[transform,background-color] motion-reduce:transition-none motion-reduce:transform-none hover:bg-secondary hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="flex size-12 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-[3px_3px_0_0_var(--neo-shadow)] ring-1 ring-border/40 transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             aria-label="Report a bug / Suggestion"
           >
             <MessageSquareText className="size-5" aria-hidden="true" />

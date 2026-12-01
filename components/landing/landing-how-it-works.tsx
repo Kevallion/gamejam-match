@@ -54,8 +54,7 @@ export function LandingHowItWorks() {
             Simple Process
           </div>
           <h2 className="text-balance font-display text-3xl font-extrabold tracking-tight text-foreground md:text-4xl">
-            From solo to squad{" "}
-            <span className="text-teal">in three steps.</span>
+            From solo to squad in three steps.
           </h2>
           <p className="mt-4 max-w-lg text-pretty text-lg leading-relaxed text-muted-foreground">
             Getting started is easy. Create a profile, find your perfect team, and start jamming.

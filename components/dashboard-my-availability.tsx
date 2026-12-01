@@ -202,7 +202,7 @@ export function DashboardMyAvailability({
         >
           <Link href="/dashboard?tab=availability&new=1">
             <Hand className="size-4" />
-            Post Availability {availabilityPosts.length > 0 && `(${availabilityPosts.length}/3)`}
+            Post availability {availabilityPosts.length > 0 && `(${availabilityPosts.length}/3)`}
           </Link>
         </Button>
       </div>

@@ -62,7 +62,7 @@ export function GamificationDashboardThinXpBar({
       className={cn("h-[4px] w-full overflow-hidden bg-muted/90", className)}
     >
       <div
-        className="h-full rounded-none bg-gradient-to-r from-teal-500 to-peach transition-[width] duration-300"
+        className="h-full rounded-none bg-teal transition-[width] duration-300"
         style={{ width: `${progress.progressPercent}%` }}
       />
     </div>
@@ -116,7 +116,7 @@ export function GamificationDashboardCompact({
             </span>
             <JammerLevelBadge
               level={level}
-              className="border-amber-800/35 bg-amber-600/12 px-2 py-0.5 text-base font-extrabold text-amber-950 shadow-none dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-400 dark:shadow-[0_0_16px_-4px_rgba(245,158,11,0.35)]"
+              className="border-border bg-card px-2 py-0.5 text-base font-extrabold text-foreground shadow-[3px_3px_0_0_var(--neo-shadow)]"
             />
           </div>
         </div>
@@ -204,10 +204,6 @@ export function GamificationDashboardFull({
   return (
     <div className={cn("flex min-w-0 max-w-full flex-col gap-3", className)}>
       <Card className="relative min-h-[92px] min-w-0 max-w-full overflow-hidden border-border bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]">
-        <div
-          className="pointer-events-none absolute -right-12 -top-12 size-32 rounded-full bg-gradient-to-br from-amber-500/15 via-teal/10 to-peach/10 blur-2xl"
-          aria-hidden
-        />
         <CardContent className="relative flex min-h-[72px] min-w-0 items-center gap-3 px-4 py-3">
           <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-peach/15 ring-1 ring-peach/25">
             <AppIcon icon={ICON.achievement} size="md" tone="peach" />
@@ -241,7 +237,7 @@ export function GamificationDashboardFull({
         <div
           className={cn(
             "[&_[data-slot=progress]]:h-1.5 [&_[data-slot=progress]]:rounded-none [&_[data-slot=progress]]:bg-foreground/12 dark:[&_[data-slot=progress]]:bg-muted/60",
-            "[&_[data-slot=progress-indicator]]:rounded-none [&_[data-slot=progress-indicator]]:bg-gradient-to-r [&_[data-slot=progress-indicator]]:from-teal-500 [&_[data-slot=progress-indicator]]:to-peach",
+            "[&_[data-slot=progress-indicator]]:rounded-none [&_[data-slot=progress-indicator]]:bg-teal",
           )}
         >
           <Progress value={progress.progressPercent} className="h-1.5 rounded-none bg-transparent" />
@@ -293,7 +289,7 @@ function AchievementsHeaderCard({
       <CardContent className="space-y-3 p-4 pb-4">
         <div className="flex min-w-0 items-start gap-3">
           <div className="flex size-14 shrink-0 flex-col items-center justify-center rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-400">
-            <span className="text-xs font-bold uppercase tracking-wide">Level</span>
+            <span className="text-xs font-bold">Level</span>
             <span className="text-xl font-extrabold tabular-nums leading-none">{level}</span>
           </div>
           <div className="min-w-0 flex-1 space-y-2">
@@ -305,7 +301,7 @@ function AchievementsHeaderCard({
             >
               <AppIcon icon={ICON.title} size="xs" tone="teal" />
               <JammerTitleBadge title={currentTitle} className="text-xs sm:text-sm" />
-              <span className="text-xs font-semibold uppercase tracking-wide text-teal">Equipped</span>
+              <span className="text-xs font-semibold text-teal">Equipped</span>
             </button>
           </div>
         </div>
@@ -322,7 +318,7 @@ function AchievementsHeaderCard({
           <div
             className={cn(
               "[&_[data-slot=progress]]:h-2 [&_[data-slot=progress]]:rounded-full [&_[data-slot=progress]]:bg-muted/80",
-              "[&_[data-slot=progress-indicator]]:rounded-full [&_[data-slot=progress-indicator]]:bg-gradient-to-r [&_[data-slot=progress-indicator]]:from-teal [&_[data-slot=progress-indicator]]:to-peach",
+              "[&_[data-slot=progress-indicator]]:rounded-full [&_[data-slot=progress-indicator]]:bg-teal",
             )}
           >
             <Progress value={progress.progressPercent} className="h-2 bg-transparent" />
@@ -367,7 +363,7 @@ function AchievementsHeaderCard({
               />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs font-bold text-muted-foreground">
                 Next unlock
               </p>
               <p className="break-words text-sm font-semibold text-foreground">
