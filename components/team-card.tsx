@@ -152,7 +152,7 @@ export function TeamCard({
   return (
     <article
       className={cn(
-        "card-interactive group relative flex h-full min-w-0 flex-col rounded-2xl border border-border bg-card p-4 shadow-[3px_3px_0_0_var(--neo-shadow)] transition-colors motion-reduce:transition-none",
+        "card-interactive group relative flex h-full min-w-0 flex-col rounded-2xl border border-border bg-card p-4 shadow-[3px_3px_0_0_var(--neo-shadow)] motion-reduce:transition-none",
         "has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-ring has-[h3_a:focus-visible]:ring-offset-2 has-[h3_a:focus-visible]:ring-offset-background",
         isRecommended && "border-teal",
       )}
@@ -248,7 +248,7 @@ export function TeamCard({
         </div>
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center rounded-b-xl py-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:hidden">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center rounded-b-2xl py-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:hidden">
         <span className="inline-flex items-center gap-2 text-xs font-semibold text-primary">
           <Clock className="size-3" aria-hidden />
           View details

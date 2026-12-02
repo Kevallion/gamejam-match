@@ -202,8 +202,8 @@ centered card, not a bottom sheet.
 ## Cards
 
 Shared recipe: `rounded-2xl border bg-card` + `shadow-[3px_3px_0_0_var(--neo-shadow)]`.
-Interactive cards may use `.card-interactive` (2px translate on hover, stamp held,
-no motion when `prefers-reduced-motion`).
+Interactive cards may use `.card-interactive` (hover changes the border colour only: the
+card does not move and the 3px stamp is never animated; no motion when `prefers-reduced-motion`).
 
 ### Dev profile
 

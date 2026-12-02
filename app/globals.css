@@ -682,10 +682,12 @@ html:has(.app-wizard-actions) .feedback-fab {
 /* Long card lists: skip painting offscreen items without a virtualizer (DS-11).
  * The first 6 children stay eager so LCP is not delayed.
  * `auto` reuses the last painted height after a visit; the fallback
- * must sit close to a real card so back-navigation does not shrink the page (DS-13). */
+ * must sit close to a real card so back-navigation does not shrink the page (DS-13).
+ * 28rem suits the tall jammer cards; the squad grid sets --app-card-intrinsic-height
+ * to its compact card (251px = 15.75rem, DS-24). */
 .app-card-grid > :nth-child(n + 7) {
   content-visibility: auto;
-  contain-intrinsic-size: auto 28rem;
+  contain-intrinsic-size: auto var(--app-card-intrinsic-height, 28rem);
 }
 
 /* Remove / confirm drawers in the app shell sit above the dock (DS-11). */
