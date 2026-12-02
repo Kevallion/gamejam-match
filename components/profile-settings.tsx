@@ -99,15 +99,17 @@ function SectionLink({
       <a
         href={`#${section.id}`}
         aria-current={active ? "location" : undefined}
+        aria-label={section.label}
+        title={section.label}
         onClick={onClick}
         className={cn(
-          "flex min-w-0 shrink-0 flex-col items-center gap-0.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors",
+          "flex min-w-0 shrink-0 flex-col items-center gap-0.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors max-sm:min-h-11 max-sm:flex-1 max-sm:justify-center",
           active ? "bg-teal text-teal-foreground shadow-[2px_2px_0_0_var(--neo-shadow)]" : "text-muted-foreground hover:text-foreground",
           FOCUS,
         )}
       >
-        <AppIcon icon={section.icon} size="md" />
-        <span className="leading-none tracking-tight">{section.label}</span>
+        <AppIcon icon={section.icon} size="md" className="max-sm:size-5" />
+        <span className="sr-only leading-none tracking-tight sm:not-sr-only">{section.label}</span>
       </a>
     )
   }
