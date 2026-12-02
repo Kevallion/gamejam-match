@@ -87,7 +87,28 @@ These still touch the tables directly. They are behind `getSession` / `getUser`,
 
 ## Preview and visitor check
 
-To be filled after push: commit hash, Vercel preview URL, READY time (Europe/Paris), and the logged-out visitor check (`/`, squad grid, `/teams` counts / avatars / captain names, no `42501` in network or console).
+- Commit: `79ac671ee814c1bfd3773632102eb5f15102b47c` (2 December 2026, 08:36:38 Europe/Paris). Pushed to `origin/fix/anon-team-members` only, no force.
+- First Vercel deploy of this SHA (`dpl_APnHsVdd7W5j1XFagdv53USujHgG`) reached `ERROR` at `patchBuild` with `patch_build_5xx` after Next.js itself finished successfully (`Build Completed in /vercel/output [45s]`). Same SHA was redeployed as a preview (not production).
+- READY deployment: `dpl_4KhbaBhrteyEPQUp5knBukDLxNB5`, READY at 2 December 2026, 08:41:26 Europe/Paris (UTC+1).
+- Preview URLs (Vercel Authentication / SSO is on; a plain unauthenticated curl is redirected to `vercel.com/sso-api`):
+  - Branch alias: https://gamejam-match-git-fix-anon-t-e67090-kevallionkpg-8780s-projects.vercel.app
+  - Deployment: https://gamejam-match-43ara6otq-kevallionkpg-8780s-projects.vercel.app
+- Visitor checks used a temporary Vercel share link only to get past SSO. No GameJamCrew session was used. The public anon key was read from the preview JS bundle, not from `.env`.
+
+Results:
+
+- `GET /` → 200, title `GameJamCrew | Find your perfect Game Jam Squad`. SSR shows `4 + Jammers` and `0 active squads`. No `42501` or `permission denied` in the HTML.
+- `GET /teams` → 200, title `Find a Squad | GameJamCrew` (client-rendered grid). No `42501` in the HTML.
+- Preview JS (teams chunk) calls `get_team_member_counts` and `get_public_profile_displays` on the signed-out path, then `anonymousMemberRows`. The `team_members(id, role, user_id)` embed is only in the signed-in `getSession()` branch and in the recommended path (also session-gated). `team_members(count)` is absent from that chunk.
+- Preview points at staging `adtczdgkcaaiveanjlqm` (URL from the bundle).
+- Anon REST, no user rows printed:
+  - `GET /rest/v1/teams?select=id,team_name,expires_at&expires_at=gt.<now>` → 200, `content-range: */0`, empty list, no `42501`. Matches a catalog count of 0 teams on staging (so captain names and avatars cannot be confirmed on real cards).
+  - `POST /rpc/get_team_member_counts` with `p_team_ids: []` → 200, `[]`, no `42501`.
+  - `POST /rpc/get_public_profile_displays` with a dummy uuid → 200, `[]`, no `42501`.
+  - `POST /rpc/count_onboarded_jammers` → 200, `4` (matches the home counter).
+  - Negative controls still denied, as intended: `select=id,team_members(count)` → 401 / `42501 permission denied for table team_members`; `GET /rest/v1/profiles?select=id,username,avatar_url` → 401 / `42501 permission denied for table profiles`.
+
+The profiles RPC is created, applied on staging only, and still needs Wisllor's approval before any production apply.
 
 ## Constraints
 
