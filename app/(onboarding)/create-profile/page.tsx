@@ -6,8 +6,6 @@ import { CreateProfileOnboarding } from "@/components/create-profile-onboarding"
 import { COMPOSE_AVAILABILITY_HREF } from "@/components/app-shell/nav-config"
 import { getCurrentUser } from "@/lib/supabase/get-current-user"
 import { createClient } from "@/lib/supabase/server"
-import { AppIcon } from "@/components/ui/app-icon"
-import { ICON } from "@/lib/icons"
 
 export const metadata: Metadata = {
   title: "Create your profile",
@@ -64,11 +62,6 @@ export default async function AvailabilityPage() {
       <main id="main-content" tabIndex={-1} className="flex-1">
         <section className="relative px-4 pb-8 pt-16 lg:px-8 lg:pt-24 lg:pb-8">
           <div className="relative mx-auto max-w-xl text-left">
-            <div className="mb-4 inline-flex min-h-8 items-center gap-2 rounded-full border border-lavender/30 bg-lavender px-4 py-1 text-base font-medium text-lavender-foreground">
-              <AppIcon icon={ICON.accepted} size="sm" />
-              Solo profile
-            </div>
-
             <h1 className="text-balance font-display text-4xl font-extrabold tracking-tight text-foreground md:text-5xl">
               Join a <span className="text-primary">Squad</span>
             </h1>
