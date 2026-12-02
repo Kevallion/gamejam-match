@@ -17,7 +17,6 @@ const features = [
     accent: "border-teal",
     iconBg: "bg-teal/10 border-teal/30",
     iconColor: "text-teal",
-    numberColor: "text-teal",
     tagStyle: "bg-teal/10 text-teal border-teal/30",
   },
   {
@@ -30,7 +29,6 @@ const features = [
     accent: "border-lavender",
     iconBg: "bg-lavender/10 border-lavender/30",
     iconColor: "text-lavender",
-    numberColor: "text-lavender",
     tagStyle: "bg-lavender/10 text-lavender border-lavender/30",
   },
   {
@@ -43,7 +41,6 @@ const features = [
     accent: "border-pink",
     iconBg: "bg-pink/10 border-pink/30",
     iconColor: "text-pink",
-    numberColor: "text-pink",
     tagStyle: "bg-pink/10 text-pink border-pink/30",
   },
 ]
@@ -104,19 +101,13 @@ function FeatureCard({ feature }: { feature: (typeof features)[number] }) {
       <div
         className={`relative h-full rounded-xl border-2 border-foreground bg-card p-6 jam-motion transition-opacity duration-200 motion-reduce:transition-none group-hover:opacity-90`}
       >
-        {/* Number + Icon row */}
+        {/* Icon row */}
         <div className="mb-5 flex items-start justify-between">
           <div
             className={`flex size-12 items-center justify-center rounded-lg border-2 ${feature.iconBg}`}
           >
             <feature.icon className={`size-6 ${feature.iconColor}`} />
           </div>
-          <span
-            aria-hidden="true"
-            className={`text-4xl font-black leading-none ${feature.numberColor} opacity-20`}
-          >
-            {feature.number}
-          </span>
         </div>
 
         {/* Text */}
