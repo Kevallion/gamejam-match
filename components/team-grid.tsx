@@ -391,7 +391,7 @@ export function TeamGrid({
   if (!teams.length && hasMore) {
     return (
       <section className="px-4 pb-16 pt-4 lg:px-6" aria-busy="true" aria-label="Loading squads">
-        <div className="mx-auto grid max-w-6xl gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mx-auto grid max-w-6xl gap-5 md:grid-cols-2 min-[70rem]:grid-cols-3">
           {Array.from({ length: 6 }).map((_, index) => (
             <Skeleton key={index} className="h-44 rounded-xl" />
           ))}
@@ -460,7 +460,7 @@ export function TeamGrid({
             </EmptyContent>
           </Empty>
         ) : (
-          <ul className="app-card-grid grid list-none items-stretch gap-5 p-0 [--app-card-intrinsic-height:13.5625rem] sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="app-card-grid grid list-none items-stretch gap-5 p-0 [--app-card-intrinsic-height:14.8125rem] md:grid-cols-2 min-[70rem]:grid-cols-3">
             {displayedTeams.map((team) => (
               <li key={team.id} className="min-h-0 h-full min-w-0">
                 <TeamCard team={team} isRecommended={!!team.isRecommended} />

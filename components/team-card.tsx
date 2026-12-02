@@ -150,12 +150,12 @@ export function TeamCard({
   return (
     <article
       className={cn(
-        "card-interactive group @container relative flex h-full min-w-0 flex-col rounded-2xl border border-border bg-card p-4 shadow-[3px_3px_0_0_var(--neo-shadow)] motion-reduce:transition-none",
+        "card-interactive group @container relative flex h-full min-w-0 flex-col rounded-2xl border border-border bg-card p-6 shadow-[3px_3px_0_0_var(--neo-shadow)] motion-reduce:transition-none",
         "has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-ring has-[h3_a:focus-visible]:ring-offset-2 has-[h3_a:focus-visible]:ring-offset-background",
         isRecommended && "border-teal",
       )}
     >
-      <div className="mb-2 flex min-w-0 items-start justify-between gap-2">
+      <div className="mb-3 flex min-w-0 items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 flex-nowrap items-center gap-2">
             <h3 className="min-w-0 flex-1 truncate font-display text-xl font-extrabold text-foreground">
@@ -198,11 +198,11 @@ export function TeamCard({
       </div>
 
       {/* Reserved slot (DS-19): keeps cards equal in a single column when there is no pill. Dates live on the detail page only. */}
-      <div className="mb-2 min-h-8">
+      <div className="mb-3 min-h-8">
         {showStatusBadge ? <JamStatusBadge status={jamStatus} /> : null}
       </div>
 
-      <div className="relative mb-4 flex min-h-6 flex-wrap items-center gap-2">
+      <div className="relative mb-3 flex min-h-6 flex-wrap items-center gap-2">
         <TagIconRow
           size="compact"
           max={5}
@@ -221,7 +221,11 @@ export function TeamCard({
         {/* Hover hint: pill in the free right end of the roles row, so it never covers the footer. Opacity only. */}
         <span
           aria-hidden
-          className="pointer-events-none absolute right-0 top-1/2 inline-flex -translate-y-1/2 items-center rounded-full border border-border bg-secondary px-3 py-0.5 text-xs font-semibold text-foreground opacity-0 shadow-[3px_3px_0_0_var(--neo-shadow)] transition-opacity duration-200 motion-reduce:transition-none group-hover:opacity-100 group-focus-within:opacity-100 @max-[19.5rem]:hidden [@media(hover:none)]:hidden"
+          className={cn(
+            "pointer-events-none absolute right-0 top-1/2 inline-flex -translate-y-1/2 items-center rounded-full border border-border bg-secondary px-3 py-0.5 text-xs font-semibold text-foreground opacity-0 shadow-[3px_3px_0_0_var(--neo-shadow)] transition-opacity duration-200 motion-reduce:transition-none group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:hidden",
+            // Hidden only when the roles row leaves no room: 5 icons + "+N" need 19.5rem of content, 5 icons 17rem, fewer 15rem.
+            openRoles.length > 5 ? "@max-[19.5rem]:hidden" : openRoles.length === 5 ? "@max-[17rem]:hidden" : "@max-[15rem]:hidden",
+          )}
         >
           View details
         </span>
