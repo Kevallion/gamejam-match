@@ -8,7 +8,7 @@ const steps = [
   {
     number: "01",
     icon: UserCircle,
-    title: "Create Your Profile",
+    title: "Create your profile",
     description:
       "Set up your jammer profile with your skills, preferred engines, experience level, and the roles you want to play.",
     accent: "border-teal",
@@ -19,7 +19,7 @@ const steps = [
   {
     number: "02",
     icon: Search,
-    title: "Find Your Squad",
+    title: "Find your squad",
     description:
       "Browse squads looking for members or post your own. Use filters to find the perfect match for your playstyle.",
     accent: "border-lavender",

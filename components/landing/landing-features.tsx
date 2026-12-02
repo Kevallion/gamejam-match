@@ -10,7 +10,7 @@ const features = [
   {
     icon: UsersRound,
     number: "01",
-    title: "Assemble your Party.",
+    title: "Assemble your party.",
     description:
       "Find the missing piece for your game. Filter by engine, role, and language to build the perfect squad before the jam clock starts.",
     tags: ["By Engine", "By Role", "By Language"],
@@ -22,7 +22,7 @@ const features = [
   {
     icon: Shield,
     number: "02",
-    title: "The Squad Hideout.",
+    title: "The squad hideout.",
     description:
       "A private space for your squad to share ideas, post assets, and stay organized from kickoff to submission, whether the jam is 3 days or a whole month.",
     tags: ["Asset Sharing", "Squad Chat", "Progress Board"],
@@ -34,7 +34,7 @@ const features = [
   {
     icon: Award,
     number: "03",
-    title: "Earn your Badges.",
+    title: "Earn your badges.",
     description:
       "Get Kudos from teammates, level up, and build a profile that shows your real jam experience. Your track record speaks louder than any portfolio.",
     tags: ["Kudos System", "Level Badges", "Jam History"],
