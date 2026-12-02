@@ -9,7 +9,6 @@ import {
   Share2,
   Sparkles,
   Flame,
-  Clock,
 } from "lucide-react"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
@@ -206,6 +205,7 @@ export function TeamCard({
       <div className="relative mb-4 flex min-h-6 flex-wrap items-center gap-2">
         <TagIconRow
           size="compact"
+          max={5}
           items={openRoles.map((role, index) => ({
             kind: "role" as const,
             value: role.key ?? role.label,
@@ -221,14 +221,13 @@ export function TeamCard({
         {/* Hover hint: pill in the free right end of the roles row, so it never covers the footer. Opacity only. */}
         <span
           aria-hidden
-          className="pointer-events-none absolute right-0 top-1/2 inline-flex -translate-y-1/2 items-center gap-2 rounded-full border border-border bg-secondary px-3 py-0.5 text-xs font-semibold text-foreground opacity-0 shadow-[3px_3px_0_0_var(--neo-shadow)] transition-opacity duration-200 motion-reduce:transition-none group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:hidden"
+          className="pointer-events-none absolute right-0 top-1/2 inline-flex -translate-y-1/2 items-center rounded-full border border-border bg-secondary px-3 py-0.5 text-xs font-semibold text-foreground opacity-0 shadow-[3px_3px_0_0_var(--neo-shadow)] transition-opacity duration-200 motion-reduce:transition-none group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:hidden"
         >
-          <Clock className="size-3 text-primary" aria-hidden />
           View details
         </span>
       </div>
 
-      <div className="mt-auto flex min-h-[2.0625rem] flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border/40 pt-2">
+      <div className="mt-auto flex min-h-[2.4375rem] flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-border/40 pt-3.5">
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           {team.level.key ? <TagIcon kind="level" value={team.level.key} size="compact" /> : null}
           {engineLabel ? <TagIcon kind="engine" value={team.engine} size="compact" /> : null}
