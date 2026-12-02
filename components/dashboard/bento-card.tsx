@@ -29,6 +29,8 @@ const TONE_CLASS: Record<BentoCardTone, string> = {
 
 type BentoCardProps = {
   title?: string
+  /** Optional id on the title heading (for aria-labelledby). */
+  titleId?: string
   icon?: LucideIcon
   iconTone?: "teal" | "lavender" | "peach" | "pink" | "mint" | "muted" | "primary"
   action?: ReactNode
@@ -48,6 +50,7 @@ type BentoCardProps = {
  */
 export function BentoCard({
   title,
+  titleId,
   icon,
   iconTone = "teal",
   action,
@@ -70,7 +73,7 @@ export function BentoCard({
     >
       {title ? (
         <header className="mb-3 flex items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 font-display text-xl font-extrabold tracking-tight">
+          <h2 id={titleId} className="flex items-center gap-2 font-display text-xl font-extrabold tracking-tight">
             {icon ? (
               <AppIcon
                 icon={icon}

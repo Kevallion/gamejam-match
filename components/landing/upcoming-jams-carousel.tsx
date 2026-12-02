@@ -104,8 +104,17 @@ function SectionChrome({
             </p>
             {sampleNote ? (
               <p className="mt-2 text-base text-muted-foreground">
-                Sample preview data — the live list will appear when the
-                upcoming-jams API is ready.
+                The live jam list is unavailable right now, so these are sample
+                jams. Browse open jams on{" "}
+                <a
+                  href="https://itch.io/jams"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-primary underline underline-offset-4"
+                >
+                  itch.io<span className="sr-only"> (opens in a new tab)</span>
+                </a>
+                .
               </p>
             ) : null}
           </div>
@@ -433,8 +442,17 @@ function UpcomingJamsCarouselInner({
             </p>
             {source === "mock" ? (
               <p className="mt-2 text-base text-muted-foreground">
-                Sample preview data — the live list will appear when the
-                upcoming-jams API is ready.
+                The live jam list is unavailable right now, so these are sample
+                jams. Browse open jams on{" "}
+                <a
+                  href="https://itch.io/jams"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-primary underline underline-offset-4"
+                >
+                  itch.io<span className="sr-only"> (opens in a new tab)</span>
+                </a>
+                .
               </p>
             ) : null}
           </div>

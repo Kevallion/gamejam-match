@@ -63,7 +63,7 @@ const RARITY_RING: Record<BadgeRarity, string> = {
   common: "ring-border",
   uncommon: "ring-teal",
   rare: "ring-lavender",
-  epic: "ring-amber-400",
+  epic: "ring-amber",
   special: "ring-pink",
 }
 

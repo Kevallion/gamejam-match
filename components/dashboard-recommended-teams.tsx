@@ -30,6 +30,7 @@ export function DashboardRecommendedTeams({
     return (
       <BentoCard
         title="Recommended squads"
+        titleId={headingId}
         icon={ICON.recommended}
         placeholder
         skeletonLines={compact ? 3 : 4}
@@ -41,12 +42,10 @@ export function DashboardRecommendedTeams({
   return (
     <BentoCard
       title="Recommended squads"
+      titleId={headingId}
       icon={ICON.recommended}
       className={cn("min-h-[200px] border-teal", className)}
     >
-      <h2 id={headingId} className="sr-only">
-        Recommended squads
-      </h2>
       {visible.length === 0 ? (
         <div className="flex flex-1 flex-col">
           <p className="text-base text-muted-foreground">

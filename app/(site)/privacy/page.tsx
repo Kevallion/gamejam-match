@@ -1,6 +1,8 @@
 import { Navbar } from "@/components/navbar"
 import type { Metadata } from "next"
 import Link from "next/link"
+import { ArrowLeft } from "lucide-react"
+import { AppIcon } from "@/components/ui/app-icon"
 import { CookieSettingsButton } from "@/components/consent/cookie-settings-button"
 
 export const metadata: Metadata = {
@@ -30,9 +32,10 @@ export default function PrivacyPage() {
           <div className="mb-12">
             <Link
               href="/"
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
-              ← Back to Home
+              <AppIcon icon={ArrowLeft} size="sm" />
+              Back to home
             </Link>
           </div>
 
@@ -45,7 +48,7 @@ export default function PrivacyPage() {
             </p>
           </header>
 
-          <div className="prose prose-neutral dark:prose-invert max-w-none space-y-8 text-foreground">
+          <div className="prose prose-neutral dark:prose-invert max-w-[68ch] space-y-8 text-foreground">
             <div className="rounded-xl border border-lavender/20 bg-lavender/5 p-6">
               <p className="text-lg leading-relaxed text-foreground">
                 Here, we&apos;re among Jammers. Your data will never be sold. We only
@@ -54,7 +57,7 @@ export default function PrivacyPage() {
             </div>
 
             <section>
-              <h2 className="mb-4 text-xl font-semibold text-foreground">
+              <h2 className="mb-4 text-xl font-extrabold text-foreground">
                 1. Data controller
               </h2>
               <p className="leading-relaxed text-muted-foreground">
@@ -66,7 +69,7 @@ export default function PrivacyPage() {
             </section>
 
             <section>
-              <h2 className="mb-4 text-xl font-semibold text-foreground">
+              <h2 className="mb-4 text-xl font-extrabold text-foreground">
                 2. Data we collect
               </h2>
               <p className="leading-relaxed text-muted-foreground">
@@ -158,7 +161,7 @@ export default function PrivacyPage() {
             </section>
 
             <section>
-              <h2 className="mb-4 text-xl font-semibold text-foreground">
+              <h2 className="mb-4 text-xl font-extrabold text-foreground">
                 3. Data retention and minimization
               </h2>
               <p className="leading-relaxed text-muted-foreground">
@@ -174,7 +177,7 @@ export default function PrivacyPage() {
             </section>
 
             <section id="cookies" className="scroll-mt-24">
-              <h2 className="mb-4 text-xl font-semibold text-foreground">
+              <h2 className="mb-4 text-xl font-extrabold text-foreground">
                 4. Cookies and analytics
               </h2>
               <p className="leading-relaxed text-muted-foreground">
@@ -202,7 +205,7 @@ export default function PrivacyPage() {
                 can change or withdraw it at any time with the &quot;Cookie
                 settings&quot; link in the footer, in your Settings, or here:{" "}
                 <CookieSettingsButton className="font-medium text-primary underline underline-offset-4 hover:text-primary/80">
-                  open Cookie settings
+                  open the cookie settings
                 </CookieSettingsButton>
                 . When you withdraw consent, analytics stop and their cookies are
                 deleted from this browser.
@@ -210,7 +213,7 @@ export default function PrivacyPage() {
             </section>
 
             <section>
-              <h2 className="mb-4 text-xl font-semibold text-foreground">
+              <h2 className="mb-4 text-xl font-extrabold text-foreground">
                 5. Subprocessors and sharing
               </h2>
               <p className="leading-relaxed text-muted-foreground">
@@ -230,7 +233,7 @@ export default function PrivacyPage() {
             </section>
 
             <section>
-              <h2 className="mb-4 text-xl font-semibold text-foreground">
+              <h2 className="mb-4 text-xl font-extrabold text-foreground">
                 6. Your rights
               </h2>
               <p className="leading-relaxed text-muted-foreground">
@@ -244,7 +247,7 @@ export default function PrivacyPage() {
             </section>
 
             <section>
-              <h2 className="mb-4 text-xl font-semibold text-foreground">
+              <h2 className="mb-4 text-xl font-extrabold text-foreground">
                 7. Data security
               </h2>
               <p className="leading-relaxed text-muted-foreground">

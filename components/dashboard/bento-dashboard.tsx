@@ -154,7 +154,7 @@ function QuestAccordionPlaceholder({ data }: { data?: BentoDashboardData }) {
               <span className="block truncate text-base font-semibold text-muted-foreground">
                 {moreQuests.length > 0
                   ? `${moreQuests.length} more · +${questXpLeft(moreQuests)} XP`
-                  : "Coming soon"}
+                  : "No more quests yet"}
               </span>
             </span>
             <span className="grid size-[30px] place-items-center rounded-lg bg-background">
@@ -191,7 +191,7 @@ function LevelHeroPlaceholder({ compact }: { compact?: boolean }) {
       >
         <div className="absolute inset-[10%] rounded-full border-[8px] border-muted md:border-[12px]" />
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-base font-black tracking-[0.14em] text-muted-foreground">
+          <span className="text-base font-extrabold tracking-[0.14em] text-muted-foreground">
             {compact ? "LVL" : "LEVEL"}
           </span>
           <Skeleton className={cn("rounded-md", compact ? "h-7 w-8" : "h-12 w-14")} />
@@ -296,7 +296,7 @@ export function BentoDashboard({ displayName, data, onLeaveSquad, recommendedTea
       <div className="mb-5 hidden items-end justify-between gap-4 lg:flex">
         <div>
           <p className="text-base font-bold text-muted-foreground">{dateLabel}</p>
-          <h1 className="text-[32px] font-black tracking-tight">
+          <h1 className="text-3xl font-extrabold tracking-tight">
             Hey {firstName}, ready to jam?
           </h1>
         </div>
@@ -379,7 +379,7 @@ export function BentoDashboard({ displayName, data, onLeaveSquad, recommendedTea
               icon={ICON.xp}
               iconTone="teal"
               placeholder
-              emptyLabel={data ? "Weekly XP history is not tracked yet" : "XP chart coming soon"}
+              emptyLabel={data ? "Weekly XP history is not tracked yet" : "No XP history yet"}
               skeletonLines={data ? 0 : 4}
               className="min-h-[220px]"
             />

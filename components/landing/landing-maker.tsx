@@ -17,7 +17,7 @@ export function LandingMaker() {
     >
       {/* Top divider */}
       <div className="mx-auto mb-16 max-w-6xl">
-        <div className="h-0.5 w-full border-t-2 border-dashed border-slate-300" />
+        <div className="h-0.5 w-full border-t-2 border-dashed border-border" />
       </div>
 
       <div className="relative mx-auto max-w-6xl">
@@ -97,7 +97,7 @@ export function LandingMaker() {
 
       {/* Bottom divider */}
       <div className="mx-auto mt-16 max-w-6xl">
-        <div className="h-0.5 w-full border-t-2 border-dashed border-slate-300" />
+        <div className="h-0.5 w-full border-t-2 border-dashed border-border" />
       </div>
     </section>
   )

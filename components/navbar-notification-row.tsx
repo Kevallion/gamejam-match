@@ -83,7 +83,7 @@ export function NavbarNotificationRow({
               className={cn(
                 "text-sm font-semibold",
                 isSystem
-                  ? "text-amber-600 dark:text-amber-400"
+                  ? "text-amber-ink"
                   : showMutedName
                     ? "text-muted-foreground"
                     : "text-foreground",

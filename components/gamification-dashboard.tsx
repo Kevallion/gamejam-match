@@ -111,7 +111,7 @@ export function GamificationDashboardCompact({
             {displayName}
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex max-w-full items-center rounded-full border border-amber-800/20 bg-amber-600/10 px-3 py-1 dark:border-amber-300/20 dark:bg-amber-400/10">
+            <span className="inline-flex max-w-full items-center rounded-full border border-amber-ink/20 bg-amber/10 px-3 py-1">
               <JammerTitleBadge title={title} className="text-sm font-extrabold sm:text-base" />
             </span>
             <JammerLevelBadge
@@ -210,14 +210,14 @@ export function GamificationDashboardFull({
           </div>
           <div className="min-w-0 flex-1 space-y-0.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-lg font-bold tracking-tight text-amber-900 dark:text-amber-400">
+              <span className="text-lg font-bold tracking-tight text-amber-ink">
                 Level {level}
               </span>
               <JammerLevelBadge
                 level={level}
-                className="border-amber-800/35 bg-amber-600/12 px-2 py-0.5 text-xs text-amber-950 shadow-none dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300"
+                className="border-amber-ink/35 bg-amber/12 px-2 py-0.5 text-xs text-amber-ink shadow-none"
               />
-              <span className="ml-auto shrink-0 text-base font-semibold tabular-nums text-amber-950 dark:text-amber-400/90">
+              <span className="ml-auto shrink-0 text-base font-semibold tabular-nums text-amber-ink">
                 {Math.round(progress.progressPercent)}%
               </span>
             </div>
@@ -288,7 +288,7 @@ function AchievementsHeaderCard({
     <Card className="h-auto !gap-0 overflow-hidden border-border/50 bg-card !py-0 shadow-sm">
       <CardContent className="space-y-3 p-4 pb-4">
         <div className="flex min-w-0 items-start gap-3">
-          <div className="flex size-14 shrink-0 flex-col items-center justify-center rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-400">
+          <div className="flex size-14 shrink-0 flex-col items-center justify-center rounded-xl border border-amber/40 bg-amber/10 text-amber-ink">
             <span className="text-xs font-bold">Level</span>
             <span className="text-xl font-extrabold tabular-nums leading-none">{level}</span>
           </div>

@@ -253,7 +253,7 @@ function HotbarSlot({
         <span
           className={cn(
             "absolute -top-10 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md",
-            "border border-border bg-foreground px-3 py-1 text-xs font-black text-background",
+            "border border-border bg-foreground px-3 py-1 text-xs font-extrabold text-background",
             "after:absolute after:left-1/2 after:top-full after:-ml-2 after:border-[6px] after:border-transparent",
             "after:border-t-foreground after:content-['']",
           )}

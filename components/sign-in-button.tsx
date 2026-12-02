@@ -15,7 +15,7 @@ export function SignInButton({ className, next }: { className?: string; next?: s
         className={`gap-2 rounded-xl ${className ?? ""}`}
       >
         <LogIn className="size-4" />
-        Sign In
+        Sign in
       </Button>
       <AuthModal open={modalOpen} onOpenChange={setModalOpen} next={next} />
     </>

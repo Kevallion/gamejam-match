@@ -385,10 +385,10 @@ export function AvailabilityForm({
     <>
       {/* Error message when not signed in */}
       {!checkingAuth && !user && (
-        <Card className="mb-8 rounded-2xl border-destructive/50 bg-destructive/10">
+        <Card className="mb-8 rounded-2xl border-border bg-card">
           <CardContent className="p-6 text-center">
-            <h3 className="mb-2 text-lg font-bold text-destructive">You must be signed in!</h3>
-            <p className="mb-4 text-muted-foreground">Please sign in to post your availability.</p>
+            <h3 className="mb-2 text-lg font-bold text-foreground">Sign in to post your availability</h3>
+            <p className="mb-4 text-muted-foreground">You need a GameJamCrew account to post your availability.</p>
             <SignInButton />
           </CardContent>
         </Card>

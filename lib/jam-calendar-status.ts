@@ -78,7 +78,7 @@ export function getJamListingStatus(
       phase: "upcoming",
       label,
       badgeClassName:
-        "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
+        "border-info/30 bg-info/10 text-info-ink",
     }
   }
 
@@ -87,7 +87,7 @@ export function getJamListingStatus(
       phase: "dates_pending",
       label: "Dates to be confirmed",
       badgeClassName:
-        "border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200 font-medium",
+        "border-amber/40 bg-amber/10 text-amber-ink font-medium",
     }
   }
 
@@ -95,6 +95,6 @@ export function getJamListingStatus(
     phase: "live",
     label: "Live Now",
     badgeClassName:
-      "border-destructive/40 bg-destructive/15 text-[#A80000] dark:text-[var(--role-writer)] font-semibold",
+      "border-destructive/40 bg-destructive/15 text-status-live font-semibold",
   }
 }

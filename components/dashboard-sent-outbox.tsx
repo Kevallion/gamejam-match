@@ -99,7 +99,7 @@ export function DashboardSentOutbox({
             <div>
               <p className="font-semibold text-foreground">No applications yet</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Browse teams and apply when you find a good fit.
+                Browse squads and apply when you find a good fit.
               </p>
             </div>
           </Card>

@@ -65,7 +65,7 @@ export function LandingHowItWorks() {
         {/* Steps grid */}
         <div className="relative">
           {/* Connecting line - desktop only */}
-          <div className="pointer-events-none absolute left-0 right-0 top-[88px] hidden h-0.5 border-t-2 border-dashed border-slate-300 md:block" style={{ left: "16.67%", right: "16.67%" }} />
+          <div className="pointer-events-none absolute left-0 right-0 top-[88px] hidden h-0.5 border-t-2 border-dashed border-border md:block" style={{ left: "16.67%", right: "16.67%" }} />
 
           <div className="grid gap-8 md:grid-cols-3 md:gap-6">
             {steps.map((step) => (

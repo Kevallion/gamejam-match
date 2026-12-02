@@ -207,6 +207,7 @@ export function TeamGrid({
   const [recommendedTeams, setRecommendedTeams] = useState<TeamWithMeta[]>([])
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMore, setHasMore] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const offsetRef = useRef(0)
 
   // Debounced search query — updates 250ms after last keystroke
@@ -251,11 +252,13 @@ export function TeamGrid({
       setTeams((prev) => (append ? [...prev, ...formattedWithOwners] : formattedWithOwners))
       setHasMore(data.length === PAGE_SIZE)
       offsetRef.current = from + data.length
+      setLoadError(false)
     } else if (error) {
       setTeams([])
       setHasMore(false)
       offsetRef.current = 0
-      toast.error("Error loading squads.", { description: error.message })
+      setLoadError(true)
+      toast.error("Couldn't load squads. Check your connection and retry.")
     }
   }, [])
 
@@ -347,6 +350,17 @@ export function TeamGrid({
     [debouncedSearch, engineFilter, roleFilter, levelFilter, languageFilter, styleFilter],
   )
 
+  const hasActiveFilters =
+    debouncedSearch.trim() !== "" ||
+    [engineFilter, roleFilter, levelFilter, languageFilter, styleFilter].some((value) => value !== "all")
+
+  const handleRetry = () => {
+    setLoadError(false)
+    setHasMore(true)
+    offsetRef.current = 0
+    void fetchPage(0, false)
+  }
+
   const displayedTeams = useMemo(() => {
     const passes = (t: TeamWithMeta) => teamPassesGridFilters(t, filterOpts)
     const recFiltered = recommendedTeams.filter(passes)
@@ -397,20 +411,46 @@ export function TeamGrid({
           </p>
         </div>
 
-        {displayedTeams.length === 0 ? (
-          <Empty className="rounded-2xl border-border bg-card/50">
+        {loadError && teams.length === 0 ? (
+          <Empty className="rounded-2xl border-border bg-card">
             <EmptyHeader>
               <EmptyMedia variant="icon">
                 <UsersRound />
               </EmptyMedia>
-              <EmptyTitle>No squads match these filters</EmptyTitle>
+              <EmptyTitle>We couldn&apos;t load squads right now</EmptyTitle>
               <EmptyDescription>
-                Reset the filters, or create a squad for the jam you have in mind.
+                Check your connection and try again. You can still create a squad.
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
               <div className="flex flex-wrap justify-center gap-2">
-                {onReset ? (
+                <Button type="button" className="rounded-xl" onClick={handleRetry}>
+                  Retry
+                </Button>
+                <Button asChild variant="outline" className="rounded-xl">
+                  <Link href="/create-team">Create a Squad</Link>
+                </Button>
+              </div>
+            </EmptyContent>
+          </Empty>
+        ) : displayedTeams.length === 0 ? (
+          <Empty className="rounded-2xl border-border bg-card">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <UsersRound />
+              </EmptyMedia>
+              <EmptyTitle>
+                {hasActiveFilters ? "No squads match these filters" : "No squads are recruiting right now"}
+              </EmptyTitle>
+              <EmptyDescription>
+                {hasActiveFilters
+                  ? "Reset the filters, or create a squad for the jam you have in mind."
+                  : "Create a squad for the jam you have in mind."}
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <div className="flex flex-wrap justify-center gap-2">
+                {onReset && hasActiveFilters ? (
                   <Button type="button" variant="outline" className="rounded-xl" onClick={onReset}>
                     Reset filters
                   </Button>

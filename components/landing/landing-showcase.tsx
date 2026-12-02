@@ -13,7 +13,7 @@ export function LandingShowcase() {
     >
       {/* Top divider */}
       <div className="mx-auto mb-16 max-w-6xl">
-        <div className="h-0.5 w-full border-t-2 border-dashed border-slate-300" />
+        <div className="h-0.5 w-full border-t-2 border-dashed border-border" />
       </div>
 
       <div className="relative mx-auto max-w-6xl">
@@ -47,7 +47,7 @@ export function LandingShowcase() {
                 <div className="size-3 rounded-full border-2 border-foreground bg-teal/30" />
               </div>
               <div className="mx-4 flex-1">
-                <div className="mx-auto max-w-sm rounded-lg border border-slate-300 bg-background px-4 py-2 text-center text-xs font-mono text-muted-foreground">
+                <div className="mx-auto max-w-sm rounded-lg border border-border bg-background px-4 py-2 text-center text-xs font-mono text-muted-foreground">
                   gamejamcrew.com/dashboard
                 </div>
               </div>
@@ -99,7 +99,7 @@ export function LandingShowcase() {
 
       {/* Bottom divider */}
       <div className="mx-auto mt-16 max-w-6xl">
-        <div className="h-0.5 w-full border-t-2 border-dashed border-slate-300" />
+        <div className="h-0.5 w-full border-t-2 border-dashed border-border" />
       </div>
     </section>
   )

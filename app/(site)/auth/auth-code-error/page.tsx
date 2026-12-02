@@ -62,7 +62,7 @@ export default async function AuthCodeErrorPage({
           {helpMessage}
         </p>
         <Button asChild>
-          <Link href="/">Back to Home</Link>
+          <Link href="/">Back to home</Link>
         </Button>
       </div>
     </AuthCodeErrorClient>

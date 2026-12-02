@@ -72,6 +72,9 @@ export function DirectoryGrid({
   onSwitchToAvailable,
   onReset,
 }: DirectoryGridProps) {
+  const hasActiveFilters =
+    searchQuery.trim() !== "" ||
+    [roleFilter, engineFilter, levelFilter, languageFilter, programmingLanguageFilter].some((value) => value !== "all")
   const [jammers, setJammers] = useState<DirectoryJammerListItem[]>(initialJammers)
   const [mySquads, setMySquads] = useState<SquadOption[]>([])
   const [loading, setLoading] = useState(false)
@@ -269,19 +272,23 @@ export function DirectoryGrid({
         </div>
 
         {jammers.length === 0 ? (
-          <Empty className="rounded-2xl border-border bg-card/50">
+          <Empty className="rounded-2xl border-border bg-card">
             <EmptyHeader>
               <EmptyMedia variant="icon">
                 <UserRoundSearch />
               </EmptyMedia>
-              <EmptyTitle>No jammers match these filters</EmptyTitle>
+              <EmptyTitle>
+                {hasActiveFilters ? "No jammers match these filters" : "No jammers in the directory yet"}
+              </EmptyTitle>
               <EmptyDescription>
-                Reset the filters, or look at jammers who posted availability.
+                {hasActiveFilters
+                  ? "Reset the filters, or look at jammers who posted availability."
+                  : "Look at jammers who posted availability."}
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
               <div className="flex flex-wrap justify-center gap-2">
-                {onReset ? (
+                {onReset && hasActiveFilters ? (
                   <Button type="button" variant="outline" className="rounded-xl" onClick={onReset}>
                     Reset filters
                   </Button>

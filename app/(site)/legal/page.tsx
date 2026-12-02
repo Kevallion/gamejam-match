@@ -1,6 +1,8 @@
 import { Navbar } from "@/components/navbar"
 import type { Metadata } from "next"
 import Link from "next/link"
+import { ArrowLeft } from "lucide-react"
+import { AppIcon } from "@/components/ui/app-icon"
 
 export const metadata: Metadata = {
   title: "Legal",
@@ -29,9 +31,10 @@ export default function LegalPage() {
           <div className="mb-12">
             <Link
               href="/"
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
-              ← Back to Home
+              <AppIcon icon={ArrowLeft} size="sm" />
+              Back to home
             </Link>
           </div>
 
@@ -47,9 +50,9 @@ export default function LegalPage() {
             </p>
           </header>
 
-          <div className="prose prose-neutral dark:prose-invert max-w-none space-y-8 text-foreground">
+          <div className="prose prose-neutral dark:prose-invert max-w-[68ch] space-y-8 text-foreground">
             <section>
-              <h2 className="mb-4 text-xl font-semibold text-foreground">
+              <h2 className="mb-4 text-xl font-extrabold text-foreground">
                 Publisher
               </h2>
               <p className="leading-relaxed text-muted-foreground">
@@ -65,7 +68,7 @@ export default function LegalPage() {
             </section>
 
             <section>
-              <h2 className="mb-4 text-xl font-semibold text-foreground">
+              <h2 className="mb-4 text-xl font-extrabold text-foreground">
                 Hosting and technical providers
               </h2>
               <p className="leading-relaxed text-muted-foreground">
@@ -132,7 +135,7 @@ export default function LegalPage() {
             </section>
 
             <section>
-              <h2 className="mb-4 text-xl font-semibold text-foreground">
+              <h2 className="mb-4 text-xl font-extrabold text-foreground">
                 Nature of the service
               </h2>
               <p className="leading-relaxed text-muted-foreground">
@@ -163,7 +166,7 @@ export default function LegalPage() {
             </section>
 
             <section>
-              <h2 className="mb-4 text-xl font-semibold text-foreground">
+              <h2 className="mb-4 text-xl font-extrabold text-foreground">
                 Acceptable use
               </h2>
               <p className="leading-relaxed text-muted-foreground">
@@ -176,7 +179,7 @@ export default function LegalPage() {
             </section>
 
             <section>
-              <h2 className="mb-4 text-xl font-semibold text-foreground">
+              <h2 className="mb-4 text-xl font-extrabold text-foreground">
                 Intellectual property
               </h2>
               <p className="leading-relaxed text-muted-foreground">
@@ -191,7 +194,7 @@ export default function LegalPage() {
             </section>
 
             <section>
-              <h2 className="mb-4 text-xl font-semibold text-foreground">
+              <h2 className="mb-4 text-xl font-extrabold text-foreground">
                 Applicable law
               </h2>
               <p className="leading-relaxed text-muted-foreground">

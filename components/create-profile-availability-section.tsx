@@ -17,9 +17,13 @@ export function CreateProfileAvailabilitySection() {
   useEffect(() => {
     let cancelled = false
     void (async () => {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession()
+      let session: Awaited<ReturnType<typeof supabase.auth.getSession>>["data"]["session"] = null
+      try {
+        const { data } = await supabase.auth.getSession()
+        session = data.session
+      } catch {
+        session = null
+      }
       if (cancelled) return
       const uid = session?.user?.id ?? null
       setUserId(uid)
@@ -42,7 +46,7 @@ export function CreateProfileAvailabilitySection() {
 
   if (!authReady) {
     return (
-      <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-border/50 bg-card/50">
+      <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-border bg-card">
         <LoaderCircle className="size-6 animate-spin text-muted-foreground" aria-label="Loading" />
       </div>
     )
@@ -54,7 +58,7 @@ export function CreateProfileAvailabilitySection() {
 
   if (countLoading) {
     return (
-      <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-border/50 bg-card/50">
+      <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-border bg-card">
         <LoaderCircle className="size-6 animate-spin text-muted-foreground" aria-label="Loading" />
       </div>
     )

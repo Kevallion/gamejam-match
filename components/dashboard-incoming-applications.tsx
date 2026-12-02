@@ -174,7 +174,7 @@ export function DashboardIncomingApplications({
                   <Button
                     onClick={() => onAccept(app.id)}
                     aria-label={`Accept application from ${app.username}`}
-                    className="gap-2 rounded-xl bg-green-600 px-5 text-white shadow-md shadow-green-500/20 transition-colors motion-reduce:transition-none hover:bg-green-700 hover:shadow-lg hover:shadow-green-500/30"
+                    className="gap-2 rounded-xl bg-success px-5 text-success-foreground shadow-[3px_3px_0_0_var(--neo-shadow)] transition-colors motion-reduce:transition-none hover:bg-success/90"
                   >
                     <Check className="size-4" />
                     Accept
@@ -183,7 +183,7 @@ export function DashboardIncomingApplications({
                     variant="outline"
                     onClick={() => onDecline(app.id)}
                     aria-label={`Decline application from ${app.username}`}
-                    className="gap-2 rounded-xl border-red-500/50 px-5 text-red-600 transition-colors motion-reduce:transition-none hover:border-red-500 hover:bg-red-500/10 hover:text-red-700"
+                    className="gap-2 rounded-xl border-destructive/50 px-5 text-destructive transition-colors motion-reduce:transition-none hover:border-destructive hover:bg-destructive/10 hover:text-destructive"
                   >
                     <X className="size-4" />
                     Decline

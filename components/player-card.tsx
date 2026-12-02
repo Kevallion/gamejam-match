@@ -438,7 +438,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                 className={cn(
                   "inline-flex min-w-0 items-center gap-2 rounded-lg border px-3 py-1 text-xs font-medium",
                   availabilityInfo.isWarning
-                    ? "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                    ? "border-amber/40 bg-amber/10 text-amber-ink"
                     : "border-border/60 bg-muted/50 text-muted-foreground",
                 )}
               >
@@ -550,7 +550,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                   className={cn(
                     "inline-flex w-fit items-center gap-2 rounded-lg border px-3 py-1 text-xs font-medium",
                     availabilityInfo.isWarning
-                      ? "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                      ? "border-amber/40 bg-amber/10 text-amber-ink"
                       : "border-border/60 bg-muted/50 text-muted-foreground",
                   )}
                 >

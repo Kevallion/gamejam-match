@@ -89,8 +89,8 @@ export function LandingHero({
           <div className="flex-1 text-left">
             {/* Badge */}
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-2 text-sm font-bold text-foreground shadow-[3px_3px_0px_0px_var(--neo-shadow)]">
-              <Sword className="size-4 text-teal" />
-              <span>{"It's dangerous to go alone!"} 🗡️</span>
+              <Sword className="size-4 text-teal" aria-hidden />
+              <span>{"It's dangerous to go alone!"}</span>
             </div>
 
             {/* Headline */}
@@ -116,7 +116,7 @@ export function LandingHero({
                   onClick={() => track("Landing CTA Clicked", { cta: "browse_teams", placement: "hero" })}
                 >
                   <UsersRound className="size-5" />
-                  Browse Squads
+                  Browse squads
                 </Link>
               </Button>
               <Button
@@ -228,7 +228,7 @@ export function LandingHero({
               ))}
 
               {/* Connecting line decoration */}
-              <div className="pointer-events-none absolute left-6 top-12 bottom-12 w-0.5 border-l-2 border-dashed border-slate-300" />
+              <div className="pointer-events-none absolute left-6 top-12 bottom-12 w-0.5 border-l-2 border-dashed border-border" />
             </div>
           </div>
 

@@ -107,7 +107,7 @@ export function JammerTitleBadge({
   return (
     <p
       className={cn(
-        "max-w-full truncate font-display text-sm font-bold tracking-wide text-amber-900 dark:text-amber-300",
+        "max-w-full truncate font-display text-sm font-bold tracking-wide text-amber-ink",
         className,
       )}
     >

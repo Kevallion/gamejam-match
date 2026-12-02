@@ -70,7 +70,7 @@ export function LevelHero({ level, compact }: { level: BentoLevel; compact?: boo
       >
         <div className="absolute inset-[10%] rounded-full border-[8px] border-muted md:border-[12px]" />
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-base font-black tracking-[0.14em] text-muted-foreground">
+          <span className="text-base font-extrabold tracking-[0.14em] text-muted-foreground">
             {compact ? "LVL" : "LEVEL"}
           </span>
           <span
@@ -263,13 +263,13 @@ export function LiveJamCard({ jam }: { jam: BentoLiveJam }) {
       className="min-h-[280px]"
     >
       <div className="flex flex-1 flex-col">
-        <p className="text-xl font-black leading-tight">{jam.name}</p>
+        <p className="text-xl font-extrabold leading-tight">{jam.name}</p>
         {jam.theme ? <p className="mt-1 text-sm font-bold opacity-80">Theme: {jam.theme}</p> : null}
         <div className="mt-4">
           <JamTimeBar jam={jam} />
         </div>
         <div className="mt-auto flex items-center gap-3 pt-4">
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-background/20 text-xs font-black">
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-background/20 text-xs font-extrabold">
             {initialsOf(jam.squadName)}
           </span>
           <div className="min-w-0">
@@ -290,7 +290,7 @@ export function LiveJamSlide({ jam }: { jam: BentoLiveJam }) {
     <BentoCard tone="live" neo className="h-[188px]">
       <div className="flex flex-1 flex-col">
         <LivePill />
-        <p className="mt-2 truncate text-lg font-black leading-tight">{jam.name}</p>
+        <p className="mt-2 truncate text-lg font-extrabold leading-tight">{jam.name}</p>
         {jam.theme ? <p className="truncate text-xs font-bold opacity-80">Theme: {jam.theme}</p> : null}
         <div className="mt-3">
           <JamTimeBar jam={jam} />
@@ -308,7 +308,7 @@ export function UpcomingJamSlide({ jam }: { jam: BentoUpcomingJam }) {
     <BentoCard neo className="h-[188px]">
       <div className="flex flex-1 flex-col">
         <DateBlock jam={jam} />
-        <p className="mt-3 truncate text-base font-black">{jam.name}</p>
+        <p className="mt-3 truncate text-base font-extrabold">{jam.name}</p>
         <p className="truncate text-xs font-semibold text-muted-foreground">{jam.startsIn}</p>
         <span className="mt-auto w-fit rounded-full border border-border px-2 py-0.5 text-base font-extrabold text-muted-foreground">
           {jam.duration} jam
@@ -326,7 +326,7 @@ function DateBlock({ jam }: { jam: BentoUpcomingJam }) {
         SOLID[jam.tone],
       )}
     >
-      <span className="text-base font-black">{jam.month}</span>
+      <span className="text-base font-extrabold">{jam.month}</span>
       <span className="text-sm font-black">{jam.day}</span>
     </span>
   )
@@ -618,7 +618,7 @@ export function CrewFeedCard({ items }: { items: BentoFeedItem[] }) {
           <li key={item.id} className="flex min-w-0 items-center gap-3">
             <span
               className={cn(
-                "grid size-8 shrink-0 place-items-center rounded-full text-base font-black",
+                "grid size-8 shrink-0 place-items-center rounded-full text-base font-extrabold",
                 SOLID[item.tone],
               )}
               aria-hidden
@@ -660,7 +660,7 @@ function SquadBody({
       <div className="flex min-w-0 items-center gap-3">
         <span
           className={cn(
-            "grid size-9 shrink-0 place-items-center rounded-xl text-xs font-black",
+            "grid size-9 shrink-0 place-items-center rounded-xl text-xs font-extrabold",
             SOLID[squad.tone],
           )}
           aria-hidden
@@ -768,7 +768,7 @@ export function SquadMatchCard({ match }: { match: BentoSquadMatch }) {
       className="min-h-[200px]"
     >
       <div className="flex flex-1 flex-col">
-        <p className="truncate text-lg font-black leading-tight">{match.squadName}</p>
+        <p className="truncate text-lg font-extrabold leading-tight">{match.squadName}</p>
         <p className="truncate text-sm font-bold opacity-85">needs a {match.role}</p>
         <p className="mt-1 truncate text-xs font-semibold opacity-75">
           {match.jam} · {match.reason}

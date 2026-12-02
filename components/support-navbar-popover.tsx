@@ -85,7 +85,7 @@ export function SupportNavbarPopover({ className }: { className?: string }) {
           variant="ghost"
           size="icon"
           className={cn(
-            "rounded-xl text-rose-500 hover:bg-rose-500/10 hover:text-rose-600 dark:text-rose-400 dark:hover:text-rose-300",
+            "rounded-xl text-pink hover:bg-muted hover:text-pink",
             className,
           )}
           aria-label="Support GameJamCrew"
@@ -98,11 +98,9 @@ export function SupportNavbarPopover({ className }: { className?: string }) {
         sideOffset={8}
         onOpenAutoFocus={(e) => e.preventDefault()}
         className={cn(
-          "glass-card w-[min(100vw-2rem,22rem)] max-w-[22rem] rounded-2xl border border-white/20 p-4 shadow-xl shadow-black/15",
-          "dark:border-white/10 dark:shadow-black/40",
+          "w-[min(100vw-2rem,22rem)] max-w-[22rem] rounded-2xl border border-border bg-card p-4 shadow-[3px_3px_0_0_var(--neo-shadow)]",
         )}
       >
-        <div className="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full bg-rose-500/15 blur-2xl" aria-hidden />
         <div className="relative space-y-3">
           <div className="space-y-2">
             <h2 className="text-base font-bold tracking-tight text-foreground">{SUPPORT_POPOVER_TITLE}</h2>
@@ -111,7 +109,7 @@ export function SupportNavbarPopover({ className }: { className?: string }) {
           </div>
           <Button
             asChild
-            className="h-10 w-full rounded-xl bg-[#FFDD00] font-semibold text-[#0d0d0d] shadow-sm hover:bg-[#ffea4d]"
+            className="h-10 w-full rounded-xl bg-[#FFDD00] font-semibold text-[#0d0d0d] shadow-[3px_3px_0_0_var(--neo-shadow)] hover:bg-[#ffea4d]"
           >
             <Link href={BUY_ME_A_COFFEE_URL} target="_blank" rel="noopener noreferrer">
               <Coffee className="size-4" aria-hidden />
@@ -126,14 +124,14 @@ export function SupportNavbarPopover({ className }: { className?: string }) {
               <SocialShareButton
                 tooltip="Share on X (Twitter) with a pre-filled post about JamSquad"
                 onClick={shareOnX}
-                className="hover:bg-neutral-950/10 hover:text-neutral-950 dark:hover:bg-white/10 dark:hover:text-white"
+                className="hover:bg-muted hover:text-foreground"
               >
                 <XIcon className="size-5" aria-hidden />
               </SocialShareButton>
               <SocialShareButton
                 tooltip="Submit to Reddit with title and link to this site"
                 onClick={shareOnReddit}
-                className="hover:bg-orange-500/15 hover:text-orange-600 dark:hover:text-orange-400"
+                className="hover:bg-[#FF4500]/15 hover:text-[#FF4500]"
               >
                 <RedditIcon className="size-5" />
               </SocialShareButton>

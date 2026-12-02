@@ -249,7 +249,7 @@ export function InvitationRespondClient(props: {
               </Button>
               <Button
                 type="button"
-                className="gap-2 rounded-xl bg-green-600 text-white hover:bg-green-700"
+                className="gap-2 rounded-xl bg-success text-success-foreground hover:bg-success/90"
                 disabled={busy !== null}
                 onClick={() => void handleAccept()}
               >

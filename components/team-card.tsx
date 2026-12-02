@@ -235,7 +235,7 @@ export function TeamCard({
 
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           {!isSquadFull && remainingSpots === 1 && (
-            <span className="inline-flex items-center gap-0.5 text-engine-pico8">
+            <span className="inline-flex items-center gap-0.5 text-status-scarce">
               <Flame className="size-3.5" aria-hidden />
               1 spot left
             </span>
@@ -247,7 +247,7 @@ export function TeamCard({
         </div>
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center rounded-b-xl py-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center rounded-b-xl py-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:hidden">
         <span className="inline-flex items-center gap-2 text-xs font-semibold text-primary">
           <Clock className="size-3" aria-hidden />
           View details

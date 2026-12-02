@@ -55,6 +55,10 @@ export function MembersGrid({
   onReset,
   signedIn = false,
 }: MembersGridProps) {
+  const hasActiveFilters =
+    searchQuery.trim() !== "" ||
+    jamIdFilter.trim() !== "" ||
+    [roleFilter, engineFilter, levelFilter, langFilter, programmingLanguageFilter].some((value) => value !== "all")
   const [members, setMembers] = useState<AvailablePlayerListItem[]>(initialMembers)
   const [mySquads, setMySquads] = useState<SquadOption[]>([])
   const [loadingMore, setLoadingMore] = useState(false)
@@ -185,19 +189,23 @@ export function MembersGrid({
         </div>
 
         {members.length === 0 ? (
-          <Empty className="rounded-2xl border-border bg-card/50">
+          <Empty className="rounded-2xl border-border bg-card">
             <EmptyHeader>
               <EmptyMedia variant="icon">
                 <UserRoundSearch />
               </EmptyMedia>
-              <EmptyTitle>No available jammers match these filters</EmptyTitle>
+              <EmptyTitle>
+                {hasActiveFilters ? "No available jammers match these filters" : "No jammers have posted availability yet"}
+              </EmptyTitle>
               <EmptyDescription>
-                Reset the filters, browse the directory, or post your own availability.
+                {hasActiveFilters
+                  ? "Reset the filters, browse the directory, or post your own availability."
+                  : "Browse the directory, or post your own availability."}
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
               <div className="flex flex-wrap justify-center gap-2">
-                {onReset ? (
+                {onReset && hasActiveFilters ? (
                   <Button type="button" variant="outline" className="rounded-xl" onClick={onReset}>
                     Reset filters
                   </Button>

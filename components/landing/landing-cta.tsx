@@ -15,7 +15,7 @@ export function LandingCTA() {
     >
       {/* Top divider */}
       <div className="mx-auto mb-16 max-w-6xl">
-        <div className="h-0.5 w-full border-t-2 border-dashed border-slate-300" />
+        <div className="h-0.5 w-full border-t-2 border-dashed border-border" />
       </div>
 
       <div className="relative mx-auto max-w-4xl">
@@ -64,7 +64,7 @@ export function LandingCTA() {
                   onClick={() => track("Landing CTA Clicked", { cta: "browse_teams", placement: "bottom" })}
                 >
                   <UsersRound className="size-5" />
-                  Browse Squads
+                  Browse squads
                 </Link>
               </Button>
               <Button
@@ -89,12 +89,12 @@ export function LandingCTA() {
                 <Zap className="size-4 text-teal" />
                 <span>Free to use</span>
               </div>
-              <div className="hidden h-4 w-px bg-slate-300 sm:block" />
+              <div className="hidden h-4 w-px bg-border sm:block" />
               <div className="flex items-center gap-2">
                 <Star className="size-4 text-pink" />
                 <span>No credit card</span>
               </div>
-              <div className="hidden h-4 w-px bg-slate-300 sm:block" />
+              <div className="hidden h-4 w-px bg-border sm:block" />
               <div className="flex items-center gap-2">
                 <Sparkles className="size-4 text-lavender" />
                 <span>Instant setup</span>
@@ -108,7 +108,7 @@ export function LandingCTA() {
           {[...Array(5)].map((_, i) => (
             <div
               key={i}
-              className="size-2 rounded-full border border-slate-300 bg-muted"
+              className="size-2 rounded-full border border-border bg-muted"
             />
           ))}
         </div>
@@ -116,7 +116,7 @@ export function LandingCTA() {
 
       {/* Bottom divider */}
       <div className="mx-auto mt-16 max-w-6xl">
-        <div className="h-0.5 w-full border-t-2 border-dashed border-slate-300" />
+        <div className="h-0.5 w-full border-t-2 border-dashed border-border" />
       </div>
     </section>
   )

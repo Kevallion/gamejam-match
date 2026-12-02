@@ -21,7 +21,7 @@ export function MockHero() {
         <div className="flex items-center gap-2">
           <div className="inline-flex items-center gap-1 rounded-xl bg-teal px-2.5 py-1 text-xs font-semibold text-teal-foreground">
             <LogIn className="size-3 shrink-0" />
-            Sign In
+            Sign in
           </div>
         </div>
       </header>
@@ -34,7 +34,7 @@ export function MockHero() {
         <div className="relative mx-auto max-w-lg text-center">
           <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
             <UsersRound className="size-3" />
-            Browse teams looking for members
+            Browse squads looking for members
           </div>
           <p className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
             Find Your Game Jam <span className="text-primary">Squad</span>

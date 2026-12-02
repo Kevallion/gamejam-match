@@ -306,7 +306,7 @@ export function DashboardMyTeams({
                   team.jamEndDate &&
                   new Date(team.jamEndDate).getTime() > Date.now() && (
                     <p
-                      className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs leading-snug text-amber-900 dark:text-amber-100/90"
+                      className="rounded-lg border border-amber/30 bg-amber/5 px-3 py-2 text-xs leading-snug text-amber-ink"
                       role="status"
                     >
                       Please update your Jam dates to show your real progress.

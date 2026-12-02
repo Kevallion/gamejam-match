@@ -113,7 +113,7 @@ function GuestAuthButtons({
         className={`${GUEST_AUTH_BTN} gap-2 bg-teal text-teal-foreground hover:bg-teal/90 ${signInClassName ?? ""}`}
       >
         <AppIcon icon={LogIn} size="sm" />
-        Sign In
+        Sign in
       </Button>
     </div>
   )
