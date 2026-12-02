@@ -25,18 +25,15 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 
 export type TagKind = "role" | "engine" | "language" | "level" | "style" | "code"
 
-/** `compact` = 24px round marks for dense cards (squad list); other sizes keep the DS-7 32px floor. */
-type TagSize = "compact" | "xs" | "sm" | "md"
+type TagSize = "xs" | "sm" | "md"
 
 const PILL: Record<TagSize, string> = {
-  compact: "size-6 text-base",
   xs: "size-8 text-base",
   sm: "size-8 text-base",
   md: "size-10 text-base",
 }
 
 const ICON: Record<TagSize, string> = {
-  compact: "size-4",
   xs: "size-3",
   sm: "size-3.5",
   md: "size-5",
@@ -142,11 +139,7 @@ export function TagIcon({
       <span
         className={cn(
           "inline-flex shrink-0 items-center justify-center rounded-full font-bold tabular-nums",
-          resolved.wide
-            ? cn("px-2 text-base leading-none", size === "compact" ? "h-6 min-w-6" : "h-8 min-w-8")
-            : resolved.gauge
-              ? cn("px-2", size === "compact" ? "h-6" : "h-8")
-              : PILL[size],
+          resolved.wide ? "h-8 min-w-8 px-2 text-base leading-none" : resolved.gauge ? "h-8 px-2" : PILL[size],
           resolved.neutral && "bg-secondary text-foreground",
           resolved.mono && "bg-secondary text-muted-foreground",
         )}
@@ -319,12 +312,7 @@ export function TagIconRow({
           <PopoverTrigger asChild>
             <button
               type="button"
-              className={cn(
-                "relative inline-flex items-center rounded-full bg-muted px-2 text-base font-semibold text-muted-foreground",
-                size === "compact"
-                  ? "z-10 h-6 [@media(pointer:coarse)]:after:absolute [@media(pointer:coarse)]:after:left-1/2 [@media(pointer:coarse)]:after:top-1/2 [@media(pointer:coarse)]:after:size-11 [@media(pointer:coarse)]:after:-translate-x-1/2 [@media(pointer:coarse)]:after:-translate-y-1/2"
-                  : "h-8",
-              )}
+              className="inline-flex h-8 items-center rounded-full bg-muted px-2 text-base font-semibold text-muted-foreground"
               aria-label={`${hidden.length} more`}
             >
               +{hidden.length}
