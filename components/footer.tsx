@@ -5,7 +5,8 @@ import { cn } from "@/lib/utils"
 import { CookieSettingsButton } from "@/components/consent/cookie-settings-button"
 
 const SOCIAL_CLASS =
-  "text-muted-foreground transition-colors hover:text-primary"
+  "inline-grid size-11 place-items-center rounded-lg text-muted-foreground transition-colors hover:text-primary"
+const LINK_CLASS = "inline-flex min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground"
 
 type FooterProps = {
   tagline?: string
@@ -37,7 +38,7 @@ export function Footer({ tagline, className }: FooterProps) {
                 GameJamCrew
               </span>
             </div>
-            <span className="hidden text-muted-foreground/50 sm:inline">
+            <span className="hidden text-muted-foreground/50 sm:inline" aria-hidden="true">
               •
             </span>
             <nav
@@ -46,32 +47,32 @@ export function Footer({ tagline, className }: FooterProps) {
             >
               <Link
                 href="/showcase"
-                className="text-muted-foreground transition-colors hover:text-foreground"
+                className={LINK_CLASS}
               >
                 How it works
               </Link>
               <Link
                 href="/privacy"
-                className="text-muted-foreground transition-colors hover:text-foreground"
+                className={LINK_CLASS}
               >
                 Privacy Policy
               </Link>
               <Link
                 href="/legal"
-                className="text-muted-foreground transition-colors hover:text-foreground"
+                className={LINK_CLASS}
               >
                 Legal
               </Link>
-              <CookieSettingsButton />
+              <CookieSettingsButton className="inline-flex min-h-11 items-center" />
               <Link
                 href="https://docs.google.com/forms/d/e/1FAIpQLSfPFN9Y_zYZSld-6EEO3ybmPpflPWvTVaF5Le7ooxlIe9a09g/viewform?usp=dialog"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
+                className="inline-flex min-h-11 items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
               >
                 <MessageSquareText className="size-3.5" aria-hidden />
                 Feedback
-              </Link>
+              <span className="sr-only"> (opens in a new tab)</span></Link>
             </nav>
           </div>
           {tagline ? (
@@ -81,12 +82,12 @@ export function Footer({ tagline, className }: FooterProps) {
           ) : null}
         </div>
 
-        <div className="flex w-full shrink-0 items-center justify-center gap-5 md:w-auto md:justify-end">
+        <div className="flex w-full shrink-0 items-center justify-center gap-2 md:w-auto md:justify-end">
           <Link
             href="https://www.instagram.com/gamejamcrew/"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="GameJamCrew on Instagram"
+            aria-label="GameJamCrew on Instagram (opens in a new tab)"
             className={SOCIAL_CLASS}
           >
             <InstagramIcon className="size-5" aria-hidden />
@@ -95,7 +96,7 @@ export function Footer({ tagline, className }: FooterProps) {
             href="https://x.com/GameJamCrew"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="GameJamCrew on X"
+            aria-label="GameJamCrew on X (opens in a new tab)"
             className={SOCIAL_CLASS}
           >
             <XIcon className="size-5" aria-hidden />
@@ -104,7 +105,7 @@ export function Footer({ tagline, className }: FooterProps) {
             href="https://www.linkedin.com/company/gamejamcrew"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="GameJamCrew on LinkedIn"
+            aria-label="GameJamCrew on LinkedIn (opens in a new tab)"
             className={SOCIAL_CLASS}
           >
             <LinkedInIcon className="size-5" aria-hidden />

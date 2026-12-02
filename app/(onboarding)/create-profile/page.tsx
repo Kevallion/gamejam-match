@@ -10,7 +10,7 @@ import { AppIcon } from "@/components/ui/app-icon"
 import { ICON } from "@/lib/icons"
 
 export const metadata: Metadata = {
-  title: "Create your profile — GameJamCrew",
+  title: "Create your profile",
   description: "Set up your solo profile and let squads know you're ready to jam. Share your skills and get discovered.",
   openGraph: {
     title: "Create your profile — GameJamCrew",

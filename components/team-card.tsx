@@ -82,7 +82,7 @@ export function JamTitleBlock({
         )}
       >
         {label}
-      </a>
+      <span className="sr-only"> (opens in a new tab)</span></a>
     )
   }
   return <p className={cn(baseClassName, className)}>{label}</p>
@@ -235,7 +235,7 @@ export function TeamCard({
 
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           {!isSquadFull && remainingSpots === 1 && (
-            <span className="inline-flex items-center gap-0.5 text-orange-500">
+            <span className="inline-flex items-center gap-0.5 text-engine-pico8">
               <Flame className="size-3.5" aria-hidden />
               1 spot left
             </span>

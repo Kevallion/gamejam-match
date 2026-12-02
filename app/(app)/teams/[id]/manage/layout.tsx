@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Manage squad — GameJamCrew",
+  title: "Manage squad",
   description:
     "Edit your squad listing, review members, and manage invitations. Squad management for your game jam squad on GameJamCrew.",
   openGraph: {

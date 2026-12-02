@@ -76,7 +76,7 @@ export function MemberFilters({
 
   const codeSelect = (triggerClassName: string) => (
     <Select onValueChange={onProgrammingLanguageChange} value={programmingLanguage} disabled={isUpdating}>
-      <SelectTrigger className={triggerClassName}>
+      <SelectTrigger aria-label="Programming language" className={triggerClassName}>
         <SelectValue placeholder="Code" />
       </SelectTrigger>
       <SelectContent className="rounded-xl">
@@ -140,7 +140,7 @@ export function MemberFilters({
               </DrawerHeader>
               <div className="px-4 pb-4 pt-1 space-y-4">
                 <Select onValueChange={onRoleChange} value={role} disabled={isUpdating}>
-                  <SelectTrigger className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40">
+                  <SelectTrigger aria-label="Role" className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40">
                     <SelectValue placeholder="Role" />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl">
@@ -154,7 +154,7 @@ export function MemberFilters({
                 </Select>
 
                 <Select onValueChange={onEngineChange} value={engine} disabled={isUpdating}>
-                  <SelectTrigger className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40">
+                  <SelectTrigger aria-label="Engine" className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40">
                     <SelectValue placeholder="Engine" />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl">
@@ -168,7 +168,7 @@ export function MemberFilters({
                 </Select>
 
                 <Select onValueChange={onLevelChange} value={level} disabled={isUpdating}>
-                  <SelectTrigger className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40">
+                  <SelectTrigger aria-label="Experience" className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40">
                     <SelectValue placeholder="Experience" />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl">
@@ -182,7 +182,7 @@ export function MemberFilters({
                 </Select>
 
                 <Select onValueChange={onLanguageChange} value={language} disabled={isUpdating}>
-                  <SelectTrigger className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40">
+                  <SelectTrigger aria-label="Language" className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40">
                     <SelectValue placeholder="Language" />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl">
@@ -238,7 +238,7 @@ export function MemberFilters({
         <div className="flex flex-wrap items-center gap-3">
           
           <Select onValueChange={onRoleChange} value={role} disabled={isUpdating}>
-            <SelectTrigger className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40 sm:w-[170px]">
+            <SelectTrigger aria-label="Role" className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40 sm:w-[170px]">
               <SelectValue placeholder="Role" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
@@ -252,7 +252,7 @@ export function MemberFilters({
           </Select>
 
           <Select onValueChange={onEngineChange} value={engine} disabled={isUpdating}>
-            <SelectTrigger className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40 sm:w-[170px]">
+            <SelectTrigger aria-label="Engine" className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40 sm:w-[170px]">
               <SelectValue placeholder="Engine" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
@@ -266,7 +266,7 @@ export function MemberFilters({
           </Select>
 
           <Select onValueChange={onLevelChange} value={level} disabled={isUpdating}>
-            <SelectTrigger className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40 sm:w-[190px]">
+            <SelectTrigger aria-label="Experience" className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40 sm:w-[190px]">
               <SelectValue placeholder="Experience" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
@@ -280,7 +280,7 @@ export function MemberFilters({
           </Select>
 
           <Select onValueChange={onLanguageChange} value={language} disabled={isUpdating}>
-            <SelectTrigger className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40 sm:w-[170px]">
+            <SelectTrigger aria-label="Language" className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40 sm:w-[170px]">
               <SelectValue placeholder="Language" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">

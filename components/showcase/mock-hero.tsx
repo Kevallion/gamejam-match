@@ -36,9 +36,9 @@ export function MockHero() {
             <UsersRound className="size-3" />
             Browse teams looking for members
           </div>
-          <h1 className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+          <p className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
             Find Your Game Jam <span className="text-primary">Squad</span>
-          </h1>
+          </p>
           <p className="mx-auto mt-2 max-w-xs text-xs leading-relaxed text-muted-foreground">
             Connect with developers, artists, and designers. Build amazing games together.
           </p>

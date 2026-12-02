@@ -5,7 +5,7 @@ const showcaseDescription =
   "Step-by-step tour: search squads, create a squad, find members, and manage applications and invites in one place. Built for game jams without hopping between forums and Discord servers."
 
 export const metadata: Metadata = {
-  title: "How it works | GameJamCrew",
+  title: "How it works",
   description: showcaseDescription,
   openGraph: {
     title: "How it works | GameJamCrew",

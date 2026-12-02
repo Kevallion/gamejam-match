@@ -66,7 +66,7 @@ export default function RootLayout({
       >
         <a
           href="#main-content"
-          className="sr-only focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-[100] focus-visible:inline-flex focus-visible:h-11 focus-visible:items-center focus-visible:rounded-lg focus-visible:border focus-visible:border-border focus-visible:bg-card focus-visible:px-4 focus-visible:text-base focus-visible:font-bold focus-visible:text-foreground focus-visible:shadow-[3px_3px_0_0_var(--neo-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="sr-only focus-visible:m-0 focus-visible:w-auto focus-visible:overflow-visible focus-visible:whitespace-nowrap focus-visible:[clip-path:none] focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-[100] focus-visible:inline-flex focus-visible:h-11 focus-visible:items-center focus-visible:rounded-lg focus-visible:border focus-visible:border-border focus-visible:bg-card focus-visible:px-4 focus-visible:text-base focus-visible:font-bold focus-visible:text-foreground focus-visible:shadow-[3px_3px_0_0_var(--neo-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Skip to main content
         </a>

@@ -79,7 +79,7 @@ export function BrowserFrame({
             </div>
             <div className="w-[52px]" />
           </div>
-          <div className="relative overflow-hidden bg-background">
+          <div className="relative overflow-hidden bg-background" aria-hidden="true" inert>
             {children}
             {cursorOverlay}
           </div>
@@ -110,7 +110,7 @@ export function BrowserFrame({
         <div className="w-[52px]" />
       </div>
 
-      <div className="relative overflow-hidden bg-background">
+      <div className="relative overflow-hidden bg-background" aria-hidden="true" inert>
         {children}
         {cursorOverlay}
       </div>

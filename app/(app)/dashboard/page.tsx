@@ -7,7 +7,7 @@ import { loadDashboardBootstrap } from "@/lib/dashboard-bootstrap"
 import { PostActionOnboarding } from "@/components/post-action-onboarding"
 
 export const metadata: Metadata = {
-  title: "Dashboard — GameJamCrew",
+  title: "Dashboard",
   description: "Manage your game jam squads, track incoming applications, and keep your jammer profile up to date.",
   openGraph: {
     title: "Dashboard — GameJamCrew",

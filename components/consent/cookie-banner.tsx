@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useRef } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { AppIcon } from "@/components/ui/app-icon"
@@ -12,7 +13,7 @@ type CookieBannerProps = {
 }
 
 /** Same look for the three choices: no option is pushed over another. */
-const CHOICE_CLASS = "min-h-11 w-full rounded-xl px-3 text-base font-semibold sm:w-auto sm:min-w-28"
+const CHOICE_CLASS = "min-h-11 w-full rounded-xl px-2 text-base sm:px-3 font-semibold sm:w-auto sm:min-w-28"
 
 /**
  * First-visit consent banner. Non-modal, the page stays usable; nothing
@@ -20,8 +21,28 @@ const CHOICE_CLASS = "min-h-11 w-full rounded-xl px-3 text-base font-semibold sm
  * below dialogs (z-50) so Customize covers it.
  */
 export function CookieBanner({ onAcceptAll, onRejectAll, onCustomize }: CookieBannerProps) {
+  const ref = useRef<HTMLElement>(null)
+
+  // DS-21 #04: reserve the banner height so focused controls are never hidden under it.
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const root = document.documentElement
+    const update = () => root.style.setProperty("--consent-h", `${Math.ceil(el.getBoundingClientRect().height)}px`)
+    update()
+    root.setAttribute("data-consent-open", "")
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => {
+      ro.disconnect()
+      root.removeAttribute("data-consent-open")
+      root.style.removeProperty("--consent-h")
+    }
+  }, [])
+
   return (
     <section
+      ref={ref}
       id="cookie-banner"
       role="region"
       aria-labelledby="cookie-banner-title"
@@ -47,7 +68,7 @@ export function CookieBanner({ onAcceptAll, onRejectAll, onCustomize }: CookieBa
             </p>
           </div>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row sm:shrink-0">
+        <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-row sm:shrink-0">
           <Button type="button" variant="outline" className={CHOICE_CLASS} onClick={onRejectAll}>
             Reject all
           </Button>

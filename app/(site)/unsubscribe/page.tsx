@@ -8,7 +8,7 @@ import { UnsubscribeForm } from "./unsubscribe-form"
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
-  title: "Unsubscribe — GameJamCrew",
+  title: "Unsubscribe",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 }

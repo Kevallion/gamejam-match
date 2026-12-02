@@ -338,7 +338,12 @@ a,
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
+  }
+  /* DS-21 #07: visible keyboard focus (MASTER: Lagune ring). Utilities such as outline-none still win. */
+  :where(a[href], button, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
@@ -656,6 +661,14 @@ html:has(.app-shell) [data-slot="drawer-content"].app-drawer-above-dock {
 
 
 
+/* DS-21 #04: while the cookie banner is shown, keep focused content above it. */
+html[data-consent-open] {
+  scroll-padding-bottom: var(--consent-h, 0px);
+}
+html[data-consent-open] body {
+  padding-bottom: var(--consent-h, 0px);
+}
+
 /*
   Light mode: `text-primary` and `text-teal` share the fill token, which is too light on white (~2.4:1).
   These unlayered rules point text utilities at --primary-text / --teal-text (≥4.5:1, including /80 and /90).
@@ -705,4 +718,16 @@ html:has(.app-shell) [data-slot="drawer-content"].app-drawer-above-dock {
 }
 .light .text-pink\/90 {
   color: color-mix(in oklab, var(--pink-text) 90%, transparent);
+}
+
+/* DS-21 #18: peach as text is too light on the light card (1.66:1); use the 3D-artist role token (#824717). */
+.light .text-peach,
+.light .hover\:text-peach:hover {
+  color: var(--role-artist-3d);
+}
+
+/* DS-21 #19: destructive as text in dark mode (#D60000 = 3.2:1 on the card) uses #F599A5 (writer role token). */
+:root:not(.light) .text-destructive,
+:root:not(.light) .hover\:text-destructive:hover {
+  color: var(--role-writer);
 }

@@ -274,7 +274,7 @@ export function ProfileCard({
               <a href={safePortfolioUrl} target="_blank" rel="noopener noreferrer">
                 Portfolio
                 <ExternalLink className="size-3.5" />
-              </a>
+              <span className="sr-only"> (opens in a new tab)</span></a>
             </Button>
           </div>
         ) : null}

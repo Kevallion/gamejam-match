@@ -4,7 +4,7 @@ import Link from "next/link"
 import { CookieSettingsButton } from "@/components/consent/cookie-settings-button"
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — GameJamCrew",
+  title: "Privacy Policy",
   description:
     "Privacy policy for GameJamCrew — how we collect, use and protect your data on our Game Jam squad finder platform.",
   openGraph: {

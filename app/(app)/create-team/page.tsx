@@ -6,7 +6,7 @@ import type { Metadata } from "next"
 import { MainRegion } from "@/components/main-region"
 
 export const metadata: Metadata = {
-  title: "Form a Squad — GameJamCrew",
+  title: "Form a Squad",
   description: "Create a new squad listing for your game jam. Describe your project, pick the roles you need, and find the perfect teammates.",
   openGraph: {
     title: "Form a Squad — GameJamCrew",

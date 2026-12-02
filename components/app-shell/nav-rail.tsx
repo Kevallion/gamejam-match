@@ -97,7 +97,7 @@ export function NavRail({
           </Link>
           <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
             Feedback
-          </a>
+          <span className="sr-only"> (opens in a new tab)</span></a>
         </div>
       </aside>
 

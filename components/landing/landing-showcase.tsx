@@ -38,7 +38,7 @@ export function LandingShowcase() {
           <div className="absolute inset-0 translate-x-3 translate-y-3 rounded-xl border-2 border-teal opacity-40" />
 
           {/* Browser chrome */}
-          <div className="relative rounded-xl border-2 border-foreground bg-card overflow-hidden">
+          <div className="relative rounded-xl border-2 border-foreground bg-card overflow-hidden" aria-hidden="true" inert>
             {/* Browser header */}
             <div className="flex items-center gap-2 border-b-2 border-foreground bg-muted px-4 py-3">
               <div className="flex items-center gap-2">

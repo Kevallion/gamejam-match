@@ -319,7 +319,7 @@ function UpcomingJamsCarouselInner({
         disabled={atStart}
         onClick={() => goBy(-1)}
         className={cn(
-          "inline-flex size-10 items-center justify-center rounded-xl border-2 border-foreground bg-card text-foreground shadow-[3px_3px_0_0_var(--neo-shadow)]",
+          "inline-flex size-11 items-center justify-center rounded-xl border-2 border-foreground bg-card text-foreground shadow-[3px_3px_0_0_var(--neo-shadow)]",
           "jam-motion transition-opacity duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
           "hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           "disabled:pointer-events-none disabled:opacity-50",
@@ -333,7 +333,7 @@ function UpcomingJamsCarouselInner({
         disabled={atEnd}
         onClick={() => goBy(1)}
         className={cn(
-          "inline-flex size-10 items-center justify-center rounded-xl border-2 border-foreground bg-card text-foreground shadow-[3px_3px_0_0_var(--neo-shadow)]",
+          "inline-flex size-11 items-center justify-center rounded-xl border-2 border-foreground bg-card text-foreground shadow-[3px_3px_0_0_var(--neo-shadow)]",
           "jam-motion transition-opacity duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
           "hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           "disabled:pointer-events-none disabled:opacity-50",

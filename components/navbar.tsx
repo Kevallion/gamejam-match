@@ -108,6 +108,7 @@ function GuestAuthButtons({
       <Button
         type="button"
         size="sm"
+        data-auth-trigger=""
         onClick={onSignIn}
         className={`${GUEST_AUTH_BTN} gap-2 bg-teal text-teal-foreground hover:bg-teal/90 ${signInClassName ?? ""}`}
       >
@@ -206,7 +207,7 @@ function NavbarChrome() {
       <header className="fixed top-4 left-1/2 z-50 hidden w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 px-2 lg:block">
         <nav className="flex min-w-0 w-full items-center gap-2 overflow-x-auto overflow-y-hidden rounded-2xl border border-border bg-card px-4 py-2 shadow-[3px_3px_0_0_var(--neo-shadow)] scrollbar-none">
           {/* Logo */}
-          <Link href="/" aria-label="GameJamCrew home" className="flex shrink-0 items-center gap-2 px-2 text-foreground transition-colors hover:text-primary">
+          <Link href="/" aria-label="GameJamCrew home" className="relative flex shrink-0 items-center gap-2 px-2 after:absolute after:inset-x-0 after:-inset-y-1.5 text-foreground transition-colors hover:text-primary">
             <div className="flex size-8 items-center justify-center rounded-xl bg-primary/15">
               <Gamepad2 className="size-4 text-primary" />
             </div>
@@ -218,11 +219,11 @@ function NavbarChrome() {
           <div className="mx-1 h-6 w-px shrink-0 bg-border/50" />
 
           {/* Nav Links */}
-          <div className="flex shrink-0 items-center gap-0.5">
+          <div className="flex shrink-0 items-center gap-1">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon
               return (
-                <Button key={item.href} variant="ghost" asChild size="sm" className="gap-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted">
+                <Button key={item.href} variant="ghost" asChild size="sm" className="relative gap-2 rounded-xl text-muted-foreground after:absolute after:inset-x-0 after:-inset-y-1.5 hover:text-foreground hover:bg-muted">
                   <Link href={item.href}>
                     <Icon className="hidden size-3.5 xl:block" />
                     {item.label}
@@ -405,7 +406,7 @@ function NavbarChrome() {
       <header className="sticky top-0 z-40 w-full glass-navbar lg:hidden">
         <nav className="flex h-14 min-w-0 items-center justify-between gap-2 px-4">
           {/* Logo */}
-          <Link href="/" className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden text-foreground">
+          <Link href="/" className="flex min-w-0 flex-1 items-center gap-2 self-stretch overflow-hidden text-foreground">
             <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary/15">
               <Gamepad2 className="size-4 text-primary" />
             </div>
@@ -577,7 +578,7 @@ function NavbarChrome() {
                       >
                         <MessageSquareText className="size-5" />
                         <span className="font-medium">Feedback</span>
-                      </a>
+                      <span className="sr-only"> (opens in a new tab)</span></a>
                     </nav>
 
                     {user ? (

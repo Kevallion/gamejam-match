@@ -112,6 +112,7 @@ function FeatureCard({ feature }: { feature: (typeof features)[number] }) {
             <feature.icon className={`size-6 ${feature.iconColor}`} />
           </div>
           <span
+            aria-hidden="true"
             className={`text-4xl font-black leading-none ${feature.numberColor} opacity-20`}
           >
             {feature.number}

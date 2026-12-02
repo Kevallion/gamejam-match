@@ -95,6 +95,6 @@ export function getJamListingStatus(
     phase: "live",
     label: "Live Now",
     badgeClassName:
-      "border-destructive/40 bg-destructive/15 text-destructive font-semibold",
+      "border-destructive/40 bg-destructive/15 text-[#A80000] dark:text-[var(--role-writer)] font-semibold",
   }
 }

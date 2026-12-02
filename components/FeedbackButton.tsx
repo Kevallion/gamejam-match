@@ -28,7 +28,7 @@ export function FeedbackButton() {
             target="_blank"
             rel="noopener noreferrer"
             className="flex size-12 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-[3px_3px_0_0_var(--neo-shadow)] ring-1 ring-border/40 transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            aria-label="Report a bug / Suggestion"
+            aria-label="Report a bug / Suggestion (opens in a new tab)"
           >
             <MessageSquareText className="size-5" aria-hidden="true" />
           </a>

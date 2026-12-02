@@ -116,7 +116,7 @@ export function SupportNavbarPopover({ className }: { className?: string }) {
             <Link href={BUY_ME_A_COFFEE_URL} target="_blank" rel="noopener noreferrer">
               <Coffee className="size-4" aria-hidden />
               Buy me a coffee
-            </Link>
+            <span className="sr-only"> (opens in a new tab)</span></Link>
           </Button>
 
           <div className="space-y-2 border-t border-border/40 pt-3">

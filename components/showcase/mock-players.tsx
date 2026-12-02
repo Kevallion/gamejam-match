@@ -59,7 +59,7 @@ export function MockPlayers() {
             <UserRoundSearch className="size-3" />
             Find your next teammate
           </div>
-          <h1 className="text-lg font-extrabold tracking-tight text-foreground">Find Members</h1>
+          <p className="text-lg font-extrabold tracking-tight text-foreground">Find Members</p>
           <p className="mt-1 text-xs text-muted-foreground">Browse available jammers looking for a squad</p>
         </div>
       </section>

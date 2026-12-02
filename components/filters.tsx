@@ -118,7 +118,7 @@ export function Filters({
               </DrawerHeader>
               <div className="px-4 pb-4 pt-1 space-y-4">
                 <Select onValueChange={onEngineChange} value={engine}>
-                  <SelectTrigger className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40">
+                  <SelectTrigger aria-label="Engine" className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40">
                     <SelectValue placeholder="Engine" />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl">
@@ -132,7 +132,7 @@ export function Filters({
                 </Select>
 
                 <Select onValueChange={onRoleChange} value={role}>
-                  <SelectTrigger className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40">
+                  <SelectTrigger aria-label="Role needed" className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40">
                     <SelectValue placeholder="Role Needed" />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl">
@@ -146,7 +146,7 @@ export function Filters({
                 </Select>
 
                 <Select onValueChange={onLevelChange} value={level}>
-                  <SelectTrigger className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40">
+                  <SelectTrigger aria-label="Experience" className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40">
                     <SelectValue placeholder="Experience" />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl">
@@ -160,7 +160,7 @@ export function Filters({
                 </Select>
 
                 <Select onValueChange={onLanguageChange} value={language}>
-                  <SelectTrigger className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40">
+                  <SelectTrigger aria-label="Language" className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40">
                     <SelectValue placeholder="Language" />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl">
@@ -175,7 +175,7 @@ export function Filters({
 
                 {onStyleChange && (
                   <Select onValueChange={onStyleChange} value={style}>
-                    <SelectTrigger className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40">
+                    <SelectTrigger aria-label="Jam style" className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40">
                       <SelectValue placeholder="Jam Style" />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl">
@@ -234,7 +234,7 @@ export function Filters({
         <div className="flex flex-wrap items-center gap-3">
           
           <Select onValueChange={onEngineChange} value={engine}>
-            <SelectTrigger className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40 sm:w-[160px]">
+            <SelectTrigger aria-label="Engine" className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40 sm:w-[160px]">
               <SelectValue placeholder="Engine" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
@@ -248,7 +248,7 @@ export function Filters({
           </Select>
 
           <Select onValueChange={onRoleChange} value={role}>
-            <SelectTrigger className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40 sm:w-[180px]">
+            <SelectTrigger aria-label="Role needed" className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40 sm:w-[180px]">
               <SelectValue placeholder="Role Needed" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
@@ -262,7 +262,7 @@ export function Filters({
           </Select>
 
           <Select onValueChange={onLevelChange} value={level}>
-            <SelectTrigger className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40 sm:w-[180px]">
+            <SelectTrigger aria-label="Experience" className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40 sm:w-[180px]">
               <SelectValue placeholder="Experience" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
@@ -276,7 +276,7 @@ export function Filters({
           </Select>
 
           <Select onValueChange={onLanguageChange} value={language}>
-            <SelectTrigger className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40 sm:w-[160px]">
+            <SelectTrigger aria-label="Language" className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40 sm:w-[160px]">
               <SelectValue placeholder="Language" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
@@ -291,7 +291,7 @@ export function Filters({
 
           {onStyleChange && (
             <Select onValueChange={onStyleChange} value={style}>
-              <SelectTrigger className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40 sm:w-[180px]">
+              <SelectTrigger aria-label="Jam style" className="h-12 w-full rounded-xl border-border/60 bg-transparent text-foreground transition-colors hover:border-lavender/40 sm:w-[180px]">
                 <SelectValue placeholder="Jam Style" />
               </SelectTrigger>
               <SelectContent className="rounded-xl">

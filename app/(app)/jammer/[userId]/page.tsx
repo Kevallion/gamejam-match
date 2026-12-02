@@ -80,7 +80,7 @@ function ProfileJamTeamRow({
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { userId } = await params
   if (!UUID_RE.test(userId)) {
-    return { title: "Profile — GameJamCrew" }
+    return { title: "Profile" }
   }
   const supabase = await createClient()
   const { data } = await supabase.from("profiles").select("username").eq("id", userId).maybeSingle()
@@ -88,7 +88,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const title = `${name} — GameJamCrew`
   const description = `View ${name}'s public jammer profile, level, and badges on GameJamCrew.`
   return {
-    title,
+    title: name,
     description,
     openGraph: {
       title,
@@ -323,7 +323,7 @@ export default async function JammerPublicProfilePage({ params }: PageProps) {
                       <a href={publicPortfolioUrl} target="_blank" rel="noopener noreferrer">
                         Portfolio
                         <ExternalLink className="size-4" />
-                      </a>
+                      <span className="sr-only"> (opens in a new tab)</span></a>
                     </Button>
                   ) : null}
 

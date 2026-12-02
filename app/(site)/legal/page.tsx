@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 export const metadata: Metadata = {
-  title: "Legal — GameJamCrew",
+  title: "Legal",
   description:
     "Legal notices for GameJamCrew — publisher, hosting, and terms of use of the platform.",
   openGraph: {
@@ -77,7 +77,7 @@ export default function LegalPage() {
                   className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
                 >
                   Vercel Inc.
-                </a>
+                <span className="sr-only"> (opens in a new tab)</span></a>
                 , 340 S Lemon Ave #4133, Walnut, CA 91789, USA.
               </p>
               <p className="mt-4 leading-relaxed text-muted-foreground">
@@ -90,7 +90,7 @@ export default function LegalPage() {
                   className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
                 >
                   Supabase
-                </a>
+                <span className="sr-only"> (opens in a new tab)</span></a>
                 . Transactional email is sent through{" "}
                 <a
                   href="https://resend.com"
@@ -99,7 +99,7 @@ export default function LegalPage() {
                   className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
                 >
                   Resend
-                </a>
+                <span className="sr-only"> (opens in a new tab)</span></a>
                 . Sign-in may use{" "}
                 <a
                   href="https://discord.com"
@@ -108,7 +108,7 @@ export default function LegalPage() {
                   className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
                 >
                   Discord
-                </a>{" "}
+                <span className="sr-only"> (opens in a new tab)</span></a>{" "}
                 or{" "}
                 <a
                   href="https://policies.google.com/privacy"
@@ -117,7 +117,7 @@ export default function LegalPage() {
                   className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
                 >
                   Google
-                </a>{" "}
+                <span className="sr-only"> (opens in a new tab)</span></a>{" "}
                 OAuth, subject to their respective terms. Optional features (for
                 example browser push notifications or supporter tools) may rely
                 on additional providers described in our{" "}

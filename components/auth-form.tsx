@@ -26,6 +26,8 @@ export type AuthFormProps = {
   /** When set, tab changes stay in this component (modal). Otherwise Sign up can go to /signup. */
   mode?: AuthOtpPurpose
   onModeChange?: (mode: AuthOtpPurpose) => void
+  /** Heading level of the form title: h1 on the /signup page, h2 inside the modal. */
+  headingLevel?: "h1" | "h2"
 }
 
 export function AuthForm({
@@ -33,7 +35,9 @@ export function AuthForm({
   next,
   mode: controlledMode,
   onModeChange,
+  headingLevel = "h2",
 }: AuthFormProps) {
+  const Heading = headingLevel
   const returnTo = next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard"
   const [uncontrolledMode, setUncontrolledMode] = useState<AuthOtpPurpose>(initialMode)
   const mode = controlledMode ?? uncontrolledMode
@@ -109,9 +113,9 @@ export function AuthForm({
   return (
     <div className="flex flex-col">
       <div className="space-y-2 px-6 pt-6 pb-4 text-center">
-        <h2 className="font-display text-xl font-extrabold tracking-tight text-foreground">
+        <Heading className="font-display text-xl font-extrabold tracking-tight text-foreground">
           {isSignUp ? "Create your GameJamCrew account" : "Welcome to GameJamCrew"}
-        </h2>
+        </Heading>
         <p className="text-base text-muted-foreground">
           {isSignUp
             ? "Choose how you want to sign up."
@@ -128,17 +132,17 @@ export function AuthForm({
         >
           <TabsList
             aria-label="Sign in or sign up"
-            className="h-12 w-full overflow-hidden rounded-xl border border-border bg-muted p-1 shadow-[3px_3px_0_0_var(--neo-shadow)] scrollbar-none snap-none [scrollbar-width:none] [-ms-overflow-style:none] md:w-full"
+            className="h-[50px] w-full overflow-hidden rounded-xl border border-border bg-muted p-0.5 shadow-[3px_3px_0_0_var(--neo-shadow)] scrollbar-none snap-none [scrollbar-width:none] [-ms-overflow-style:none] md:w-full"
           >
             <TabsTrigger
               value="signin"
-              className="h-10 flex-1 rounded-lg text-base font-bold hover:bg-card/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-none"
+              className="h-11 flex-1 rounded-lg text-base font-bold hover:bg-card/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-none"
             >
               Sign in
             </TabsTrigger>
             <TabsTrigger
               value="signup"
-              className="h-10 flex-1 rounded-lg text-base font-bold hover:bg-card/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-none"
+              className="h-11 flex-1 rounded-lg text-base font-bold hover:bg-card/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-none"
             >
               Sign up
             </TabsTrigger>
@@ -223,7 +227,7 @@ export function AuthForm({
         </form>
 
         {magicSent && (
-          <p className="mt-1 text-center text-base text-emerald-500">
+          <p className="mt-1 text-center text-base text-success">
             {isSignUp ? (
               SIGN_UP_OTP_SUCCESS_MESSAGE
             ) : (
@@ -231,7 +235,7 @@ export function AuthForm({
                 If an account exists for this email, we&apos;ve sent you a sign-in link. New here?{" "}
                 <button
                   type="button"
-                  className="font-medium text-foreground underline underline-offset-2 hover:text-primary focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="-my-2.5 inline-block cursor-pointer py-2.5 font-medium text-foreground underline underline-offset-2 hover:text-primary focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   onClick={() => setMode("signup")}
                 >
                   Create an account
@@ -247,7 +251,7 @@ export function AuthForm({
               Already have an account?{" "}
               <button
                 type="button"
-                className="font-medium text-foreground underline underline-offset-2 hover:text-primary focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="-my-2.5 inline-block cursor-pointer py-2.5 font-medium text-foreground underline underline-offset-2 hover:text-primary focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={() => setMode("signin")}
               >
                 Sign in
@@ -258,7 +262,7 @@ export function AuthForm({
               New here?{" "}
               <Link
                 href="/signup"
-                className="font-medium text-foreground underline underline-offset-2 hover:text-primary focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="-my-2.5 inline-block cursor-pointer py-2.5 font-medium text-foreground underline underline-offset-2 hover:text-primary focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Create an account
               </Link>

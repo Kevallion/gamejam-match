@@ -5,7 +5,7 @@ import { AuthForm } from "@/components/auth-form"
 import { createClient } from "@/lib/supabase/server"
 
 export const metadata: Metadata = {
-  title: "Create an account — GameJamCrew",
+  title: "Create an account",
   description: "Create a GameJamCrew account with Discord, Google, or a magic link.",
 }
 
@@ -21,7 +21,7 @@ export default async function SignUpPage() {
       <Navbar />
       <main className="flex flex-1 items-center justify-center px-4 py-16 lg:px-6">
         <div className="w-full max-w-sm rounded-2xl border border-border bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]">
-          <AuthForm initialMode="signup" />
+          <AuthForm initialMode="signup" headingLevel="h1" />
         </div>
       </main>
     </div>

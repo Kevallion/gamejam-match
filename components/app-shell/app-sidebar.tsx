@@ -185,7 +185,7 @@ export function AppSidebar({
           >
             <AppIcon icon={ICON.note} size="md" />
             Feedback
-          </a>
+          <span className="sr-only"> (opens in a new tab)</span></a>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

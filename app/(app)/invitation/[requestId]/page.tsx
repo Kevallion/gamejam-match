@@ -19,7 +19,7 @@ type PageProps = {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { requestId } = await params
   return {
-    title: `Invitation — GameJamCrew`,
+    title: "Invitation",
     description: `Review squad invitation ${requestId.slice(0, 8)}… on GameJamCrew.`,
   }
 }

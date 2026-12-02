@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button"
 import { AuthCodeErrorClient } from "./auth-code-error-client"
 
 export const metadata: Metadata = {
-  title: "Sign-in error — GameJamCrew",
+  title: "Sign-in error",
   description:
     "Something went wrong while signing in with Discord. Troubleshooting tips for GameJamCrew authentication.",
   robots: { index: false, follow: false },

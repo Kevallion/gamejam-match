@@ -459,7 +459,7 @@ export function AvailabilityForm({
                           }}
                           required
                         >
-                          <SelectTrigger
+                          <SelectTrigger aria-label="Main Role"
                             ref={step2Ref}
                             className={cn(
                               "h-12 rounded-xl border-border/60 bg-secondary/50",
@@ -498,7 +498,7 @@ export function AvailabilityForm({
                           }}
                           required
                         >
-                          <SelectTrigger
+                          <SelectTrigger aria-label="Experience Level"
                             className={cn(
                               "h-12 rounded-xl border-border/60 bg-secondary/50",
                               fieldError("level") && "border-destructive",
@@ -535,7 +535,7 @@ export function AvailabilityForm({
                     <div className="flex flex-col gap-3">
                       <Label className="text-sm font-bold text-foreground">Jam Style</Label>
                       <Select value={jamStyle} onValueChange={setJamStyle}>
-                        <SelectTrigger className="h-12 rounded-xl border-border/60 bg-secondary/50">
+                        <SelectTrigger aria-label="Jam Style" className="h-12 rounded-xl border-border/60 bg-secondary/50">
                           <SelectValue placeholder="What vibe are you looking for?" />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl">
@@ -567,7 +567,7 @@ export function AvailabilityForm({
                           }}
                           required
                         >
-                          <SelectTrigger
+                          <SelectTrigger aria-label="Preferred Engine"
                             className={cn(
                               "h-12 rounded-xl border-border/60 bg-secondary/50",
                               fieldError("engine") && "border-destructive",
@@ -600,7 +600,7 @@ export function AvailabilityForm({
                           }}
                           required
                         >
-                          <SelectTrigger
+                          <SelectTrigger aria-label="Spoken Language"
                             className={cn(
                               "h-12 rounded-xl border-border/60 bg-secondary/50",
                               fieldError("language") && "border-destructive",

@@ -85,6 +85,7 @@ export function LandingHowItWorks() {
                       <step.icon className={`size-7 ${step.iconColor}`} />
                     </div>
                     <span
+                      aria-hidden="true"
                       className={`text-5xl font-black leading-none ${step.numberColor} opacity-20`}
                     >
                       {step.number}

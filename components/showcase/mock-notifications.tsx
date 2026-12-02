@@ -114,7 +114,7 @@ export function MockNotifications() {
             <LayoutDashboard className="size-3" />
             Command Center
           </div>
-          <h1 className="text-lg font-extrabold tracking-tight text-foreground">Dashboard</h1>
+          <p className="text-lg font-extrabold tracking-tight text-foreground">Dashboard</p>
           <p className="mt-1 text-xs text-muted-foreground">
             Manage your squads, track applications, stay organized.
           </p>

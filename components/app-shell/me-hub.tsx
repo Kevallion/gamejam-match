@@ -82,7 +82,7 @@ function HubRow({
     return (
       <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
         {content}
-      </a>
+      <span className="sr-only"> (opens in a new tab)</span></a>
     )
   }
 

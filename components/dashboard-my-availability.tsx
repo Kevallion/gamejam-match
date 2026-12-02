@@ -109,7 +109,7 @@ function AnnouncementCard({ post, onDelete, onRenew, isRenewing, profileAvatarUr
                 className="text-sm font-medium text-lavender hover:underline"
               >
                 {post.jam.title}
-              </a>
+              <span className="sr-only"> (opens in a new tab)</span></a>
             ) : (
               <span className="text-sm font-medium text-foreground">{post.jam.title}</span>
             )}
@@ -131,7 +131,7 @@ function AnnouncementCard({ post, onDelete, onRenew, isRenewing, profileAvatarUr
           >
             <ExternalLink className="size-3.5" />
             Portfolio
-          </a>
+          <span className="sr-only"> (opens in a new tab)</span></a>
         ) : null}
 
         {/* Bio */}

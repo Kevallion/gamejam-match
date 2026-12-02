@@ -427,7 +427,7 @@ export function TeamPageClient() {
                               rel="noreferrer"
                             >
                               Join Discord
-                            </Link>
+                            <span className="sr-only"> (opens in a new tab)</span></Link>
                           </Button>
                         )}
                       </div>

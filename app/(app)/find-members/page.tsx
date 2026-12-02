@@ -9,7 +9,7 @@ import { getCurrentUser } from "@/lib/supabase/get-current-user"
 import { createClient } from "@/lib/supabase/server"
 
 export const metadata: Metadata = {
-  title: "Find Teammates — GameJamCrew",
+  title: "Find Teammates",
   description:
     "Discover available jammers or browse the full directory. Filter by role, engine, language, and experience to find your next squadmate.",
   openGraph: {

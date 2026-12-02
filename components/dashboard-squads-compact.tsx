@@ -154,7 +154,7 @@ function SquadCardCompact({
                 <DropdownMenuItem asChild>
                   <a href={team.discord_link} target="_blank" rel="noopener noreferrer">
                     Discord
-                  </a>
+                  <span className="sr-only"> (opens in a new tab)</span></a>
                 </DropdownMenuItem>
               ) : null}
               {!team.isOwner && onLeave ? (

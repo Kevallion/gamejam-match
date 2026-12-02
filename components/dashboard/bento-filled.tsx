@@ -85,11 +85,11 @@ export function LevelHero({ level, compact }: { level: BentoLevel; compact?: boo
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap gap-2">
-          <span className="inline-flex h-6 items-center rounded-full border border-teal/40 bg-teal/15 px-3 text-xs font-extrabold text-teal">
+          <span className="inline-flex h-6 items-center rounded-full border border-border bg-background/60 px-3 text-xs font-extrabold text-foreground">
             {level.title}
           </span>
           {!compact && level.seasonRank != null ? (
-            <span className="inline-flex h-6 items-center rounded-full border border-lavender/40 bg-lavender/15 px-3 text-xs font-extrabold text-lavender">
+            <span className="inline-flex h-6 items-center rounded-full border border-border bg-background/60 px-3 text-xs font-extrabold text-foreground">
               Season rank #{level.seasonRank}
             </span>
           ) : null}
@@ -98,7 +98,7 @@ export function LevelHero({ level, compact }: { level: BentoLevel; compact?: boo
           <p className="truncate text-base font-extrabold">
             {toNext} XP to Level {level.level + 1}
           </p>
-          <span className="shrink-0 text-xs font-bold text-muted-foreground">
+          <span className="shrink-0 text-xs font-bold text-lavender-foreground">
             {level.xp} / {level.xpForNextLevel} XP
           </span>
         </div>
@@ -125,7 +125,7 @@ export function LevelHero({ level, compact }: { level: BentoLevel; compact?: boo
           ) : null}
         </div>
         {level.nextTitle && level.nextTitleLevel != null ? (
-          <p className="mt-3 text-xs font-semibold text-muted-foreground">
+          <p className="mt-3 text-xs font-semibold text-lavender-foreground">
             Next title: {level.nextTitle} at Level {level.nextTitleLevel}
           </p>
         ) : null}
@@ -144,7 +144,7 @@ function HeroPill({
   label: string
 }) {
   return (
-    <span className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-border bg-background/60 px-3 py-1 text-base font-extrabold">
+    <span className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-border bg-background/60 px-3 py-1 text-base font-extrabold text-foreground">
       <AppIcon icon={icon} size="sm" tone={tone} />
       {label}
     </span>

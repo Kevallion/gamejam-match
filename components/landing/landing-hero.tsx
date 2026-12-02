@@ -181,7 +181,7 @@ export function LandingHero({
                           className="card-interactive block rounded-xl border-2 border-border bg-card/80 px-3 py-2"
                         >
                           {content}
-                        </a>
+                        <span className="sr-only"> (opens in a new tab)</span></a>
                       )
                     }
                     return (

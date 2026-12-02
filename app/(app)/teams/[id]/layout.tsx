@@ -15,7 +15,7 @@ export async function generateMetadata({
     .single()
 
   if (!team) {
-    return { title: "Squad Not Found | GameJamCrew" }
+    return { title: "Squad Not Found" }
   }
 
   const title = `${team.team_name} is recruiting! | GameJamCrew`
@@ -24,7 +24,7 @@ export async function generateMetadata({
     : `Join ${team.team_name} for the ${team.game_name ?? "game jam"} jam!`
 
   return {
-    title,
+    title: `${team.team_name} is recruiting!`,
     description,
     openGraph: {
       title,

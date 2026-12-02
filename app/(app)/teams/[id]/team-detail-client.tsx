@@ -367,7 +367,7 @@ export function TeamDetailClient({ teamId }: { teamId: string }) {
                 <Button asChild className="rounded-xl bg-[#5865F2] text-white hover:bg-[#4752C4]">
                   <a href={squad.discord_link!} target="_blank" rel="noopener noreferrer">
                     Join Discord
-                  </a>
+                  <span className="sr-only"> (opens in a new tab)</span></a>
                 </Button>
               )}
             </CardContent>

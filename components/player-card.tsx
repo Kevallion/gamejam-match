@@ -420,7 +420,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                       >
                         <span className="truncate">{player.jam.title}</span>
                         <ExternalLink className="size-3 shrink-0 opacity-70" aria-hidden />
-                      </a>
+                      <span className="sr-only"> (opens in a new tab)</span></a>
                     ) : (
                       <span className="min-w-0 truncate">{player.jam.title}</span>
                     )}
@@ -572,7 +572,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                     >
                       {player.jam.title}
                       <ExternalLink className="size-3.5 shrink-0 opacity-70" aria-hidden />
-                    </a>
+                    <span className="sr-only"> (opens in a new tab)</span></a>
                   ) : (
                     <span className="font-medium text-foreground">{player.jam.title}</span>
                   )}
@@ -599,7 +599,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                 >
                   <ExternalLink className="size-4" />
                   View portfolio
-                </a>
+                <span className="sr-only"> (opens in a new tab)</span></a>
               )}
             </div>
           </ScrollArea>

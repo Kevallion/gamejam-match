@@ -3,7 +3,7 @@ import { SyncJamsClient } from "./sync-jams-client"
 import { MainRegion } from "@/components/main-region"
 
 export const metadata: Metadata = {
-  title: "Sync Itch.io Jams — GameJamCrew",
+  title: "Sync Itch.io Jams",
   description: "Force sync game jams from itch.io into the database.",
   robots: { index: false, follow: false },
   openGraph: {

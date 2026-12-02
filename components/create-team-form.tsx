@@ -558,7 +558,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                       <div className="flex flex-col gap-3">
                         <Label className="text-sm font-bold text-foreground">Engine</Label>
                         <Select value={engine} onValueChange={setEngine} required>
-                          <SelectTrigger
+                          <SelectTrigger aria-label="Engine"
                             ref={step2Ref}
                             className="h-12 w-full rounded-xl border-border/60 bg-secondary/50"
                           >
@@ -575,7 +575,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                       <div className="flex flex-col gap-3">
                         <Label className="text-sm font-bold text-foreground">Spoken Language</Label>
                         <Select value={language} onValueChange={setLanguage} required>
-                          <SelectTrigger className="h-12 w-full rounded-xl border-border/60 bg-secondary/50">
+                          <SelectTrigger aria-label="Spoken Language" className="h-12 w-full rounded-xl border-border/60 bg-secondary/50">
                             <SelectValue placeholder="Pick a language" />
                           </SelectTrigger>
                           <SelectContent className="rounded-xl">
@@ -593,7 +593,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                         <div className="flex flex-col gap-3">
                           <Label className="text-sm font-bold text-foreground">Jam Style</Label>
                           <Select value={teamVibe} onValueChange={setTeamVibe}>
-                            <SelectTrigger className="h-12 w-full rounded-xl border-border/60 bg-secondary/50">
+                            <SelectTrigger aria-label="Jam Style" className="h-12 w-full rounded-xl border-border/60 bg-secondary/50">
                               <SelectValue placeholder="What vibe is your squad?" />
                             </SelectTrigger>
                             <SelectContent className="rounded-xl">
@@ -617,7 +617,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                         <div className="flex flex-col gap-3">
                           <Label className="text-sm font-bold text-foreground">Preferred Experience Level</Label>
                           <Select value={experienceRequired || "any"} onValueChange={setExperienceRequired}>
-                            <SelectTrigger className="h-12 w-full rounded-xl border-border/60 bg-secondary/50">
+                            <SelectTrigger aria-label="Preferred Experience Level" className="h-12 w-full rounded-xl border-border/60 bg-secondary/50">
                               <SelectValue placeholder="Minimum level (optional)" />
                             </SelectTrigger>
                             <SelectContent className="rounded-xl">
@@ -667,7 +667,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                                 <>
                             <div className="flex flex-1 flex-col gap-3 sm:flex-row">
                               <Select value={entry.role} onValueChange={(v) => updateRole(entry.id, "role", v)}>
-                                <SelectTrigger
+                                <SelectTrigger aria-label="Role"
                                   className="h-11 flex-1 rounded-xl border-border/50 bg-card text-foreground"
                                   disabled={isLockedInviteRole}
                                 >
@@ -686,7 +686,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                               </Select>
 
                               <Select value={entry.level} onValueChange={(v) => updateRole(entry.id, "level", v)}>
-                                <SelectTrigger className="h-11 flex-1 rounded-xl border-border/50 bg-card text-foreground">
+                                <SelectTrigger aria-label="Role experience" className="h-11 flex-1 rounded-xl border-border/50 bg-card text-foreground">
                                   <SelectValue placeholder="Experience" />
                                 </SelectTrigger>
                                 <SelectContent className="rounded-xl">
