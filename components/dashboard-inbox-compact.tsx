@@ -106,7 +106,7 @@ export function DashboardInboxCompact({
             }}
             className={cn(
               "min-h-11 flex-1 rounded-lg px-3 text-sm font-semibold transition-colors",
-              segment === tab.id ? "bg-card text-foreground shadow-sm" : "text-muted-foreground",
+              segment === tab.id ? "bg-card text-foreground" : "text-muted-foreground",
             )}
           >
             {tab.label}
@@ -165,7 +165,7 @@ export function DashboardInboxCompact({
                   <Card
                     key={app.id}
                     id={`inbox-request-${app.id}`}
-                    className="min-w-0 border-border/50 bg-card shadow-sm"
+                    className="min-w-0 border-border/50 bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]"
                   >
                     <CardContent className="space-y-3 p-4">
                       <div className="flex items-start gap-3">
@@ -234,7 +234,7 @@ export function DashboardInboxCompact({
                   <Card
                     key={inv.id}
                     id={`inbox-request-${inv.id}`}
-                    className="min-w-0 border-border/50 bg-card shadow-sm"
+                    className="min-w-0 border-border/50 bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]"
                   >
                     <CardContent className="space-y-3 p-4">
                       <div className="flex items-start gap-3">

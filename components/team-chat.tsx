@@ -303,7 +303,7 @@ export function TeamChat({ teamId, currentUserId }: TeamChatProps) {
                       )}
                       <div
                         className={cn(
-                          "max-w-[72%] rounded-2xl px-3 py-2 text-xs shadow-sm",
+                          "max-w-[72%] rounded-2xl px-3 py-2 text-xs",
                           isOwn
                             ? "rounded-br-sm bg-primary text-primary-foreground"
                             : "rounded-bl-sm bg-muted text-foreground"

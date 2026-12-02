@@ -610,7 +610,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
               <Button
                 type="button"
                 onClick={openCreateSquadDialog}
-                className="flex h-auto w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary px-4 py-3 text-sm text-primary-foreground shadow-sm hover:bg-primary/90 hover:border-primary"
+                className="flex h-auto w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary px-4 py-3 text-sm text-primary-foreground hover:bg-primary/90 hover:border-primary"
               >
                 <UsersRound className="size-4" />
                 Create a Squad and invite this jammer
@@ -856,7 +856,7 @@ export function JammerCardPreview({ player, className }: { player: JammerCardDat
   return (
     <Card
       className={cn(
-        "relative flex w-full flex-col overflow-hidden rounded-2xl border-border/50 bg-card py-4 shadow-md shadow-lavender/5",
+        "relative flex w-full flex-col overflow-hidden rounded-2xl border-border/50 bg-card py-4 shadow-[3px_3px_0_0_var(--neo-shadow)]",
         className,
       )}
     >

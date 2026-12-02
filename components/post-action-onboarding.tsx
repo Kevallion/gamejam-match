@@ -367,7 +367,7 @@ export function PostActionOnboarding() {
                     {players.map((p) => (
                       <Card
                         key={p.id}
-                        className="rounded-2xl border-border/60 bg-card p-3 shadow-sm"
+                        className="rounded-2xl border-border/60 bg-card p-3 shadow-[3px_3px_0_0_var(--neo-shadow)]"
                         onClick={(e) => {
                           e.stopPropagation()
                         }}
@@ -505,7 +505,7 @@ export function PostActionOnboarding() {
                       return (
                         <Card
                           key={team.id}
-                          className="rounded-2xl border-border/60 bg-card p-4 shadow-sm"
+                          className="rounded-2xl border-border/60 bg-card p-4 shadow-[3px_3px_0_0_var(--neo-shadow)]"
                           onClick={(e) => {
                             // Avoid any dialog close heuristics triggered by clicks inside the card.
                             e.stopPropagation()

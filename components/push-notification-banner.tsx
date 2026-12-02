@@ -11,7 +11,7 @@ export function PushNotificationBanner() {
   if (permission !== 'default') return null
 
   return (
-    <div className="mb-8 overflow-hidden rounded-2xl border-2 border-teal/30 bg-teal/5 shadow-sm">
+    <div className="mb-8 overflow-hidden rounded-2xl border-2 border-teal/30 bg-teal/5 shadow-[3px_3px_0_0_var(--neo-shadow)]">
       <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-4">
           <IconTile icon={Bell} tone="teal" />

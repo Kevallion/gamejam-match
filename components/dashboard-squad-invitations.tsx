@@ -81,7 +81,7 @@ export function DashboardSquadInvitations({
               <Card
                 key={inv.id}
                 id={`inbox-request-${inv.id}`}
-                className="group relative overflow-hidden rounded-2xl border-border/50 bg-card transition-colors duration-200 motion-reduce:transition-none hover:border-lavender/30 hover:shadow-lg hover:shadow-lavender/5 scroll-mt-24"
+                className="group relative overflow-hidden rounded-2xl shadow-[3px_3px_0_0_var(--neo-shadow)] border-border/50 bg-card transition-colors duration-200 motion-reduce:transition-none hover:border-lavender/30 scroll-mt-24"
               >
                 {/* Subtle top accent line */}
 

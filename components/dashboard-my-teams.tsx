@@ -257,7 +257,7 @@ export function DashboardMyTeams({
           {teams.map((team) => (
             <Card
               key={team.id}
-              className="group relative flex flex-col rounded-2xl border-border/50 bg-card transition-colors duration-200 motion-reduce:transition-none hover:border-primary/30 hover:shadow-md hover:shadow-primary/5"
+              className="group relative flex flex-col rounded-2xl shadow-[3px_3px_0_0_var(--neo-shadow)] border-border/50 bg-card transition-colors duration-200 motion-reduce:transition-none hover:border-primary/30"
             >
               <CardHeader className="gap-2 pb-0 pt-4 px-4">
                 <div className="flex items-start justify-between gap-2">

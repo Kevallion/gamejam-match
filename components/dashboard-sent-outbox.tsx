@@ -113,7 +113,7 @@ export function DashboardSentOutbox({
               return (
                 <Card
                   key={app.id}
-                  className="rounded-2xl border-border/50 bg-card transition-colors duration-200 motion-reduce:transition-none hover:border-teal/25 hover:shadow-md hover:shadow-teal/5"
+                  className="rounded-2xl shadow-[3px_3px_0_0_var(--neo-shadow)] border-border/50 bg-card transition-colors duration-200 motion-reduce:transition-none hover:border-teal/25"
                 >
                   <CardContent className="flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
@@ -129,7 +129,7 @@ export function DashboardSentOutbox({
                           href={app.discord_link}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 rounded-xl bg-[#5865F2]/90 px-3 py-2 text-xs font-medium text-white shadow-sm transition-colors hover:bg-[#4752C4]"
+                          className="inline-flex items-center gap-2 rounded-xl bg-[#5865F2]/90 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-[#4752C4]"
                         >
                           <MessageCircle className="size-3.5" />
                           Discord
@@ -204,7 +204,7 @@ export function DashboardSentOutbox({
               return (
                 <Card
                   key={inv.id}
-                  className="rounded-2xl border-border/50 bg-card transition-colors duration-200 motion-reduce:transition-none hover:border-lavender/25 hover:shadow-md hover:shadow-lavender/5"
+                  className="rounded-2xl shadow-[3px_3px_0_0_var(--neo-shadow)] border-border/50 bg-card transition-colors duration-200 motion-reduce:transition-none hover:border-lavender/25"
                 >
                   <CardContent className="flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                     <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center">

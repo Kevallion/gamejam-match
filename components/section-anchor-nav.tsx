@@ -24,7 +24,7 @@ export function SectionAnchorNav({ items, activeId, className }: SectionAnchorNa
     <nav
       aria-label="Section navigation"
       className={cn(
-        "sticky top-[68px] z-20 flex gap-1 overflow-x-auto rounded-2xl border border-border/40 bg-card/85 p-1 shadow-sm scrollbar-none md:top-[76px]",
+        "sticky top-[68px] z-20 flex gap-1 overflow-x-auto rounded-2xl border border-border/40 bg-card/85 p-1 scrollbar-none md:top-[76px]",
         className,
       )}
     >
@@ -38,7 +38,7 @@ export function SectionAnchorNav({ items, activeId, className }: SectionAnchorNa
             className={cn(
               "shrink-0 rounded-xl px-3 py-2 text-xs font-semibold transition-colors",
               active
-                ? "bg-teal/15 text-teal shadow-sm"
+                ? "bg-teal/15 text-teal"
                 : "text-muted-foreground hover:bg-muted/40 hover:text-foreground",
             )}
           >

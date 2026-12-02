@@ -110,7 +110,7 @@ function NotificationsBody({
             onClick={() => setFilter("all")}
             className={cn(
               "min-h-9 rounded-lg px-3 text-xs font-semibold transition-colors",
-              filter === "all" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground",
+              filter === "all" ? "bg-card text-foreground" : "text-muted-foreground",
             )}
           >
             All
@@ -120,7 +120,7 @@ function NotificationsBody({
             onClick={() => setFilter("unread")}
             className={cn(
               "min-h-9 rounded-lg px-3 text-xs font-semibold transition-colors",
-              filter === "unread" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground",
+              filter === "unread" ? "bg-card text-foreground" : "text-muted-foreground",
             )}
           >
             Unread{unreadCount > 0 ? ` · ${unreadCount}` : ""}

@@ -104,7 +104,7 @@ export function GamificationDashboardCompact({
           src={avatarUrl}
           fallbackName={displayName}
           size="lg"
-          className="size-14 shrink-0 rounded-2xl ring-2 ring-border/40 shadow-md sm:size-16"
+          className="size-14 shrink-0 rounded-2xl ring-2 ring-border/40 sm:size-16"
         />
         <div className="min-w-0 flex-1 space-y-2">
           <p className="truncate text-base font-semibold tracking-tight text-foreground sm:text-lg">
@@ -285,7 +285,7 @@ function AchievementsHeaderCard({
   const remaining = progress.xpToNextLevel
 
   return (
-    <Card className="h-auto !gap-0 overflow-hidden border-border/50 bg-card !py-0 shadow-sm">
+    <Card className="h-auto !gap-0 overflow-hidden border-border/50 bg-card !py-0 shadow-[3px_3px_0_0_var(--neo-shadow)]">
       <CardContent className="space-y-3 p-4 pb-4">
         <div className="flex min-w-0 items-start gap-3">
           <div className="flex size-14 shrink-0 flex-col items-center justify-center rounded-xl border border-amber/40 bg-amber/10 text-amber-ink">
@@ -411,7 +411,7 @@ function AchievementsSegmentedControl({
         className={cn(
           "inline-flex h-11 items-center justify-center gap-2 rounded-xl px-3 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
           view === "badges"
-            ? "bg-teal text-teal-foreground shadow-sm"
+            ? "bg-teal text-teal-foreground"
             : "bg-transparent text-muted-foreground hover:bg-background/40 hover:text-foreground",
         )}
       >
@@ -434,7 +434,7 @@ function AchievementsSegmentedControl({
         className={cn(
           "inline-flex h-11 items-center justify-center gap-2 rounded-xl px-3 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
           view === "titles"
-            ? "bg-teal text-teal-foreground shadow-sm"
+            ? "bg-teal text-teal-foreground"
             : "bg-transparent text-muted-foreground hover:bg-background/40 hover:text-foreground",
         )}
       >

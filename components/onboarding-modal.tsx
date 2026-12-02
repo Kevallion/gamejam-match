@@ -496,7 +496,7 @@ export function OnboardingModal({ open, onOpenChange, profile, dismissible = fal
 
               <Card
                 className={cn(
-                  "overflow-hidden rounded-2xl border-2 shadow-sm transition-colors",
+                  "overflow-hidden rounded-2xl border-2 transition-colors",
                   publishImmediately
                     ? "border-lavender/50 bg-lavender/10 shadow-lavender/10"
                     : "border-border/80 bg-muted/40",
