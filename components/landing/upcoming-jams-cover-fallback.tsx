@@ -2,13 +2,12 @@ import { AppIcon } from "@/components/ui/app-icon"
 import { ICON } from "@/lib/icons"
 import { cn } from "@/lib/utils"
 
-/** One flat palette colour per cover (no gradient), picked from the jam id. */
 const COVER_PALETTES = [
-  { from: "var(--teal)" },
-  { from: "var(--lavender)" },
-  { from: "var(--pink)" },
-  { from: "var(--peach)" },
-  { from: "var(--mint)" },
+  { from: "var(--teal)", to: "var(--lavender)" },
+  { from: "var(--lavender)", to: "var(--pink)" },
+  { from: "var(--pink)", to: "var(--peach)" },
+  { from: "var(--peach)", to: "var(--mint)" },
+  { from: "var(--mint)", to: "var(--teal)" },
 ] as const
 
 const DOT_PATTERN =
@@ -69,7 +68,7 @@ export function JamCoverFallback({
       )}
       style={{
         backgroundColor: palette.from,
-        backgroundImage: DOT_PATTERN,
+        backgroundImage: `linear-gradient(135deg, ${palette.from} 0%, ${palette.to} 100%), ${DOT_PATTERN}`,
       }}
     >
       <AppIcon
