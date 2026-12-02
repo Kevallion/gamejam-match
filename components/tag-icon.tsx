@@ -138,7 +138,7 @@ export function TagIcon({
     <span className={cn("inline-flex min-w-0 items-center gap-2", className)}>
       <span
         className={cn(
-          "inline-flex shrink-0 items-center justify-center rounded-full font-bold tabular-nums tracking-wide",
+          "inline-flex shrink-0 items-center justify-center rounded-full font-bold tabular-nums",
           resolved.wide ? "h-8 min-w-8 px-2 text-base leading-none" : resolved.gauge ? "h-8 px-2" : PILL[size],
           resolved.neutral && "bg-secondary text-foreground",
           resolved.mono && "bg-secondary text-muted-foreground",

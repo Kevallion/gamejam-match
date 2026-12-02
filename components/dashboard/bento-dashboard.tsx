@@ -191,7 +191,7 @@ function LevelHeroPlaceholder({ compact }: { compact?: boolean }) {
       >
         <div className="absolute inset-[10%] rounded-full border-[8px] border-muted md:border-[12px]" />
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-base font-extrabold tracking-[0.14em] text-muted-foreground">
+          <span className="text-base font-extrabold text-muted-foreground">
             {compact ? "LVL" : "LEVEL"}
           </span>
           <Skeleton className={cn("rounded-md", compact ? "h-7 w-8" : "h-12 w-14")} />

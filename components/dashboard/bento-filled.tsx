@@ -70,7 +70,7 @@ export function LevelHero({ level, compact }: { level: BentoLevel; compact?: boo
       >
         <div className="absolute inset-[10%] rounded-full border-[8px] border-muted md:border-[12px]" />
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-base font-extrabold tracking-[0.14em] text-muted-foreground">
+          <span className="text-base font-extrabold text-muted-foreground">
             {compact ? "LVL" : "LEVEL"}
           </span>
           <span
@@ -213,7 +213,7 @@ export function MobileKpiStrip({ kpis, xpThisWeek }: { kpis: BentoKpis; xpThisWe
 
 function LivePill() {
   return (
-    <span className="inline-flex h-6 w-fit items-center gap-1 rounded-full bg-pink px-2 text-xs font-bold tracking-wide text-pink-foreground">
+    <span className="inline-flex h-6 w-fit items-center gap-1 rounded-full bg-pink px-2 text-xs font-bold text-pink-foreground">
       <span className="size-1.5 rounded-full bg-pink" aria-hidden />
       LIVE
     </span>
