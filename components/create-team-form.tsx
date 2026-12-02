@@ -91,6 +91,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
   const [discordLink, setDiscordLink] = useState("")
   const [discordLinkError, setDiscordLinkError] = useState("")
   const [rolesError, setRolesError] = useState("")
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<StepField, string>>>({})
   const [jamId, setJamId] = useState<string | null>(null)
   const [jamDateRange, setJamDateRange] = useState<DateRange | undefined>(undefined)
 
@@ -232,28 +233,31 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
 
   function validateStep(currentStep: number) {
     if (currentStep === 1) {
-      if (!teamName.trim() || !jamName.trim()) {
-        toast.error("Please complete the required basics.", {
-          description: "Squad name and Game Jam Name are required.",
-        })
-        return false
-      }
+      const errors: Partial<Record<StepField, string>> = {}
+      if (!teamName.trim()) errors.teamName = "Enter a squad name."
+      if (!jamName.trim()) errors.jamName = "Enter the game jam name."
       const jamDates = validateOptionalJamRange(jamDateRange)
-      if (!jamDates.ok) {
-        toast.error(jamDates.message)
+      if (!jamDates.ok) errors.jamDates = jamDates.message
+      setFieldErrors(errors)
+      if (Object.keys(errors).length > 0) {
+        focusFirstError(errors)
         return false
       }
     }
 
     if (currentStep === 2) {
       let valid = true
+      const errors: Partial<Record<StepField, string>> = {}
 
       if (!engine) {
+        errors.engine = "Pick an engine."
         valid = false
       }
       if (!language) {
+        errors.language = "Pick a spoken language."
         valid = false
       }
+      setFieldErrors(errors)
       const roleError = roleStepError()
       if (roleError) {
         setRolesError(roleError)
@@ -261,22 +265,26 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
       }
 
       if (!valid) {
-        toast.error("Please complete the squad setup.", {
-          description: roleError ?? "Engine, language and at least one role are required.",
-          duration: 8000,
-        })
         return false
       }
     }
 
     if (currentStep === 3 && inviteContext && !inviteMessage.trim()) {
-      toast.error("Please write your invitation message.", {
-        description: "Your message will be sent to the jammer after the squad is created.",
-      })
+      setFieldErrors({ inviteMessage: "Write your invitation message." })
+      document.getElementById("inviteMessage")?.focus()
       return false
     }
 
     return true
+  }
+
+  function clearFieldError(field: StepField) {
+    setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev))
+  }
+
+  function focusFirstError(errors: Partial<Record<StepField, string>>) {
+    const id = errors.teamName ? "teamName" : errors.jamName ? "jamName" : null
+    if (id) document.getElementById(id)?.focus()
   }
 
   function goToNextStep() {
@@ -503,9 +511,15 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                         ref={step1Ref}
                         placeholder="e.g. The Pixel Knights"
                         value={teamName}
-                        onChange={(e) => setTeamName(e.target.value)}
+                        onChange={(e) => {
+                          setTeamName(e.target.value)
+                          clearFieldError("teamName")
+                        }}
+                        aria-invalid={fieldErrors.teamName ? true : undefined}
+                        aria-describedby={fieldErrors.teamName ? "teamName-error" : undefined}
                         className="h-12 rounded-xl border-border/60 bg-secondary/50 text-foreground"
                       />
+                      <FieldError id="teamName-error" message={fieldErrors.teamName} />
                     </div>
 
                     {/* Game Jam Name */}
@@ -519,9 +533,15 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                         required
                         placeholder="e.g. Ludum Dare 57, GMTK 2026?"
                         value={jamName}
-                        onChange={(e) => setJamName(e.target.value)}
+                        onChange={(e) => {
+                          setJamName(e.target.value)
+                          clearFieldError("jamName")
+                        }}
+                        aria-invalid={fieldErrors.jamName ? true : undefined}
+                        aria-describedby={fieldErrors.jamName ? "jamName-error" : undefined}
                         className="h-12 rounded-xl border-border/60 bg-secondary/50 text-foreground"
                       />
+                      <FieldError id="jamName-error" message={fieldErrors.jamName} />
                     </div>
 
                     {/* Jam Itch.io (optional link) */}
@@ -542,13 +562,17 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                     <DateRangeField
                       label="Jam date range"
                       value={jamDateRange}
-                      onChange={setJamDateRange}
+                      onChange={(range) => {
+                        setJamDateRange(range)
+                        clearFieldError("jamDates")
+                      }}
                       placeholder="Choose your jam start and end dates"
                       drawerTitle="When does your jam run?"
                       dateFormat="long"
                       numberOfMonthsDesktop={2}
                       helperText={`Jam dates are optional. Leave them empty to show ${FLEXIBLE_DATES_LABEL} on your listing. If you set a range, the listing stays public until the jam end.`}
                     />
+                    <FieldError id="jamDates-error" message={fieldErrors.jamDates} />
                   </div>
                 )}
 
@@ -558,8 +582,10 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                       <div className="flex flex-col gap-3">
                         <Label className="text-sm font-bold text-foreground">Engine</Label>
-                        <Select value={engine} onValueChange={setEngine} required>
+                        <Select value={engine} onValueChange={(value) => { setEngine(value); clearFieldError("engine") }} required>
                           <SelectTrigger aria-label="Engine"
+                            aria-invalid={fieldErrors.engine ? true : undefined}
+                            aria-describedby={fieldErrors.engine ? "engine-error" : undefined}
                             ref={step2Ref}
                             className="h-12 w-full rounded-xl border-border/60 bg-secondary/50"
                           >
@@ -571,12 +597,16 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                             ))}
                           </SelectContent>
                         </Select>
+                        <FieldError id="engine-error" message={fieldErrors.engine} />
                       </div>
 
                       <div className="flex flex-col gap-3">
                         <Label className="text-sm font-bold text-foreground">Spoken Language</Label>
-                        <Select value={language} onValueChange={setLanguage} required>
-                          <SelectTrigger aria-label="Spoken Language" className="h-12 w-full rounded-xl border-border/60 bg-secondary/50">
+                        <Select value={language} onValueChange={(value) => { setLanguage(value); clearFieldError("language") }} required>
+                          <SelectTrigger aria-label="Spoken Language"
+                            aria-invalid={fieldErrors.language ? true : undefined}
+                            aria-describedby={fieldErrors.language ? "language-error" : undefined}
+                            className="h-12 w-full rounded-xl border-border/60 bg-secondary/50">
                             <SelectValue placeholder="Pick a language" />
                           </SelectTrigger>
                           <SelectContent className="rounded-xl">
@@ -585,6 +615,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                             ))}
                           </SelectContent>
                         </Select>
+                        <FieldError id="language-error" message={fieldErrors.language} />
                       </div>
                     </div>
 
@@ -850,9 +881,15 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                           placeholder="Write a short message to invite this jammer?"
                           rows={4}
                           value={inviteMessage}
-                          onChange={(e) => setInviteMessage(e.target.value)}
+                          onChange={(e) => {
+                            setInviteMessage(e.target.value)
+                            clearFieldError("inviteMessage")
+                          }}
+                          aria-invalid={fieldErrors.inviteMessage ? true : undefined}
+                          aria-describedby={fieldErrors.inviteMessage ? "inviteMessage-error" : undefined}
                           className="rounded-xl border-border/60 bg-background text-foreground"
                         />
+                        <FieldError id="inviteMessage-error" message={fieldErrors.inviteMessage} />
                         <p className="text-xs text-muted-foreground">
                           This message will be sent automatically after your squad is created.
                         </p>
@@ -916,5 +953,18 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
         </Card>
       )}
     </>
+  )
+}
+
+type StepField = "teamName" | "jamName" | "jamDates" | "engine" | "language" | "inviteMessage"
+
+/** Inline validation message shown right under the field it describes. */
+function FieldError({ id, message }: { id: string; message?: string }) {
+  if (!message) return null
+  return (
+    <p id={id} role="alert" className="status-error flex items-center gap-2 text-sm text-destructive">
+      <CircleAlert className="size-4 shrink-0" aria-hidden />
+      <span>{message}</span>
+    </p>
   )
 }

@@ -476,18 +476,14 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
 
     setUsernameTouched(true)
     if (usernameEmpty || trimmedUsername.length < 3) {
-      toast.error("Invalid username", {
-        description: usernameEmpty
-          ? "Username cannot be empty."
-          : "Username must be at least 3 characters long.",
-      })
+      // The message is shown under the field: reveal it and move focus there instead of a toast.
+      setUsernameTouched(true)
+      document.getElementById("profile-username")?.focus()
       return
     }
 
     if (duplicateRoleSelected) {
-      toast.error("Roles must be different.", {
-        description: "Please choose a different secondary role.",
-      })
+      document.getElementById("profile-secondary-role")?.focus()
       return
     }
 
@@ -606,7 +602,7 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
                   <>
                     <Hint id="profile-username-hint">Your unique display name across the platform</Hint>
                     {showUsernameError && usernameErrorMessage ? (
-                      <p className="text-xs font-medium text-destructive">{usernameErrorMessage}</p>
+                      <p id="profile-username-error" role="alert" className="text-xs font-medium text-destructive">{usernameErrorMessage}</p>
                     ) : null}
                   </>
                 }
@@ -619,7 +615,7 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
                   placeholder="e.g. PixelWizard42"
                   autoComplete="username"
                   aria-invalid={showUsernameError}
-                  aria-describedby="profile-username-hint"
+                  aria-describedby={showUsernameError ? "profile-username-hint profile-username-error" : "profile-username-hint"}
                   className={cn(FIELD, showUsernameError && "border-destructive/60 focus-visible:ring-destructive/20")}
                 />
               </Field>
