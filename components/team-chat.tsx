@@ -8,11 +8,12 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { UserAvatar } from "@/components/user-avatar"
 import { supabase } from "@/lib/supabase"
 import { fetchProfilesMap } from "@/lib/profiles"
-import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 import { formatDistanceToNow } from "date-fns"
-import { LoaderCircle, MessageCircle, Send } from "lucide-react"
+import { CircleAlert, LoaderCircle, MessageCircle, Send } from "lucide-react"
 import { notifyTeamChatNewMessage } from "@/app/actions/team-actions"
+
+const SEND_ERROR = "Message not sent. Your text is still in the box: check your connection and press Send again."
 
 type TeamChatProps = {
   teamId: string
@@ -36,6 +37,9 @@ export function TeamChat({ teamId, currentUserId }: TeamChatProps) {
   const [sending, setSending] = useState(false)
   const [newMessage, setNewMessage] = useState("")
   const [leaderUserId, setLeaderUserId] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState(false)
+  const [sendError, setSendError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
 
   const bottomRef = useRef<HTMLDivElement | null>(null)
   const profilesCacheRef = useRef<Map<string, { username: string; avatar_url: string | null }>>(
@@ -144,10 +148,10 @@ export function TeamChat({ teamId, currentUserId }: TeamChatProps) {
         }
 
         if (error) {
-          toast.error("Could not load squad messages.", {
-            description: error.message,
-          })
-          if (isMounted) setMessages([])
+          if (isMounted) {
+            setMessages([])
+            setLoadError(true)
+          }
           return
         }
 
@@ -159,14 +163,13 @@ export function TeamChat({ teamId, currentUserId }: TeamChatProps) {
 
         const enriched = rows.map((row) => buildMessageFromRow(row))
         setMessages(enriched)
+        setLoadError(false)
         // Scroll to bottom after initial load
         setTimeout(scrollToBottom, 50)
       } catch (err) {
         if (!isMounted) return
-        toast.error("Error loading chat.", {
-          description: err instanceof Error ? err.message : "Please try again.",
-        })
         setMessages([])
+        setLoadError(true)
       } finally {
         if (isMounted) setLoading(false)
       }
@@ -177,7 +180,7 @@ export function TeamChat({ teamId, currentUserId }: TeamChatProps) {
     return () => {
       isMounted = false
     }
-  }, [teamId, buildMessageFromRow])
+  }, [teamId, buildMessageFromRow, reloadKey])
 
   useEffect(() => {
     const channel = supabase
@@ -231,9 +234,7 @@ export function TeamChat({ teamId, currentUserId }: TeamChatProps) {
       })
 
       if (error) {
-        toast.error("Could not send message.", {
-          description: error.message,
-        })
+        setSendError(SEND_ERROR)
         return
       }
 
@@ -241,10 +242,9 @@ export function TeamChat({ teamId, currentUserId }: TeamChatProps) {
       void notifyTeamChatNewMessage(teamId, currentUserId)
 
       setNewMessage("")
+      setSendError(null)
     } catch (err) {
-      toast.error("Error while sending message.", {
-        description: err instanceof Error ? err.message : "Please try again.",
-      })
+      setSendError(SEND_ERROR)
     } finally {
       setSending(false)
     }
@@ -270,6 +270,23 @@ export function TeamChat({ teamId, currentUserId }: TeamChatProps) {
               <div className="flex h-full items-center justify-center gap-2 text-xs text-muted-foreground">
                 <LoaderCircle className="size-4 animate-spin" />
                 Loading chat…
+              </div>
+            ) : loadError ? (
+              <div className="flex h-full flex-col items-center justify-center gap-3 text-center text-sm text-muted-foreground" role="alert">
+                <p>Couldn&apos;t load squad messages.</p>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="rounded-xl"
+                  onClick={() => {
+                    setLoading(true)
+                    setLoadError(false)
+                    setReloadKey((key) => key + 1)
+                  }}
+                >
+                  Retry
+                </Button>
               </div>
             ) : messages.length === 0 ? (
               <div className="flex h-full items-center justify-center text-center text-xs text-muted-foreground">
@@ -368,6 +385,12 @@ export function TeamChat({ teamId, currentUserId }: TeamChatProps) {
             )}
           </Button>
         </form>
+        {sendError && (
+          <p role="alert" className="status-error flex items-center gap-2 text-sm text-destructive">
+            <CircleAlert className="size-4 shrink-0" aria-hidden />
+            <span>{sendError}</span>
+          </p>
+        )}
       </CardContent>
     </Card>
   )
