@@ -17,7 +17,7 @@ export function SignedOutNotice({
 }) {
   return (
     <section className="px-4 py-12 sm:px-6">
-      <div className="mx-auto flex max-w-md flex-col items-center gap-4 rounded-2xl border border-border/50 bg-card/70 p-8 text-center shadow-lg">
+      <div className="mx-auto flex max-w-md flex-col items-center gap-4 rounded-2xl border border-border/50 bg-card/70 p-8 text-center shadow-[3px_3px_0_0_var(--neo-shadow)]">
         <Lock className="size-8 text-muted-foreground" aria-hidden />
         <h2 className="text-lg font-semibold text-foreground">{title}</h2>
         <p className="text-sm text-muted-foreground">{description}</p>

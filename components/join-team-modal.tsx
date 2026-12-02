@@ -550,7 +550,7 @@ export function JoinTeamModal({
     return (
       <Drawer open={open} onOpenChange={handleOpen}>
         <DrawerTrigger asChild>{children}</DrawerTrigger>
-        <DrawerContent className="w-full rounded-t-3xl border-border/60 bg-card p-0 shadow-2xl shadow-teal/10">
+        <DrawerContent className="w-full rounded-t-3xl border-border/60 bg-card p-0 shadow-[3px_3px_0_0_var(--neo-shadow)]">
           {content}
         </DrawerContent>
       </Drawer>
@@ -560,7 +560,7 @@ export function JoinTeamModal({
   return (
     <Dialog open={open} onOpenChange={handleOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="w-[calc(100%-2rem)] max-w-md rounded-2xl border-border/60 bg-card p-0 shadow-2xl shadow-teal/10">
+      <DialogContent className="w-[calc(100%-2rem)] max-w-md rounded-2xl border-border/60 bg-card p-0 shadow-[3px_3px_0_0_var(--neo-shadow)]">
         {content}
       </DialogContent>
     </Dialog>

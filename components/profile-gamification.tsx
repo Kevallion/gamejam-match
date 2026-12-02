@@ -837,7 +837,7 @@ export function ProfileGamification({
     return (
       <Card
         className={cn(
-          "overflow-hidden border-border/60 bg-card shadow-lg shadow-primary/5",
+          "overflow-hidden border-border/60 bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]",
           className,
         )}
       >
@@ -944,7 +944,7 @@ export function ProfileGamification({
   return (
     <Card
       className={cn(
-        "relative overflow-hidden border-border/60 bg-card shadow-xl shadow-teal/5",
+        "relative overflow-hidden border-border/60 bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]",
         className,
       )}
     >

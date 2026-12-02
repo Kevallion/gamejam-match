@@ -294,7 +294,7 @@ export function PostActionOnboarding() {
       }}
     >
       <DialogContent
-        className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-md rounded-2xl border-border/60 bg-background p-0 shadow-2xl sm:max-w-lg"
+        className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-md rounded-2xl border-border/60 bg-background p-0 shadow-[3px_3px_0_0_var(--neo-shadow)] sm:max-w-lg"
         showCloseButton={false}
         onInteractOutside={() => setCloseReason("outside")}
       >

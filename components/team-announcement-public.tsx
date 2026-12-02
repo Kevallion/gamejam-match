@@ -138,7 +138,7 @@ export function TeamAnnouncementPublic({
           </div>
 
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-            <article className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xl shadow-teal/10">
+            <article className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]">
               <div className="space-y-2 border-b border-border/60 px-6 pb-4 pt-6">
                 <h1 className="text-xl font-bold text-foreground sm:text-2xl">{team.name}</h1>
                 <JamTitleBlock team={team} className="text-sm font-medium text-primary" />

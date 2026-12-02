@@ -27,7 +27,7 @@ import { cn } from "@/lib/utils"
 
 /** Shared chrome for all range date pickers (create team, availability, manage). */
 export const DATE_RANGE_POPOVER_CONTENT_CLASS =
-  "w-auto rounded-2xl border-border/60 p-0 shadow-xl shadow-primary/10"
+  "w-auto rounded-2xl border-border/60 p-0 shadow-[3px_3px_0_0_var(--neo-shadow)]"
 
 const TRIGGER_CLASS =
   "h-12 w-full justify-start gap-3 rounded-xl border-border/60 bg-secondary/50"

@@ -396,7 +396,7 @@ export function AvailabilityForm({
 
       {/* Form (shown only when user is signed in) */}
       {user && (
-        <Card className="rounded-2xl border-border/50 bg-card shadow-xl shadow-lavender/5">
+        <Card className="rounded-2xl border-border/50 bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]">
           <CardContent className="p-6 md:p-10">
             <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-6">
               <div className="mb-2 flex flex-col gap-3">
