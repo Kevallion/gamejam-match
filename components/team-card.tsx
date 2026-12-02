@@ -18,7 +18,6 @@ import { engineOptionLabel, languageOptionLabel } from "@/lib/constants"
 import { TagIcon, TagIconRow } from "@/components/tag-icon"
 import { getJamListingStatus } from "@/lib/jam-calendar-status"
 import { JamStatusBadge } from "@/components/jam-status-badge"
-import { JamDatesChip } from "@/components/jam-dates-chip"
 
 type RoleBadge = {
   label: string
@@ -199,15 +198,9 @@ export function TeamCard({
         </div>
       </div>
 
-      <div className="pointer-events-none mb-2 flex min-h-8 min-w-0 items-center gap-2">
-        {showStatusBadge ? <JamStatusBadge status={jamStatus} className="shrink-0" /> : null}
-        <JamDatesChip
-          compact
-          className="min-w-0"
-          jamStartDate={team.jamStartDate}
-          jamEndDate={team.jamEndDate}
-          createdAt={team.createdAt}
-        />
+      {/* Reserved slot (DS-19): keeps cards equal in a single column when there is no pill. Dates live on the detail page only. */}
+      <div className="mb-2 min-h-8">
+        {showStatusBadge ? <JamStatusBadge status={jamStatus} /> : null}
       </div>
 
       <div className="relative mb-4 flex min-h-6 flex-wrap items-center gap-2">
