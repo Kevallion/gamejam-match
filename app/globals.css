@@ -684,7 +684,7 @@ html:has(.app-wizard-actions) .feedback-fab {
  * `auto` reuses the last painted height after a visit; the fallback
  * must sit close to a real card so back-navigation does not shrink the page (DS-13).
  * 28rem suits the tall jammer cards; the squad grid sets --app-card-intrinsic-height
- * to the squad card height (215px = 13.4375rem, DS-24). */
+ * to the squad card height (211px = 13.1875rem, DS-24). */
 .app-card-grid > :nth-child(n + 7) {
   content-visibility: auto;
   contain-intrinsic-size: auto var(--app-card-intrinsic-height, 28rem);

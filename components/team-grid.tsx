@@ -460,7 +460,7 @@ export function TeamGrid({
             </EmptyContent>
           </Empty>
         ) : (
-          <ul className="app-card-grid grid list-none items-stretch gap-5 p-0 [--app-card-intrinsic-height:13.4375rem] sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="app-card-grid grid list-none items-stretch gap-5 p-0 [--app-card-intrinsic-height:13.1875rem] sm:grid-cols-2 lg:grid-cols-3">
             {displayedTeams.map((team) => (
               <li key={team.id} className="min-h-0 h-full min-w-0">
                 <TeamCard team={team} isRecommended={!!team.isRecommended} />
