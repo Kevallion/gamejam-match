@@ -25,22 +25,17 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 
 export type TagKind = "role" | "engine" | "language" | "level" | "style" | "code"
 
-/**
- * `compact` (24px) and `mini` (20px) are the dense squad-card marks (DS-24, prod-match).
- * They use sub-16px text on purpose; every other size keeps the DS-7 type floor.
- */
-type TagSize = "mini" | "compact" | "xs" | "sm" | "md"
+/** `compact` = 24px round marks for the dense squad card (DS-24). Text stays at the 16px MASTER floor. */
+type TagSize = "compact" | "xs" | "sm" | "md"
 
 const PILL: Record<TagSize, string> = {
-  mini: "size-5 text-[10px]",
-  compact: "size-6 text-[11px]",
+  compact: "size-6 text-base leading-none",
   xs: "size-8 text-base",
   sm: "size-8 text-base",
   md: "size-10 text-base",
 }
 
 const ICON: Record<TagSize, string> = {
-  mini: "size-3",
   compact: "size-3.5",
   xs: "size-3",
   sm: "size-3.5",
@@ -141,16 +136,16 @@ export function TagIcon({
 
   const resolved = resolveTag(kind, raw)
   if (!resolved) return null
-  const dense = size === "compact" || size === "mini"
+  const dense = size === "compact"
 
   const mark = (
     <span className={cn("inline-flex min-w-0 items-center gap-2", className)}>
       <span
         className={cn(
           "inline-flex shrink-0 items-center justify-center rounded-full font-bold tabular-nums",
-          resolved.wide
+          resolved.wide || (dense && resolved.neutral)
             ? dense
-              ? "h-6 min-w-6 px-1.5 text-[10px] leading-none"
+              ? "h-6 min-w-6 px-1.5 text-base leading-none"
               : "h-8 min-w-8 px-2 text-base leading-none"
             : resolved.gauge
               ? dense
@@ -331,8 +326,8 @@ export function TagIconRow({
               type="button"
               className={cn(
                 "relative inline-flex items-center rounded-full bg-muted px-2 font-semibold text-muted-foreground",
-                size === "compact" || size === "mini"
-                  ? "z-10 h-6 text-[11px] [@media(pointer:coarse)]:after:absolute [@media(pointer:coarse)]:after:left-1/2 [@media(pointer:coarse)]:after:top-1/2 [@media(pointer:coarse)]:after:size-11 [@media(pointer:coarse)]:after:-translate-x-1/2 [@media(pointer:coarse)]:after:-translate-y-1/2"
+                size === "compact"
+                  ? "z-10 h-6 text-base leading-none [@media(pointer:coarse)]:after:absolute [@media(pointer:coarse)]:after:left-1/2 [@media(pointer:coarse)]:after:top-1/2 [@media(pointer:coarse)]:after:size-11 [@media(pointer:coarse)]:after:-translate-x-1/2 [@media(pointer:coarse)]:after:-translate-y-1/2"
                   : "h-8 text-base",
               )}
               aria-label={`${hidden.length} more`}

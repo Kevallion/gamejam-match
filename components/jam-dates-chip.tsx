@@ -14,7 +14,7 @@ type JamDatesChipProps = {
   createdAt?: string | null
   /** `flexible` (default): no real range shows « Dates flexibles ». `end`: still show a lone end date. */
   empty?: "flexible" | "end"
-  /** Plain inline text (no border or neo stamp) for dense cards. */
+  /** Plain inline text (no border or neo stamp) where the neo chip does not fit next to the status pill (squad card at 390px). */
   compact?: boolean
   className?: string
 }
@@ -40,11 +40,11 @@ export function JamDatesChip({
     return (
       <span
         className={cn(
-          "inline-flex min-w-0 max-w-full items-center gap-1 text-[12px] leading-4 font-semibold text-muted-foreground",
+          "inline-flex min-w-0 max-w-full items-center gap-2 text-xs font-semibold text-muted-foreground",
           className,
         )}
       >
-        <AppIcon icon={ICON.dates} size="sm" tone="teal" />
+        <AppIcon icon={ICON.dates} size="md" tone="teal" />
         <span className="min-w-0 truncate">{label}</span>
       </span>
     )

@@ -152,15 +152,15 @@ export function TeamCard({
   return (
     <article
       className={cn(
-        "card-interactive group relative flex h-full min-w-0 flex-col rounded-2xl border border-border bg-card p-5 shadow-[3px_3px_0_0_var(--neo-shadow)] motion-reduce:transition-none",
+        "card-interactive group relative flex h-full min-w-0 flex-col rounded-2xl border border-border bg-card p-4 shadow-[3px_3px_0_0_var(--neo-shadow)] motion-reduce:transition-none",
         "has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-ring has-[h3_a:focus-visible]:ring-offset-2 has-[h3_a:focus-visible]:ring-offset-background",
         isRecommended && "border-teal",
       )}
     >
-      <div className="mb-3.5 flex min-w-0 items-start justify-between gap-2.5">
+      <div className="mb-2 flex min-w-0 items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 flex-nowrap items-center gap-1.5">
-            <h3 className="min-w-0 flex-1 truncate font-display text-base font-bold text-foreground">
+          <div className="flex min-w-0 flex-nowrap items-center gap-2">
+            <h3 className="min-w-0 flex-1 truncate font-display text-xl font-extrabold text-foreground">
               <Link
                 href={`/teams/${team.id}`}
                 title={team.name}
@@ -173,7 +173,7 @@ export function TeamCard({
               <Badge
                 variant="outline"
                 aria-label="Perfect match for your profile"
-                className="relative z-10 min-h-0 shrink-0 gap-0.5 border-teal/20 bg-teal/10 px-1.5 py-0 text-[12px] leading-4 font-semibold text-teal"
+                className="relative z-10 min-h-0 shrink-0 gap-1 border-teal/20 bg-teal/10 px-2 py-0 text-xs font-semibold text-teal"
               >
                 <Sparkles className="size-3" aria-hidden />
                 Match
@@ -182,7 +182,7 @@ export function TeamCard({
           </div>
           <JamTitleBlock
             team={team}
-            className="mt-0.5 truncate text-[14px] leading-5 font-medium text-primary"
+            className="mt-1 truncate text-sm font-medium text-primary"
           />
         </div>
 
@@ -199,13 +199,8 @@ export function TeamCard({
         </div>
       </div>
 
-      <div className="pointer-events-none mb-3.5 flex min-h-[22px] min-w-0 items-center gap-2">
-        {showStatusBadge ? (
-          <JamStatusBadge
-            status={jamStatus}
-            className="min-h-0 shrink-0 gap-1.5 px-2.5 py-0.5 text-[12px] leading-4"
-          />
-        ) : null}
+      <div className="pointer-events-none mb-2 flex min-h-8 min-w-0 items-center gap-2">
+        {showStatusBadge ? <JamStatusBadge status={jamStatus} className="shrink-0" /> : null}
         <JamDatesChip
           compact
           className="min-w-0"
@@ -215,10 +210,9 @@ export function TeamCard({
         />
       </div>
 
-      <div className="relative mb-3.5 flex min-h-6 flex-wrap items-center gap-1.5">
+      <div className="relative mb-4 flex min-h-6 flex-wrap items-center gap-2">
         <TagIconRow
           size="compact"
-          className="gap-1.5"
           items={openRoles.map((role, index) => ({
             kind: "role" as const,
             value: role.key ?? role.label,
@@ -226,7 +220,7 @@ export function TeamCard({
           }))}
         />
         {isSquadFull && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-muted/60 px-2.5 py-0.5 text-[12px] leading-4 font-semibold text-muted-foreground">
+          <span className="inline-flex items-center gap-1 rounded-full bg-muted/60 px-3 py-0 text-xs font-semibold text-muted-foreground">
             <CircleCheck className="size-3" />
             Full
           </span>
@@ -234,28 +228,28 @@ export function TeamCard({
         {/* Hover hint: pill in the free right end of the roles row, so it never covers the footer. Opacity only. */}
         <span
           aria-hidden
-          className="pointer-events-none absolute right-0 top-1/2 inline-flex -translate-y-1/2 items-center gap-1.5 rounded-full border border-border bg-secondary px-2.5 py-0.5 text-[12px] leading-4 font-semibold text-foreground opacity-0 shadow-[3px_3px_0_0_var(--neo-shadow)] transition-opacity duration-200 motion-reduce:transition-none group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:hidden"
+          className="pointer-events-none absolute right-0 top-1/2 inline-flex -translate-y-1/2 items-center gap-2 rounded-full border border-border bg-secondary px-3 py-0.5 text-xs font-semibold text-foreground opacity-0 shadow-[3px_3px_0_0_var(--neo-shadow)] transition-opacity duration-200 motion-reduce:transition-none group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:hidden"
         >
           <Clock className="size-3 text-primary" aria-hidden />
           View details
         </span>
       </div>
 
-      <div className="mt-auto flex min-h-[2.4375rem] flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-border/40 pt-3.5">
-        <div className="flex items-center gap-2 text-[12px] leading-4 text-muted-foreground">
-          {team.level.key ? <TagIcon kind="level" value={team.level.key} size="mini" /> : null}
-          {engineLabel ? <TagIcon kind="engine" value={team.engine} size="mini" /> : null}
-          {languageLabel ? <TagIcon kind="language" value={team.language} size="mini" /> : null}
+      <div className="mt-auto flex min-h-[2.0625rem] flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border/40 pt-2">
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          {team.level.key ? <TagIcon kind="level" value={team.level.key} size="compact" /> : null}
+          {engineLabel ? <TagIcon kind="engine" value={team.engine} size="compact" /> : null}
+          {languageLabel ? <TagIcon kind="language" value={team.language} size="compact" /> : null}
         </div>
 
-        <div className="flex items-center gap-2 text-[12px] leading-4 text-muted-foreground">
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
           {!isSquadFull && remainingSpots === 1 && (
-            <span className="inline-flex items-center gap-0.5 text-status-scarce">
+            <span className="inline-flex items-center gap-1 text-status-scarce">
               <Flame className="size-3.5" aria-hidden />
               1 spot left
             </span>
           )}
-          <span className="inline-flex items-center gap-1">
+          <span className="text-stat inline-flex items-center gap-1">
             <UsersRound className="size-3.5" aria-hidden />
             {team.members}/{team.maxMembers}
           </span>
