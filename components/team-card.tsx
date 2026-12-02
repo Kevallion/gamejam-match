@@ -150,7 +150,7 @@ export function TeamCard({
   return (
     <article
       className={cn(
-        "card-interactive group relative flex h-full min-w-0 flex-col rounded-2xl border border-border bg-card p-4 shadow-[3px_3px_0_0_var(--neo-shadow)] motion-reduce:transition-none",
+        "card-interactive group @container relative flex h-full min-w-0 flex-col rounded-2xl border border-border bg-card p-4 shadow-[3px_3px_0_0_var(--neo-shadow)] motion-reduce:transition-none",
         "has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-ring has-[h3_a:focus-visible]:ring-offset-2 has-[h3_a:focus-visible]:ring-offset-background",
         isRecommended && "border-teal",
       )}
@@ -221,7 +221,7 @@ export function TeamCard({
         {/* Hover hint: pill in the free right end of the roles row, so it never covers the footer. Opacity only. */}
         <span
           aria-hidden
-          className="pointer-events-none absolute right-0 top-1/2 inline-flex -translate-y-1/2 items-center rounded-full border border-border bg-secondary px-3 py-0.5 text-xs font-semibold text-foreground opacity-0 shadow-[3px_3px_0_0_var(--neo-shadow)] transition-opacity duration-200 motion-reduce:transition-none group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:hidden"
+          className="pointer-events-none absolute right-0 top-1/2 inline-flex -translate-y-1/2 items-center rounded-full border border-border bg-secondary px-3 py-0.5 text-xs font-semibold text-foreground opacity-0 shadow-[3px_3px_0_0_var(--neo-shadow)] transition-opacity duration-200 motion-reduce:transition-none group-hover:opacity-100 group-focus-within:opacity-100 @max-[19.5rem]:hidden [@media(hover:none)]:hidden"
         >
           View details
         </span>
@@ -230,14 +230,14 @@ export function TeamCard({
       <div className="mt-auto flex min-h-[2.4375rem] flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-border/40 pt-3.5">
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           {team.level.key ? <TagIcon kind="level" value={team.level.key} size="compact" /> : null}
-          {engineLabel ? <TagIcon kind="engine" value={team.engine} size="compact" /> : null}
-          {languageLabel ? <TagIcon kind="language" value={team.language} size="compact" /> : null}
+          {engineLabel ? <TagIcon kind="engine" value={team.engine} size="mini" /> : null}
+          {languageLabel ? <TagIcon kind="language" value={team.language} size="mini" /> : null}
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
           {!isSquadFull && remainingSpots === 1 && (
             <span className="inline-flex items-center gap-1 text-status-scarce">
-              <Flame className="size-3.5" aria-hidden />
+              <Flame className="size-3.5 @max-[18.25rem]:hidden" aria-hidden />
               1 spot left
             </span>
           )}

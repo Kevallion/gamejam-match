@@ -25,10 +25,14 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 
 export type TagKind = "role" | "engine" | "language" | "level" | "style" | "code"
 
-/** `compact` = 24px round marks for the dense squad card (DS-24). Text stays at the 16px MASTER floor. */
-type TagSize = "compact" | "xs" | "sm" | "md"
+/**
+ * Dense squad-card sizes (DS-24). Text stays at the 16px MASTER floor.
+ * `compact` = 24px marks (roles, level gauge); `mini` = 20px marks (footer engine / language, as in prod).
+ */
+type TagSize = "mini" | "compact" | "xs" | "sm" | "md"
 
 const PILL: Record<TagSize, string> = {
+  mini: "size-5 text-base leading-none",
   compact: "size-6 text-base leading-none",
   xs: "size-8 text-base",
   sm: "size-8 text-base",
@@ -36,6 +40,7 @@ const PILL: Record<TagSize, string> = {
 }
 
 const ICON: Record<TagSize, string> = {
+  mini: "size-3",
   compact: "size-3.5",
   xs: "size-3",
   sm: "size-3.5",
@@ -136,7 +141,7 @@ export function TagIcon({
 
   const resolved = resolveTag(kind, raw)
   if (!resolved) return null
-  const dense = size === "compact"
+  const dense = size === "compact" || size === "mini"
 
   const mark = (
     <span className={cn("inline-flex min-w-0 items-center gap-2", className)}>
@@ -145,7 +150,9 @@ export function TagIcon({
           "inline-flex shrink-0 items-center justify-center rounded-full font-bold tabular-nums",
           resolved.wide || (dense && resolved.neutral)
             ? dense
-              ? "h-6 min-w-6 px-1.5 text-base leading-none"
+              ? size === "mini"
+                ? "h-5 min-w-5 px-1 text-base leading-none"
+                : "h-6 min-w-6 px-1.5 text-base leading-none"
               : "h-8 min-w-8 px-2 text-base leading-none"
             : resolved.gauge
               ? dense
