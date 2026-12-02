@@ -210,8 +210,9 @@ export function TeamCard({
         createdAt={team.createdAt}
       />
 
-      <div className="mb-4 flex min-h-8 flex-wrap items-center gap-2">
+      <div className="mb-4 flex min-h-6 flex-wrap items-center gap-2">
         <TagIconRow
+          size="compact"
           items={openRoles.map((role, index) => ({
             kind: "role" as const,
             value: role.key ?? role.label,
@@ -219,18 +220,18 @@ export function TeamCard({
           }))}
         />
         {isSquadFull && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-muted/60 px-3 py-0.5 text-xs font-semibold text-muted-foreground">
+          <span className="inline-flex items-center gap-1 rounded-full bg-muted/60 px-3 py-0 text-xs font-semibold text-muted-foreground">
             <CircleCheck className="size-3" />
             Full
           </span>
         )}
       </div>
 
-      <div className="mt-auto flex min-h-[2.5625rem] flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border/40 pt-2">
+      <div className="mt-auto flex min-h-[2.0625rem] flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border/40 pt-2">
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          {team.level.key ? <TagIcon kind="level" value={team.level.key} size="xs" /> : null}
-          {engineLabel ? <TagIcon kind="engine" value={team.engine} size="xs" /> : null}
-          {languageLabel ? <TagIcon kind="language" value={team.language} size="xs" /> : null}
+          {team.level.key ? <TagIcon kind="level" value={team.level.key} size="compact" /> : null}
+          {engineLabel ? <TagIcon kind="engine" value={team.engine} size="compact" /> : null}
+          {languageLabel ? <TagIcon kind="language" value={team.language} size="compact" /> : null}
         </div>
 
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
