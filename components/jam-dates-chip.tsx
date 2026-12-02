@@ -14,6 +14,8 @@ type JamDatesChipProps = {
   createdAt?: string | null
   /** `flexible` (default): no real range shows « Dates flexibles ». `end`: still show a lone end date. */
   empty?: "flexible" | "end"
+  /** Plain inline text (no border or neo stamp) for dense cards. */
+  compact?: boolean
   className?: string
 }
 
@@ -23,6 +25,7 @@ export function JamDatesChip({
   jamEndDate,
   createdAt,
   empty = "flexible",
+  compact = false,
   className,
 }: JamDatesChipProps) {
   const label = listingHasRealJamDates(jamStartDate, jamEndDate, createdAt)
@@ -32,6 +35,20 @@ export function JamDatesChip({
         formatJamCalendarDate(jamStartDate) ??
         FLEXIBLE_DATES_LABEL)
       : FLEXIBLE_DATES_LABEL
+
+  if (compact) {
+    return (
+      <span
+        className={cn(
+          "inline-flex min-w-0 max-w-full items-center gap-1 text-[12px] leading-4 font-semibold text-muted-foreground",
+          className,
+        )}
+      >
+        <AppIcon icon={ICON.dates} size="sm" tone="teal" />
+        <span className="min-w-0 truncate">{label}</span>
+      </span>
+    )
+  }
 
   return (
     <span
