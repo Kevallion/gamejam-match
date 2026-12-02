@@ -78,42 +78,61 @@ export function TeamPageClient() {
     const run = async () => {
       setViewMode("loading")
 
-      // 1) Public fetch: team by id (non-expired first, then any for shared links)
-      let { data: teamRow, error: teamError } = await supabase
-        .from("teams")
-        .select(`${TEAMS_READABLE_COLUMNS}, team_members(id, role, user_id)`)
-        .eq("id", teamId)
-        .gt("expires_at", new Date().toISOString())
-        .single()
-
-      if ((teamError || !teamRow)) {
-        const fallback = await supabase
+      // 1) Public fetch: team by id (non-expired first, then any for shared links).
+      // Signed-out visitors cannot read team_members (S7): never embed it.
+      const {
+        data: { session: listingSession },
+      } = await supabase.auth.getSession()
+      let teamRow: Record<string, unknown> | null = null
+      let teamError: { message?: string } | null = null
+      if (listingSession?.user) {
+        const withMembers = await supabase
           .from("teams")
           .select(`${TEAMS_READABLE_COLUMNS}, team_members(id, role, user_id)`)
           .eq("id", teamId)
+          .gt("expires_at", new Date().toISOString())
           .single()
-        if (fallback.data) {
-          teamRow = fallback.data
-          teamError = null
+        teamRow = withMembers.data
+        teamError = withMembers.error
+        if (teamError || !teamRow) {
+          const fallback = await supabase
+            .from("teams")
+            .select(`${TEAMS_READABLE_COLUMNS}, team_members(id, role, user_id)`)
+            .eq("id", teamId)
+            .single()
+          if (fallback.data) {
+            teamRow = fallback.data
+            teamError = null
+          }
         }
-      }
-
-      if (teamError || !teamRow) {
-        // Signed-out visitors cannot read team_members (S7): load the listing
-        // alone, with the member count from the get_team_member_counts RPC.
+      } else {
         const listingOnly = await supabase
           .from("teams")
           .select(TEAMS_READABLE_COLUMNS)
           .eq("id", teamId)
+          .gt("expires_at", new Date().toISOString())
           .maybeSingle()
-        if (listingOnly.data) {
-          const counts = await fetchTeamMemberCounts(supabase, [teamId])
-          teamRow = {
-            ...listingOnly.data,
-            team_members: anonymousMemberRows(teamId, counts[teamId] ?? 0),
-          } as typeof teamRow
-          teamError = null
+        teamRow = listingOnly.data
+        teamError = listingOnly.error
+        if (teamError || !teamRow) {
+          const fallback = await supabase
+            .from("teams")
+            .select(TEAMS_READABLE_COLUMNS)
+            .eq("id", teamId)
+            .maybeSingle()
+          if (fallback.data) {
+            teamRow = fallback.data
+            teamError = null
+          }
         }
+      }
+
+      if (teamRow && !listingSession?.user) {
+        const counts = await fetchTeamMemberCounts(supabase, [teamId])
+        teamRow = {
+          ...teamRow,
+          team_members: anonymousMemberRows(teamId, counts[teamId] ?? 0),
+        } as typeof teamRow
       }
 
       if (cancelled) return
@@ -144,8 +163,8 @@ export function TeamPageClient() {
       } = await supabase.auth.getSession()
       if (cancelled) return
 
-      const memberUserIds = (teamRow.team_members ?? []).map(
-        (m: { user_id: string }) => m.user_id
+      const memberUserIds = ((teamRow as { team_members?: { user_id: string }[] }).team_members ?? []).map(
+        (m) => m.user_id
       )
       const isMember =
         !!session &&

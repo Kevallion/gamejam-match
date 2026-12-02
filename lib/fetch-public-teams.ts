@@ -1,7 +1,9 @@
 import { createAnonClient } from "@/lib/supabase/anon"
 import { EXPERIENCE_STYLES, JAM_STYLE_STYLES, ROLE_STYLES } from "@/lib/constants"
-import { TEAMS_PUBLIC_WITH_MEMBERS, sanitizeJamDisplayName } from "@/lib/teams-public"
+import { TEAMS_PUBLIC_COLUMNS, sanitizeJamDisplayName } from "@/lib/teams-public"
 import type { TeamCardData } from "@/components/team-card"
+import { anonymousMemberRows, fetchTeamMemberCounts } from "@/lib/team-member-counts"
+import { fetchPublicProfileDisplays } from "@/lib/public-profile-displays"
 
 const INITIAL_PAGE_SIZE = 24
 
@@ -83,36 +85,30 @@ export async function fetchPublicTeamsPage(): Promise<{
   hasMore: boolean
 }> {
   const supabase = createAnonClient()
-  const { data, error } = await supabase
+  const listingOnly = await supabase
     .from("teams")
-    .select(TEAMS_PUBLIC_WITH_MEMBERS)
+    .select(TEAMS_PUBLIC_COLUMNS)
     .gt("expires_at", new Date().toISOString())
     .order("created_at", { ascending: false })
     .range(0, INITIAL_PAGE_SIZE - 1)
 
-  if (error || !data) {
-    console.error("[fetchPublicTeamsPage]", error?.message)
+  if (listingOnly.error || !listingOnly.data) {
+    console.error("[fetchPublicTeamsPage]", listingOnly.error?.message)
     return { teams: [], hasMore: false }
   }
 
+  const counts = await fetchTeamMemberCounts(
+    supabase,
+    listingOnly.data.map((row) => row.id as string),
+  )
+  const data = listingOnly.data.map((row) => ({
+    ...row,
+    team_members: anonymousMemberRows(row.id as string, counts[row.id as string] ?? 0),
+  }))
+
   const formatted = (data as TeamRowDb[]).map(formatTeam)
-  const ownerIds = formatted.map((t) => t.user_id).filter(Boolean)
-  // Use anon client path via profiles table directly (fetchProfilesMap uses browser client).
-  const uniqueOwnerIds = Array.from(new Set(ownerIds))
-  const profilesMap: Record<string, { username: string; avatar_url: string | null }> = {}
-  if (uniqueOwnerIds.length > 0) {
-    const { data: profiles } = await supabase
-      .from("profiles")
-      .select("id, username, avatar_url")
-      .in("id", uniqueOwnerIds)
-    for (const p of profiles ?? []) {
-      if (!p.id) continue
-      profilesMap[p.id] = {
-        username: (p.username ?? "").trim() || "",
-        avatar_url: (p.avatar_url ?? "").trim() || null,
-      }
-    }
-  }
+  const ownerIds = formatted.map((t) => t.user_id).filter((id): id is string => Boolean(id))
+  const profilesMap = await fetchPublicProfileDisplays(supabase, ownerIds)
 
   const teams = formatted.map((team) => {
     const owner = team.user_id ? profilesMap[team.user_id] : undefined
@@ -127,6 +123,6 @@ export async function fetchPublicTeamsPage(): Promise<{
 
   return {
     teams,
-    hasMore: data.length === INITIAL_PAGE_SIZE,
+    hasMore: listingOnly.data.length === INITIAL_PAGE_SIZE,
   }
 }
