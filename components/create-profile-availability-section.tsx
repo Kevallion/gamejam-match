@@ -2,11 +2,25 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { Info, LoaderCircle } from "lucide-react"
+import { Info } from "lucide-react"
 import { AvailabilityForm } from "@/components/availability-form"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import { supabase } from "@/lib/supabase"
+
+/** Structural placeholder with the shape of the availability form (title, intro, fields). */
+function AvailabilitySectionSkeleton() {
+  return (
+    <div role="status" aria-label="Loading" className="flex min-h-[240px] flex-col gap-4 rounded-2xl border border-border bg-card p-6">
+      <Skeleton className="h-6 w-48 max-w-full" />
+      <Skeleton className="h-4 w-full max-w-md" />
+      <Skeleton className="h-4 w-2/3 max-w-sm" />
+      <Skeleton className="mt-2 h-12 w-full rounded-xl" />
+      <Skeleton className="h-12 w-full rounded-xl" />
+    </div>
+  )
+}
 
 export function CreateProfileAvailabilitySection() {
   const [authReady, setAuthReady] = useState(false)
@@ -46,9 +60,7 @@ export function CreateProfileAvailabilitySection() {
 
   if (!authReady) {
     return (
-      <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-border bg-card">
-        <LoaderCircle className="size-6 animate-spin text-muted-foreground" aria-label="Loading" />
-      </div>
+      <AvailabilitySectionSkeleton />
     )
   }
 
@@ -58,9 +70,7 @@ export function CreateProfileAvailabilitySection() {
 
   if (countLoading) {
     return (
-      <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-border bg-card">
-        <LoaderCircle className="size-6 animate-spin text-muted-foreground" aria-label="Loading" />
-      </div>
+      <AvailabilitySectionSkeleton />
     )
   }
 
