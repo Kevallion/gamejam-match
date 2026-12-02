@@ -215,7 +215,7 @@ export function TeamCard({
         />
       </div>
 
-      <div className="mb-3.5 flex min-h-6 flex-wrap items-center gap-1.5">
+      <div className="relative mb-3.5 flex min-h-6 flex-wrap items-center gap-1.5">
         <TagIconRow
           size="compact"
           className="gap-1.5"
@@ -231,6 +231,14 @@ export function TeamCard({
             Full
           </span>
         )}
+        {/* Hover hint: pill in the free right end of the roles row, so it never covers the footer. Opacity only. */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute right-0 top-1/2 inline-flex -translate-y-1/2 items-center gap-1.5 rounded-full border border-border bg-secondary px-2.5 py-0.5 text-[12px] leading-4 font-semibold text-foreground opacity-0 shadow-[3px_3px_0_0_var(--neo-shadow)] transition-opacity duration-200 motion-reduce:transition-none group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:hidden"
+        >
+          <Clock className="size-3 text-primary" aria-hidden />
+          View details
+        </span>
       </div>
 
       <div className="mt-auto flex min-h-[2.4375rem] flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-border/40 pt-3.5">
@@ -252,13 +260,6 @@ export function TeamCard({
             {team.members}/{team.maxMembers}
           </span>
         </div>
-      </div>
-
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center rounded-b-2xl py-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:hidden">
-        <span className="inline-flex items-center gap-2 text-xs font-semibold text-primary">
-          <Clock className="size-3" aria-hidden />
-          View details
-        </span>
       </div>
     </article>
   )
