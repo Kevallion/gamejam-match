@@ -199,25 +199,21 @@ export function MembersGrid({
               </EmptyTitle>
               <EmptyDescription>
                 {hasActiveFilters
-                  ? "Reset the filters, browse the directory, or post your own availability."
-                  : "Browse the directory, or post your own availability."}
+                  ? "Reset the filters to see every available jammer."
+                  : "Post your own availability so squads can find you."}
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
               <div className="flex flex-wrap justify-center gap-2">
                 {onReset && hasActiveFilters ? (
-                  <Button type="button" variant="outline" className="rounded-xl" onClick={onReset}>
+                  <Button type="button" className="rounded-xl" onClick={onReset}>
                     Reset filters
                   </Button>
-                ) : null}
-                {onSwitchToDirectory ? (
-                  <Button type="button" variant="outline" className="rounded-xl" onClick={onSwitchToDirectory}>
-                    Search directory
+                ) : (
+                  <Button asChild className="rounded-xl">
+                    <Link href={signedIn ? "/dashboard?tab=availability&new=1" : "/create-profile"}>Post availability</Link>
                   </Button>
-                ) : null}
-                <Button asChild className="rounded-xl">
-                  <Link href={signedIn ? "/dashboard?tab=availability&new=1" : "/create-profile"}>Post availability</Link>
-                </Button>
+                )}
               </div>
             </EmptyContent>
           </Empty>

@@ -419,16 +419,13 @@ export function TeamGrid({
               </EmptyMedia>
               <EmptyTitle>We couldn&apos;t load squads right now</EmptyTitle>
               <EmptyDescription>
-                Check your connection and try again. You can still create a squad.
+                Check your connection and try again.
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
               <div className="flex flex-wrap justify-center gap-2">
                 <Button type="button" className="rounded-xl" onClick={handleRetry}>
                   Retry
-                </Button>
-                <Button asChild variant="outline" className="rounded-xl">
-                  <Link href="/create-team">Create a Squad</Link>
                 </Button>
               </div>
             </EmptyContent>
@@ -444,20 +441,21 @@ export function TeamGrid({
               </EmptyTitle>
               <EmptyDescription>
                 {hasActiveFilters
-                  ? "Reset the filters, or create a squad for the jam you have in mind."
+                  ? "Reset the filters to see every squad."
                   : "Create a squad for the jam you have in mind."}
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
               <div className="flex flex-wrap justify-center gap-2">
                 {onReset && hasActiveFilters ? (
-                  <Button type="button" variant="outline" className="rounded-xl" onClick={onReset}>
+                  <Button type="button" className="rounded-xl" onClick={onReset}>
                     Reset filters
                   </Button>
-                ) : null}
-                <Button asChild className="rounded-xl">
-                  <Link href="/create-team">Create a Squad</Link>
-                </Button>
+                ) : (
+                  <Button asChild className="rounded-xl">
+                    <Link href="/create-team">Create a Squad</Link>
+                  </Button>
+                )}
               </div>
             </EmptyContent>
           </Empty>

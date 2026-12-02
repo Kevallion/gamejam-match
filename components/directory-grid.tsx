@@ -282,18 +282,17 @@ export function DirectoryGrid({
               </EmptyTitle>
               <EmptyDescription>
                 {hasActiveFilters
-                  ? "Reset the filters, or look at jammers who posted availability."
+                  ? "Reset the filters to see every jammer."
                   : "Look at jammers who posted availability."}
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
               <div className="flex flex-wrap justify-center gap-2">
                 {onReset && hasActiveFilters ? (
-                  <Button type="button" variant="outline" className="rounded-xl" onClick={onReset}>
+                  <Button type="button" className="rounded-xl" onClick={onReset}>
                     Reset filters
                   </Button>
-                ) : null}
-                {onSwitchToAvailable ? (
+                ) : onSwitchToAvailable ? (
                   <Button type="button" variant="outline" className="rounded-xl" onClick={onSwitchToAvailable}>
                     Browse available jammers
                   </Button>
