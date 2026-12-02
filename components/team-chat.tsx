@@ -9,6 +9,7 @@ import { UserAvatar } from "@/components/user-avatar"
 import { supabase } from "@/lib/supabase"
 import { fetchProfilesMap } from "@/lib/profiles"
 import { cn } from "@/lib/utils"
+import { scrollBehavior } from "@/lib/motion"
 import { formatDistanceToNow } from "date-fns"
 import { CircleAlert, LoaderCircle, MessageCircle, Send } from "lucide-react"
 import { notifyTeamChatNewMessage } from "@/app/actions/team-actions"
@@ -49,7 +50,7 @@ export function TeamChat({ teamId, currentUserId }: TeamChatProps) {
 
   const scrollToBottom = () => {
     if (bottomRef.current) {
-      bottomRef.current.scrollIntoView({ behavior: "smooth", block: "end" })
+      bottomRef.current.scrollIntoView({ behavior: scrollBehavior(), block: "end" })
     }
   }
 

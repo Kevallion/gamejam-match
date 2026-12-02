@@ -25,6 +25,7 @@ import { Tabs, TabsContent } from "@/components/ui/tabs"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { scrollBehavior } from "@/lib/motion"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -1083,7 +1084,7 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
     const frame = requestAnimationFrame(() => {
       const el = document.getElementById(`inbox-request-${rid}`)
       if (!el) return
-      el.scrollIntoView({ behavior: "smooth", block: "center" })
+      el.scrollIntoView({ behavior: scrollBehavior(), block: "center" })
       el.classList.add("ring-2", "ring-teal/50", "ring-offset-2", "ring-offset-background", "rounded-2xl")
       window.setTimeout(() => {
         el.classList.remove("ring-2", "ring-teal/50", "ring-offset-2", "ring-offset-background", "rounded-2xl")

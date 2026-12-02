@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react"
 import { cn } from "@/lib/utils"
+import { scrollBehavior } from "@/lib/motion"
 
 type BentoCarouselProps = {
   label: string
@@ -74,7 +75,7 @@ export function BentoCarousel({
     const items = el.querySelectorAll<HTMLElement>("[data-carousel-item]")
     const target = items[next]
     if (!target) return
-    el.scrollTo({ left: target.offsetLeft, behavior: "smooth" })
+    el.scrollTo({ left: target.offsetLeft, behavior: scrollBehavior() })
     setIndex(next)
   }
 

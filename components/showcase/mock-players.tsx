@@ -70,7 +70,7 @@ export function MockPlayers() {
           {MOCK_PLAYERS.map((player, idx) => (
             <div
               key={idx}
-              className={`flex flex-col rounded-xl border bg-card p-3 transition-all ${
+              className={`flex flex-col rounded-xl border bg-card p-3 ${
                 idx === 2
                   ? "border-primary/50 ring-2 ring-primary/30 shadow-lg shadow-primary/10"
                   : "border-border/50"

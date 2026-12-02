@@ -39,6 +39,7 @@ import {
 } from "@/lib/constants"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
+import { scrollBehavior } from "@/lib/motion"
 import { TagIcon } from "@/components/tag-icon"
 import { AppIcon, IconTile, type AppIconTone } from "@/components/ui/app-icon"
 import { ICON } from "@/lib/icons"
@@ -74,7 +75,7 @@ const FIELD = "h-10 w-full rounded-xl border-border bg-background"
 const TRIGGER = "w-full rounded-xl border-border bg-background data-[size=default]:h-10"
 const ROW = "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-border bg-background/40 p-3"
 
-function scrollToSection(id: string, behavior: ScrollBehavior = "smooth") {
+function scrollToSection(id: string, behavior: ScrollBehavior = scrollBehavior()) {
   const el = document.getElementById(id)
   if (!el) return
   el.scrollIntoView({ behavior, block: "start" })

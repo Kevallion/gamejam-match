@@ -1,6 +1,7 @@
 "use client"
 
 import { cn } from "@/lib/utils"
+import { scrollBehavior } from "@/lib/motion"
 
 export type SectionAnchorItem = {
   id: string
@@ -17,7 +18,7 @@ export function SectionAnchorNav({ items, activeId, className }: SectionAnchorNa
   const scrollTo = (id: string) => {
     const el = document.getElementById(id)
     if (!el) return
-    el.scrollIntoView({ behavior: "smooth", block: "start" })
+    el.scrollIntoView({ behavior: scrollBehavior(), block: "start" })
   }
 
   return (

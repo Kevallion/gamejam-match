@@ -91,7 +91,7 @@ export function BrowserFrame({
   return (
     <div
       className={cn(
-        "group relative overflow-hidden rounded-2xl border border-border/60 bg-card shadow-2xl transition-all duration-500",
+        "group relative overflow-hidden rounded-2xl border border-border/60 bg-card shadow-2xl transition-[border-color,box-shadow] duration-500",
         highlighted && "border-primary/30 shadow-primary/20",
         className
       )}

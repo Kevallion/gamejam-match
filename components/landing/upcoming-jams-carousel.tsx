@@ -14,6 +14,7 @@ import { JamDatesChip } from "@/components/jam-dates-chip"
 import { AppIcon, IconTile } from "@/components/ui/app-icon"
 import { ICON } from "@/lib/icons"
 import { cn } from "@/lib/utils"
+import { scrollBehavior } from "@/lib/motion"
 import { externalImageNeedsUnoptimized } from "@/lib/external-image"
 import { useUpcomingJams } from "@/hooks/use-upcoming-jams"
 import type { UpcomingJam } from "@/lib/upcoming-jams"
@@ -21,13 +22,6 @@ import { UpcomingJamsErrorBoundary } from "@/components/landing/upcoming-jams-er
 import { JamCoverFallback } from "@/components/landing/upcoming-jams-cover-fallback"
 
 const SLIDE_SELECTOR = "[data-jam-slide]"
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  )
-}
 
 function formatJoinedCount(count: number): string {
   return new Intl.NumberFormat("en", { maximumFractionDigits: 0 }).format(count)
@@ -44,7 +38,7 @@ function slideLeftInTrack(track: HTMLElement, slide: HTMLElement): number {
 function scrollTrackToSlide(track: HTMLElement, slide: HTMLElement) {
   track.scrollTo({
     left: slideLeftInTrack(track, slide),
-    behavior: prefersReducedMotion() ? "auto" : "smooth",
+    behavior: scrollBehavior(),
   })
 }
 

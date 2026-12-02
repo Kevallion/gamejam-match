@@ -148,7 +148,7 @@ export function MockDashboard() {
           ].map((tab) => (
             <div
               key={tab.label}
-              className={`flex flex-1 items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-xs font-semibold transition-all ${
+              className={`flex flex-1 items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-xs font-semibold ${
                 tab.active
                   ? "border border-peach/30 bg-background/80 text-peach shadow-sm"
                   : "text-muted-foreground"
@@ -183,7 +183,7 @@ export function MockDashboard() {
             ].map((app, i) => (
               <div
                 key={i}
-                className="group relative overflow-hidden rounded-xl border border-border/50 bg-card transition-all hover:border-mint/30"
+                className="group relative overflow-hidden rounded-xl border border-border/50 bg-card transition-colors hover:border-mint/30"
               >
                 {/* Top accent line on hover */}
                 <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-mint/60 via-teal/40 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
@@ -234,11 +234,11 @@ export function MockDashboard() {
 
                   {/* Action buttons */}
                   <div className="flex items-center gap-2">
-                    <button className="flex items-center gap-1 rounded-lg bg-green-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-green-700">
+                    <button className="flex items-center gap-1 rounded-lg bg-green-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-green-700">
                       <Check className="size-3" />
                       Accept
                     </button>
-                    <button className="flex items-center gap-1 rounded-lg border border-red-500/50 px-3 py-1.5 text-xs font-semibold text-red-600 transition-all hover:bg-red-500/10">
+                    <button className="flex items-center gap-1 rounded-lg border border-red-500/50 px-3 py-1.5 text-xs font-semibold text-red-600 transition-colors hover:bg-red-500/10">
                       <X className="size-3" />
                       Decline
                     </button>
