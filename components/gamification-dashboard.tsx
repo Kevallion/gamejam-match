@@ -62,8 +62,8 @@ export function GamificationDashboardThinXpBar({
       className={cn("h-[4px] w-full overflow-hidden bg-muted/90", className)}
     >
       <div
-        className="h-full rounded-none bg-teal transition-[width] duration-300"
-        style={{ width: `${progress.progressPercent}%` }}
+        className="h-full w-full origin-left rounded-none bg-teal transition-transform duration-200"
+        style={{ transform: `scaleX(${Math.min(100, Math.max(0, progress.progressPercent)) / 100})` }}
       />
     </div>
   )

@@ -36,7 +36,7 @@ export function AccountDeletedNotice() {
   if (!visible) return null
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-20 z-[70] flex justify-center px-3">
+    <div className="pointer-events-none fixed inset-x-0 top-20 z-(--z-notice) flex justify-center px-3">
       <section
         role="status"
         aria-live="polite"

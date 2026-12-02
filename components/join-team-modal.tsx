@@ -1,5 +1,6 @@
 "use client"
 
+import { cn } from "@/lib/utils"
 import { useState, useEffect, useRef } from "react"
 import { supabase } from "@/lib/supabase"
 import {
@@ -486,11 +487,9 @@ export function JoinTeamModal({
           {statusMsg && (
             <div
               aria-live="polite"
-              className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium ${
-                statusMsg.type === "error"
+              className={cn("flex items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium", statusMsg.type === "error"
                   ? "border-destructive/30 bg-destructive/10 text-destructive"
-                  : "border-teal/30 bg-teal/10 text-teal"
-              }`}
+                  : "border-teal/30 bg-teal/10 text-teal")}
             >
               {statusMsg.type === "error" ? (
                 <CircleAlert className="size-4 shrink-0" />

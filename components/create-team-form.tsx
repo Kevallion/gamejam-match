@@ -1,5 +1,6 @@
 "use client"
 
+import { cn } from "@/lib/utils"
 import { useState, useEffect, useRef, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { useSearchParams } from "next/navigation"
@@ -760,7 +761,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                               if (discordLinkError) setDiscordLinkError("")
                             }}
                             autoComplete="off"
-                            className={`h-12 rounded-xl border-border/60 bg-secondary/50 text-foreground${discordLinkError ? " border-destructive" : ""}`}
+                            className={cn("h-12 rounded-xl border-border/60 bg-secondary/50 text-foreground", discordLinkError ? " border-destructive" : "")}
                           />
                           {discordLinkError && (
                             <div className="status-error flex items-center gap-2 text-sm text-destructive">

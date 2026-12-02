@@ -1,5 +1,6 @@
 "use client"
 
+import { cn } from "@/lib/utils"
 import { UserCircle, Search, Rocket, Sparkles } from "lucide-react"
 
 const DOT_PATTERN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='2' cy='2' r='1.2' fill='%2394a3b8' fill-opacity='0.35'/%3E%3C/svg%3E")`
@@ -72,7 +73,7 @@ export function LandingHowItWorks() {
               <div key={step.number} className="group relative">
                 {/* Neo-brutalist offset shadow */}
                 <div
-                  className={`absolute inset-0 translate-x-2 translate-y-2 rounded-xl border-2 ${step.accent} opacity-40`}
+                  className={cn("absolute inset-0 translate-x-2 translate-y-2 rounded-xl border-2", step.accent, "opacity-40")}
                 />
 
                 {/* Card */}
@@ -80,13 +81,13 @@ export function LandingHowItWorks() {
                   {/* Number + Icon row */}
                   <div className="mb-5 flex items-start justify-between">
                     <div
-                      className={`flex size-14 items-center justify-center rounded-lg border-2 ${step.iconBg}`}
+                      className={cn("flex size-14 items-center justify-center rounded-lg border-2", step.iconBg)}
                     >
-                      <step.icon className={`size-7 ${step.iconColor}`} />
+                      <step.icon className={cn("size-7", step.iconColor)} />
                     </div>
                     <span
                       aria-hidden="true"
-                      className={`text-5xl font-black leading-none ${step.numberColor} opacity-20`}
+                      className={cn("text-5xl font-black leading-none", step.numberColor, "opacity-20")}
                     >
                       {step.number}
                     </span>
@@ -103,8 +104,8 @@ export function LandingHowItWorks() {
 
                 {/* Step indicator dot on connecting line */}
                 <div className="absolute -top-3 left-1/2 hidden -translate-x-1/2 md:block">
-                  <div className={`size-6 rounded-full border-2 border-foreground bg-card flex items-center justify-center`}>
-                    <div className={`size-2 rounded-full ${step.iconColor.replace("text-", "bg-")}`} />
+                  <div className="size-6 rounded-full border-2 border-foreground bg-card flex items-center justify-center">
+                    <div className={cn("size-2 rounded-full", step.iconColor.replace("text-", "bg-"))} />
                   </div>
                 </div>
               </div>

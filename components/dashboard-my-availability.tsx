@@ -1,5 +1,6 @@
 "use client"
 
+import { cn } from "@/lib/utils"
 import { UserAvatar } from "@/components/user-avatar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter } from "@/components/ui/card"
@@ -148,7 +149,7 @@ function AnnouncementCard({ post, onDelete, onRenew, isRenewing, profileAvatarUr
           onClick={() => onRenew(post.id)}
           className="w-full gap-2 rounded-xl border-primary/30 text-primary hover:bg-primary/10 hover:text-primary sm:flex-1"
         >
-          <RefreshCw className={`size-4 ${isRenewing ? "animate-spin" : ""}`} />
+          <RefreshCw className={cn("size-4", isRenewing ? "animate-spin" : "")} />
           {isRenewing ? "Renewing…" : "Renew"}
         </Button>
         <Button

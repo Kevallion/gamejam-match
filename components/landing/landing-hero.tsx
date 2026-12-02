@@ -1,5 +1,6 @@
 "use client"
 
+import { cn } from "@/lib/utils"
 import Link from "next/link"
 import { track } from "@vercel/analytics"
 import { Sword, Gamepad2, CodeXml, UsersRound, PenLine } from "lucide-react"
@@ -109,7 +110,7 @@ export function LandingHero({
               <Button
                 asChild
                 size="lg"
-                className="h-14 min-w-[220px] rounded-lg border-2 border-foreground bg-teal px-8 text-base font-extrabold text-teal-foreground shadow-[3px_3px_0_0_var(--neo-shadow)] jam-motion transition-opacity duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none hover:opacity-90"
+                className="h-14 min-w-[220px] rounded-lg border-2 border-foreground bg-teal px-8 text-base font-extrabold text-teal-foreground shadow-[3px_3px_0_0_var(--neo-shadow)] jam-motion transition-opacity duration-200 ease-(--motion-ease) motion-reduce:transition-none hover:opacity-90"
               >
                 <Link
                   href="/teams"
@@ -121,7 +122,7 @@ export function LandingHero({
               </Button>
               <Button
                 asChild
-                className="h-14 min-w-[220px] rounded-lg border-2 border-foreground bg-card px-8 text-base font-extrabold text-foreground shadow-[3px_3px_0_0_var(--neo-shadow)] jam-motion transition-opacity duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none hover:opacity-90"
+                className="h-14 min-w-[220px] rounded-lg border-2 border-foreground bg-card px-8 text-base font-extrabold text-foreground shadow-[3px_3px_0_0_var(--neo-shadow)] jam-motion transition-opacity duration-200 ease-(--motion-ease) motion-reduce:transition-none hover:opacity-90"
               >
                 <Link
                   href="/create-team"
@@ -244,12 +245,12 @@ export function LandingHero({
 function RoleCard({ card }: { card: (typeof roleCards)[number] }) {
   return (
     <div
-      className={`relative z-10 rounded-xl border-2 border-foreground bg-card p-4 shadow-[3px_3px_0_0_var(--neo-shadow)] jam-motion transition-opacity duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none hover:opacity-90 ${card.rotate}`}
+      className={cn("relative z-10 rounded-xl border-2 border-foreground bg-card p-4 shadow-[3px_3px_0_0_var(--neo-shadow)] jam-motion transition-opacity duration-200 ease-(--motion-ease) motion-reduce:transition-none hover:opacity-90", card.rotate)}
     >
       <div className="flex items-start gap-3">
         {/* Avatar */}
         <div
-          className={`flex size-12 flex-shrink-0 items-center justify-center rounded-lg border-2 border-foreground text-2xl ${card.accent}`}
+          className={cn("flex size-12 flex-shrink-0 items-center justify-center rounded-lg border-2 border-foreground text-2xl", card.accent)}
         >
           <AppIcon icon={card.icon} size="xl" />
         </div>
@@ -266,7 +267,7 @@ function RoleCard({ card }: { card: (typeof roleCards)[number] }) {
             {card.badges.map((b) => (
               <span
                 key={b}
-                className={`rounded-md border px-2 py-0.5 text-xs font-semibold ${card.badgeColor}`}
+                className={cn("rounded-md border px-2 py-0.5 text-xs font-semibold", card.badgeColor)}
               >
                 {b}
               </span>

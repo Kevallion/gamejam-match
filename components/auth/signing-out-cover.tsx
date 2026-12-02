@@ -67,7 +67,7 @@ export function SigningOutCover() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-background"
+      className="fixed inset-0 z-(--z-cover) flex items-center justify-center bg-background"
     >
       <span className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
         <AppIcon icon={ICON.loading} className="animate-spin" />

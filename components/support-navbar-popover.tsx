@@ -54,7 +54,7 @@ function SocialShareButton({
           {children}
         </Button>
       </TooltipPrimitive.Trigger>
-      <TooltipContent side="bottom" sideOffset={4} className="z-[110] max-w-[14rem] text-xs">
+      <TooltipContent side="bottom" sideOffset={4} className="z-(--z-popover-top) max-w-[14rem] text-xs">
         {tooltip}
       </TooltipContent>
     </TooltipPrimitive.Root>

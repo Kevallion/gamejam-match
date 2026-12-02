@@ -1,5 +1,6 @@
 "use client"
 
+import { cn } from "@/lib/utils"
 import { UsersRound, Shield, Award } from "lucide-react"
 import { AppIcon } from "@/components/ui/app-icon"
 import { STYLE_ICON } from "@/lib/icons"
@@ -95,18 +96,18 @@ function FeatureCard({ feature }: { feature: (typeof features)[number] }) {
     <div className="group relative">
       {/* Neo-brutalist offset shadow */}
       <div
-        className={`absolute inset-0 translate-x-2 translate-y-2 rounded-xl border-2 ${feature.accent} opacity-40`}
+        className={cn("absolute inset-0 translate-x-2 translate-y-2 rounded-xl border-2", feature.accent, "opacity-40")}
       />
       {/* Card */}
       <div
-        className={`relative h-full rounded-xl border-2 border-foreground bg-card p-6 jam-motion transition-opacity duration-200 motion-reduce:transition-none group-hover:opacity-90`}
+        className="relative h-full rounded-xl border-2 border-foreground bg-card p-6 jam-motion transition-opacity duration-200 motion-reduce:transition-none group-hover:opacity-90"
       >
         {/* Icon row */}
         <div className="mb-5 flex items-start justify-between">
           <div
-            className={`flex size-12 items-center justify-center rounded-lg border-2 ${feature.iconBg}`}
+            className={cn("flex size-12 items-center justify-center rounded-lg border-2", feature.iconBg)}
           >
-            <feature.icon className={`size-6 ${feature.iconColor}`} />
+            <feature.icon className={cn("size-6", feature.iconColor)} />
           </div>
         </div>
 
@@ -123,7 +124,7 @@ function FeatureCard({ feature }: { feature: (typeof features)[number] }) {
           {feature.tags.map((tag) => (
             <span
               key={tag}
-              className={`rounded-md border px-3 py-1 text-xs font-semibold ${feature.tagStyle}`}
+              className={cn("rounded-md border px-3 py-1 text-xs font-semibold", feature.tagStyle)}
             >
               {tag}
             </span>

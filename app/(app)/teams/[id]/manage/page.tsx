@@ -1,5 +1,6 @@
 "use client"
 
+import { cn } from "@/lib/utils"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { format } from "date-fns"
 import type { DateRange } from "react-day-picker"
@@ -1125,7 +1126,7 @@ export default function TeamManagePage() {
                   disabled={renewListingBusy}
                   onClick={() => setRenewListingDialogOpen(true)}
                 >
-                  <RefreshCw className={`size-3.5 ${renewListingBusy ? "animate-spin" : ""}`} />
+                  <RefreshCw className={cn("size-3.5", renewListingBusy ? "animate-spin" : "")} />
                   {renewListingBusy ? "Renewing…" : "Renew listing"}
                 </Button>
                 <Button

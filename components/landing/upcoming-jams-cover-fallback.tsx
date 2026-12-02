@@ -63,7 +63,7 @@ export function JamCoverFallback({
     <div
       aria-hidden
       className={cn(
-        "relative flex h-full w-full items-center justify-center overflow-hidden",
+        "relative flex size-full items-center justify-center overflow-hidden",
         className,
       )}
       style={{

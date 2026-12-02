@@ -1,5 +1,6 @@
 "use client"
 
+import { cn } from "@/lib/utils"
 import { useEffect, useMemo, useState } from "react"
 import { sendTeamInvitation } from "@/app/actions/invite-actions"
 import { showGamificationRewards } from "@/components/gamification-reward-toasts"
@@ -278,11 +279,9 @@ export function DashboardMyTeams({
                   <div className="flex shrink-0 items-center gap-2">
                     <Badge
                       variant="outline"
-                      className={`rounded-full text-xs font-semibold px-2 py-0.5 ${
-                        team.isOwner
+                      className={cn("rounded-full text-xs font-semibold px-2 py-0.5", team.isOwner
                           ? "border-primary/30 bg-primary/10 text-primary"
-                          : "border-border/60 bg-muted text-muted-foreground"
-                      }`}
+                          : "border-border/60 bg-muted text-muted-foreground")}
                     >
                       {team.isOwner ? "Leader" : "Member"}
                     </Badge>

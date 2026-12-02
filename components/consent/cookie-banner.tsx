@@ -17,7 +17,7 @@ const CHOICE_CLASS = "min-h-11 w-full rounded-xl px-2 text-base sm:px-3 font-sem
 
 /**
  * First-visit consent banner. Non-modal, the page stays usable; nothing
- * optional is loaded until a choice is made. z-[45]: above page chrome,
+ * optional is loaded until a choice is made. z-(--z-banner): above page chrome,
  * below dialogs (z-50) so Customize covers it.
  */
 export function CookieBanner({ onAcceptAll, onRejectAll, onCustomize }: CookieBannerProps) {
@@ -47,7 +47,7 @@ export function CookieBanner({ onAcceptAll, onRejectAll, onCustomize }: CookieBa
       role="region"
       aria-labelledby="cookie-banner-title"
       aria-describedby="cookie-banner-desc"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-[45] p-3 sm:p-4"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-(--z-banner) p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-4 sm:pb-[max(1rem,env(safe-area-inset-bottom))]"
     >
       <div className="pointer-events-auto mx-auto flex max-w-3xl flex-col gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-lg shadow-black/20 sm:flex-row sm:items-center sm:gap-4">
         <div className="flex min-w-0 flex-1 items-start gap-3">

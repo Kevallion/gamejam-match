@@ -2,6 +2,7 @@
 
 /* eslint-disable react-hooks/set-state-in-effect */
 
+import { cn } from "@/lib/utils"
 import { Bell, Gamepad2, Hand, Heart, LayoutDashboard, LoaderCircle, LogIn, LogOut, Menu, MessageSquareText, Monitor, Moon, PenLine, Sparkles, Sun, UserRoundSearch, UsersRound } from "lucide-react"
 import { FEEDBACK_URL } from "@/components/FeedbackButton"
 import { SupportNavbarPopover } from "@/components/support-navbar-popover"
@@ -100,7 +101,7 @@ function GuestAuthButtons({
   const isSignUp = signUpCurrent ?? pathname === "/signup"
   return (
     <div className={className ?? "flex items-center gap-2"}>
-      <Button asChild variant="outline" size="sm" className={`${GUEST_AUTH_BTN} border-border bg-card text-foreground hover:bg-muted ${signUpClassName ?? ""}`}>
+      <Button asChild variant="outline" size="sm" className={cn(GUEST_AUTH_BTN, "border-border bg-card text-foreground hover:bg-muted", signUpClassName ?? "")}>
         <Link href="/signup" aria-current={isSignUp ? "page" : undefined}>
           Sign up
         </Link>
@@ -110,7 +111,7 @@ function GuestAuthButtons({
         size="sm"
         data-auth-trigger=""
         onClick={onSignIn}
-        className={`${GUEST_AUTH_BTN} gap-2 bg-teal text-teal-foreground hover:bg-teal/90 ${signInClassName ?? ""}`}
+        className={cn(GUEST_AUTH_BTN, "gap-2 bg-teal text-teal-foreground hover:bg-teal/90", signInClassName ?? "")}
       >
         <AppIcon icon={LogIn} size="sm" />
         Sign in

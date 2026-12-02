@@ -1,5 +1,6 @@
 "use client"
 
+import { cn } from "@/lib/utils"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -53,11 +54,9 @@ export function SyncJamsClient() {
 
         {result && (
           <div
-            className={`mt-4 rounded-lg border p-4 text-sm ${
-              result.success
+            className={cn("mt-4 rounded-lg border p-4 text-sm", result.success
                 ? "border-success/30 bg-success/10 text-success"
-                : "border-destructive/30 bg-destructive/10 text-destructive"
-            }`}
+                : "border-destructive/30 bg-destructive/10 text-destructive")}
           >
             {result.success ? (
               <p>

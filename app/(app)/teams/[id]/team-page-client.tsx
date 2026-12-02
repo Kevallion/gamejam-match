@@ -1,5 +1,6 @@
 "use client"
 
+import { cn } from "@/lib/utils"
 import { useEffect, useState } from "react"
 import { useParams } from "next/navigation"
 import Link from "next/link"
@@ -491,7 +492,7 @@ export function TeamPageClient() {
                                   </div>
                                   <Badge
                                     variant="outline"
-                                    className={`shrink-0 rounded-full px-3 py-0.5 text-base font-semibold ${roleClasses}`}
+                                    className={cn("shrink-0 rounded-full px-3 py-0.5 text-base font-semibold", roleClasses)}
                                   >
                                     {member.roleLabel}
                                   </Badge>

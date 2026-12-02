@@ -403,7 +403,7 @@ export function OnboardingModal({ open, onOpenChange, profile, dismissible = fal
                   <SelectTrigger id="onboarding-default-role" className="h-11 w-full rounded-xl border-border/60 bg-background">
                     <SelectValue placeholder="Choose a role" />
                   </SelectTrigger>
-                  <SelectContent position="popper" className="pointer-events-auto z-[70] rounded-xl">
+                  <SelectContent position="popper" className="pointer-events-auto z-(--z-notice) rounded-xl">
                     <SelectItem value="none">None / No default</SelectItem>
                     {ROLE_OPTIONS.map((option) => (
                       <SelectItem key={option.value} value={option.value}>
@@ -424,7 +424,7 @@ export function OnboardingModal({ open, onOpenChange, profile, dismissible = fal
                   <SelectTrigger id="onboarding-default-engine" className="h-11 w-full rounded-xl border-border/60 bg-background">
                     <SelectValue placeholder="Choose an engine" />
                   </SelectTrigger>
-                  <SelectContent position="popper" className="pointer-events-auto z-[70] rounded-xl">
+                  <SelectContent position="popper" className="pointer-events-auto z-(--z-notice) rounded-xl">
                     <SelectItem value="none">None / No default</SelectItem>
                     {ENGINE_OPTIONS.map((option) => (
                       <SelectItem key={option.value} value={option.value}>
@@ -445,7 +445,7 @@ export function OnboardingModal({ open, onOpenChange, profile, dismissible = fal
                   <SelectTrigger id="onboarding-default-language" className="h-11 w-full rounded-xl border-border/60 bg-background">
                     <SelectValue placeholder="Choose a language" />
                   </SelectTrigger>
-                  <SelectContent position="popper" className="pointer-events-auto z-[70] rounded-xl">
+                  <SelectContent position="popper" className="pointer-events-auto z-(--z-notice) rounded-xl">
                     <SelectItem value="none">None / No default</SelectItem>
                     {LANGUAGE_OPTIONS.map((option) => (
                       <SelectItem key={option.value} value={option.value}>

@@ -17,7 +17,7 @@ export default async function SignUpPage() {
   if (user) redirect("/dashboard")
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-dvh flex-col">
       <Navbar />
       <main className="flex flex-1 items-center justify-center px-4 py-16 lg:px-6">
         <div className="w-full max-w-sm rounded-2xl border border-border bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]">

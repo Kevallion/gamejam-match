@@ -778,9 +778,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
               {statusMsg && (
                 <div
                   aria-live="polite"
-                  className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium ${
-                    statusMsg.type === "error" ? "status-error" : "status-success"
-                  }`}
+                  className={cn("flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium", statusMsg.type === "error" ? "status-error" : "status-success")}
                 >
                   {statusMsg.type === "error" ? (
                     <CircleAlert className="size-4 shrink-0" />

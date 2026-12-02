@@ -350,7 +350,7 @@ export function PostActionOnboarding() {
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {Array.from({ length: 3 }).map((_, i) => (
                       <Card key={i} className="rounded-2xl border-border/60 bg-card p-3">
-                        <Skeleton className="h-10 w-10 rounded-xl" />
+                        <Skeleton className="size-10 rounded-xl" />
                         <div className="mt-3 space-y-2">
                           <Skeleton className="h-4 w-2/3" />
                           <Skeleton className="h-3 w-1/2" />

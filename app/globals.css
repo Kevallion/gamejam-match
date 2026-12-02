@@ -348,6 +348,12 @@ a,
   --motion-base: 200ms;
   --motion-slow: 250ms;
   --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* DS-23 #3: fixed z-index scale (same values as before). Default Tailwind steps z-10 / z-40 / z-50 stay as is. */
+  --z-raised: 1;
+  --z-banner: 45;
+  --z-notice: 70;
+  --z-cover: 100;
+  --z-popover-top: 110;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,5 +1,6 @@
 "use client"
 
+import { cn } from "@/lib/utils"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { LogIn } from "lucide-react"
@@ -12,7 +13,7 @@ export function SignInButton({ className, next }: { className?: string; next?: s
     <>
       <Button
         onClick={() => setModalOpen(true)}
-        className={`gap-2 rounded-xl ${className ?? ""}`}
+        className={cn("gap-2 rounded-xl", className ?? "")}
       >
         <LogIn className="size-4" />
         Sign in

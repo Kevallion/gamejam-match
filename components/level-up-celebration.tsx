@@ -1,5 +1,6 @@
 "use client"
 
+import { cn } from "@/lib/utils"
 import { useEffect, useState } from "react"
 import { Star } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -64,7 +65,7 @@ export function LevelUpCelebration() {
           {CONFETTI.map((piece, index) => (
             <span
               key={`${piece.left}-${index}`}
-              className={`level-up-confetti-piece ${piece.color}`}
+              className={cn("level-up-confetti-piece", piece.color)}
               style={{
                 left: piece.left,
                 animationDelay: piece.delay,

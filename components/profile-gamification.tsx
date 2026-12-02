@@ -257,10 +257,10 @@ function BadgeProgressRing({
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={offset}
-          className="text-teal transition-[stroke-dashoffset] duration-300"
+          className="text-teal transition-[stroke-dashoffset] duration-200"
         />
       </svg>
-      <span className="relative z-[1] flex items-center justify-center">{children}</span>
+      <span className="relative z-(--z-raised) flex items-center justify-center">{children}</span>
     </span>
   )
 }

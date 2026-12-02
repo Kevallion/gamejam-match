@@ -166,7 +166,7 @@ export function TeamCard({
                 title={team.name}
                 className="block min-w-0 truncate rounded-sm outline-none after:absolute after:inset-0 after:z-0 after:rounded-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
-                <span className="relative z-[1]">{team.name}</span>
+                <span className="relative z-(--z-raised)">{team.name}</span>
               </Link>
             </h3>
             {isRecommended && (
@@ -204,7 +204,7 @@ export function TeamCard({
       </div>
 
       <JamDatesChip
-        className="relative z-[1] mb-4"
+        className="relative z-(--z-raised) mb-4"
         jamStartDate={team.jamStartDate}
         jamEndDate={team.jamEndDate}
         createdAt={team.createdAt}
