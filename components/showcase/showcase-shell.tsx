@@ -172,7 +172,7 @@ export function ShowcaseShell() {
               </div>
 
               <h1 className="text-balance text-4xl font-extrabold tracking-tight text-foreground md:text-5xl lg:text-6xl">
-                See GameJamCrew in Action
+                See <span className="text-teal">GameJamCrew</span> in Action
               </h1>
 
               <p className="mx-auto mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
@@ -281,7 +281,7 @@ export function ShowcaseShell() {
                 <h2 className="text-balance text-3xl font-extrabold tracking-tight text-foreground md:text-4xl lg:text-5xl">
                   Ready to find your
                   <br />
-                  squad?
+                  <span className="text-teal">squad?</span>
                 </h2>
 
                 <p className="mx-auto mt-4 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">

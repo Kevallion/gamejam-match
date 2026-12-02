@@ -63,7 +63,8 @@ export function LandingFeatures() {
             Your Quest Toolkit
           </div>
           <h2 className="text-balance font-display text-3xl font-extrabold tracking-tight text-foreground md:text-4xl">
-            Three features. One finished game.
+            Three features. One{" "}
+            <span className="text-teal">finished game.</span>
           </h2>
           <p className="mt-4 max-w-lg text-pretty text-lg leading-relaxed text-muted-foreground">
             Everything your squad needs, from the party board to the victory screen.

@@ -37,7 +37,7 @@ export function MockHero() {
             Browse teams looking for members
           </div>
           <h1 className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
-            Find Your Game Jam Squad
+            Find Your Game Jam <span className="text-primary">Squad</span>
           </h1>
           <p className="mx-auto mt-2 max-w-xs text-xs leading-relaxed text-muted-foreground">
             Connect with developers, artists, and designers. Build amazing games together.

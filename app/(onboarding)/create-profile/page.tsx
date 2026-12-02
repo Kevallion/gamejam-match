@@ -45,7 +45,7 @@ export default async function AvailabilityPage() {
       <section className="relative px-4 pb-16 pt-8 lg:px-8 lg:pt-10">
         <div className="relative mx-auto max-w-xl text-left">
           <h1 className="text-balance font-display text-4xl font-extrabold tracking-tight text-foreground md:text-5xl">
-            Set up your jam profile
+            Set up your <span className="text-primary">jam profile</span>
           </h1>
           <p className="mt-4 max-w-lg text-pretty text-lg leading-relaxed text-muted-foreground">
             Share your role, engine, and experience so squads can find you.
@@ -70,7 +70,7 @@ export default async function AvailabilityPage() {
             </div>
 
             <h1 className="text-balance font-display text-4xl font-extrabold tracking-tight text-foreground md:text-5xl">
-              Join a Squad
+              Join a <span className="text-primary">Squad</span>
             </h1>
 
             <p className="mt-4 max-w-lg text-pretty text-lg leading-relaxed text-muted-foreground">
