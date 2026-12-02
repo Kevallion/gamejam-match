@@ -177,6 +177,8 @@ export default function TeamManagePage() {
   const renewListingButtonRef = useRef<HTMLButtonElement>(null)
   const [deleteTeamDialogOpen, setDeleteTeamDialogOpen] = useState(false)
   const [deleteTeamBusy, setDeleteTeamBusy] = useState(false)
+  const [removeMemberId, setRemoveMemberId] = useState<string | null>(null)
+  const [claimXpDialogOpen, setClaimXpDialogOpen] = useState(false)
 
   useEffect(() => {
     if (!renewListingDialogOpen) return
@@ -327,13 +329,6 @@ export default function TeamManagePage() {
   }, [loadTeam])
 
   const handleRemoveMember = async (userId: string) => {
-    if (
-      !window.confirm(
-        "Are you sure you want to remove this member? They will lose access to the squad."
-      )
-    )
-      return
-
     setRemovingUserId(userId)
     try {
       const { error: deleteError } = await supabase
@@ -381,12 +376,7 @@ export default function TeamManagePage() {
   }
 
   const handleClaimJamCompletionXp = async () => {
-    if (
-      !teamId ||
-      !window.confirm(
-        "Claim one-time rewards for finishing a jam with this squad? You can only do this once per squad listing.",
-      )
-    ) {
+    if (!teamId) {
       return
     }
     setJamXpClaimBusy(true)
@@ -1055,7 +1045,7 @@ export default function TeamManagePage() {
                               variant="outline"
                               size="sm"
                               className="gap-2 rounded-xl border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
-                              onClick={() => handleRemoveMember(member.user_id)}
+                              onClick={() => setRemoveMemberId(member.user_id)}
                               disabled={removingUserId === member.user_id}
                             >
                               {removingUserId === member.user_id ? (
@@ -1092,7 +1082,7 @@ export default function TeamManagePage() {
                     variant="secondary"
                     className="gap-2 rounded-xl"
                     disabled={jamXpClaimBusy}
-                    onClick={() => void handleClaimJamCompletionXp()}
+                    onClick={() => setClaimXpDialogOpen(true)}
                   >
                     {jamXpClaimBusy ? (
                       <LoaderCircle className="size-4 animate-spin" />
@@ -1243,6 +1233,53 @@ export default function TeamManagePage() {
               ) : (
                 "Confirm"
               )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={removeMemberId !== null} onOpenChange={(open) => { if (!open) setRemoveMemberId(null) }}>
+        <AlertDialogContent className="rounded-2xl border border-border bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-left">Remove this member?</AlertDialogTitle>
+            <AlertDialogDescription className="text-left">
+              They will lose access to the squad.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-row gap-2 sm:justify-end">
+            <AlertDialogCancel className="rounded-xl">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => {
+                const userId = removeMemberId
+                setRemoveMemberId(null)
+                if (userId) void handleRemoveMember(userId)
+              }}
+            >
+              Remove member
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={claimXpDialogOpen} onOpenChange={setClaimXpDialogOpen}>
+        <AlertDialogContent className="rounded-2xl border border-border bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-left">Claim jam reward?</AlertDialogTitle>
+            <AlertDialogDescription className="text-left">
+              Claim one-time rewards for finishing a jam with this squad. You can only do this once per squad listing.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-row gap-2 sm:justify-end">
+            <AlertDialogCancel className="rounded-xl">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="rounded-xl"
+              onClick={() => {
+                setClaimXpDialogOpen(false)
+                void handleClaimJamCompletionXp()
+              }}
+            >
+              Claim reward
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
