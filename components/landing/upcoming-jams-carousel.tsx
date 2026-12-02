@@ -4,6 +4,7 @@ import Image from "next/image"
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent,
@@ -254,7 +255,21 @@ function UpcomingJamsCarouselInner({
 }) {
   const headingDomId = "upcoming-jams-heading"
   const trackRef = useRef<HTMLDivElement>(null)
-  const { status, jams, source } = useUpcomingJams(allowMockFallback)
+  const { status: rawStatus, jams: rawJams, source } = useUpcomingJams(allowMockFallback)
+  // When the live list failed and sample jams are shown, drop the ones that already ended.
+  // If none are left, fall back to the error panel instead of showing stale events.
+  const [now] = useState(() => Date.now())
+  const jams = useMemo(
+    () =>
+      source === "mock"
+        ? rawJams.filter((jam) => {
+            const end = Date.parse(jam.endAt)
+            return Number.isNaN(end) || end >= now
+          })
+        : rawJams,
+    [rawJams, source, now],
+  )
+  const status = rawStatus === "ready" && source === "mock" && jams.length === 0 ? "error" : rawStatus
   const [activeIndex, setActiveIndex] = useState(0)
   const [atStart, setAtStart] = useState(true)
   const [atEnd, setAtEnd] = useState(true)
