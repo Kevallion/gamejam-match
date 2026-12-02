@@ -152,12 +152,12 @@ export function TeamCard({
   return (
     <article
       className={cn(
-        "card-interactive group relative flex h-full min-w-0 flex-col rounded-2xl border border-border bg-card p-4 shadow-[3px_3px_0_0_var(--neo-shadow)] motion-reduce:transition-none",
+        "card-interactive group relative flex h-full min-w-0 flex-col rounded-2xl border border-border bg-card p-6 shadow-[3px_3px_0_0_var(--neo-shadow)] motion-reduce:transition-none",
         "has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-ring has-[h3_a:focus-visible]:ring-offset-2 has-[h3_a:focus-visible]:ring-offset-background",
         isRecommended && "border-teal",
       )}
     >
-      <div className="mb-2 flex min-w-0 items-start justify-between gap-3">
+      <div className="mb-4 flex min-w-0 items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 flex-nowrap items-center gap-2">
             <h3 className="min-w-0 flex-1 truncate font-display text-xl font-extrabold text-foreground">
@@ -204,7 +204,7 @@ export function TeamCard({
       </div>
 
       <JamDatesChip
-        className="relative z-(--z-raised) mb-2"
+        className="relative z-(--z-raised) mb-4"
         jamStartDate={team.jamStartDate}
         jamEndDate={team.jamEndDate}
         createdAt={team.createdAt}
@@ -226,7 +226,7 @@ export function TeamCard({
         )}
       </div>
 
-      <div className="mt-auto flex min-h-[2.5625rem] flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border/40 pt-2">
+      <div className="mt-auto flex min-h-[3.125rem] flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border/40 pt-4">
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           {team.level.key ? <TagIcon kind="level" value={team.level.key} size="xs" /> : null}
           {engineLabel ? <TagIcon kind="engine" value={team.engine} size="xs" /> : null}
