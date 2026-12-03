@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils"
 import { useState, useEffect, useRef, useCallback } from "react"
 import { useRouter } from "next/navigation"
+import { unsavedChangesSnapshot, useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard"
 import { useSearchParams } from "next/navigation"
 import type { DateRange } from "react-day-picker"
 import { Card, CardContent } from "@/components/ui/card"
@@ -335,6 +336,30 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
     )
   }
 
+  const [createTeamBaseline, setCreateTeamBaseline] = useState<string | null>(null)
+  const [createTeamSaved, setCreateTeamSaved] = useState(false)
+  const createTeamReady = !checkingAuth
+  const createTeamSnapshot = unsavedChangesSnapshot({
+    teamName,
+    jamName,
+    engine,
+    language,
+    teamVibe,
+    experienceRequired,
+    roles: roles.map(({ role, level }) => ({ role, level })),
+    discordLink,
+    jamId,
+    jamFrom: jamDateRange?.from?.toISOString() ?? null,
+    jamTo: jamDateRange?.to?.toISOString() ?? null,
+    description,
+    inviteMessage,
+  })
+  useEffect(() => {
+    if (!createTeamReady || createTeamBaseline !== null) return
+    setCreateTeamBaseline(createTeamSnapshot)
+  }, [createTeamReady, createTeamSnapshot, createTeamBaseline])
+  useUnsavedChangesGuard(!createTeamSaved && createTeamBaseline !== null && createTeamSnapshot !== createTeamBaseline)
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!user) return
@@ -435,6 +460,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
         // Navigate before resetting fields. A dated review re-render can throw
         // if format() sees a bad Date after the Server Action, which cancelled
         // router.push (flex has no dates in the review, so it still redirected).
+        setCreateTeamSaved(true)
         if (onCompleted) {
           setTeamName("")
           setJamName("")

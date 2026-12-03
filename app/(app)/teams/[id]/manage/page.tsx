@@ -2,6 +2,7 @@
 
 import { cn } from "@/lib/utils"
 import { useCallback, useEffect, useRef, useState } from "react"
+import { unsavedChangesSnapshot, useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard"
 import { format } from "date-fns"
 import type { DateRange } from "react-day-picker"
 import { useParams, useRouter } from "next/navigation"
@@ -328,6 +329,30 @@ export default function TeamManagePage() {
     void loadTeam()
   }, [loadTeam])
 
+  const editSnapshot = unsavedChangesSnapshot({
+    team_name: editForm.team_name,
+    game_name: editForm.game_name,
+    description: editForm.description,
+    team_vibe: editForm.team_vibe,
+    experience_required: editForm.experience_required,
+    jam_id: editForm.jam_id,
+    jam_start_date: editForm.jam_start_date,
+    jam_end_date: editForm.jam_end_date,
+    looking_for: editForm.looking_for.map((entry) => ({ role: entry.role, level: entry.level })),
+  })
+  const [editBaseline, setEditBaseline] = useState<string | null>(null)
+  const [editLoadedKey, setEditLoadedKey] = useState<string | null>(null)
+  useEffect(() => {
+    if (loading || !team) return
+    const key = teamId ?? "team"
+    if (editLoadedKey !== key) {
+      setEditLoadedKey(key)
+      setEditBaseline(editSnapshot)
+    }
+  }, [loading, team, teamId, editSnapshot, editLoadedKey])
+  useUnsavedChangesGuard(editBaseline !== null && editSnapshot !== editBaseline)
+
+
   const handleRemoveMember = async (userId: string) => {
     setRemovingUserId(userId)
     try {
@@ -542,6 +567,7 @@ export default function TeamManagePage() {
             }
           : null
       )
+      setEditBaseline(editSnapshot)
       setEditOpen(false)
       toast.success("Squad updated.", { description: "Your changes have been saved." })
     } catch (err) {

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef, useCallback } from "react"
+import { unsavedChangesSnapshot, useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard"
 import { format, isValid, parse } from "date-fns"
 import type { DateRange } from "react-day-picker"
 import { Card, CardContent } from "@/components/ui/card"
@@ -248,6 +249,27 @@ export function AvailabilityForm({
     setErrors({})
   }
 
+  const [availabilityBaseline, setAvailabilityBaseline] = useState<string | null>(null)
+  const availabilityReady = !checkingAuth && (!user || hasLoadedProfile)
+  const availabilitySnapshot = unsavedChangesSnapshot({
+    dateFrom: dateRange?.from?.toISOString() ?? null,
+    dateTo: dateRange?.to?.toISOString() ?? null,
+    role,
+    level,
+    jamStyle,
+    engine,
+    language,
+    portfolioLink,
+    username,
+    bio,
+    jamId,
+  })
+  useEffect(() => {
+    if (!availabilityReady || availabilityBaseline !== null) return
+    setAvailabilityBaseline(availabilitySnapshot)
+  }, [availabilityReady, availabilitySnapshot, availabilityBaseline])
+  useUnsavedChangesGuard(availabilityBaseline !== null && availabilitySnapshot !== availabilityBaseline)
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!user) return
@@ -307,6 +329,7 @@ export function AvailabilityForm({
           toast.error("Could not update announcement.", { description: postError.message })
         } else {
           await upsertProfile()
+          setAvailabilityBaseline(availabilitySnapshot)
           toast.success("Announcement updated!")
           onUpdated?.()
           router.push(dashboardHref("availability"))
@@ -366,6 +389,7 @@ export function AvailabilityForm({
             showGamificationRewards("POST_ANNOUNCEMENT", xpRes.reward)
           }
         }
+        setAvailabilityBaseline(availabilitySnapshot)
         toast.success("Announcement added!", {
           description: `You have ${(count ?? 0) + 1} of 3 announcements.`,
         })

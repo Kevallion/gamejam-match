@@ -47,6 +47,7 @@ import { EmailPreferencesRows } from "@/components/settings/email-preferences"
 import { readEmailPreferences } from "@/lib/email-preferences"
 import { openCookieSettings } from "@/lib/consent"
 import { useSignOut } from "@/hooks/use-sign-out"
+import { unsavedChangesSnapshot, useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard"
 import { useSectionScrollSpy } from "@/hooks/use-section-scroll-spy"
 
 /** Anchors of the Settings sections: `/dashboard?tab=settings#settings-notifications`. */
@@ -453,6 +454,64 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
     profile?.current_title,
   ])
 
+  const profileSettingsSnapshot = unsavedChangesSnapshot({
+    username,
+    discordUsername,
+    primaryRole,
+    primaryExperience,
+    secondaryRole,
+    secondaryExperience,
+    jamStyle,
+    defaultEngine,
+    defaultLanguage,
+    programmingLanguages,
+    portfolioUrl,
+  })
+  const [profileSettingsBaseline, setProfileSettingsBaseline] = useState(() => profileSettingsSnapshot)
+  useEffect(() => {
+    setProfileSettingsBaseline(
+      unsavedChangesSnapshot({
+        username: profile?.username?.trim() ?? "",
+        discordUsername: profile?.discord_username?.trim() ?? "",
+        primaryRole: (profile?.profile_roles ?? [])
+          .filter((role) => role?.role?.trim())
+          .sort((a, b) => Number(b.is_primary) - Number(a.is_primary))[0]?.role?.trim()
+          ?? profile?.default_role?.trim()
+          ?? "",
+        primaryExperience: (profile?.profile_roles ?? [])
+          .filter((role) => role?.role?.trim())
+          .sort((a, b) => Number(b.is_primary) - Number(a.is_primary))[0]?.experience_level?.trim()
+          ?? "regular",
+        secondaryRole: (profile?.profile_roles ?? [])
+          .filter((role) => role?.role?.trim())
+          .sort((a, b) => Number(b.is_primary) - Number(a.is_primary))[1]?.role?.trim()
+          ?? "",
+        secondaryExperience: (profile?.profile_roles ?? [])
+          .filter((role) => role?.role?.trim())
+          .sort((a, b) => Number(b.is_primary) - Number(a.is_primary))[1]?.experience_level?.trim()
+          ?? "regular",
+        jamStyle: profile?.jam_style?.trim() ?? "",
+        defaultEngine: profile?.default_engine?.trim() ?? "",
+        defaultLanguage: profile?.default_language?.trim() ?? "",
+        programmingLanguages: parseProgrammingLanguages(profile?.programming_languages),
+        portfolioUrl: profile?.portfolio_url?.trim() ?? "",
+      }),
+    )
+  }, [
+    profile?.username,
+    profile?.discord_username,
+    profile?.default_role,
+    profile?.jam_style,
+    profile?.profile_roles,
+    profile?.default_engine,
+    profile?.default_language,
+    profile?.programming_languages,
+    profile?.portfolio_url,
+    profile?.xp,
+    profile?.current_title,
+  ])
+  useUnsavedChangesGuard(profileSettingsSnapshot !== profileSettingsBaseline)
+
   const trimmedUsername = username.trim()
   const usernameEmpty = trimmedUsername.length === 0
   const usernameTooShort = trimmedUsername.length > 0 && trimmedUsername.length < 3
@@ -523,6 +582,7 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
         toast.error("Could not update profile.", { description: result.error })
         return
       }
+      setProfileSettingsBaseline(profileSettingsSnapshot)
       toast.success(
         result.programmingLanguagesSaved === false && programmingLanguages.length > 0
           ? "Profile updated. Programming languages will save after the database update."

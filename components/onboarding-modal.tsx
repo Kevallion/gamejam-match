@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { unsavedChangesSnapshot, useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard"
 import { useRouter } from "next/navigation"
 import {
   Dialog,
@@ -196,6 +197,28 @@ export function OnboardingModal({ open, onOpenChange, profile, dismissible = fal
     }
     return true
   }
+
+  const onboardingSnapshot = unsavedChangesSnapshot({
+    username,
+    selectedChoice: selectedChoice?.id ?? null,
+    defaultRole,
+    defaultEngine,
+    defaultLanguage,
+    discordUsername,
+    portfolioUrl,
+    publishImmediately,
+  })
+  const onboardingBaseline = unsavedChangesSnapshot({
+    username: profile?.username?.trim() ?? "",
+    selectedChoice: null,
+    defaultRole: profile?.default_role?.trim() ?? "",
+    defaultEngine: profile?.default_engine?.trim() ?? "",
+    defaultLanguage: profile?.default_language?.trim() ?? "",
+    discordUsername: profile?.discord_username?.trim() ?? "",
+    portfolioUrl: profile?.portfolio_url?.trim() ?? "",
+    publishImmediately: false,
+  })
+  useUnsavedChangesGuard(Boolean(open) && onboardingSnapshot !== onboardingBaseline)
 
   const handleNext = () => {
     if (step === 2 && !selectedChoice) {
