@@ -751,7 +751,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                               <Select value={entry.role} onValueChange={(v) => updateRole(entry.id, "role", v)}>
                                 <SelectTrigger aria-label="Role"
                             aria-invalid={rolesError && !entry.role ? true : undefined}
-                            className="h-11 flex-1 rounded-xl border-border/50 bg-card text-foreground"
+                            className="h-11 w-full min-w-0 flex-1 rounded-xl border-border/50 bg-card text-foreground"
                                   disabled={isLockedInviteRole}
                                 >
                                   <SelectValue placeholder="Select role" />
@@ -769,7 +769,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                               </Select>
 
                               <Select value={entry.level} onValueChange={(v) => updateRole(entry.id, "level", v)}>
-                                <SelectTrigger aria-label="Role experience" aria-invalid={rolesError && entry.role && !entry.level ? true : undefined} className="h-11 flex-1 rounded-xl border-border/50 bg-card text-foreground">
+                                <SelectTrigger aria-label="Role experience" aria-invalid={rolesError && entry.role && !entry.level ? true : undefined} className="h-11 w-full min-w-0 flex-1 rounded-xl border-border/50 bg-card text-foreground">
                                   <SelectValue placeholder="Experience" />
                                 </SelectTrigger>
                                 <SelectContent className="rounded-xl">
