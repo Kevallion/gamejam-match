@@ -506,7 +506,7 @@ export function AvailabilityForm({
                           <SelectTrigger aria-label="Main role"
                             ref={step2Ref}
                             className={cn(
-                              "h-12 rounded-xl border-border/60 bg-secondary/50",
+                              "h-12 w-full min-w-0 rounded-xl border-border/60 bg-secondary/50",
                               fieldError("role") && "border-destructive",
                             )}
                             aria-invalid={!!fieldError("role")}
@@ -545,7 +545,7 @@ export function AvailabilityForm({
                         >
                           <SelectTrigger aria-label="Experience level"
                             className={cn(
-                              "h-12 rounded-xl border-border/60 bg-secondary/50",
+                              "h-12 w-full min-w-0 rounded-xl border-border/60 bg-secondary/50",
                               fieldError("level") && "border-destructive",
                             )}
                             aria-invalid={!!fieldError("level")}
@@ -581,7 +581,7 @@ export function AvailabilityForm({
                     <div className="flex flex-col gap-3">
                       <Label className="text-sm font-bold text-foreground">Jam style</Label>
                       <Select value={jamStyle} onValueChange={setJamStyle}>
-                        <SelectTrigger aria-label="Jam style" className="h-12 rounded-xl border-border/60 bg-secondary/50">
+                        <SelectTrigger aria-label="Jam style" className="h-12 w-full min-w-0 rounded-xl border-border/60 bg-secondary/50">
                           <SelectValue placeholder="What vibe are you looking for?" />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl">
@@ -615,7 +615,7 @@ export function AvailabilityForm({
                         >
                           <SelectTrigger aria-label="Preferred engine"
                             className={cn(
-                              "h-12 rounded-xl border-border/60 bg-secondary/50",
+                              "h-12 w-full min-w-0 rounded-xl border-border/60 bg-secondary/50",
                               fieldError("engine") && "border-destructive",
                             )}
                             aria-invalid={!!fieldError("engine")}
@@ -649,7 +649,7 @@ export function AvailabilityForm({
                         >
                           <SelectTrigger aria-label="Spoken language"
                             className={cn(
-                              "h-12 rounded-xl border-border/60 bg-secondary/50",
+                              "h-12 w-full min-w-0 rounded-xl border-border/60 bg-secondary/50",
                               fieldError("language") && "border-destructive",
                             )}
                             aria-invalid={!!fieldError("language")}
