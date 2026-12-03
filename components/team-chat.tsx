@@ -321,14 +321,14 @@ export function TeamChat({ teamId, currentUserId }: TeamChatProps) {
                       )}
                       <div
                         className={cn(
-                          "max-w-[72%] rounded-2xl px-3 py-2 text-xs",
+                          "min-w-0 max-w-[72%] rounded-2xl px-3 py-2 text-xs",
                           isOwn
                             ? "rounded-br-sm bg-primary text-primary-foreground"
                             : "rounded-bl-sm bg-muted text-foreground"
                         )}
                       >
-                        <div className="mb-1 flex items-center justify-between gap-2">
-                          <span className="truncate text-base font-semibold">
+                        <div className="mb-1 flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+                          <span className="min-w-0 truncate text-base font-semibold">
                             {isOwn ? "You" : message.sender_username}
                           </span>
                           {timeLabel && (
@@ -337,7 +337,7 @@ export function TeamChat({ teamId, currentUserId }: TeamChatProps) {
                             </span>
                           )}
                         </div>
-                        <p className="whitespace-pre-wrap break-words text-base leading-snug">
+                        <p className="whitespace-pre-wrap break-words text-base leading-snug [overflow-wrap:anywhere]">
                           {message.content}
                         </p>
                       </div>
