@@ -115,7 +115,8 @@ function languageKey(value: string): string {
 
 function toneStyle(token: string): CSSProperties {
   return {
-    color: `var(${token})`,
+    // Lavender fill is too pale for text on paper: use its text token (identical in dark).
+    color: token === "--lavender" ? "var(--lavender-text)" : `var(${token})`,
     backgroundColor: `color-mix(in oklab, var(${token}) 18%, transparent)`,
   }
 }
