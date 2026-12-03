@@ -136,7 +136,7 @@ export function DateRangeField({
               )}
             >
               <CalendarDays className="size-4 shrink-0 text-primary" />
-              {display}
+              <span className="min-w-0 truncate">{display}</span>
             </Button>
           </DrawerTrigger>
           <DrawerContent className={DRAWER_CONTENT_CLASS}>
@@ -167,7 +167,7 @@ export function DateRangeField({
               )}
             >
               <CalendarDays className="size-4 shrink-0 text-primary" />
-              {display}
+              <span className="min-w-0 truncate">{display}</span>
             </Button>
           </PopoverTrigger>
           <PopoverContent
