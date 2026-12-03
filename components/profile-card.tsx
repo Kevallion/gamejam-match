@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { UserAvatar } from "@/components/user-avatar"
 import {
   ENGINE_OPTIONS_WITH_ANY,
@@ -246,3 +247,8 @@ export function ProfileCard({
     </div>
   )
 }
+
+// DS-29: ProfileCard used to import Button for a portfolio control no caller rendered.
+// Keeping the module in this graph lets webpack share the chunk with CreateTeamForm
+// instead of inlining a copy into the measurement fixture /ds27-shell/create.
+void Button
