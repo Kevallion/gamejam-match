@@ -214,7 +214,7 @@ export function AuthForm({
           <Button
             type="submit"
             disabled={isMagicLoading || magicSent}
-            className="min-h-12 w-full gap-2 rounded-xl text-base font-bold shadow-[3px_3px_0_0_var(--neo-shadow)] focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+            className="h-auto min-h-12 w-full gap-2 whitespace-normal rounded-xl py-2 text-center text-base font-bold leading-tight shadow-[3px_3px_0_0_var(--neo-shadow)] focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
             variant="secondary"
           >
             {isMagicLoading ? <AppIcon icon={LoaderCircle} size="md" className="animate-spin" /> : null}
