@@ -783,3 +783,54 @@ html[data-consent-open] body {
 :root:not(.light) .hover\:text-destructive:hover {
   color: var(--destructive-text);
 }
+
+/* DS-30: React <ViewTransition> runs only during navigations (and tab switches). The page itself never
+   cross-fades (live root): only the elements wrapped in a named <ViewTransition> animate. Clicks pass
+   through the transition layer. Durations stay under 300 ms with the site easing (DS-24). */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root) {
+  display: none;
+}
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(*) {
+  animation-duration: var(--motion-slow);
+  animation-timing-function: var(--motion-ease);
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+::view-transition-new(.vt-page-in) {
+  animation: vt-rise-in var(--motion-slow) var(--motion-ease) both;
+}
+::view-transition-old(.vt-tab-out) {
+  animation: vt-fade-out var(--motion-fast) var(--motion-ease) both;
+}
+::view-transition-new(.vt-tab-in) {
+  animation: vt-fade-in var(--motion-base) var(--motion-ease) both;
+}
+/* Reduced motion: no view-transition animation at all (the new page shows at once). */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
