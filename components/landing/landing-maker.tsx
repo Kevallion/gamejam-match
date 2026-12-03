@@ -29,12 +29,13 @@ export function LandingMaker() {
             <div className="relative">
               {/* Offset shadow layer */}
               <div className="absolute inset-0 translate-x-2 translate-y-2 rounded-full bg-teal/20" />
-              <div className="relative size-52 overflow-hidden rounded-full border-2 border-dotted border-foreground bg-card shadow-none">
+              <div className="relative size-[208px] overflow-hidden rounded-full border-2 border-dotted border-foreground bg-card shadow-none">
                 <Image
                   src={makerAvatar}
                   alt="Wisllor"
-                  fill
-                  className="object-cover object-top"
+                  width={208}
+                  height={208}
+                  className="size-full object-cover object-top"
                   sizes="208px"
                 />
               </div>
