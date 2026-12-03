@@ -11,6 +11,9 @@ import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
 import { DateRangeField } from "@/components/date-range-field"
 import { Progress } from "@/components/ui/progress"
+import { WizardActions } from "@/components/wizard/wizard-actions"
+import { isCoarsePointer, revealFirstError } from "@/lib/reveal-first-error"
+import { scrollBehavior } from "@/lib/motion"
 import { supabase } from "@/lib/supabase"
 import type { User } from "@supabase/supabase-js"
 import {
@@ -159,7 +162,16 @@ export function AvailabilityForm({
     if (initialPost.jam?.id) setJamId(initialPost.jam.id)
   }, [initialPost])
 
+  const firstStepRenderRef = useRef(true)
   useEffect(() => {
+    const isFirstRender = firstStepRenderRef.current
+    firstStepRenderRef.current = false
+    // Touch screens: never open the keyboard on arrival (FORM-1). Bring the new
+    // step into view instead; the step's first field is one tap away.
+    if (isCoarsePointer()) {
+      if (!isFirstRender) formRef.current?.scrollIntoView({ block: "start", behavior: scrollBehavior() })
+      return
+    }
     if (step === 1) {
       step1Ref.current?.focus()
     } else if (step === 2) {
@@ -204,7 +216,12 @@ export function AvailabilityForm({
 
     if (currentStep === 3) {
       if (!bio.trim()) {
-        newErrors.bio = "About Me is required"
+        newErrors.bio = "About me is required"
+      }
+      // Same rule as the former native type="url" check, shown inline (FORM-1).
+      const portfolioInput = formRef.current?.querySelector<HTMLInputElement>("#portfolio_link")
+      if (portfolioInput?.validity.typeMismatch) {
+        newErrors.portfolio = "Enter a full link, like https://yourname.itch.io"
       }
     }
 
@@ -213,6 +230,7 @@ export function AvailabilityForm({
       toast.error("Please fill all required fields.", {
         description: "Check the highlighted fields and try again.",
       })
+      revealFirstError(formRef.current)
       return false
     }
 
@@ -422,14 +440,14 @@ export function AvailabilityForm({
       {user && (
         <Card className="rounded-2xl border-border/50 bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]">
           <CardContent className="p-6 md:p-10">
-            <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-6">
+            <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex scroll-mt-24 flex-col gap-6">
               <div className="mb-2 flex flex-col gap-3">
                 <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
                   <span>Step {step} of {totalSteps}</span>
                   <span>
                     {step === 1 && "Who you are"}
-                    {step === 2 && "Your Preferences"}
-                    {step === 3 && "Your Profile"}
+                    {step === 2 && "Your preferences"}
+                    {step === 3 && "Your profile"}
                   </span>
                 </div>
                 <Progress
@@ -449,7 +467,7 @@ export function AvailabilityForm({
                       </Label>
                       <Input
                         id="username"
-                        name="username" type="text" autoComplete="off" spellCheck={false}
+                        name="username" type="text" autoComplete="off" spellCheck={false} autoCapitalize="none" autoCorrect="off" enterKeyHint="next"
                         required
                         ref={step1Ref}
                         value={username}
@@ -476,7 +494,7 @@ export function AvailabilityForm({
                     {/* Role & Level row */}
                     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                       <div className="flex flex-col gap-3">
-                        <Label className="text-sm font-bold text-foreground">Main Role</Label>
+                        <Label className="text-sm font-bold text-foreground">Main role</Label>
                         <Select
                           value={role}
                           onValueChange={(value) => {
@@ -485,7 +503,7 @@ export function AvailabilityForm({
                           }}
                           required
                         >
-                          <SelectTrigger aria-label="Main Role"
+                          <SelectTrigger aria-label="Main role"
                             ref={step2Ref}
                             className={cn(
                               "h-12 rounded-xl border-border/60 bg-secondary/50",
@@ -516,7 +534,7 @@ export function AvailabilityForm({
                       </div>
 
                       <div className="flex flex-col gap-3">
-                        <Label className="text-sm font-bold text-foreground">Experience Level</Label>
+                        <Label className="text-sm font-bold text-foreground">Experience level</Label>
                         <Select
                           value={level}
                           onValueChange={(value) => {
@@ -525,7 +543,7 @@ export function AvailabilityForm({
                           }}
                           required
                         >
-                          <SelectTrigger aria-label="Experience Level"
+                          <SelectTrigger aria-label="Experience level"
                             className={cn(
                               "h-12 rounded-xl border-border/60 bg-secondary/50",
                               fieldError("level") && "border-destructive",
@@ -561,9 +579,9 @@ export function AvailabilityForm({
                   <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-right-2 duration-200">
                     {/* Jam Style */}
                     <div className="flex flex-col gap-3">
-                      <Label className="text-sm font-bold text-foreground">Jam Style</Label>
+                      <Label className="text-sm font-bold text-foreground">Jam style</Label>
                       <Select value={jamStyle} onValueChange={setJamStyle}>
-                        <SelectTrigger aria-label="Jam Style" className="h-12 rounded-xl border-border/60 bg-secondary/50">
+                        <SelectTrigger aria-label="Jam style" className="h-12 rounded-xl border-border/60 bg-secondary/50">
                           <SelectValue placeholder="What vibe are you looking for?" />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl">
@@ -586,7 +604,7 @@ export function AvailabilityForm({
                     {/* Engine & Language row */}
                     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                       <div className="flex flex-col gap-3">
-                        <Label className="text-sm font-bold text-foreground">Preferred Engine</Label>
+                        <Label className="text-sm font-bold text-foreground">Preferred engine</Label>
                         <Select
                           value={engine}
                           onValueChange={(value) => {
@@ -595,7 +613,7 @@ export function AvailabilityForm({
                           }}
                           required
                         >
-                          <SelectTrigger aria-label="Preferred Engine"
+                          <SelectTrigger aria-label="Preferred engine"
                             className={cn(
                               "h-12 rounded-xl border-border/60 bg-secondary/50",
                               fieldError("engine") && "border-destructive",
@@ -620,7 +638,7 @@ export function AvailabilityForm({
                       </div>
 
                       <div className="flex flex-col gap-3">
-                        <Label className="text-sm font-bold text-foreground">Spoken Language</Label>
+                        <Label className="text-sm font-bold text-foreground">Spoken language</Label>
                         <Select
                           value={language}
                           onValueChange={(value) => {
@@ -629,7 +647,7 @@ export function AvailabilityForm({
                           }}
                           required
                         >
-                          <SelectTrigger aria-label="Spoken Language"
+                          <SelectTrigger aria-label="Spoken language"
                             className={cn(
                               "h-12 rounded-xl border-border/60 bg-secondary/50",
                               fieldError("language") && "border-destructive",
@@ -656,7 +674,7 @@ export function AvailabilityForm({
 
                     {/* Jam Itch.io (optional) */}
                     <div className="flex flex-col gap-3">
-                      <Label className="text-sm font-bold text-foreground">Link to an Itch.io Jam (optional)</Label>
+                      <Label className="text-sm font-bold text-foreground">Link to an Itch.io jam (optional)</Label>
                       <JamSearchSelector
                         value={jamId}
                         onValueChange={setJamId}
@@ -668,7 +686,7 @@ export function AvailabilityForm({
                     </div>
 
                     <DateRangeField
-                      label="Availability Date(s)"
+                      label="Availability date(s)"
                       value={dateRange}
                       onChange={setDateRange}
                       placeholder="Pick your available dates"
@@ -691,13 +709,27 @@ export function AvailabilityForm({
                       </Label>
                       <Input
                         id="portfolio_link"
-                        name="portfolio_link" autoComplete="off" spellCheck={false}
+                        name="portfolio_link" autoComplete="off" spellCheck={false} inputMode="url" autoCapitalize="none" autoCorrect="off"
                         type="url"
                         placeholder="https://yourname.itch.io or https://yourportfolio.com…"
                         value={portfolioLink}
-                        onChange={(e) => setPortfolioLink(e.target.value)}
-                        className="h-12 rounded-xl border-border/60 bg-secondary/50 text-foreground"
-                      />
+                        onChange={(e) => {
+                      setPortfolioLink(e.target.value)
+                      clearFieldError("portfolio")
+                    }}
+                    aria-invalid={!!fieldError("portfolio")}
+                    aria-describedby={fieldError("portfolio") ? "availability-portfolio-error" : undefined}
+                    className={cn(
+                      "h-12 rounded-xl border-border/60 bg-secondary/50 text-foreground",
+                      fieldError("portfolio") && "border-destructive",
+                    )}
+                  />
+                  {fieldError("portfolio") && (
+                    <div id="availability-portfolio-error" role="alert" className="status-error flex items-center gap-2 text-xs text-destructive">
+                      <CircleAlert className="size-4 shrink-0" aria-hidden />
+                      <span>{fieldError("portfolio")}</span>
+                    </div>
+                  )}
                       <p className="text-xs text-muted-foreground">
                         Show off your best projects and games!
                       </p>
@@ -705,10 +737,10 @@ export function AvailabilityForm({
 
                     {/* About Me */}
                     <div className="flex flex-col gap-3">
-                      <Label htmlFor="about" className="text-sm font-bold text-foreground">About Me</Label>
+                      <Label htmlFor="about" className="text-sm font-bold text-foreground">About me</Label>
                       <Textarea
                         id="about"
-                        name="about" autoComplete="off"
+                        name="about" autoComplete="off" autoCapitalize="sentences"
                         required
                         rows={4}
                         ref={step3Ref}
@@ -753,7 +785,7 @@ export function AvailabilityForm({
                             : <span className="italic text-muted-foreground">Not set</span>}
                         </li>
                         <li>
-                          <span className="font-medium text-foreground">Jam Style:</span>{" "}
+                          <span className="font-medium text-foreground">Jam style:</span>{" "}
                           {jamStyle
                             ? JAM_STYLE_OPTIONS.find((j) => j.value === jamStyle)?.label ?? jamStyle
                             : <span className="italic text-muted-foreground">Not set</span>}
@@ -772,20 +804,21 @@ export function AvailabilityForm({
                 )}
 
                 {/* Sticky bottom actions */}
-                <div className="app-wizard-actions fixed inset-x-0 z-40 border-t border-border/60 bg-background px-4 py-3 md:static md:mt-4 md:border-none md:bg-transparent md:px-0 md:py-0 md:sticky">
-                  <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3">
-                    <div className="hidden text-xs text-muted-foreground md:block">
+                <WizardActions
+                hint={
+                  <>
                       {step === 1 && "Who you are — username & role."}
                       {step === 2 && "Your preferences — jam style, engine & language."}
                       {step === 3 && "Your profile — links and bio."}
-                    </div>
-                    <div className="flex flex-1 items-center justify-between gap-3">
+                  </>
+                }
+              >
                       <Button
                         type="button"
                         variant="ghost"
                         disabled={step === 1 || loading || submitted}
                         onClick={goToPreviousStep}
-                        className="rounded-xl text-muted-foreground hover:text-foreground"
+                        className="min-h-11 rounded-xl px-4 text-muted-foreground hover:text-foreground"
                       >
                         Back
                       </Button>
@@ -795,14 +828,14 @@ export function AvailabilityForm({
                             type="button"
                             variant="outline"
                             onClick={resetForNewAnnouncement}
-                            className="rounded-2xl px-4 text-sm font-semibold"
+                            className="min-h-11 rounded-2xl px-4 text-sm font-semibold"
                           >
                             Post another availability
                           </Button>
                           <Button
                             type="button"
                             disabled
-                            className="rounded-2xl bg-primary/80 py-3 text-sm font-extrabold text-primary-foreground"
+                            className="min-h-11 rounded-2xl bg-primary/80 py-3 text-sm font-extrabold text-primary-foreground"
                           >
                             Announcement posted
                           </Button>
@@ -812,7 +845,7 @@ export function AvailabilityForm({
                           type="button"
                           disabled={loading || (step === totalSteps && publishTapGuard)}
                           onClick={handlePrimaryAction}
-                          className="ml-auto flex-1 justify-center gap-2 rounded-2xl bg-primary py-3 text-sm font-extrabold text-primary-foreground sm:flex-none sm:px-6"
+                          className="ml-auto min-h-11 flex-1 justify-center gap-2 rounded-2xl bg-primary py-3 text-sm font-extrabold text-primary-foreground sm:flex-none sm:px-6"
                         >
                           {step === totalSteps
                             ? loading
@@ -824,15 +857,13 @@ export function AvailabilityForm({
                               )
                               : isEditing
                                 ? "Save changes"
-                                : "Post My Availability"
+                                : "Post my availability"
                             : "Next step"}
                         </Button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </form>
+                    )}
+              </WizardActions>
+            </div>
+          </form>
           </CardContent>
         </Card>
       )}

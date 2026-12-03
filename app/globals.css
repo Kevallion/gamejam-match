@@ -662,9 +662,21 @@ html:has(.app-shell) [data-slot="alert-dialog-content"] {
   max-height: calc(100dvh - var(--dialog-top-clearance) - var(--dialog-bottom-clearance));
 }
 
+/* Wizard actions stay at the bottom of the screen and above the on-screen keyboard
+ * (--app-kb-inset comes from useKeyboardInset, FORM-1). */
+.app-wizard-actions {
+  bottom: var(--app-kb-inset, 0px);
+}
+
 /* Sticky/fixed wizard actions sit above the dock instead of covering it. */
 html:has(.app-shell) .app-wizard-actions {
-  bottom: calc(var(--app-hotbar-h) + max(var(--app-hotbar-inset), env(safe-area-inset-bottom, 0px)));
+  bottom: max(calc(var(--app-hotbar-h) + max(var(--app-hotbar-inset), env(safe-area-inset-bottom, 0px))), var(--app-kb-inset, 0px));
+}
+
+/* Fields scrolled into view (errors, keyboard) clear the sticky header and the action bar. */
+form:has(> * .app-wizard-actions) :is(input, textarea, button, [data-wizard-error]) {
+  scroll-margin-top: 5rem;
+  scroll-margin-bottom: calc(6rem + var(--app-kb-inset, 0px));
 }
 
 /* Cookie banner must not cover the signed-in dock. */

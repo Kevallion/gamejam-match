@@ -448,12 +448,12 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                       size="icon"
                       onClick={openCreateSquadDialog}
                       className="shrink-0 rounded-xl"
-                      aria-label="Create a Squad and invite this jammer"
+                      aria-label="Create a squad and invite this jammer"
                     >
                       <UserRoundPlus className="size-4" />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent>Create a Squad and invite this jammer</TooltipContent>
+                  <TooltipContent>Create a squad and invite this jammer</TooltipContent>
                 </Tooltip>
               ) : (
                 <Tooltip>
@@ -608,7 +608,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                 className="flex h-auto w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary px-4 py-3 text-sm text-primary-foreground hover:bg-primary/90 hover:border-primary"
               >
                 <UsersRound className="size-4" />
-                Create a Squad and invite this jammer
+                Create a squad and invite this jammer
               </Button>
             ) : (
               <div className="flex flex-col gap-2">
@@ -817,7 +817,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
       <Dialog open={createSquadDialogOpen} onOpenChange={setCreateSquadDialogOpen}>
         <DialogContent className="top-0 left-0 h-[100dvh] w-screen max-w-none translate-x-0 translate-y-0 overflow-y-auto border-0 bg-card p-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:top-[50%] sm:left-[50%] sm:h-auto sm:max-h-[90vh] sm:w-[calc(100%-1rem)] sm:max-w-3xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:border sm:border-border/60">
           <DialogHeader className="sr-only">
-            <DialogTitle>Create a Squad and invite this jammer</DialogTitle>
+            <DialogTitle>Create a squad and invite this jammer</DialogTitle>
             <DialogDescription>
               Complete the squad form and send an invitation to this jammer.
             </DialogDescription>
