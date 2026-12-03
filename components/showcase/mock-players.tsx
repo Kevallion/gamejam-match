@@ -83,7 +83,7 @@ export function MockPlayers() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <h3 className="truncate text-xs font-bold text-foreground">{player.name}</h3>
-                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <div className="flex min-w-0 flex-wrap items-center gap-1 text-xs text-muted-foreground">
                     <Globe className="size-3 text-teal" />
                     {player.language}
                   </div>
@@ -92,14 +92,14 @@ export function MockPlayers() {
 
               {/* Role + Level badges */}
               <div className="mb-2 flex flex-wrap items-center gap-1">
-                <TagIcon kind="role" value={player.role} size="xs" showLabel withTooltip={false} />
-                <TagIcon kind="level" value={player.level} size="xs" showLabel withTooltip={false} />
+                <TagIcon kind="role" value={player.role} size="xs" showLabel wrap withTooltip={false} />
+                <TagIcon kind="level" value={player.level} size="xs" showLabel wrap withTooltip={false} />
               </div>
 
               {/* Engine */}
               {player.engine ? (
                 <div className="mb-1.5">
-                  <TagIcon kind="engine" value={player.engine} size="xs" showLabel withTooltip={false} />
+                  <TagIcon kind="engine" value={player.engine} size="xs" showLabel wrap withTooltip={false} />
                 </div>
               ) : null}
 

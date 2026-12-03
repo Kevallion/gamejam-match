@@ -72,8 +72,8 @@ export function BrowserFrame({
               <div className="size-3 rounded-full border-2 border-foreground bg-peach/30" />
               <div className="size-3 rounded-full border-2 border-foreground bg-teal/30" />
             </div>
-            <div className="mx-4 flex-1">
-              <div className="mx-auto max-w-sm rounded-lg border border-slate-300 bg-background px-4 py-1.5 text-center text-xs font-mono text-muted-foreground">
+            <div className="mx-4 min-w-0 flex-1">
+              <div className="mx-auto max-w-sm truncate rounded-lg border border-slate-300 bg-background px-4 py-1.5 text-center text-xs font-mono text-muted-foreground">
                 {url}
               </div>
             </div>
@@ -102,8 +102,8 @@ export function BrowserFrame({
           <div className="size-3 rounded-full bg-warning/60" />
           <div className="size-3 rounded-full bg-success/60" />
         </div>
-        <div className="mx-4 flex-1">
-          <div className="mx-auto max-w-sm rounded-lg bg-background/80 px-4 py-1.5 text-center text-xs font-medium text-muted-foreground">
+        <div className="mx-4 min-w-0 flex-1">
+          <div className="mx-auto max-w-sm truncate rounded-lg bg-background/80 px-4 py-1.5 text-center text-xs font-medium text-muted-foreground">
             {url}
           </div>
         </div>

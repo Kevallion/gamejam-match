@@ -71,7 +71,7 @@ export function MockTeamGrid() {
               <div className="flex items-start justify-between gap-1 mb-2">
                 <div className="min-w-0 flex-1">
                   <h3 className="truncate text-xs font-bold text-foreground">{team.name}</h3>
-                  <p className="text-xs font-medium text-primary">{team.jam}</p>
+                  <p className="break-words text-xs font-medium text-primary">{team.jam}</p>
                 </div>
                 <span className="text-stat inline-flex shrink-0 items-center gap-0.5 rounded-full border border-border/60 px-1.5 py-0.5 text-xs text-muted-foreground">
                   <UsersRound className="size-3" />
@@ -79,11 +79,11 @@ export function MockTeamGrid() {
                 </span>
               </div>
 
-              <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1.5">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground mb-1.5">
                 {team.engine ? (
-                  <TagIcon kind="engine" value={team.engine} size="xs" showLabel withTooltip={false} />
+                  <TagIcon kind="engine" value={team.engine} size="xs" showLabel wrap withTooltip={false} />
                 ) : null}
-                <span className="inline-flex items-center gap-1">
+                <span className="inline-flex min-w-0 items-center gap-1">
                   <Globe className="size-3 text-teal" />
                   {team.language}
                 </span>
@@ -94,7 +94,7 @@ export function MockTeamGrid() {
               </p>
 
               <div className="mb-2 flex flex-wrap items-center gap-1">
-                <TagIcon kind="level" value={team.level} size="xs" showLabel withTooltip={false} />
+                <TagIcon kind="level" value={team.level} size="xs" showLabel wrap withTooltip={false} />
                 {team.roles.map((role) => (
                   <TagIcon
                     key={role.key}
@@ -102,6 +102,7 @@ export function MockTeamGrid() {
                     value={role.key}
                     size="xs"
                     showLabel
+                    wrap
                     withTooltip={false}
                     className={role.filled ? "opacity-40 line-through" : undefined}
                   />

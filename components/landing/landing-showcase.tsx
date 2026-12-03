@@ -46,8 +46,8 @@ export function LandingShowcase() {
                 <div className="size-3 rounded-full border-2 border-foreground bg-peach/30" />
                 <div className="size-3 rounded-full border-2 border-foreground bg-teal/30" />
               </div>
-              <div className="mx-4 flex-1">
-                <div className="mx-auto max-w-sm rounded-lg border border-border bg-background px-4 py-2 text-center text-xs font-mono text-muted-foreground">
+              <div className="mx-4 min-w-0 flex-1">
+                <div className="mx-auto max-w-sm truncate rounded-lg border border-border bg-background px-4 py-2 text-center text-xs font-mono text-muted-foreground">
                   gamejamcrew.com/dashboard
                 </div>
               </div>
