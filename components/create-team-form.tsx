@@ -851,7 +851,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                     {/* Mini review */}
                     <div className="rounded-2xl border border-border/60 bg-secondary/40 p-4 text-sm text-muted-foreground">
                       <p className="mb-2 font-semibold text-foreground">Quick preview before publishing</p>
-                      <ul className="space-y-2">
+                      <ul className="space-y-2 [overflow-wrap:anywhere]">
                         <li>
                           <span className="font-medium text-foreground">Squad:</span>{" "}
                           {teamName || <span className="italic text-muted-foreground">Not set</span>}
