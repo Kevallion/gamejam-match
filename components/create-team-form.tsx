@@ -927,7 +927,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                 {/* Sticky bottom actions */}
                 <div className="app-wizard-actions sticky z-40 -mx-6 border-t border-border/60 bg-background px-4 py-3 md:mx-0 md:mt-4 md:border-none md:bg-transparent md:px-0 md:py-0">
                   <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 md:px-0">
-                    <div className="hidden text-xs text-muted-foreground md:block">
+                    <div className="hidden min-w-0 text-xs text-muted-foreground md:block">
                       {step === 1 && "Basics — squad name & jam."}
                       {step === 2 && "Squad setup — engine, language & roles."}
                       {step === 3 &&
@@ -935,7 +935,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                           ? "Final step — write your invitation message."
                           : "Final details — description & Discord.")}
                     </div>
-                    <div className="flex flex-1 items-center justify-between gap-3">
+                    <div className="flex flex-1 items-center justify-between gap-3 md:shrink-0 md:flex-none">
                       <Button
                         type="button"
                         variant="ghost"
