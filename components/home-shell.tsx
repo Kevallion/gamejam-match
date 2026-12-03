@@ -20,6 +20,12 @@ import { useIsInAppShell } from "@/components/app-shell/app-shell-context"
 import { ENGINE_OPTIONS, EXPERIENCE_OPTIONS, JAM_STYLE_OPTIONS, LANGUAGE_OPTIONS, ROLE_OPTIONS } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 
+const TEAM_SORTS: TeamSort[] = ["recent", "starting", "spots"]
+
+function parseTeamSort(raw: string | null): TeamSort {
+  return TEAM_SORTS.includes(raw as TeamSort) ? (raw as TeamSort) : "recent"
+}
+
 export function HomeShell() {
   const searchParams = useSearchParams()
 
@@ -40,18 +46,20 @@ export function HomeShell() {
     const level = searchParams.get("level") ?? "all"
     const language = searchParams.get("language") ?? "all"
     const style = searchParams.get("style") ?? "all"
+    const sortParam = parseTeamSort(searchParams.get("sort"))
     setSearchQuery(q)
     setEngineFilter(engine)
     setRoleFilter(role)
     setLevelFilter(level)
     setLanguageFilter(language)
     setStyleFilter(style)
+    setSort(sortParam)
   }, [searchParams])
 
   // Update URL when filters change (link sharing)
   const updateUrl = useCallback(
-    (updates: { q?: string; engine?: string; role?: string; level?: string; language?: string; style?: string }) => {
-      const params = new URLSearchParams(searchParams.toString())
+    (updates: { q?: string; engine?: string; role?: string; level?: string; language?: string; style?: string; sort?: TeamSort }) => {
+      const params = new URLSearchParams(typeof window === "undefined" ? searchParams.toString() : window.location.search)
       const set = (key: string, val: string) => {
         if (val && val !== "all") params.set(key, val)
         else params.delete(key)
@@ -65,7 +73,12 @@ export function HomeShell() {
       if (updates.level !== undefined) set("level", updates.level)
       if (updates.language !== undefined) set("language", updates.language)
       if (updates.style !== undefined) set("style", updates.style)
-      window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`)
+      if (updates.sort !== undefined) {
+        if (updates.sort && updates.sort !== "recent") params.set("sort", updates.sort)
+        else params.delete("sort")
+      }
+      const qs = params.toString()
+      window.history.replaceState(null, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname)
     },
     [searchParams]
   )
@@ -115,7 +128,10 @@ export function HomeShell() {
     setLevelFilter("all")
     setLanguageFilter("all")
     setStyleFilter("all")
-    window.history.replaceState(null, "", window.location.pathname)
+    const params = new URLSearchParams()
+    if (sort !== "recent") params.set("sort", sort)
+    const qs = params.toString()
+    window.history.replaceState(null, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname)
   }
 
   const activeFilterChips: ActiveFilterChip[] = []
@@ -186,7 +202,11 @@ export function HomeShell() {
             />
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <ActiveFilterChips chips={activeFilterChips} onRemove={removeFilterChip} />
-              <Select value={sort} onValueChange={(value) => setSort(value as TeamSort)}>
+              <Select value={sort} onValueChange={(value) => {
+                const next = value as TeamSort
+                setSort(next)
+                updateUrl({ sort: next })
+              }}>
                 <SelectTrigger aria-label="Sort squads" className="h-12 w-full rounded-lg border-border bg-transparent sm:w-[180px]">
                   <SelectValue placeholder="Sort" />
                 </SelectTrigger>
