@@ -662,16 +662,28 @@ html:has(.app-shell) [data-slot="alert-dialog-content"] {
   max-height: calc(100dvh - var(--dialog-top-clearance) - var(--dialog-bottom-clearance));
 }
 
+
+
 /* Wizard actions stay at the bottom of the screen and above the on-screen keyboard
  * (--app-kb-inset comes from useKeyboardInset, FORM-1). */
 .app-wizard-actions {
   bottom: var(--app-kb-inset, 0px);
 }
 
-/* Sticky/fixed wizard actions sit above the dock instead of covering it. */
-html:has(.app-shell) .app-wizard-actions {
-  bottom: max(calc(var(--app-hotbar-h) + max(var(--app-hotbar-inset), env(safe-area-inset-bottom, 0px))), var(--app-kb-inset, 0px));
+/* FORM-1: below md the wizard action bar is fixed to the bottom of the screen. While a wizard
+ * renders in the page (not in a dialog), the floating mobile tab bar is hidden so the two bars
+ * never stack, and its clearance is released so the page does not keep a dead band at the bottom.
+ * From md up the action bar is in the flow and the tab bar stays. */
+@media (max-width: 767px) {
+  html:has(.app-shell-main .app-wizard-actions) {
+    --app-hotbar-h: 0px;
+    --app-hotbar-inset: 0px;
+  }
+  html:has(.app-shell-main .app-wizard-actions) .app-hotbar-mobile {
+    display: none;
+  }
 }
+
 
 /* Fields scrolled into view (errors, keyboard) clear the sticky header and the action bar. */
 /* FORM-1: on mobile, bottom toasts sit above the wizard action bar instead of covering it. */
@@ -680,10 +692,7 @@ html:has(.app-shell) .app-wizard-actions {
     --mobile-offset-bottom: calc(5rem + env(safe-area-inset-bottom, 0px) + var(--app-kb-inset, 0px)) !important;
     --offset-bottom: calc(5rem + env(safe-area-inset-bottom, 0px) + var(--app-kb-inset, 0px)) !important;
   }
-  html:has(.app-shell .app-wizard-actions) [data-sonner-toaster] {
-    --mobile-offset-bottom: calc(5rem + var(--app-hotbar-h) + max(var(--app-hotbar-inset), env(safe-area-inset-bottom, 0px)) + var(--app-kb-inset, 0px)) !important;
-    --offset-bottom: calc(5rem + var(--app-hotbar-h) + max(var(--app-hotbar-inset), env(safe-area-inset-bottom, 0px)) + var(--app-kb-inset, 0px)) !important;
-  }
+  
 }
 
 form:has(.app-wizard-actions) :is(input, textarea, button, [data-wizard-error]) {

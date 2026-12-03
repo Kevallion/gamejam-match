@@ -445,7 +445,7 @@ export function AvailabilityForm({
                 title={["Who you are", "Your jam", "Your preferences", "Your profile"][step - 1]}
               />
 
-              <div className="relative flex flex-col gap-8 pb-28 md:pb-10">
+              <div className="relative flex flex-col gap-8 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] md:pb-10">
                 {step === 1 && (
                   <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-left-2 duration-200">
                     {/* Username */}
