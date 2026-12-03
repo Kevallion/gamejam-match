@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { TagLabel } from "@/components/tag-icon"
-import { BentoCard } from "@/components/dashboard/bento-card"
+import { BentoCard, BentoPlaceholder } from "@/components/dashboard/bento-card"
 import { AppIcon } from "@/components/ui/app-icon"
 import type { SmartRecommendedTeam } from "@/lib/queries"
 import { ICON } from "@/lib/icons"
@@ -28,11 +28,10 @@ export function DashboardRecommendedTeams({
 
   if (!ready) {
     return (
-      <BentoCard
+      <BentoPlaceholder
         title="Recommended squads"
         titleId={headingId}
         icon={ICON.recommended}
-        placeholder
         skeletonLines={compact ? 3 : 4}
         className={cn("min-h-[200px] border-teal", className)}
       />

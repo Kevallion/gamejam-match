@@ -167,7 +167,6 @@ export function KpiGrid({ kpis }: { kpis: BentoKpis }) {
         <BentoCard
           key={item.label}
           tone={item.tone}
-          neo
           className={cn("min-h-[126px] min-w-0 justify-between p-4", item.tilt)}
         >
           <div className="flex min-w-0 items-start justify-between gap-2">
@@ -288,7 +287,7 @@ export function LiveJamCard({ jam }: { jam: BentoLiveJam }) {
 
 export function LiveJamSlide({ jam }: { jam: BentoLiveJam }) {
   return (
-    <BentoCard tone="live" neo className="h-[188px]">
+    <BentoCard tone="live" className="h-[188px]">
       <div className="flex flex-1 flex-col">
         <LivePill />
         <p className="mt-2 truncate text-lg font-extrabold leading-tight">{jam.name}</p>
@@ -306,7 +305,7 @@ export function LiveJamSlide({ jam }: { jam: BentoLiveJam }) {
 
 export function UpcomingJamSlide({ jam }: { jam: BentoUpcomingJam }) {
   return (
-    <BentoCard neo className="h-[188px]">
+    <BentoCard className="h-[188px]">
       <div className="flex flex-1 flex-col">
         <DateBlock jam={jam} />
         <p className="mt-3 truncate text-base font-extrabold">{jam.name}</p>
@@ -519,7 +518,7 @@ export function MobileBadgeShelf({
 }) {
   const shelf = badgeShelf(badges, progress)
   return (
-    <BentoCard neo className="p-4">
+    <BentoCard className="p-4">
       <ShelfGrid items={shelf.items} dense />
       {shelf.next ? (
         <AlmostThere next={shelf.next} dense />
@@ -745,7 +744,7 @@ export function SquadSlide({
   onLeave?: (id: string) => void
 }) {
   return (
-    <BentoCard neo className="min-h-[160px]">
+    <BentoCard className="min-h-[160px]">
       <div className="flex flex-1 flex-col">
         <SquadBody squad={squad} onLeave={onLeave} />
       </div>

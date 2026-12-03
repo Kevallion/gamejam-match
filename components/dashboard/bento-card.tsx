@@ -27,7 +27,7 @@ const TONE_CLASS: Record<BentoCardTone, string> = {
   match: "bg-teal text-teal-foreground",
 }
 
-type BentoCardProps = {
+type BentoFrameProps = {
   title?: string
   /** Optional id on the title heading (for aria-labelledby). */
   titleId?: string
@@ -35,38 +35,28 @@ type BentoCardProps = {
   iconTone?: "teal" | "lavender" | "peach" | "pink" | "mint" | "muted" | "primary"
   action?: ReactNode
   tone?: BentoCardTone
-  neo?: boolean
   className?: string
-  children?: ReactNode
-  emptyLabel?: string
-  /** When true, show a clean empty/skeleton placeholder body. */
-  placeholder?: boolean
-  skeletonLines?: number
 }
 
 /**
- * Shared Bento tile — solid pastel tone variants (charter tokens), 1px border-border,
- * rounded-2xl, softened 3px offset shadow (charter value), empty state.
+ * Shared Bento tile frame ? solid pastel tone variants (charter tokens), 1px border-border,
+ * rounded-2xl, softened 3px offset shadow (charter value), optional titled header.
  */
-export function BentoCard({
+function BentoFrame({
   title,
   titleId,
   icon,
   iconTone = "teal",
   action,
   tone = "default",
-  neo = true,
   className,
   children,
-  emptyLabel = "Nothing here yet",
-  placeholder = false,
-  skeletonLines = 3,
-}: BentoCardProps) {
+}: BentoFrameProps & { children?: ReactNode }) {
   return (
     <article
       className={cn(
         "relative flex min-w-0 flex-col overflow-hidden rounded-2xl p-4 md:p-6",
-        neo && "border border-border shadow-[3px_3px_0_0_var(--neo-shadow)]",
+        "border border-border shadow-[3px_3px_0_0_var(--neo-shadow)]",
         TONE_CLASS[tone],
         className,
       )}
@@ -86,24 +76,41 @@ export function BentoCard({
           {action ? <div className="shrink-0">{action}</div> : null}
         </header>
       ) : null}
-
-      {placeholder ? (
-        <div className="flex flex-1 flex-col gap-3" aria-busy="true">
-          {Array.from({ length: skeletonLines }).map((_, i) => (
-            <Skeleton
-              key={i}
-              className={cn(
-                "h-3 rounded-full bg-foreground/10",
-                i === skeletonLines - 1 ? "w-2/3" : "w-full",
-                tone !== "default" && tone !== "hero" && "opacity-40",
-              )}
-            />
-          ))}
-          <p className="mt-auto pt-2 text-sm font-bold opacity-70">{emptyLabel}</p>
-        </div>
-      ) : (
-        children
-      )}
+      {children}
     </article>
+  )
+}
+
+/** Bento tile with content. */
+export function BentoCard({ children, ...frame }: BentoFrameProps & { children?: ReactNode }) {
+  return <BentoFrame {...frame}>{children}</BentoFrame>
+}
+
+/**
+ * DS-29: explicit empty / loading variant (was `placeholder` + `emptyLabel` + `skeletonLines`
+ * on BentoCard): skeleton lines above a short empty-state label.
+ */
+export function BentoPlaceholder({
+  emptyLabel = "Nothing here yet",
+  skeletonLines = 3,
+  ...frame
+}: BentoFrameProps & { emptyLabel?: string; skeletonLines?: number }) {
+  const tone = frame.tone ?? "default"
+  return (
+    <BentoFrame {...frame}>
+      <div className="flex flex-1 flex-col gap-3" aria-busy="true">
+        {Array.from({ length: skeletonLines }).map((_, i) => (
+          <Skeleton
+            key={i}
+            className={cn(
+              "h-3 rounded-full bg-foreground/10",
+              i === skeletonLines - 1 ? "w-2/3" : "w-full",
+              tone !== "default" && tone !== "hero" && "opacity-40",
+            )}
+          />
+        ))}
+        <p className="mt-auto pt-2 text-sm font-bold opacity-70">{emptyLabel}</p>
+      </div>
+    </BentoFrame>
   )
 }

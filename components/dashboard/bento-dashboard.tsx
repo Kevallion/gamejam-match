@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { BentoCard } from "@/components/dashboard/bento-card"
+import { BentoCard, BentoPlaceholder } from "@/components/dashboard/bento-card"
 import { BentoCarousel } from "@/components/dashboard/bento-carousel"
 import type { BentoDashboardData } from "@/components/dashboard/bento-data"
 import {
@@ -237,7 +237,6 @@ function KpiPlaceholderGrid() {
         <BentoCard
           key={item.label}
           tone={item.tone}
-          neo
           className={cn("min-h-[126px] justify-between p-4", item.tilt)}
         >
           <div className="flex items-start justify-between">
@@ -329,12 +328,11 @@ export function BentoDashboard({ displayName, data, onLeaveSquad, recommendedTea
           ) : data ? (
             <LiveJamEmpty />
           ) : (
-            <BentoCard
+            <BentoPlaceholder
               tone="live"
               title="Live jam"
               icon={ICON.jam}
               iconTone="muted"
-              placeholder
               emptyLabel="No live jam right now"
               skeletonLines={5}
               className="min-h-[280px]"
@@ -345,11 +343,10 @@ export function BentoDashboard({ displayName, data, onLeaveSquad, recommendedTea
           {data && data.quests.length > 0 ? (
             <QuestsCard quests={data.quests} />
           ) : (
-            <BentoCard
+            <BentoPlaceholder
               title="Next quests"
               icon={ICON.roleWanted}
               iconTone="peach"
-              placeholder
               emptyLabel={data ? "All quests done for today" : "No quests yet"}
               skeletonLines={data ? 0 : 4}
               className="min-h-[280px]"
@@ -360,11 +357,10 @@ export function BentoDashboard({ displayName, data, onLeaveSquad, recommendedTea
           {data ? (
             <BadgeShelfCard badges={data.badges} progress={data.badgeProgress} />
           ) : (
-            <BentoCard
+            <BentoPlaceholder
               title="Badge shelf"
               icon={ICON.achievement}
               iconTone="lavender"
-              placeholder
               emptyLabel="Badges unlock as you play"
               skeletonLines={data ? 0 : 4}
               className="min-h-[280px]"
@@ -376,11 +372,10 @@ export function BentoDashboard({ displayName, data, onLeaveSquad, recommendedTea
           {data && data.xpWeekly.length > 0 ? (
             <XpWeekCard weeks={data.xpWeekly} />
           ) : (
-            <BentoCard
+            <BentoPlaceholder
               title="XP per week"
               icon={ICON.xp}
               iconTone="teal"
-              placeholder
               emptyLabel={data ? "Weekly XP history is not tracked yet" : "No XP history yet"}
               skeletonLines={data ? 0 : 4}
               className="min-h-[220px]"
@@ -391,11 +386,10 @@ export function BentoDashboard({ displayName, data, onLeaveSquad, recommendedTea
           {data && data.upcoming.length > 0 ? (
             <UpNextCard jams={data.upcoming} />
           ) : (
-            <BentoCard
+            <BentoPlaceholder
               title="Up next"
               icon={ICON.dates}
               iconTone="mint"
-              placeholder
               emptyLabel="No upcoming jams"
               skeletonLines={data ? 0 : 4}
               className="min-h-[220px]"
@@ -406,11 +400,10 @@ export function BentoDashboard({ displayName, data, onLeaveSquad, recommendedTea
           {data && data.feed.length > 0 ? (
             <CrewFeedCard items={data.feed} />
           ) : (
-            <BentoCard
+            <BentoPlaceholder
               title="Crew feed"
               icon={ICON.note}
               iconTone="pink"
-              placeholder
               emptyLabel="Activity will show up here"
               skeletonLines={data ? 0 : 4}
               className="min-h-[220px]"
@@ -422,11 +415,10 @@ export function BentoDashboard({ displayName, data, onLeaveSquad, recommendedTea
           {data && data.squads.length > 0 ? (
             <MySquadsCard squads={data.squads} onLeave={onLeaveSquad} />
           ) : (
-            <BentoCard
+            <BentoPlaceholder
               title="My squads"
               icon={ICON.squad}
               iconTone="teal"
-              placeholder
               emptyLabel="Create or join a squad to get started"
               skeletonLines={data ? 0 : 3}
               className="min-h-[200px]"
@@ -470,28 +462,22 @@ export function BentoDashboard({ displayName, data, onLeaveSquad, recommendedTea
               : data
               ? [<LiveJamEmpty key="empty" />]
               : [
-                <BentoCard
+                <BentoPlaceholder
               key="placeholder-1"
               tone="live"
-              neo
               className="h-[188px]"
-              placeholder
               emptyLabel="No live jam"
               skeletonLines={4}
             />,
-            <BentoCard
+            <BentoPlaceholder
               key="placeholder-2"
-              neo
               className="h-[188px]"
-              placeholder
               emptyLabel="Upcoming jam"
               skeletonLines={data ? 0 : 3}
             />,
-            <BentoCard
+            <BentoPlaceholder
               key="placeholder-3"
-              neo
               className="h-[188px]"
-              placeholder
               emptyLabel="More jams soon"
               skeletonLines={data ? 0 : 2}
             />]}
@@ -513,9 +499,9 @@ export function BentoDashboard({ displayName, data, onLeaveSquad, recommendedTea
                   <SquadSlide key={squad.id} squad={squad} onLeave={onLeaveSquad} />
                 ))
               : [
-                <BentoCard key="placeholder-1" neo className="min-h-[160px]" placeholder emptyLabel="No squad yet" skeletonLines={data ? 0 : 3} />,
-            <BentoCard key="placeholder-2" neo className="min-h-[160px]" placeholder emptyLabel="Join a squad" skeletonLines={data ? 0 : 3} />,
-            <BentoCard key="placeholder-3" neo className="min-h-[160px]" placeholder emptyLabel="Create a squad" skeletonLines={data ? 0 : 2} />]}
+                <BentoPlaceholder key="placeholder-1" className="min-h-[160px]" emptyLabel="No squad yet" skeletonLines={data ? 0 : 3} />,
+            <BentoPlaceholder key="placeholder-2" className="min-h-[160px]" emptyLabel="Join a squad" skeletonLines={data ? 0 : 3} />,
+            <BentoPlaceholder key="placeholder-3" className="min-h-[160px]" emptyLabel="Create a squad" skeletonLines={data ? 0 : 2} />]}
           </BentoCarousel>
         </section>
 
@@ -539,7 +525,7 @@ export function BentoDashboard({ displayName, data, onLeaveSquad, recommendedTea
           {data ? (
             <MobileBadgeShelf badges={data.badges} progress={data.badgeProgress} />
           ) : (
-            <BentoCard neo className="p-4" placeholder emptyLabel="Earn badges by jamming" skeletonLines={data ? 0 : 2} />
+            <BentoPlaceholder className="p-4" emptyLabel="Earn badges by jamming" skeletonLines={data ? 0 : 2} />
           )}
         </section>
       </div>
