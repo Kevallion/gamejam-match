@@ -164,7 +164,7 @@ export function TeamAnnouncementPublic({
                           key={`${role.key}-${index}`}
                           className={[
                             "flex min-w-0 max-w-full items-center gap-2 rounded-xl border border-border/40 px-3 py-2 text-sm",
-                            role.filled ? "bg-muted/50 opacity-60" : "bg-secondary/30",
+                            role.filled ? "bg-muted/50" : "bg-secondary/30",
                           ].join(" ")}
                         >
                           <TagIcon
@@ -173,7 +173,6 @@ export function TeamAnnouncementPublic({
                             size="md"
                             showLabel
                             wrap
-                            className={role.filled ? "opacity-40" : undefined}
                           />
                           {role.filled ? (
                             <span className="shrink-0 text-xs text-muted-foreground">Filled</span>
