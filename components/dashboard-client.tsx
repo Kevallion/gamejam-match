@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, ViewTransition, type ReactNode } from "react"
 import dynamic from "next/dynamic"
 import { usePathname, useSearchParams } from "next/navigation"
 import { BentoDashboard } from "@/components/dashboard/bento-dashboard"
@@ -438,10 +438,13 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
     [tabFromUrl, defaultTabProp],
   )
   const [activeTab, setActiveTab] = useState(urlTab)
-
-  useEffect(() => {
+  // DS-30: follow the URL tab during render (not in an effect), so a sidebar tab link switches the tab
+  // inside the same navigation transition and <ViewTransition> below can cross-fade it.
+  const [syncedUrlTab, setSyncedUrlTab] = useState(urlTab)
+  if (syncedUrlTab !== urlTab) {
+    setSyncedUrlTab(urlTab)
     setActiveTab(urlTab)
-  }, [urlTab])
+  }
 
   useEffect(() => {
     const raw = (tabFromUrl ?? "").trim().toLowerCase()
@@ -1590,6 +1593,8 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
       <div className="min-w-0">
         <section className="min-w-0 pb-4 md:pb-8">
           <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full min-w-0 max-w-full">
+            {/* DS-30: switching tabs fades the old tab out and the new one in (navigation only; keyed so only a tab change animates). */}
+            <ViewTransition key={activeTab} enter="vt-tab-in" exit="vt-tab-out" default="none">
             <TabsContent value="squads" className="mt-0 min-w-0 max-w-full">
               <BentoDashboard displayName={displayName} data={bentoData} onLeaveSquad={handleLeaveTeam} recommendedTeams={recommendedTeams} recommendedReady={recommendedReady} />
             </TabsContent>
@@ -1666,6 +1671,7 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
                 />
               </div>
             </TabsContent>
+            </ViewTransition>
           </Tabs>
         </section>
       </div>
