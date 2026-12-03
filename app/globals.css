@@ -674,7 +674,19 @@ html:has(.app-shell) .app-wizard-actions {
 }
 
 /* Fields scrolled into view (errors, keyboard) clear the sticky header and the action bar. */
-form:has(> * .app-wizard-actions) :is(input, textarea, button, [data-wizard-error]) {
+/* FORM-1: on mobile, bottom toasts sit above the wizard action bar instead of covering it. */
+@media (max-width: 767px) {
+  html:has(.app-wizard-actions) [data-sonner-toaster] {
+    --mobile-offset-bottom: calc(5rem + env(safe-area-inset-bottom, 0px) + var(--app-kb-inset, 0px)) !important;
+    --offset-bottom: calc(5rem + env(safe-area-inset-bottom, 0px) + var(--app-kb-inset, 0px)) !important;
+  }
+  html:has(.app-shell .app-wizard-actions) [data-sonner-toaster] {
+    --mobile-offset-bottom: calc(5rem + var(--app-hotbar-h) + max(var(--app-hotbar-inset), env(safe-area-inset-bottom, 0px)) + var(--app-kb-inset, 0px)) !important;
+    --offset-bottom: calc(5rem + var(--app-hotbar-h) + max(var(--app-hotbar-inset), env(safe-area-inset-bottom, 0px)) + var(--app-kb-inset, 0px)) !important;
+  }
+}
+
+form:has(.app-wizard-actions) :is(input, textarea, button, [data-wizard-error]) {
   scroll-margin-top: 5rem;
   scroll-margin-bottom: calc(6rem + var(--app-kb-inset, 0px));
 }
