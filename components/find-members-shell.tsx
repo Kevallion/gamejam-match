@@ -173,14 +173,14 @@ export function FindMembersShell({
                 <TabsList className="h-12 rounded-lg border border-border bg-card p-1 shadow-[3px_3px_0_0_var(--neo-shadow)]">
                   <TabsTrigger
                     value="available"
-                    className="gap-2 rounded-md px-4 text-base data-[state=active]:bg-lavender data-[state=active]:text-lavender-foreground"
+                    className="gap-2 rounded-md px-3 text-base sm:px-4 data-[state=active]:bg-lavender data-[state=active]:text-lavender-foreground"
                   >
                     <UserRoundSearch className="size-4" />
                     Available
                   </TabsTrigger>
                   <TabsTrigger
                     value="directory"
-                    className="gap-2 rounded-md px-4 text-base data-[state=active]:bg-teal data-[state=active]:text-teal-foreground"
+                    className="gap-2 rounded-md px-3 text-base sm:px-4 data-[state=active]:bg-teal data-[state=active]:text-teal-foreground"
                   >
                     <UserRoundSearch className="size-4" />
                     Directory
