@@ -681,7 +681,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                       </div>
                       {lockedInviteRoleOption && (
                         <p className="rounded-xl border border-primary/30 bg-primary/5 px-3 py-2 text-xs text-primary">
-                          The role &quot;{lockedInviteRoleOption.label}&quot; is locked because this jammer is invited for that role.
+                          The role &ldquo;{lockedInviteRoleOption.label}&rdquo; is locked because this jammer is invited for that role.
                         </p>
                       )}
 

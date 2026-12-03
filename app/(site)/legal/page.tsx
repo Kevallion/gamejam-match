@@ -150,7 +150,7 @@ export default function LegalPage() {
                 have no monetary value.
               </p>
               <p className="mt-4 leading-relaxed text-muted-foreground">
-                The service is provided &quot;as is&quot; without warranty. The publisher
+                The service is provided &ldquo;as is&rdquo; without warranty. The publisher
                 does not guarantee that you will find a squad or a collaborator.
                 Interactions, agreements, and projects you enter into with other
                 users are solely between you and them. Use of the platform implies

@@ -1072,7 +1072,7 @@ export default function TeamManagePage() {
                     Jam complete
                   </h3>
                   <p className="text-sm text-muted-foreground">
-                    Finished a game jam with this squad? Claim a one-time XP bonus and the &quot;Jam Champion&quot;
+                    Finished a game jam with this squad? Claim a one-time XP bonus and the &ldquo;Jam Champion&rdquo;
                     title. This can only be done once per squad listing.
                   </p>
                 </CardHeader>

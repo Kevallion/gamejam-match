@@ -227,7 +227,7 @@ export function MockDashboard() {
                         Motivation
                       </div>
                       <p className="text-xs leading-relaxed text-foreground/80">
-                        Super excited to join! I&apos;ve been working with Unity for 3 years...
+                        Super excited to join! I&apos;ve been working with Unity for 3 years…
                       </p>
                     </div>
                   </div>

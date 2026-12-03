@@ -189,7 +189,7 @@ export default function PrivacyPage() {
               </p>
               <p className="mt-4 leading-relaxed text-muted-foreground">
                 <strong className="text-foreground">Analytics (only with your consent):</strong>{" "}
-                if you click &quot;Accept all&quot; or enable Analytics in Cookie
+                if you click &ldquo;Accept all&rdquo; or enable Analytics in Cookie
                 settings, we load Google Analytics 4 (through Google Tag Manager,
                 provided by Google) and Vercel Web Analytics. They measure visits,
                 pages viewed and basic device information so we can improve the
@@ -202,8 +202,8 @@ export default function PrivacyPage() {
               <p className="mt-4 leading-relaxed text-muted-foreground">
                 <strong className="text-foreground">Your choice:</strong>{" "}
                 it is saved in your browser for 6 months, then we ask again. You
-                can change or withdraw it at any time with the &quot;Cookie
-                settings&quot; link in the footer, in your Settings, or here:{" "}
+                can change or withdraw it at any time with the &ldquo;Cookie
+                settings&rdquo; link in the footer, in your Settings, or here:{" "}
                 <CookieSettingsButton className="font-medium text-primary underline underline-offset-4 hover:text-primary/80">
                   open the cookie settings
                 </CookieSettingsButton>
