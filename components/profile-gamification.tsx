@@ -367,7 +367,7 @@ function AchievementsBadgesSections({
     <div className="flex min-w-0 flex-col gap-6">
       <section className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-2">
-          <h3 className="text-sm font-bold text-foreground">Unlocked · {unlockedIds.length}</h3>
+          <h2 className="text-sm font-bold text-foreground">Unlocked · {unlockedIds.length}</h2>
           <p className="text-xs text-muted-foreground">Tap a badge for details</p>
         </div>
         {unlockedIds.length === 0 ? (
@@ -410,7 +410,7 @@ function AchievementsBadgesSections({
 
       {inProgress.length > 0 ? (
         <section className="space-y-3">
-          <h3 className="text-sm font-bold text-foreground">In progress · {inProgress.length}</h3>
+          <h2 className="text-sm font-bold text-foreground">In progress · {inProgress.length}</h2>
           <ul className="space-y-2">
             {inProgress.map(({ badgeId, progress, percent }) => {
               const meta = BADGE_DICTIONARY[badgeId]
@@ -451,7 +451,7 @@ function AchievementsBadgesSections({
 
       {stillLocked.length > 0 ? (
         <section className="space-y-3">
-          <h3 className="text-sm font-bold text-foreground">Still locked · {stillLocked.length}</h3>
+          <h2 className="text-sm font-bold text-foreground">Still locked · {stillLocked.length}</h2>
           <div className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4">
             {stillLocked.map((badgeId) => {
               const meta = BADGE_DICTIONARY[badgeId]
@@ -549,7 +549,7 @@ function BadgeDetailBody({
                 <span>Progress</span>
                 <span className="tabular-nums text-muted-foreground">{progress.label}</span>
               </div>
-              <Progress value={percent ?? 0} className="h-2 bg-muted/80" />
+              <Progress value={percent ?? 0} aria-label="Badge progress" className="h-2 bg-muted/80" />
             </div>
           ) : null}
         </div>
@@ -986,7 +986,7 @@ export function ProfileGamification({
             "[&_[data-slot=progress-indicator]]:rounded-full [&_[data-slot=progress-indicator]]:bg-teal",
           )}
         >
-          <Progress value={progress.progressPercent} className="h-3 bg-transparent" />
+          <Progress value={progress.progressPercent} aria-label="Progress to the next level" className="h-3 bg-transparent" />
         </div>
 
         <div>

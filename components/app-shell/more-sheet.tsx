@@ -1,5 +1,6 @@
 "use client"
 
+import { useRef, type RefObject } from "react"
 import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
 import { AppIcon } from "@/components/ui/app-icon"
@@ -17,6 +18,7 @@ import { cn } from "@/lib/utils"
 type MoreSheetProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
+  returnFocusRef?: RefObject<HTMLButtonElement | null>
 }
 
 function closeSheet(onOpenChange: (open: boolean) => void) {
@@ -26,7 +28,8 @@ function closeSheet(onOpenChange: (open: boolean) => void) {
   onOpenChange(false)
 }
 
-export function MoreSheet({ open, onOpenChange }: MoreSheetProps) {
+export function MoreSheet({ open, onOpenChange, returnFocusRef }: MoreSheetProps) {
+  const closedWithKeyboard = useRef(false)
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const activeId = moreSheetActiveId(pathname, searchParams.toString())
@@ -43,6 +46,15 @@ export function MoreSheet({ open, onOpenChange }: MoreSheetProps) {
     >
       <DrawerContent
         id="app-more-sheet"
+        onEscapeKeyDown={() => {
+          closedWithKeyboard.current = true
+        }}
+        onCloseAutoFocus={(event) => {
+          if (!closedWithKeyboard.current) return
+          closedWithKeyboard.current = false
+          event.preventDefault()
+          returnFocusRef?.current?.focus()
+        }}
         className={cn(
           "flex max-h-[min(85dvh,calc(100dvh-env(safe-area-inset-top,0px)-1rem))] flex-col",
           "rounded-t-3xl border-border/50 bg-card",

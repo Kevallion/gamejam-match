@@ -92,7 +92,7 @@ export function DashboardNextSteps({
               {completed}/{steps.length}
             </span>
           </div>
-          <Progress value={progress} className="h-1.5 rounded-full bg-secondary/70" />
+          <Progress value={progress} aria-label="Next steps completed" className="h-1.5 rounded-full bg-secondary/70" />
         </CardHeader>
       ) : null}
       <CardContent className={cn("min-w-0 p-4", !allDone && "pt-2")}>

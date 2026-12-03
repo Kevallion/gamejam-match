@@ -236,6 +236,7 @@ export function TeamAnnouncementPublic({
                               src={member.avatarUrl}
                               fallbackName={member.username}
                               size="sm"
+                              decorative
                             />
                             <span className="min-w-0 truncate text-sm font-medium text-foreground">
                               {member.username}

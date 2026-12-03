@@ -13,6 +13,8 @@ export interface UserAvatarProps {
   fallbackName: string
   className?: string
   size?: "xs" | "sm" | "md" | "lg"
+  /** Empty alt when the name is already written next to the avatar. */
+  decorative?: boolean
 }
 
 /**
@@ -29,8 +31,10 @@ export function UserAvatar({
   fallbackName,
   className,
   size = "md",
+  decorative = false,
 }: UserAvatarProps) {
   const name = fallbackName?.trim() || "?"
+  const alt = decorative ? "" : name
   const validSrc = src?.trim() || null
 
   const initials =
@@ -46,7 +50,7 @@ export function UserAvatar({
     return (
       <OptimizedAvatar
         src={validSrc}
-        alt={name}
+        alt={alt}
         size={size}
         className={className}
         fallback={initials}
@@ -60,7 +64,7 @@ export function UserAvatar({
     return (
       <OptimizedAvatar
         src={diceBearUrl}
-        alt={name}
+        alt={alt}
         size={size}
         className={className}
         fallback={initials}

@@ -28,7 +28,7 @@ function Shell({ title, children }: { title: string; children: ReactNode }) {
     <main id="main-content" tabIndex={-1} className="flex min-h-dvh items-center justify-center px-4 py-16">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle>{title}</CardTitle>
+          <CardTitle role="heading" aria-level={1}>{title}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4 text-sm text-muted-foreground">{children}</CardContent>
       </Card>

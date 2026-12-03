@@ -24,6 +24,8 @@ type AppHeaderProps = {
   greetingName?: string | null
   /** When true, greeting is hidden from xl up (desktop Bento owns the greeting). */
   hideGreetingDesktop?: boolean
+  /** True when the page renders its own h1: the bar title is then a plain paragraph (one h1 per page). */
+  pageOwnsHeading?: boolean
   levelLabel?: string | null
   avatarUrl?: string | null
   /** Stable name for the avatar fallback (never the page title). */
@@ -85,6 +87,7 @@ export function AppHeader({
   subtitle,
   greetingName,
   hideGreetingDesktop = false,
+  pageOwnsHeading = false,
   avatarUrl,
   displayName,
   userId,
@@ -99,6 +102,7 @@ export function AppHeader({
 }: AppHeaderProps) {
   const avatarHref = meHubHref ?? (userId ? `/jammer/${userId}` : null)
   const avatarFallback = displayName?.trim() || greetingName?.trim() || "Jammer"
+  const TitleTag = pageOwnsHeading ? "p" : "h1"
   const titleText = greetingName
     ? `Hey ${greetingName.split(/\s+/)[0] || greetingName}`
     : title
@@ -157,13 +161,13 @@ export function AppHeader({
             greetingName && hideGreetingDesktop && "app-desktop:hidden",
           )}
         >
-          <h1
+          <TitleTag
             className="truncate font-display text-xl font-extrabold tracking-tight text-foreground app-desktop:text-2xl"
             title={subtitle ? `${titleText} — ${subtitle}` : titleText}
           >
             <span className="app-desktop:hidden">{title}</span>
             <span className="hidden app-desktop:inline">{titleText}</span>
-          </h1>
+          </TitleTag>
         </div>
 
         <div className="hidden min-w-0 flex-1 app-desktop:block">

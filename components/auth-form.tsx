@@ -136,12 +136,14 @@ export function AuthForm({
           >
             <TabsTrigger
               value="signin"
+              aria-controls={undefined}
               className="h-11 flex-1 rounded-lg text-base font-bold hover:bg-card/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-none"
             >
               Sign in
             </TabsTrigger>
             <TabsTrigger
               value="signup"
+              aria-controls={undefined}
               className="h-11 flex-1 rounded-lg text-base font-bold hover:bg-card/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-none"
             >
               Sign up

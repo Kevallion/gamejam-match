@@ -268,7 +268,7 @@ export function TeamChat({ teamId, currentUserId }: TeamChatProps) {
         <div className="relative">
           <ScrollArea className="h-72 rounded-xl border border-border/60 bg-background/40 p-3 [&_[data-slot=scroll-area-viewport]>div]:block!">
             {loading ? (
-              <div className="flex h-full items-center justify-center gap-2 text-xs text-muted-foreground">
+              <div role="status" className="flex h-full items-center justify-center gap-2 text-xs text-muted-foreground">
                 <LoaderCircle className="size-4 animate-spin" />
                 Loading chat…
               </div>
@@ -294,7 +294,7 @@ export function TeamChat({ teamId, currentUserId }: TeamChatProps) {
                 No messages yet. Say hi to your squad!
               </div>
             ) : (
-              <div className="flex flex-col gap-3">
+              <div role="log" aria-live="polite" aria-relevant="additions" aria-label="Squad messages" className="flex flex-col gap-3">
                 {messages.map((message) => {
                   const isOwn = message.sender_id === currentUserId
                     const timeLabel = message.created_at

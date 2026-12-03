@@ -346,7 +346,7 @@ export function OnboardingModal({ open, onOpenChange, profile, dismissible = fal
               {stepContent.description}
             </DialogDescription>
           </DialogHeader>
-          <Progress value={progressValue} className="mt-4 h-1.5" />
+          <Progress value={progressValue} aria-label="Onboarding progress" className="mt-4 h-1.5" />
 
           <div className="pt-6">
           {step === 1 && (

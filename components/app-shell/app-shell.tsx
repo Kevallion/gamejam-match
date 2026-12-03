@@ -68,6 +68,10 @@ export function AppShell({
   const level = levelFromTotalXp(xp)
   const levelLabel = `Lvl ${level} · ${account.currentTitle?.trim() || "Rookie Jammer"}`
   const isHomeGreeting = !hubMe && tab === "squads" && isDashboardPath(pathname)
+  // These routes (and the Bento home greeting) render their own h1, so the bar title must not be a second one.
+  const pageOwnsHeading =
+    isHomeGreeting ||
+    /^\/(create-team|teams\/[^/]+|jammer\/[^/]+|invitation\/[^/]+|sync-jams|showcase)(\/|$)/.test(pathname)
 
   return (
     <div
@@ -80,6 +84,7 @@ export function AppShell({
         title={title}
         greetingName={isHomeGreeting ? account.displayName : null}
         hideGreetingDesktop={isHomeGreeting}
+        pageOwnsHeading={pageOwnsHeading}
         levelLabel={isHomeGreeting ? levelLabel : null}
         avatarUrl={account.avatarUrl}
         displayName={account.displayName}

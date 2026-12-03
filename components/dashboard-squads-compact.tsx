@@ -102,7 +102,7 @@ function SquadCardCompact({
             <span>Jam readiness</span>
             <span className="tabular-nums">{readiness}%</span>
           </div>
-          <Progress value={readiness} className="h-1.5 bg-muted/80" />
+          <Progress value={readiness} aria-label="Jam readiness" className="h-1.5 bg-muted/80" />
         </div>
 
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">

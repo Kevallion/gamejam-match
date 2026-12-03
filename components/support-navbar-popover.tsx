@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, type ReactNode } from "react"
+import { useCallback, useRef, type ReactNode } from "react"
 import * as TooltipPrimitive from "@radix-ui/react-tooltip"
 import { Coffee, Heart } from "lucide-react"
 import Link from "next/link"
@@ -62,6 +62,8 @@ function SocialShareButton({
 }
 
 export function SupportNavbarPopover({ className }: { className?: string }) {
+  const openedWithKeyboard = useRef(false)
+
   const shareOnX = useCallback(() => {
     openShareUrl(buildJamSquadTwitterIntentUrl(getShareableSiteUrl()))
   }, [])
@@ -89,6 +91,12 @@ export function SupportNavbarPopover({ className }: { className?: string }) {
             className,
           )}
           aria-label="Support GameJamCrew"
+          onPointerDown={() => {
+            openedWithKeyboard.current = false
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") openedWithKeyboard.current = true
+          }}
         >
           <Heart className="size-4 fill-current opacity-90" />
         </Button>
@@ -96,7 +104,9 @@ export function SupportNavbarPopover({ className }: { className?: string }) {
       <PopoverContent
         align="end"
         sideOffset={8}
-        onOpenAutoFocus={(e) => e.preventDefault()}
+        onOpenAutoFocus={(e) => {
+          if (!openedWithKeyboard.current) e.preventDefault()
+        }}
         className={cn(
           "w-[min(100vw-2rem,22rem)] max-w-[22rem] rounded-2xl border border-border bg-card p-4 shadow-[3px_3px_0_0_var(--neo-shadow)]",
         )}

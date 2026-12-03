@@ -167,7 +167,7 @@ export function MeHub({
             <JammerTitleBadge title={title} className="mt-0.5 text-xs" />
           </div>
         </div>
-        <Progress value={progress.progressPercent} className="mt-3 h-1.5 bg-muted/80" />
+        <Progress value={progress.progressPercent} aria-label="Progress to the next level" className="mt-3 h-1.5 bg-muted/80" />
         <Link
           href={`/jammer/${userId}`}
           className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-teal hover:underline"

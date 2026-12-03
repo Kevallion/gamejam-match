@@ -292,6 +292,8 @@ export function BentoDashboard({ displayName, data, onLeaveSquad, recommendedTea
   // Keep 3px at the right and bottom so the neo shadow is not clipped by overflow-x-clip.
   return (
     <div className="min-w-0 pr-[3px] pb-[3px]">
+      {/* The app bar shows this greeting below lg as a paragraph: keep one h1 for assistive tech. */}
+      <h1 className="sr-only lg:hidden">Hey {firstName}, ready to jam?</h1>
       {/* Desktop greeting */}
       <div className="mb-5 hidden items-end justify-between gap-4 lg:flex">
         <div>

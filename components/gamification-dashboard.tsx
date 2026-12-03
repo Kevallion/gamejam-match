@@ -241,7 +241,7 @@ export function GamificationDashboardFull({
             "[&_[data-slot=progress-indicator]]:rounded-none [&_[data-slot=progress-indicator]]:bg-teal",
           )}
         >
-          <Progress value={progress.progressPercent} className="h-1.5 rounded-none bg-transparent" />
+          <Progress value={progress.progressPercent} aria-label="Progress to the next level" className="h-1.5 rounded-none bg-transparent" />
         </div>
       </Card>
     </div>
@@ -322,7 +322,7 @@ function AchievementsHeaderCard({
               "[&_[data-slot=progress-indicator]]:rounded-full [&_[data-slot=progress-indicator]]:bg-teal",
             )}
           >
-            <Progress value={progress.progressPercent} className="h-2 bg-transparent" />
+            <Progress value={progress.progressPercent} aria-label="Progress to the next level" className="h-2 bg-transparent" />
           </div>
         </div>
 
@@ -402,11 +402,21 @@ function AchievementsSegmentedControl({
     <div
       role="tablist"
       aria-label="Achievements sections"
+      onKeyDown={(event) => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return
+        event.preventDefault()
+        const next: AchievementsView =
+          event.key === "Home" ? "badges" : event.key === "End" ? "titles" : view === "badges" ? "titles" : "badges"
+        onChange(next)
+        event.currentTarget.querySelector<HTMLButtonElement>(`[data-view="${next}"]`)?.focus()
+      }}
       className="grid grid-cols-2 gap-2 rounded-2xl border border-border/50 bg-secondary/40 p-1"
     >
       <button
         type="button"
         role="tab"
+        data-view="badges"
+        tabIndex={view === "badges" ? 0 : -1}
         aria-selected={view === "badges"}
         onClick={() => onChange("badges")}
         className={cn(
@@ -430,6 +440,8 @@ function AchievementsSegmentedControl({
       <button
         type="button"
         role="tab"
+        data-view="titles"
+        tabIndex={view === "titles" ? 0 : -1}
         aria-selected={view === "titles"}
         onClick={() => onChange("titles")}
         className={cn(
@@ -565,7 +577,7 @@ export function DashboardAchievementsTab({
 
   return (
     <div className={cn("grid min-w-0 max-w-full items-start gap-4 lg:grid-cols-12", className)}>
-      <aside className="min-w-0 lg:sticky lg:top-4 lg:col-span-3 lg:self-start">
+      <section aria-label="Your progress" className="min-w-0 lg:sticky lg:top-4 lg:col-span-3 lg:self-start">
         <AchievementsHeaderCard
           displayName={displayName}
           level={level}
@@ -581,7 +593,7 @@ export function DashboardAchievementsTab({
               : undefined
           }
         />
-      </aside>
+      </section>
 
       <div className="min-w-0 space-y-4 lg:col-span-9">
         <AchievementsSegmentedControl

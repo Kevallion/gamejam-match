@@ -517,6 +517,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                   </span>
                 </div>
                 <Progress
+                  aria-label={`Step ${step} of ${totalSteps}`}
                   value={(step / totalSteps) * 100}
                   className="h-2 rounded-full bg-secondary"
                 />

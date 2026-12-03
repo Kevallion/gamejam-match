@@ -433,6 +433,7 @@ export function AvailabilityForm({
                   </span>
                 </div>
                 <Progress
+                  aria-label={`Step ${step} of ${totalSteps}`}
                   value={(step / totalSteps) * 100}
                   className="h-2 rounded-full bg-secondary"
                 />
@@ -462,10 +463,11 @@ export function AvailabilityForm({
                           fieldError("username") && "border-destructive",
                         )}
                         aria-invalid={!!fieldError("username")}
+                        aria-describedby={fieldError("username") ? "availability-username-error" : undefined}
                       />
                       {fieldError("username") && (
-                        <div className="status-error flex items-center gap-2 text-xs text-destructive">
-                          <CircleAlert className="size-4 shrink-0" />
+                        <div id="availability-username-error" className="status-error flex items-center gap-2 text-xs text-destructive">
+                          <CircleAlert className="size-4 shrink-0" aria-hidden />
                           <span>{fieldError("username")}</span>
                         </div>
                       )}
@@ -490,6 +492,7 @@ export function AvailabilityForm({
                               fieldError("role") && "border-destructive",
                             )}
                             aria-invalid={!!fieldError("role")}
+                        aria-describedby={fieldError("role") ? "availability-role-error" : undefined}
                           >
                             <SelectValue placeholder="What do you do?" />
                           </SelectTrigger>
@@ -505,8 +508,8 @@ export function AvailabilityForm({
                           </SelectContent>
                         </Select>
                         {fieldError("role") && (
-                          <div className="status-error flex items-center gap-2 text-xs text-destructive">
-                            <CircleAlert className="size-4 shrink-0" />
+                          <div id="availability-role-error" className="status-error flex items-center gap-2 text-xs text-destructive">
+                            <CircleAlert className="size-4 shrink-0" aria-hidden />
                             <span>{fieldError("role")}</span>
                           </div>
                         )}
@@ -528,6 +531,7 @@ export function AvailabilityForm({
                               fieldError("level") && "border-destructive",
                             )}
                             aria-invalid={!!fieldError("level")}
+                        aria-describedby={fieldError("level") ? "availability-level-error" : undefined}
                           >
                             <SelectValue placeholder="How experienced?" />
                           </SelectTrigger>
@@ -543,8 +547,8 @@ export function AvailabilityForm({
                           </SelectContent>
                         </Select>
                         {fieldError("level") && (
-                          <div className="status-error flex items-center gap-2 text-xs text-destructive">
-                            <CircleAlert className="size-4 shrink-0" />
+                          <div id="availability-level-error" className="status-error flex items-center gap-2 text-xs text-destructive">
+                            <CircleAlert className="size-4 shrink-0" aria-hidden />
                             <span>{fieldError("level")}</span>
                           </div>
                         )}
@@ -597,6 +601,7 @@ export function AvailabilityForm({
                               fieldError("engine") && "border-destructive",
                             )}
                             aria-invalid={!!fieldError("engine")}
+                        aria-describedby={fieldError("engine") ? "availability-engine-error" : undefined}
                           >
                             <SelectValue placeholder="Pick an engine" />
                           </SelectTrigger>
@@ -607,8 +612,8 @@ export function AvailabilityForm({
                           </SelectContent>
                         </Select>
                         {fieldError("engine") && (
-                          <div className="status-error flex items-center gap-2 text-xs text-destructive">
-                            <CircleAlert className="size-4 shrink-0" />
+                          <div id="availability-engine-error" className="status-error flex items-center gap-2 text-xs text-destructive">
+                            <CircleAlert className="size-4 shrink-0" aria-hidden />
                             <span>{fieldError("engine")}</span>
                           </div>
                         )}
@@ -630,6 +635,7 @@ export function AvailabilityForm({
                               fieldError("language") && "border-destructive",
                             )}
                             aria-invalid={!!fieldError("language")}
+                        aria-describedby={fieldError("language") ? "availability-language-error" : undefined}
                           >
                             <SelectValue placeholder="Pick a language" />
                           </SelectTrigger>
@@ -640,8 +646,8 @@ export function AvailabilityForm({
                           </SelectContent>
                         </Select>
                         {fieldError("language") && (
-                          <div className="status-error flex items-center gap-2 text-xs text-destructive">
-                            <CircleAlert className="size-4 shrink-0" />
+                          <div id="availability-language-error" className="status-error flex items-center gap-2 text-xs text-destructive">
+                            <CircleAlert className="size-4 shrink-0" aria-hidden />
                             <span>{fieldError("language")}</span>
                           </div>
                         )}
@@ -716,10 +722,11 @@ export function AvailabilityForm({
                           fieldError("bio") && "border-destructive",
                         )}
                         aria-invalid={!!fieldError("bio")}
+                        aria-describedby={fieldError("bio") ? "availability-bio-error" : undefined}
                       />
                       {fieldError("bio") && (
-                        <div className="status-error flex items-center gap-2 text-xs text-destructive">
-                          <CircleAlert className="size-4 shrink-0" />
+                        <div id="availability-bio-error" className="status-error flex items-center gap-2 text-xs text-destructive">
+                          <CircleAlert className="size-4 shrink-0" aria-hidden />
                           <span>{fieldError("bio")}</span>
                         </div>
                       )}

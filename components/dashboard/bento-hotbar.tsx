@@ -49,6 +49,7 @@ export function BentoHotbar({ inboxCount = 0, availabilityCount = 0 }: BentoHotb
   const router = useRouter()
   const [createOpen, setCreateOpen] = useState(false)
   const createTriggerRef = useRef<HTMLButtonElement>(null)
+  const moreTriggerRef = useRef<HTMLButtonElement>(null)
   const [moreOpen, setMoreOpen] = useState(false)
   const openCreate = (event: { currentTarget: HTMLButtonElement }) => {
     createTriggerRef.current = event.currentTarget
@@ -179,6 +180,7 @@ export function BentoHotbar({ inboxCount = 0, availabilityCount = 0 }: BentoHotb
         ))}
 
         <button
+          ref={moreTriggerRef}
           type="button"
           onClick={() => setMoreOpen(true)}
           aria-label="More"
@@ -209,7 +211,7 @@ export function BentoHotbar({ inboxCount = 0, availabilityCount = 0 }: BentoHotb
         availabilityCount={availabilityCount}
         triggerRef={createTriggerRef}
       />
-      <MoreSheet open={moreOpen} onOpenChange={setMoreOpen} />
+      <MoreSheet open={moreOpen} onOpenChange={setMoreOpen} returnFocusRef={moreTriggerRef} />
     </>
   )
 }

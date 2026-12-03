@@ -1612,9 +1612,9 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
                     onCancelPendingSentRequest={handleCancelPendingSentRequest}
                   />
                 </div>
-                <aside className="hidden space-y-4 lg:col-span-4 lg:sticky lg:top-24 lg:block lg:self-start">
+                <div className="hidden space-y-4 lg:col-span-4 lg:sticky lg:top-24 lg:block lg:self-start">
                   <DashboardRecentActivity items={activityNotifications} />
-                </aside>
+                </div>
               </div>
             </TabsContent>
 

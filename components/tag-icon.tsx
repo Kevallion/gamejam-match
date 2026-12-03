@@ -192,6 +192,7 @@ export function TagIcon({
     return (
       <span
         className={cn("inline-flex", wrap && "min-w-0 max-w-full")}
+        role={showLabel ? undefined : "img"}
         aria-label={showLabel ? undefined : resolved.label}
       >
         {mark}
