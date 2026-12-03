@@ -36,7 +36,7 @@ import {
 } from "@/components/ui/sheet"
 import { useTheme } from "next-themes"
 import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
+import { usePathname } from "next/navigation"
 import { subscribeToAuthComplete } from "@/lib/auth-utils"
 import { AuthModal } from "@/components/auth-modal"
 import { useIsInAppShell } from "@/components/app-shell/app-shell-context"
@@ -127,7 +127,6 @@ export function Navbar() {
 }
 
 function NavbarChrome() {
-  const router = useRouter()
   const [user, setUser] = useState<User | null>(null)
   const [profile, setProfile] = useState<NavbarProfile | null>(null)
   const [loading, setLoading] = useState(true)
@@ -342,16 +341,13 @@ function NavbarChrome() {
                     >
                       Mark all as read
                     </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        router.push(unreadCount > 0 ? "/dashboard?tab=inbox" : "/dashboard")
-                      }
+                    <Link
+                      href={unreadCount > 0 ? "/dashboard?tab=inbox" : "/dashboard"}
                       className="flex cursor-pointer items-center gap-2 rounded-xl px-2 py-1 text-xs font-semibold text-primary hover:text-primary/90"
                     >
                       <LayoutDashboard className="size-3.5" />
                       View all
-                    </button>
+                    </Link>
                   </div>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -499,13 +495,12 @@ function NavbarChrome() {
                     </div>
                   )}
                   <DropdownMenuSeparator />
-                  <button
-                    type="button"
-                    onClick={() => router.push("/dashboard?tab=inbox")}
+                  <Link
+                    href="/dashboard?tab=inbox"
                     className="flex w-full items-center justify-center gap-2 py-2 text-xs font-semibold text-primary"
                   >
                     View all notifications
-                  </button>
+                  </Link>
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
