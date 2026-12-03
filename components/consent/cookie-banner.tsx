@@ -28,15 +28,25 @@ export function CookieBanner({ onAcceptAll, onRejectAll, onCustomize }: CookieBa
     const el = ref.current
     if (!el) return
     const root = document.documentElement
-    const update = () => root.style.setProperty("--consent-h", `${Math.ceil(el.getBoundingClientRect().height)}px`)
+    const update = () => {
+      const box = el.getBoundingClientRect()
+      // Height of the banner itself (used for body padding, not stacked on the dock).
+      root.style.setProperty("--consent-h", `${Math.ceil(box.height)}px`)
+      // Space from the bottom of the viewport to the top of the banner, including
+      // the dock offset when the banner sits above the signed-in hotbar.
+      root.style.setProperty("--consent-clearance", `${Math.max(0, Math.ceil(window.innerHeight - box.top))}px`)
+    }
     update()
     root.setAttribute("data-consent-open", "")
     const ro = new ResizeObserver(update)
     ro.observe(el)
+    window.addEventListener("resize", update)
     return () => {
       ro.disconnect()
+      window.removeEventListener("resize", update)
       root.removeAttribute("data-consent-open")
       root.style.removeProperty("--consent-h")
+      root.style.removeProperty("--consent-clearance")
     }
   }, [])
 

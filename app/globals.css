@@ -702,9 +702,20 @@ html:has(.app-shell) [data-slot="drawer-content"].app-drawer-above-dock {
 
 
 
-/* DS-21 #04: while the cookie banner is shown, keep focused content above it. */
-html[data-consent-open] {
-  scroll-padding-bottom: var(--consent-h, 0px);
+/* DS-21 #04 / DS-26: while the cookie banner is shown, keep focused content above it.
+ * --consent-clearance is the gap from the viewport bottom to the banner top
+ * (banner height plus the dock, when the banner sits above the hotbar).
+ * The more specific html:has(.app-shell) rule must not replace this with the dock only.
+ * scroll-margin on focusable controls covers nested scrollers (main). */
+html[data-consent-open],
+html:has(.app-shell)[data-consent-open] {
+  scroll-padding-bottom: var(--consent-clearance, var(--consent-h, 0px));
+}
+html[data-consent-open] .app-shell-main {
+  scroll-padding-bottom: var(--consent-clearance, var(--consent-h, 0px));
+}
+html[data-consent-open] :where(a[href], button, summary, textarea, input, select, [tabindex]:not([tabindex="-1"])) {
+  scroll-margin-bottom: var(--consent-clearance, var(--consent-h, 0px));
 }
 html[data-consent-open] body {
   padding-bottom: var(--consent-h, 0px);
