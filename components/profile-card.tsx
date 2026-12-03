@@ -1,7 +1,7 @@
 "use client"
 
+import type { ReactNode } from "react"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { UserAvatar } from "@/components/user-avatar"
 import {
   ENGINE_OPTIONS_WITH_ANY,
@@ -11,7 +11,6 @@ import {
   programmingLanguageOption,
 } from "@/lib/constants"
 import { cn } from "@/lib/utils"
-import { ExternalLink } from "lucide-react"
 import { TagLabel } from "@/components/tag-icon"
 import { BadgeGroup } from "@/components/ui/badge-group"
 
@@ -50,16 +49,12 @@ export type ProfileCardProps = {
   /** From `profile_roles`: roles + per-role experience (dashboard). */
   roleSlots?: ProfileRoleSlot[] | null
   defaultEngine?: string | null
-  portfolioUrl?: string | null
-  showPortfolioButton?: boolean
   size?: keyof typeof avatarSize
   /** Text under name when title/level hidden */
   subtitle?: string | null
   className?: string
-  /** Ring / frame around avatar */
-  framedAvatar?: boolean
-  /** Earned after at least one completed jam */
-  showVerifiedJammer?: boolean
+  /** Extra badges after the name and level (e.g. `<VerifiedJammerBadge />` on the public profile). */
+  badges?: ReactNode
   /** When set, only this many programming-language badges are shown; the rest collapse into a +N badge. Unset keeps the current "show all" behavior. */
   maxVisibleProgrammingLanguages?: number
 }
@@ -84,15 +79,6 @@ function languageLabel(value: string | null | undefined): string | null {
   if (!raw) return null
   const key = raw.toLowerCase()
   return LANGUAGE_OPTIONS.find((opt) => opt.value === key)?.label ?? raw
-}
-
-function normalizePortfolioUrl(url: string | null | undefined): string | null {
-  const raw = url?.trim()
-  if (!raw) return null
-  if (raw.startsWith("http://") || raw.startsWith("https://")) {
-    return raw
-  }
-  return `https://${raw}`
 }
 
 /** Premium title line — reuse in navbar or compact rows */
@@ -136,6 +122,15 @@ export function JammerLevelBadge({
   )
 }
 
+/** Earned after at least one completed jam (public profile). */
+export function VerifiedJammerBadge() {
+  return (
+    <Badge className="rounded-full border border-teal/35 bg-teal/15 px-2 py-0.5 text-xs font-bold text-teal">
+      Verified Jammer
+    </Badge>
+  )
+}
+
 /**
  * Avatar + username + optional RPG title & level (settings, public profile, etc.).
  */
@@ -152,13 +147,10 @@ export function ProfileCard({
   programmingLanguages,
   roleSlots,
   defaultEngine,
-  portfolioUrl,
-  showPortfolioButton = true,
   size = "md",
   subtitle,
   className,
-  framedAvatar = true,
-  showVerifiedJammer = false,
+  badges,
   maxVisibleProgrammingLanguages,
 }: ProfileCardProps) {
   const name = displayName?.trim() || fallbackName?.trim() || "Jammer"
@@ -169,38 +161,25 @@ export function ProfileCard({
   const engineLabel = defaultEngineLabel(defaultEngine)
   const langLabel = languageLabel(defaultLanguage)
   const codeKeys = parseProgrammingLanguages(programmingLanguages)
-  const safePortfolioUrl = normalizePortfolioUrl(portfolioUrl)
 
   const slots = (roleSlots ?? []).filter((s) => s?.role?.trim())
   const showRoleSlots = slots.length > 0
 
-  const avatar = (
-    <UserAvatar
-      src={avatarUrl}
-      fallbackName={fb}
-      size={avatarPropSize[size]}
-      className={cn(avatarSize[size], "shrink-0 ring-2 ring-border")}
-    />
-  )
-
   return (
     <div className={cn("flex items-start gap-3 sm:gap-5", className)}>
-      {framedAvatar ? (
-        <div className="shrink-0 rounded-2xl border border-border bg-card p-1 shadow-[3px_3px_0_0_var(--neo-shadow)]">
-          {avatar}
-        </div>
-      ) : (
-        avatar
-      )}
+      <div className="shrink-0 rounded-2xl border border-border bg-card p-1 shadow-[3px_3px_0_0_var(--neo-shadow)]">
+        <UserAvatar
+          src={avatarUrl}
+          fallbackName={fb}
+          size={avatarPropSize[size]}
+          className={cn(avatarSize[size], "shrink-0 ring-2 ring-border")}
+        />
+      </div>
       <div className="min-w-0 flex-1 space-y-2">
         <div className="flex flex-wrap items-center gap-2 gap-y-1">
           <p className="truncate font-display text-xl font-extrabold tracking-tight text-foreground">{name}</p>
           {showLevel ? <JammerLevelBadge level={level} /> : null}
-          {showVerifiedJammer ? (
-            <Badge className="rounded-full border border-teal/35 bg-teal/15 px-2 py-0.5 text-xs font-bold text-teal">
-              Verified Jammer
-            </Badge>
-          ) : null}
+          {badges}
         </div>
         {currentTitle?.trim() ? (
           <JammerTitleBadge title={currentTitle} className="text-sm sm:text-base" />
@@ -263,21 +242,6 @@ export function ProfileCard({
           </div>
         ) : null}
         {subtitle ? <p className="text-sm text-muted-foreground">{subtitle}</p> : null}
-        {showPortfolioButton && safePortfolioUrl ? (
-          <div>
-            <Button
-              asChild
-              size="sm"
-              variant="outline"
-              className="mt-1 w-full gap-2 rounded-lg border-border/60 bg-background/40 sm:w-auto"
-            >
-              <a href={safePortfolioUrl} target="_blank" rel="noopener noreferrer">
-                Portfolio
-                <ExternalLink className="size-3.5" />
-              <span className="sr-only"> (opens in a new tab)</span></a>
-            </Button>
-          </div>
-        ) : null}
       </div>
     </div>
   )

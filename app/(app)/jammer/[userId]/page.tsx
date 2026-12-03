@@ -5,7 +5,7 @@ import { ArrowLeft, ExternalLink } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { Navbar } from "@/components/navbar"
 import { ProfileGamification } from "@/components/profile-gamification"
-import { ProfileCard } from "@/components/profile-card"
+import { ProfileCard, VerifiedJammerBadge } from "@/components/profile-card"
 import { GiveKudosControl } from "@/components/give-kudos-control"
 import { InviteToSquadControl, type OwnedSquadOption } from "@/components/invite-to-squad-control"
 import { Button } from "@/components/ui/button"
@@ -294,11 +294,8 @@ export default async function JammerPublicProfilePage({ params }: PageProps) {
                   programmingLanguages={programmingLanguages}
                   roleSlots={roleSlots}
                   defaultEngine={profile.default_engine ?? null}
-                  portfolioUrl={profile.portfolio_url ?? null}
-                  showPortfolioButton={false}
                   size="lg"
-                  framedAvatar
-                  showVerifiedJammer={isVerifiedJammer}
+                  badges={isVerifiedJammer ? <VerifiedJammerBadge /> : null}
                   subtitle={
                     isVerifiedJammer
                       ? `Verified jammer with ${completedJamsCount} completed jam${completedJamsCount > 1 ? "s" : ""}.`
