@@ -343,7 +343,7 @@ export function OnboardingModal({ open, onOpenChange, profile, dismissible = fal
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   onBlur={() => setUsernameTouched(true)}
-                  placeholder="Your jammer name"
+                  placeholder="Your jammer name…"
                   autoComplete="username"
                   aria-invalid={showUsernameError}
                   aria-describedby="onboarding-username-hint"
@@ -471,7 +471,7 @@ export function OnboardingModal({ open, onOpenChange, profile, dismissible = fal
                     id="onboarding-discord" name="discord_username" type="text" autoComplete="off" spellCheck={false}
                     value={discordUsername}
                     onChange={(event) => setDiscordUsername(event.target.value)}
-                    placeholder="e.g. jammer_42"
+                    placeholder="e.g. jammer_42…"
                     className="h-11 w-full rounded-xl border-border/60 bg-background"
                   />
                   <p className="text-xs text-muted-foreground">This helps teammates message you quickly after matching.</p>
@@ -487,7 +487,7 @@ export function OnboardingModal({ open, onOpenChange, profile, dismissible = fal
                     type="url"
                     value={portfolioUrl}
                     onChange={(event) => setPortfolioUrl(event.target.value)}
-                    placeholder="https://yourportfolio.com"
+                    placeholder="https://yourportfolio.com…"
                     className="h-11 w-full rounded-xl border-border/60 bg-background"
                   />
                   <p className="text-xs text-muted-foreground">Share your itch.io page, website, or portfolio.</p>

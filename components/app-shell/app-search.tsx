@@ -101,7 +101,7 @@ function AppSearchField({
               autoComplete="off"
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              placeholder="Search jams, squads, members"
+              placeholder="Search jams, squads, members…"
               className="h-11 min-w-0 flex-1 rounded-lg border border-border bg-card px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             <button
@@ -152,7 +152,7 @@ function AppSearchField({
         autoComplete="off"
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        placeholder="Search jams, squads, members"
+        placeholder="Search jams, squads, members…"
         className="min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
       />
       <kbd className="ml-auto rounded-md border border-border px-2 text-xs font-bold text-muted-foreground">

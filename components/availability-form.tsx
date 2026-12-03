@@ -432,7 +432,7 @@ export function AvailabilityForm({
                           setUsername(e.target.value)
                           clearFieldError("username")
                         }}
-                        placeholder="e.g. PixelWizard42"
+                        placeholder="e.g. PixelWizard42…"
                         className={cn(
                           "h-12 rounded-xl border-border/60 bg-secondary/50 text-foreground",
                           fieldError("username") && "border-destructive",
@@ -663,7 +663,7 @@ export function AvailabilityForm({
                         id="portfolio_link"
                         name="portfolio_link" autoComplete="off" spellCheck={false}
                         type="url"
-                        placeholder="https://yourname.itch.io or https://yourportfolio.com"
+                        placeholder="https://yourname.itch.io or https://yourportfolio.com…"
                         value={portfolioLink}
                         onChange={(e) => setPortfolioLink(e.target.value)}
                         className="h-12 rounded-xl border-border/60 bg-secondary/50 text-foreground"

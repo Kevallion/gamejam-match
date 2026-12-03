@@ -615,7 +615,7 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   onBlur={() => setUsernameTouched(true)}
-                  placeholder="e.g. PixelWizard42"
+                  placeholder="e.g. PixelWizard42…"
                   autoComplete="username"
                   aria-invalid={showUsernameError}
                   aria-describedby={showUsernameError ? "profile-username-hint profile-username-error" : "profile-username-hint"}
@@ -633,7 +633,7 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
                     id="profile-discord" name="discord_username" type="text" autoComplete="off" spellCheck={false}
                     value={discordUsername}
                     onChange={(e) => setDiscordUsername(e.target.value)}
-                    placeholder="e.g. gamer123"
+                    placeholder="e.g. gamer123…"
                     className={FIELD}
                   />
                 </Field>
@@ -648,7 +648,7 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
                     type="url"
                     value={portfolioUrl}
                     onChange={(e) => setPortfolioUrl(e.target.value)}
-                    placeholder="https://yourname.itch.io or https://yourportfolio.com"
+                    placeholder="https://yourname.itch.io or https://yourportfolio.com…"
                     className={FIELD}
                   />
                 </Field>

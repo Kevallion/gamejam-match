@@ -761,7 +761,7 @@ export default function TeamManagePage() {
                         onChange={(e) =>
                           setEditForm((prev) => ({ ...prev, team_name: e.target.value }))
                         }
-                        placeholder="e.g. The Pixel Knights"
+                        placeholder="e.g. The Pixel Knights…"
                         className="rounded-xl"
                         required
                       />
@@ -774,7 +774,7 @@ export default function TeamManagePage() {
                         onChange={(e) =>
                           setEditForm((prev) => ({ ...prev, game_name: e.target.value }))
                         }
-                        placeholder="e.g. Ludum Dare 57"
+                        placeholder="e.g. Ludum Dare 57…"
                         className="rounded-xl"
                         required
                       />

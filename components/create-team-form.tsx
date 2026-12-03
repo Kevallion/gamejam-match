@@ -509,7 +509,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                         name="teamName" type="text" autoComplete="off"
                         required
                         ref={step1Ref}
-                        placeholder="e.g. The Pixel Knights"
+                        placeholder="e.g. The Pixel Knights…"
                         value={teamName}
                         onChange={(e) => {
                           setTeamName(e.target.value)
@@ -785,7 +785,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                             id="discordLink"
                             name="discordLink"
                             type="url"
-                            placeholder="e.g. https://discord.gg/your-server"
+                            placeholder="e.g. https://discord.gg/your-server…"
                             value={discordLink}
                             onChange={(e) => {
                               setDiscordLink(e.target.value)
