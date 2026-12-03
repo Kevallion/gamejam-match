@@ -186,7 +186,7 @@ export function BentoHotbar({ inboxCount = 0, availabilityCount = 0 }: BentoHotb
           aria-expanded={moreOpen}
           aria-controls="app-more-sheet"
           className={cn(
-            "relative flex min-h-11 min-w-0 flex-1 flex-col items-center gap-0.5 px-0.5 text-center text-xs font-bold leading-none tracking-tight transition-colors",
+            "relative flex min-h-11 min-w-0 flex-1 flex-col items-center gap-0.5 px-0 text-center text-xs font-bold leading-none tracking-tight transition-colors",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
             moreActive ? "text-primary" : "text-muted-foreground",
           )}
@@ -232,7 +232,7 @@ function HotbarSlot({
       aria-current={active ? "page" : undefined}
       title={`${item.label} (${item.key})`}
       className={cn(
-        "relative flex size-[62px] flex-col items-center justify-center gap-0.5 rounded-xl border",
+        "relative flex h-[62px] min-w-[62px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1",
         "text-xs font-bold transition-transform motion-reduce:transition-none focus-visible:outline-none",
         "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         active
@@ -290,7 +290,7 @@ function MobileHotbarLink({
       aria-label={item.label}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative flex min-h-11 min-w-0 flex-1 flex-col items-center gap-0.5 px-0.5 text-center text-xs font-bold leading-none tracking-tight transition-colors",
+        "relative flex min-h-11 min-w-0 flex-1 flex-col items-center gap-0.5 px-0 text-center text-xs font-bold leading-none tracking-tight transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         active ? "text-primary" : "text-muted-foreground",
       )}
