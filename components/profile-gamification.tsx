@@ -1,10 +1,10 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react"
-import { IconTile, AppIcon } from "@/components/ui/app-icon"
+import { AppIcon } from "@/components/ui/app-icon"
 import { ICON } from "@/lib/icons"
 import { BadgeMedallion, type BadgeRarity } from "@/components/badge-medallion"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import {
   Dialog,
   DialogContent,
@@ -26,17 +26,13 @@ import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { Progress } from "@/components/ui/progress"
 import { supabase } from "@/lib/supabase"
-import { gamificationLevelProgress } from "@/lib/gamification-level"
 import {
   badgeProgressLine,
-  countRolesWithAtLeastOneJoin,
-  parseRoleStats,
   type BadgeProgressLine,
   type BadgeProgressSnapshot,
 } from "@/lib/gamification-badge-progress"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
-import { formatNumber } from "@/lib/format-number"
 
 export type { BadgeRarity }
 
@@ -175,20 +171,19 @@ export const ALL_BADGE_IDS: (keyof typeof BADGE_DICTIONARY)[] = [
   "jam_champion",
 ]
 
-export type ProfileGamificationProps = {
+export type AchievementBadgesProps = {
   userId: string
   className?: string
-  /** Only badge grid — pair with `GamificationDashboardFull` on the Achievements tab (or public profile). */
-  badgesOnly?: boolean
-  /** Render only unlocked badges (public profile recruiter view). */
-  unlockedOnly?: boolean
-  /** Public profile: top 3 medallions, +N opens the full list. */
-  compact?: boolean
   /**
-   * DS-3a: badge progress of the signed-in user (gamification snapshot). When
-   * given, the private counters are not read here (not readable since S7).
+   * DS-3a: badge progress of the signed-in user (gamification snapshot). The private
+   * counters are not read here (not readable since S7).
    */
-  progress?: BadgeProgressSnapshot | null
+  progress: BadgeProgressSnapshot | null
+}
+
+export type PublicProfileBadgesProps = {
+  userId: string
+  className?: string
 }
 
 type BadgeRow = { badge_id: string; earned_at: string }
@@ -704,21 +699,9 @@ function CompactBadgeRow({ badges }: { badges: BadgeRow[] }) {
   )
 }
 
-export function ProfileGamification({
-  userId,
-  className,
-  badgesOnly = false,
-  unlockedOnly = false,
-  compact = false,
-  progress: progressOverride,
-}: ProfileGamificationProps) {
-  const hasProgressOverride = progressOverride !== undefined
-  const [xp, setXp] = useState<number | null>(null)
-  const [currentTitle, setCurrentTitle] = useState<string>("Rookie Jammer")
+/** Loads the earned badge rows of a jammer (public table). */
+function useEarnedBadges(userId: string) {
   const [badges, setBadges] = useState<BadgeRow[]>([])
-  const [progressCtx, setProgressCtx] = useState<BadgeProgressSnapshot | null>(null)
-  const [selectedBadgeId, setSelectedBadgeId] = useState<keyof typeof BADGE_DICTIONARY | null>(null)
-  const [badgeDetailOpen, setBadgeDetailOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -727,114 +710,63 @@ export function ProfileGamification({
     setLoading(true)
     setError(null)
     try {
-      if (badgesOnly && hasProgressOverride) {
-        const badgesRes = await supabase.from("user_badges").select("badge_id, earned_at").eq("user_id", userId)
-        if (badgesRes.error) {
-          setError(badgesRes.error.message)
-          setBadges([])
-        } else {
-          setBadges((badgesRes.data ?? []) as BadgeRow[])
-        }
-        return
-      }
-      if (badgesOnly) {
-        const [badgesRes, profileRes, teamsRes] = await Promise.all([
-          supabase.from("user_badges").select("badge_id, earned_at").eq("user_id", userId),
-          supabase
-            .from("profiles")
-            .select(
-              "daily_login_streak, invitations_sent_count, role_stats, has_completed_onboarding",
-            )
-            .eq("id", userId)
-            .maybeSingle(),
-          supabase.from("teams").select("id", { count: "exact", head: true }).eq("user_id", userId),
-        ])
-        if (badgesRes.error) {
-          setError(badgesRes.error.message)
-          setBadges([])
-        } else {
-          setBadges((badgesRes.data ?? []) as BadgeRow[])
-        }
-
-        const roleStats = parseRoleStats(profileRes.data?.role_stats)
-        setProgressCtx({
-          dailyStreak:
-            typeof profileRes.data?.daily_login_streak === "number"
-              ? profileRes.data.daily_login_streak
-              : 0,
-          invitesSent:
-            typeof profileRes.data?.invitations_sent_count === "number"
-              ? profileRes.data.invitations_sent_count
-              : 0,
-          distinctRoles: countRolesWithAtLeastOneJoin(roleStats),
-          squadListings: teamsRes.count ?? 0,
-          onboardingDone: profileRes.data?.has_completed_onboarding === true,
-        })
-        return
-      }
-
-      const [profileRes, badgesRes] = await Promise.all([
-        supabase.from("profiles").select("xp, current_title").eq("id", userId).maybeSingle(),
-        supabase.from("user_badges").select("badge_id, earned_at").eq("user_id", userId),
-      ])
-      if (profileRes.error) {
-        setError(profileRes.error.message)
-        setXp(0)
-        setCurrentTitle("Rookie Jammer")
-      } else {
-        const raw = profileRes.data?.xp
-        setXp(typeof raw === "number" ? raw : 0)
-        const t = profileRes.data?.current_title
-        setCurrentTitle(typeof t === "string" && t.trim() ? t.trim() : "Rookie Jammer")
-      }
+      const badgesRes = await supabase.from("user_badges").select("badge_id, earned_at").eq("user_id", userId)
       if (badgesRes.error) {
+        setError(badgesRes.error.message)
         setBadges([])
-        if (!profileRes.error) setError(badgesRes.error.message)
       } else {
         setBadges((badgesRes.data ?? []) as BadgeRow[])
       }
     } catch {
       setError("Could not load gamification data.")
-      setXp(0)
-      setCurrentTitle("Rookie Jammer")
     } finally {
       setLoading(false)
     }
-  }, [userId, badgesOnly, hasProgressOverride])
-  const effectiveProgress = hasProgressOverride ? (progressOverride ?? null) : progressCtx
+  }, [userId])
 
   useEffect(() => {
     void load()
   }, [load])
 
-  const earnedIds = useMemo(() => new Set(badges.map((b) => b.badge_id)), [badges])
+  return { badges, loading, error }
+}
 
-  const progress = useMemo(() => {
-    const x = xp ?? 0
-    return gamificationLevelProgress(x)
-  }, [xp])
-
-  const progressLabel = `Level ${progress.level} • ${formatNumber(progress.xpInLevel)}/${formatNumber(progress.span)} XP to next level`
-
-  const sortedBadgeIds = useMemo(() => {
-    return [...ALL_BADGE_IDS].sort((a, b) => {
-      const ae = earnedIds.has(a) ? 0 : 1
-      const be = earnedIds.has(b) ? 0 : 1
-      if (ae !== be) return ae - be
-      return ALL_BADGE_IDS.indexOf(a) - ALL_BADGE_IDS.indexOf(b)
-    })
-  }, [earnedIds])
+/**
+ * DS-29: explicit variant for the public profile (was `badgesOnly unlockedOnly compact`):
+ * top unlocked medallions, +N opens the full list.
+ */
+export function PublicProfileBadges({ userId, className }: PublicProfileBadgesProps) {
+  const { badges, loading, error } = useEarnedBadges(userId)
 
   if (loading) {
-    if (compact) {
-      return (
-        <div className={cn("flex gap-2", className)} aria-hidden>
-          {[1, 2, 3].map((item) => (
-            <div key={item} className="size-9 animate-pulse rounded-full bg-muted" />
-          ))}
-        </div>
-      )
-    }
+    return (
+      <div className={cn("flex gap-2", className)} aria-hidden>
+        {[1, 2, 3].map((item) => (
+          <div key={item} className="size-9 animate-pulse rounded-full bg-muted" />
+        ))}
+      </div>
+    )
+  }
+  if (error) return <p className={cn("text-xs text-destructive", className)}>{error}</p>
+  return (
+    <div className={className}>
+      <CompactBadgeRow badges={badges} />
+    </div>
+  )
+}
+
+/**
+ * DS-29: explicit variant for the Achievements tab (was `badgesOnly`): every badge by
+ * section, with its progress and a detail sheet.
+ */
+export function AchievementBadges({ userId, className, progress }: AchievementBadgesProps) {
+  const { badges, loading, error } = useEarnedBadges(userId)
+  const [selectedBadgeId, setSelectedBadgeId] = useState<keyof typeof BADGE_DICTIONARY | null>(null)
+  const [badgeDetailOpen, setBadgeDetailOpen] = useState(false)
+
+  const earnedIds = useMemo(() => new Set(badges.map((b) => b.badge_id)), [badges])
+
+  if (loading) {
     return (
       <Card
         className={cn(
@@ -844,12 +776,6 @@ export function ProfileGamification({
       >
         <CardContent className="p-6">
           <div className="animate-pulse space-y-4">
-            {!badgesOnly && (
-              <>
-                <div className="h-8 w-48 rounded-lg bg-muted" />
-                <div className="h-3 w-full rounded-full bg-muted" />
-              </>
-            )}
             <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3">
               {[1, 2, 3].map((i) => (
                 <div key={i} className="h-24 rounded-2xl bg-muted" />
@@ -858,24 +784,6 @@ export function ProfileGamification({
           </div>
         </CardContent>
       </Card>
-    )
-  }
-
-  if (compact) {
-    if (loading) {
-      return (
-        <div className={cn("flex gap-2", className)} aria-hidden>
-          {[1, 2, 3].map((item) => (
-            <div key={item} className="size-9 animate-pulse rounded-full bg-muted" />
-          ))}
-        </div>
-      )
-    }
-    if (error) return <p className={cn("text-xs text-destructive", className)}>{error}</p>
-    return (
-      <div className={className}>
-        <CompactBadgeRow badges={badges} />
-      </div>
     )
   }
 
@@ -890,112 +798,32 @@ export function ProfileGamification({
     : undefined
   const selectedUnlocked = selectedBadgeId ? earnedIds.has(selectedBadgeId) : false
   const selectedProgress =
-    selectedBadgeId && effectiveProgress
-      ? badgeProgressLine(selectedBadgeId, effectiveProgress, selectedUnlocked)
+    selectedBadgeId && progress
+      ? badgeProgressLine(selectedBadgeId, progress, selectedUnlocked)
       : null
 
-  if (badgesOnly) {
-    const unlockedCount = badges.filter((badge) => earnedIds.has(badge.badge_id)).length
-
-    return (
-      <>
-        <div className={cn("min-w-0", className)}>
-          {error ? <p className="mb-3 text-xs text-destructive">{error}</p> : null}
-          {unlockedOnly ? (
-            unlockedCount === 0 ? (
-              <div className="rounded-2xl border border-dashed border-border/50 bg-muted/25 px-4 py-8 text-center">
-                <p className="text-sm font-semibold text-foreground">No badges unlocked yet.</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Keep jamming and collaborating to unlock your first badge.
-                </p>
-              </div>
-            ) : (
-              <GamificationBadgeGrid
-                sortedBadgeIds={sortedBadgeIds}
-                earnedIds={earnedIds}
-                badges={badges}
-                unlockedOnly
-                onSelectBadge={openBadgeDetail}
-              />
-            )
-          ) : (
-            <AchievementsBadgesSections
-              earnedIds={earnedIds}
-              badges={badges}
-              progressCtx={effectiveProgress}
-              onSelectBadge={openBadgeDetail}
-            />
-          )}
-        </div>
-        {selectedBadgeId && selectedMeta ? (
-          <BadgeDetailResponsive
-            open={badgeDetailOpen}
-            onOpenChange={setBadgeDetailOpen}
-            badgeId={selectedBadgeId}
-            meta={selectedMeta}
-            unlocked={selectedUnlocked}
-            earnedAt={selectedEarned?.earned_at}
-            progress={selectedProgress}
-          />
-        ) : null}
-      </>
-    )
-  }
-
   return (
-    <Card
-      className={cn(
-        "relative overflow-hidden border-border/60 bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]",
-        className,
-      )}
-    >
-      <CardHeader className="relative space-y-0 pb-2 pt-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <IconTile icon={ICON.achievement} tone="teal" />
-            <div>
-              <p className="text-xs font-semibold text-muted-foreground">
-                Jammer rank
-              </p>
-              <p className="mb-1 mt-0.5 inline-flex max-w-full items-center rounded-full border border-lavender/35 bg-lavender/10 px-3 py-1 text-xs font-bold tracking-tight text-lavender">
-                <span className="truncate">{currentTitle}</span>
-              </p>
-              <div className="flex flex-wrap items-baseline gap-2">
-                <span className="text-2xl font-extrabold tracking-tight text-foreground">
-                  Level {progress.level}
-                </span>
-                <span className="text-sm text-muted-foreground">{formatNumber(xp ?? 0)} total XP</span>
-              </div>
-              {error ? (
-                <p className="mt-1 text-xs text-destructive">{error}</p>
-              ) : (
-                <p className="mt-1 flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                  <AppIcon icon={ICON.xp} size="sm" tone="lavender" />
-                  {progressLabel}
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent className="relative space-y-8 pb-6 pt-2">
-        <div
-          className={cn(
-            "space-y-2",
-            "[&_[data-slot=progress]]:h-3 [&_[data-slot=progress]]:overflow-hidden [&_[data-slot=progress]]:rounded-full [&_[data-slot=progress]]:bg-muted/70 [&_[data-slot=progress]]:ring-1 [&_[data-slot=progress]]:ring-border/40",
-            "[&_[data-slot=progress-indicator]]:rounded-full [&_[data-slot=progress-indicator]]:bg-teal",
-          )}
-        >
-          <Progress value={progress.progressPercent} aria-label="Progress to the next level" className="h-3 bg-transparent" />
-        </div>
-
-        <div>
-          <h3 className="mb-3 text-sm font-bold text-muted-foreground">
-            Badges
-          </h3>
-          <GamificationBadgeGrid sortedBadgeIds={sortedBadgeIds} earnedIds={earnedIds} badges={badges} />
-        </div>
-      </CardContent>
-    </Card>
+    <>
+      <div className={cn("min-w-0", className)}>
+        {error ? <p className="mb-3 text-xs text-destructive">{error}</p> : null}
+        <AchievementsBadgesSections
+          earnedIds={earnedIds}
+          badges={badges}
+          progressCtx={progress}
+          onSelectBadge={openBadgeDetail}
+        />
+      </div>
+      {selectedBadgeId && selectedMeta ? (
+        <BadgeDetailResponsive
+          open={badgeDetailOpen}
+          onOpenChange={setBadgeDetailOpen}
+          badgeId={selectedBadgeId}
+          meta={selectedMeta}
+          unlocked={selectedUnlocked}
+          earnedAt={selectedEarned?.earned_at}
+          progress={selectedProgress}
+        />
+      ) : null}
+    </>
   )
 }

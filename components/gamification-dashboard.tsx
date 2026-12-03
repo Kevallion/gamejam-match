@@ -18,7 +18,7 @@ import { JammerTitleBadge, JammerLevelBadge } from "@/components/profile-card"
 import {
   ALL_BADGE_IDS,
   getClosestBadgeProgress,
-  ProfileGamification,
+  AchievementBadges,
 } from "@/components/profile-gamification"
 import { BadgeMedallion } from "@/components/badge-medallion"
 import type { BadgeProgressSnapshot } from "@/lib/gamification-badge-progress"
@@ -607,7 +607,7 @@ export function DashboardAchievementsTab({
 
         {view === "badges" ? (
           <section id={ACHIEVEMENTS_SECTION_IDS.badges} className="min-w-0">
-            <ProfileGamification userId={userId} badgesOnly progress={progressCtx} />
+            <AchievementBadges userId={userId} progress={progressCtx} />
           </section>
         ) : (
           <section id={ACHIEVEMENTS_SECTION_IDS.title} className="min-w-0">

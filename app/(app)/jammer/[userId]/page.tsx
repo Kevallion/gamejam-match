@@ -4,7 +4,7 @@ import { notFound } from "next/navigation"
 import { ArrowLeft, ExternalLink } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { Navbar } from "@/components/navbar"
-import { ProfileGamification } from "@/components/profile-gamification"
+import { PublicProfileBadges } from "@/components/profile-gamification"
 import { ProfileCard, VerifiedJammerBadge } from "@/components/profile-card"
 import { GiveKudosControl } from "@/components/give-kudos-control"
 import { InviteToSquadControl, type OwnedSquadOption } from "@/components/invite-to-squad-control"
@@ -313,7 +313,7 @@ export default async function JammerPublicProfilePage({ params }: PageProps) {
                     </p>
                   </section>
                 ) : null}
-                <ProfileGamification userId={userId} badgesOnly unlockedOnly compact className="pt-3" />
+                <PublicProfileBadges userId={userId} className="pt-3" />
                 <div className="flex flex-col gap-3 pt-4 sm:flex-row sm:flex-wrap sm:items-center">
                   {publicPortfolioUrl ? (
                     <Button asChild variant="outline" className="w-full gap-2 rounded-xl sm:w-auto">
