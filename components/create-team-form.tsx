@@ -804,6 +804,13 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                         ))}
                       </div>
 
+                      {rolesError && (
+                  <div role="alert" data-wizard-error className="status-error flex items-center gap-2 text-sm text-destructive">
+                          <CircleAlert className="size-4 shrink-0" />
+                          <span>{rolesError}</span>
+                        </div>
+                      )}
+
                       <Button
                         type="button"
                         variant="outline"
@@ -813,12 +820,6 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                         <Plus className="size-4" />
                         Add another role
                       </Button>
-                      {rolesError && (
-                  <div role="alert" data-wizard-error className="status-error flex items-center gap-2 text-sm text-destructive">
-                          <CircleAlert className="size-4 shrink-0" />
-                          <span>{rolesError}</span>
-                        </div>
-                      )}
                     </div>
                   </div>
                 )}
