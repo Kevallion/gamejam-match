@@ -1,3 +1,4 @@
+import { ViewTransition } from "react"
 import { notFound } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { TeamPageClient } from "./team-page-client"
@@ -18,5 +19,11 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
   const { data: team, error } = await supabase.from("teams").select("id").eq("id", id).maybeSingle()
   if (!error && !team) notFound()
 
-  return <TeamPageClient />
+  // DS-30: when you navigate to a squad (from /teams, the dashboard, a link...), its content rises in.
+  // Navigation-only: a direct load or a refresh shows the page as before.
+  return (
+    <ViewTransition enter="vt-page-in" default="none">
+      <TeamPageClient />
+    </ViewTransition>
+  )
 }
