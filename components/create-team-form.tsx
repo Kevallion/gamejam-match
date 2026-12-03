@@ -949,7 +949,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                         type="button"
                         disabled={loading || (step === totalSteps && publishTapGuard)}
                         onClick={handlePrimaryAction}
-                        className="ml-auto h-auto min-w-0 flex-1 justify-center gap-2 whitespace-normal rounded-2xl bg-primary py-3 text-center text-sm font-extrabold leading-tight text-primary-foreground sm:flex-none sm:px-6"
+                        className="ml-auto h-auto min-w-0 flex-1 justify-center gap-2 whitespace-normal rounded-2xl bg-primary py-3 px-3 text-center text-sm font-extrabold leading-tight text-primary-foreground sm:flex-none sm:px-6"
                       >
                         {step === totalSteps ? (
                           loading ? (
@@ -959,7 +959,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                             </>
                           ) : (
                             <>
-                              <Rocket className="size-4" />
+                              <Rocket className="size-4 max-[359px]:hidden" />
                               {isEmbeddedInvite ? "Create Squad & Send Invite" : "Publish Announcement"}
                             </>
                           )
