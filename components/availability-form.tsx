@@ -424,7 +424,7 @@ export function AvailabilityForm({
                       </Label>
                       <Input
                         id="username"
-                        name="username"
+                        name="username" type="text" autoComplete="off" spellCheck={false}
                         required
                         ref={step1Ref}
                         value={username}
@@ -661,7 +661,7 @@ export function AvailabilityForm({
                       </Label>
                       <Input
                         id="portfolio_link"
-                        name="portfolio_link"
+                        name="portfolio_link" autoComplete="off" spellCheck={false}
                         type="url"
                         placeholder="https://yourname.itch.io or https://yourportfolio.com"
                         value={portfolioLink}
@@ -678,7 +678,7 @@ export function AvailabilityForm({
                       <Label htmlFor="about" className="text-sm font-bold text-foreground">About Me</Label>
                       <Textarea
                         id="about"
-                        name="about"
+                        name="about" autoComplete="off"
                         required
                         rows={4}
                         ref={step3Ref}

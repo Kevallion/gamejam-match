@@ -756,7 +756,7 @@ export default function TeamManagePage() {
                     <div className="space-y-2">
                       <Label htmlFor="team_name">Squad name</Label>
                       <Input
-                        id="team_name"
+                        id="team_name" name="team_name" type="text" autoComplete="off"
                         value={editForm.team_name}
                         onChange={(e) =>
                           setEditForm((prev) => ({ ...prev, team_name: e.target.value }))
@@ -769,7 +769,7 @@ export default function TeamManagePage() {
                     <div className="space-y-2">
                       <Label htmlFor="game_name">Game Jam Name</Label>
                       <Input
-                        id="game_name"
+                        id="game_name" name="game_name" type="text" autoComplete="off"
                         value={editForm.game_name}
                         onChange={(e) =>
                           setEditForm((prev) => ({ ...prev, game_name: e.target.value }))
@@ -811,7 +811,7 @@ export default function TeamManagePage() {
                     <div className="space-y-2">
                       <Label htmlFor="description">Description</Label>
                       <Textarea
-                        id="description"
+                        id="description" name="description" autoComplete="off"
                         value={editForm.description}
                         onChange={(e) =>
                           setEditForm((prev) => ({ ...prev, description: e.target.value }))
@@ -1147,7 +1147,7 @@ export default function TeamManagePage() {
                   <div className="space-y-2">
                     <Label htmlFor="discord-link-manage">Discord invite link</Label>
                     <Input
-                      id="discord-link-manage"
+                      id="discord-link-manage" name="discord_link" autoComplete="off" spellCheck={false}
                       type="url"
                       placeholder="https://discord.gg/?"
                       value={discordInput}

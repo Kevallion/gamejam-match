@@ -213,7 +213,7 @@ function NavbarChrome() {
               <Gamepad2 className="size-4 text-primary" />
             </div>
             {/* Wordmark only from xl: keeps the bar within the viewport at lg (1024-1279 px) */}
-            <span className="hidden font-display text-base font-extrabold tracking-tight xl:inline">GameJamCrew</span>
+            <span className="hidden font-display text-base font-extrabold tracking-tight xl:inline" translate="no">GameJamCrew</span>
           </Link>
 
           {/* Separator */}
@@ -411,7 +411,7 @@ function NavbarChrome() {
             <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary/15">
               <Gamepad2 className="size-4 text-primary" />
             </div>
-            <span className="truncate font-display text-base font-extrabold tracking-tight">GameJamCrew</span>
+            <span className="truncate font-display text-base font-extrabold tracking-tight" translate="no">GameJamCrew</span>
           </Link>
 
           {/* Mobile Actions */}

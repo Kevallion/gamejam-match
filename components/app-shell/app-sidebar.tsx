@@ -97,7 +97,7 @@ export function AppSidebar({
           >
             <AppIcon icon={ICON.jam} size="md" tone="primary" />
           </Link>
-          <Link href="/dashboard" className="truncate text-base font-extrabold tracking-tight text-foreground">
+          <Link href="/dashboard" translate="no" className="truncate text-base font-extrabold tracking-tight text-foreground">
             GameJamCrew
           </Link>
         </div>

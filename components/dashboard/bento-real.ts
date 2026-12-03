@@ -48,7 +48,7 @@ export type BentoRealInput = {
 
 const TONES: BentoTone[] = ["teal", "pink", "lavender", "peach", "mint"]
 const DAY_MS = 24 * 60 * 60 * 1000
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+const MONTH_SHORT = new Intl.DateTimeFormat("en-US", { month: "short" })
 
 function initials(value: string): string {
   const parts = value.trim().split(/\s+/).filter(Boolean)
@@ -88,7 +88,7 @@ function relativeTime(iso: string, now: Date): string {
   const days = Math.floor(hours / 24)
   if (days === 1) return "Yesterday"
   if (days < 7) return `${days}d ago`
-  return `${MONTHS[d.getMonth()]} ${d.getDate()}`
+  return `${MONTH_SHORT.format(d)} ${d.getDate()}`
 }
 
 function squadStatus(squad: BentoSquadInput, now: Date): string {
@@ -228,7 +228,7 @@ export function buildBentoDashboardData(input: BentoRealInput): BentoDashboardDa
       upcoming.push({
         id: sq.id,
         name: sq.jam || sq.name,
-        month: MONTHS[start.getMonth()],
+        month: MONTH_SHORT.format(start),
         day: String(start.getDate()).padStart(2, "0"),
         startsIn: days <= 1 ? "Starts tomorrow" : `Starts in ${days} days`,
         duration: end ? durationLabel(end.getTime() - start.getTime()) : "Open",

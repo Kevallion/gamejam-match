@@ -44,7 +44,7 @@ import {
   Share2,
 } from "lucide-react"
 import Link from "next/link"
-import { format, parseISO, isPast, addDays, isBefore } from "date-fns"
+import { parseISO, isPast, addDays, isBefore } from "date-fns"
 import { FLEXIBLE_DATES_LABEL, isUnspecifiedAvailability } from "@/lib/listing-dates"
 import { TagIcon, TagIconRow } from "@/components/tag-icon"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
@@ -59,6 +59,8 @@ import { ICON } from "@/lib/icons"
 import type { KudosCounts } from "@/lib/kudos"
 import { ENGINE_OPTIONS_WITH_ANY, LANGUAGE_OPTIONS } from "@/lib/constants"
 import { fetchPendingInvitationTeamIdsForInvitee } from "@/lib/queries"
+
+const MONTH_DAY = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" })
 
 function isPlaceholderChip(label: string | null | undefined): boolean {
   const trimmed = label?.trim() ?? ""
@@ -137,9 +139,9 @@ function parseAvailability(availability: string | undefined): { label: string; i
     if (!Number.isFinite(fromDate.getTime())) {
       return { label: FLEXIBLE_DATES_LABEL, isWarning: false, isDate: false }
     }
-    const fromLabel = format(fromDate, "MMM d")
+    const fromLabel = MONTH_DAY.format(fromDate)
     const endDate = toStr ? parseISO(toStr) : fromDate
-    const endLabel = toStr ? format(endDate, "MMM d") : fromLabel
+    const endLabel = toStr ? MONTH_DAY.format(endDate) : fromLabel
     const now = new Date()
     const sevenDaysFromNow = addDays(now, 7)
     const isPastOrExpired = isPast(endDate)
@@ -759,7 +761,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
 
                 <div className="relative">
                   <Textarea
-                    id="invite-message"
+                    id="invite-message" name="message" autoComplete="off"
                     placeholder="Hey! We're building a platformer for the GMTK Jam and we'd love to have you on board as our?"
                     value={message}
                     onChange={(e) => {

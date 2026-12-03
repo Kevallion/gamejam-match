@@ -469,7 +469,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
       {!checkingAuth && !user && (
         <Card className="mb-8 rounded-2xl border-border bg-card">
           <CardContent className="p-6 text-center">
-            <h3 className="mb-2 text-lg font-bold text-foreground">Sign in to create a squad</h3>
+            <h2 className="mb-2 text-lg font-bold text-foreground">Sign in to create a squad</h2>
             <p className="mb-4 text-muted-foreground">You need a GameJamCrew account to create a squad.</p>
             <SignInButton />
           </CardContent>
@@ -506,7 +506,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                       </Label>
                       <Input
                         id="teamName"
-                        name="teamName"
+                        name="teamName" type="text" autoComplete="off"
                         required
                         ref={step1Ref}
                         placeholder="e.g. The Pixel Knights"
@@ -529,7 +529,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                       </Label>
                       <Input
                         id="jamName"
-                        name="jamName"
+                        name="jamName" type="text" autoComplete="off"
                         required
                         placeholder="e.g. Ludum Dare 57, GMTK 2026?"
                         value={jamName}
@@ -809,7 +809,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                           </Label>
                           <Textarea
                             id="description"
-                            name="description"
+                            name="description" autoComplete="off"
                             required
                             ref={step3Ref}
                             placeholder="Tell people about your project idea?"
@@ -876,7 +876,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                         </Label>
                         <Textarea
                           id="inviteMessage"
-                          name="inviteMessage"
+                          name="inviteMessage" autoComplete="off"
                           required
                           placeholder="Write a short message to invite this jammer?"
                           rows={4}

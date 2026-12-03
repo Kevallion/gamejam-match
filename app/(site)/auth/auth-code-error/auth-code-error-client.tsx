@@ -10,10 +10,10 @@ const RETRY_DELAY_MS = 300
 const RETRY_COUNT = 5
 
 const Loader = () => (
-  <div className="flex min-h-[50vh] flex-col items-center justify-center gap-6 px-4">
+  <main id="main-content" tabIndex={-1} className="flex min-h-[50vh] flex-col items-center justify-center gap-6 px-4">
     <LoaderCircle className="size-6 animate-spin text-primary" />
     <p className="text-muted-foreground">Verifying?</p>
-  </div>
+  </main>
 )
 
 /**

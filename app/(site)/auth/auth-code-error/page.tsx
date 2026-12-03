@@ -56,7 +56,7 @@ export default async function AuthCodeErrorPage({
 
   return (
     <AuthCodeErrorClient hasErrorInUrl={!!reason}>
-      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-6 px-4">
+      <main id="main-content" tabIndex={-1} className="flex min-h-[50vh] flex-col items-center justify-center gap-6 px-4">
         <h1 className="text-2xl font-bold">Authentication Error</h1>
         <p className="max-w-md text-center text-muted-foreground">
           {helpMessage}
@@ -64,7 +64,7 @@ export default async function AuthCodeErrorPage({
         <Button asChild>
           <Link href="/">Back to home</Link>
         </Button>
-      </div>
+      </main>
     </AuthCodeErrorClient>
   )
 }

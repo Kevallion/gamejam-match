@@ -339,7 +339,7 @@ export function OnboardingModal({ open, onOpenChange, profile, dismissible = fal
                   Username
                 </Label>
                 <Input
-                  id="onboarding-username"
+                  id="onboarding-username" name="username" type="text" spellCheck={false}
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   onBlur={() => setUsernameTouched(true)}
@@ -468,7 +468,7 @@ export function OnboardingModal({ open, onOpenChange, profile, dismissible = fal
                     Discord Username
                   </Label>
                   <Input
-                    id="onboarding-discord"
+                    id="onboarding-discord" name="discord_username" type="text" autoComplete="off" spellCheck={false}
                     value={discordUsername}
                     onChange={(event) => setDiscordUsername(event.target.value)}
                     placeholder="e.g. jammer_42"
@@ -483,7 +483,7 @@ export function OnboardingModal({ open, onOpenChange, profile, dismissible = fal
                     Portfolio URL
                   </Label>
                   <Input
-                    id="onboarding-portfolio"
+                    id="onboarding-portfolio" name="portfolio_url" autoComplete="off" spellCheck={false}
                     type="url"
                     value={portfolioUrl}
                     onChange={(event) => setPortfolioUrl(event.target.value)}

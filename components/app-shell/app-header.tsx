@@ -145,7 +145,7 @@ export function AppHeader({
           <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-primary text-primary-foreground shadow-[3px_3px_0_0_var(--neo-shadow)]">
             <AppIcon icon={ICON.jam} size="md" className="text-primary-foreground" />
           </span>
-          <span className="hidden truncate font-display text-base font-extrabold tracking-tight app-desktop:inline">
+          <span className="hidden truncate font-display text-base font-extrabold tracking-tight app-desktop:inline" translate="no">
             GameJamCrew
           </span>
         </Link>

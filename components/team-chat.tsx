@@ -363,7 +363,7 @@ export function TeamChat({ teamId, currentUserId }: TeamChatProps) {
           </label>
           <Input
             id="team-chat-message"
-            name="message"
+            name="message" type="text"
             autoComplete="off"
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}

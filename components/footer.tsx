@@ -33,7 +33,7 @@ export function Footer({ tagline, className }: FooterProps) {
               <span>Made with</span>
               <Heart className="size-4 text-pink" aria-hidden />
               <span>by</span>
-              <span className="inline-flex items-center gap-2 font-bold text-foreground">
+              <span translate="no" className="inline-flex items-center gap-2 font-bold text-foreground">
                 <Gamepad2 className="size-4 text-primary" aria-hidden />
                 GameJamCrew
               </span>

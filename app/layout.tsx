@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils"
 import type { Metadata, Viewport } from 'next'
+import { preconnect } from 'react-dom'
 import localFont from 'next/font/local'
 import { AuthCallbackHandler } from '@/components/auth-callback-handler'
 import { AuthProvider } from '@/components/auth-provider'
@@ -60,6 +61,9 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
+    preconnect(process.env.NEXT_PUBLIC_SUPABASE_URL, { crossOrigin: 'anonymous' })
+  }
   return (
     <html lang="en" suppressHydrationWarning>
       <body

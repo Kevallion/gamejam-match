@@ -36,7 +36,6 @@ export function LandingMaker() {
                   fill
                   className="object-cover object-top"
                   sizes="208px"
-                  priority
                 />
               </div>
             </div>

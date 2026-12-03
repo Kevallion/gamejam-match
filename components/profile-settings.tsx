@@ -611,7 +611,7 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
                 }
               >
                 <Input
-                  id="profile-username"
+                  id="profile-username" name="username" type="text" spellCheck={false}
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   onBlur={() => setUsernameTouched(true)}
@@ -630,7 +630,7 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
                   hint={<Hint>Visible to teammates for group chat invites</Hint>}
                 >
                   <Input
-                    id="profile-discord"
+                    id="profile-discord" name="discord_username" type="text" autoComplete="off" spellCheck={false}
                     value={discordUsername}
                     onChange={(e) => setDiscordUsername(e.target.value)}
                     placeholder="e.g. gamer123"
@@ -644,7 +644,7 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
                   hint={<Hint>Showcase your work to potential teammates</Hint>}
                 >
                   <Input
-                    id="profile-portfolio-url"
+                    id="profile-portfolio-url" name="portfolio_url" autoComplete="off" spellCheck={false}
                     type="url"
                     value={portfolioUrl}
                     onChange={(e) => setPortfolioUrl(e.target.value)}
