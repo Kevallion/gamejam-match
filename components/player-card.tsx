@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { UserAvatar } from "@/components/user-avatar"
 import { JammerLevelBadge, JammerTitleBadge } from "@/components/profile-card"
 import { Badge } from "@/components/ui/badge"
@@ -182,6 +182,10 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
   const [statusMsg, setStatusMsg] = useState<{ type: "error" | "success"; text: string } | null>(null)
   const [createSquadDialogOpen, setCreateSquadDialogOpen] = useState(false)
   const createTeamFormReady = useIdleLoad(loadCreateTeamForm, isCreateTeamFormLoaded)
+  const closeTimer = useRef<number | null>(null)
+  useEffect(() => () => {
+    if (closeTimer.current !== null) window.clearTimeout(closeTimer.current)
+  }, [])
 
   const mySquadIdsKey = mySquads
     .map((s) => s.id)
@@ -297,7 +301,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
         description: `Proposed role: ${selectedRole.label} in ${selectedSquad.team_name}.`,
       })
 
-      setTimeout(() => {
+      closeTimer.current = window.setTimeout(() => {
         setDialogOpen(false)
         setSelectedSquad(null)
         setSelectedRoleIdx(null)

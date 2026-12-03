@@ -108,6 +108,10 @@ export function JoinTeamModal({
   const [alreadyMember, setAlreadyMember] = useState(false)
   const isMobile = useIsMobile()
   const userEditedMessageRef = useRef(false)
+  const closeTimer = useRef<number | null>(null)
+  useEffect(() => () => {
+    if (closeTimer.current !== null) window.clearTimeout(closeTimer.current)
+  }, [])
 
   useEffect(() => {
     if (open && ownerUserId) {
@@ -342,7 +346,7 @@ export function JoinTeamModal({
         duration: 5000,
       })
 
-      setTimeout(() => {
+      closeTimer.current = window.setTimeout(() => {
         handleOpen(false)
       }, 2000)
     } catch (err: unknown) {
