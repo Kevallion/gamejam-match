@@ -332,7 +332,7 @@ export function TeamChat({ teamId, currentUserId }: TeamChatProps) {
                             {isOwn ? "You" : message.sender_username}
                           </span>
                           {timeLabel && (
-                            <span className="shrink-0 text-xs text-muted-foreground/80">
+                            <span className={cn("shrink-0 text-xs", isOwn ? "text-primary-foreground" : "text-muted-foreground")}>
                               {timeLabel}
                             </span>
                           )}
