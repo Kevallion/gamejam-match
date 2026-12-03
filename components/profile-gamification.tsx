@@ -461,7 +461,7 @@ function AchievementsBadgesSections({
                   key={badgeId}
                   type="button"
                   onClick={() => onSelectBadge(badgeId)}
-                  className="card-interactive flex min-w-0 flex-col items-center gap-2 rounded-2xl border border-dashed border-border/40 bg-muted/10 p-3 text-center opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 sm:gap-2 sm:p-3"
+                  className="card-interactive flex min-w-0 flex-col items-center gap-2 rounded-2xl border border-dashed border-border/40 bg-muted/10 p-3 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 sm:gap-2 sm:p-3"
                 >
                   <BadgeMedallion badgeId={badgeId} rarity={meta.rarity} size="md" locked />
                   <span className="w-full text-balance break-words text-xs font-bold leading-tight text-muted-foreground sm:text-sm">
