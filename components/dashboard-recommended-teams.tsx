@@ -64,9 +64,9 @@ export function DashboardRecommendedTeams({
           {visible.map((team) => (
             <li
               key={team.id}
-              className="flex flex-col gap-2 rounded-xl border border-border bg-background p-4 shadow-[3px_3px_0_0_var(--neo-shadow)]"
+              className="flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-background p-4 shadow-[3px_3px_0_0_var(--neo-shadow)]"
             >
-              <p className={cn("leading-relaxed", compact ? "text-sm font-bold" : "text-base")}>
+              <p className={cn("min-w-0 leading-relaxed [overflow-wrap:anywhere]", compact ? "text-sm font-bold" : "text-base")}>
                 The squad <span className="font-extrabold text-foreground">{team.team_name}</span> is
                 looking for a <span className="font-extrabold">{team.role_label}</span>.
               </p>
@@ -78,6 +78,7 @@ export function DashboardRecommendedTeams({
                     value={team.team_engine_label}
                     size="xs"
                     showLabel
+                    wrap
                     withTooltip={false}
                   />
                 </span>
