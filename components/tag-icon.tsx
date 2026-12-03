@@ -126,6 +126,7 @@ export function TagIcon({
   size = "sm",
   withTooltip = true,
   showLabel = false,
+  wrap = false,
   className,
 }: {
   kind: TagKind
@@ -134,6 +135,11 @@ export function TagIcon({
   withTooltip?: boolean
   /** Visible name beside the mark. Filters and detail rows keep this on. */
   showLabel?: boolean
+  /**
+   * Pill adapts to its content and may never overflow its container: the wrapper can shrink
+   * (min-w-0, max-w-full) and a long label wraps instead of being truncated.
+   */
+  wrap?: boolean
   className?: string
 }) {
   const raw = value?.trim() ?? ""
@@ -144,7 +150,7 @@ export function TagIcon({
   const dense = size === "compact" || size === "mini"
 
   const mark = (
-    <span className={cn("inline-flex min-w-0 items-center gap-2", className)}>
+    <span className={cn("inline-flex min-w-0 items-center gap-2", wrap && "max-w-full", className)}>
       <span
         className={cn(
           "inline-flex shrink-0 items-center justify-center rounded-full font-bold tabular-nums",
@@ -170,14 +176,24 @@ export function TagIcon({
         {resolved.node(ICON[size])}
       </span>
       {resolved.forceLabel || showLabel ? (
-        <span className="truncate text-xs font-semibold tabular-nums text-foreground">{resolved.label}</span>
+        <span
+          className={cn(
+            "text-xs font-semibold tabular-nums text-foreground",
+            wrap ? "min-w-0 [overflow-wrap:anywhere]" : "truncate",
+          )}
+        >
+          {resolved.label}
+        </span>
       ) : null}
     </span>
   )
 
   if (!withTooltip || showLabel) {
     return (
-      <span className="inline-flex" aria-label={showLabel ? undefined : resolved.label}>
+      <span
+        className={cn("inline-flex", wrap && "min-w-0 max-w-full")}
+        aria-label={showLabel ? undefined : resolved.label}
+      >
         {mark}
       </span>
     )

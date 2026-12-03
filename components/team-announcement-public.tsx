@@ -137,10 +137,10 @@ export function TeamAnnouncementPublic({
             </Button>
           </div>
 
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
             <article className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]">
               <div className="space-y-2 border-b border-border/60 px-6 pb-4 pt-6">
-                <h1 className="text-xl font-bold text-foreground sm:text-2xl">{team.name}</h1>
+                <h1 className="min-w-0 text-xl font-bold text-foreground [overflow-wrap:anywhere] sm:text-2xl">{team.name}</h1>
                 <JamTitleBlock team={team} className="text-sm font-medium text-primary" />
                 {showStatusBadge ? <JamStatusBadge status={jamStatus} /> : null}
               </div>
@@ -148,7 +148,7 @@ export function TeamAnnouncementPublic({
               <div className="flex flex-col gap-5 px-6 py-5">
                 <div>
                   <h2 className="mb-2 text-sm font-semibold text-foreground">Description</h2>
-                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
+                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
                     {team.description || "No description yet."}
                   </p>
                 </div>
@@ -158,12 +158,12 @@ export function TeamAnnouncementPublic({
                   {availableRoles.length === 0 ? (
                     <p className="text-sm italic text-muted-foreground">No role specified</p>
                   ) : (
-                    <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    <ul className="flex flex-wrap gap-2">
                       {availableRoles.map((role, index) => (
                         <li
                           key={`${role.key}-${index}`}
                           className={[
-                            "flex items-center justify-between gap-2 rounded-xl border border-border/40 px-3 py-2 text-sm",
+                            "flex min-w-0 max-w-full items-center gap-2 rounded-xl border border-border/40 px-3 py-2 text-sm",
                             role.filled ? "bg-muted/50 opacity-60" : "bg-secondary/30",
                           ].join(" ")}
                         >
@@ -172,10 +172,11 @@ export function TeamAnnouncementPublic({
                             value={role.key}
                             size="md"
                             showLabel
+                            wrap
                             className={role.filled ? "opacity-40" : undefined}
                           />
                           {role.filled ? (
-                            <span className="text-xs text-muted-foreground">Filled</span>
+                            <span className="shrink-0 text-xs text-muted-foreground">Filled</span>
                           ) : null}
                         </li>
                       ))}
@@ -211,13 +212,13 @@ export function TeamAnnouncementPublic({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  {engineLabel ? <TagIcon kind="engine" value={team.engine} size="md" showLabel /> : null}
+                  {engineLabel ? <TagIcon kind="engine" value={team.engine} size="md" showLabel wrap /> : null}
                   {languageLabel ? (
-                    <TagIcon kind="language" value={team.language} size="md" showLabel />
+                    <TagIcon kind="language" value={team.language} size="md" showLabel wrap />
                   ) : null}
-                  {team.level.key ? <TagIcon kind="level" value={team.level.key} size="md" showLabel /> : null}
+                  {team.level.key ? <TagIcon kind="level" value={team.level.key} size="md" showLabel wrap /> : null}
                   {team.teamVibe?.key ? (
-                    <TagIcon kind="style" value={team.teamVibe.key} size="md" showLabel />
+                    <TagIcon kind="style" value={team.teamVibe.key} size="md" showLabel wrap />
                   ) : null}
                 </div>
 
