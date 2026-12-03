@@ -26,13 +26,13 @@ export default function CreateTeamPage() {
     <div className="flex min-h-dvh flex-col">
       <Navbar />
       <MainRegion className="flex-1">
-        <section className="relative px-4 pb-4 pt-14 lg:px-6 lg:pt-20 lg:pb-6">
+        <section className="relative px-4 pb-2 pt-6 md:pb-4 md:pt-14 lg:px-6 lg:pt-20 lg:pb-6">
 <div className="relative mx-auto max-w-xl text-left">
-            <h1 className="text-balance text-4xl font-extrabold tracking-tight text-foreground md:text-5xl">
+            <h1 className="text-balance text-3xl font-extrabold tracking-tight text-foreground md:text-5xl">
               Form a <span className="text-pink">Squad</span>
             </h1>
 
-            <p className="mt-4 max-w-lg text-pretty text-lg leading-relaxed text-muted-foreground">
+            <p className="mt-2 max-w-lg text-pretty text-base leading-relaxed text-muted-foreground md:mt-4 md:text-lg">
               Describe your project, pick the roles you need, and let the
               perfect teammates find you.
             </p>
@@ -40,7 +40,7 @@ export default function CreateTeamPage() {
         </section>
 
         {/* Form */}
-        <section className="px-4 pb-16 pt-4 lg:px-6 lg:pb-24">
+        <section className="px-4 pb-16 pt-2 md:pt-4 lg:px-6 lg:pb-24">
           <div className="mx-auto max-w-xl">
             <Suspense>
               <CreateTeamForm />

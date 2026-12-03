@@ -7,10 +7,13 @@ import type { DateRange } from "react-day-picker"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
+
 import { Button } from "@/components/ui/button"
 import { DateRangeField } from "@/components/date-range-field"
-import { Progress } from "@/components/ui/progress"
+import { WizardProgress } from "@/components/wizard/wizard-progress"
+import { PitchField } from "@/components/wizard/pitch-field"
+import { WIZARD_CARD_CLASS, WIZARD_CARD_CONTENT_CLASS } from "@/components/wizard/wizard-surface"
+
 import { WizardActions } from "@/components/wizard/wizard-actions"
 import { isCoarsePointer, revealFirstError } from "@/lib/reveal-first-error"
 import { scrollBehavior } from "@/lib/motion"
@@ -73,7 +76,7 @@ export function AvailabilityForm({
   onUpdated?: () => void
 } = {}) {
   const isEditing = Boolean(initialPost)
-  const totalSteps = 3
+  const totalSteps = 4
   const router = useRouter()
   const [step, setStep] = useState(1)
   // Form state
@@ -101,9 +104,6 @@ export function AvailabilityForm({
   const [checkingAuth, setCheckingAuth] = useState(true)
   const [hasLoadedProfile, setHasLoadedProfile] = useState(false)
 
-  const step1Ref = useRef<HTMLInputElement | null>(null)
-  const step2Ref = useRef<HTMLButtonElement | null>(null)
-  const step3Ref = useRef<HTMLTextAreaElement | null>(null)
   const formRef = useRef<HTMLFormElement | null>(null)
   /** Même correctif que create-team : évite clic/tactile fantôme quand le bouton devient « envoyer ». */
   const [publishTapGuard, setPublishTapGuard] = useState(false)
@@ -172,17 +172,11 @@ export function AvailabilityForm({
       if (!isFirstRender) formRef.current?.scrollIntoView({ block: "start", behavior: scrollBehavior() })
       return
     }
-    if (step === 1) {
-      step1Ref.current?.focus()
-    } else if (step === 2) {
-      step2Ref.current?.focus()
-    } else if (step === 3) {
-      step3Ref.current?.focus()
-    }
+    formRef.current?.querySelector<HTMLElement>("[data-step-autofocus]")?.focus()
   }, [step])
 
   useEffect(() => {
-    if (step !== 3) {
+    if (step !== totalSteps) {
       setPublishTapGuard(false)
       return
     }
@@ -205,7 +199,8 @@ export function AvailabilityForm({
       }
     }
 
-    if (currentStep === 2) {
+    // Step 2 (jam & dates) has no required field.
+    if (currentStep === 3) {
       if (!engine) {
         newErrors.engine = "Please select a preferred engine"
       }
@@ -214,7 +209,7 @@ export function AvailabilityForm({
       }
     }
 
-    if (currentStep === 3) {
+    if (currentStep === 4) {
       if (!bio.trim()) {
         newErrors.bio = "About me is required"
       }
@@ -239,7 +234,7 @@ export function AvailabilityForm({
 
   function goToNextStep() {
     if (!validateStep(step)) return
-    if (step === 2) {
+    if (step === totalSteps - 1) {
       setPublishTapGuard(true)
     }
     setStep((prev) => Math.min(prev + 1, totalSteps))
@@ -292,8 +287,11 @@ export function AvailabilityForm({
     event.preventDefault()
     if (!user) return
     if (step !== totalSteps) return
-    if (!validateStep(1) || !validateStep(2) || !validateStep(3)) {
-      return
+    for (const anyStep of [1, 3, 4]) {
+      if (!validateStep(anyStep)) {
+        if (anyStep !== step) setStep(anyStep)
+        return
+      }
     }
 
     setLoading(true)
@@ -438,24 +436,14 @@ export function AvailabilityForm({
 
       {/* Form (shown only when user is signed in) */}
       {user && (
-        <Card className="rounded-2xl border-border/50 bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]">
-          <CardContent className="p-6 md:p-10">
+        <Card className={WIZARD_CARD_CLASS}>
+          <CardContent className={WIZARD_CARD_CONTENT_CLASS}>
             <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex scroll-mt-24 flex-col gap-6">
-              <div className="mb-2 flex flex-col gap-3">
-                <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-                  <span>Step {step} of {totalSteps}</span>
-                  <span>
-                    {step === 1 && "Who you are"}
-                    {step === 2 && "Your preferences"}
-                    {step === 3 && "Your profile"}
-                  </span>
-                </div>
-                <Progress
-                  aria-label={`Step ${step} of ${totalSteps}`}
-                  value={(step / totalSteps) * 100}
-                  className="h-2 rounded-full bg-secondary"
-                />
-              </div>
+              <WizardProgress
+                step={step}
+                total={totalSteps}
+                title={["Who you are", "Your jam", "Your preferences", "Your profile"][step - 1]}
+              />
 
               <div className="relative flex flex-col gap-8 pb-28 md:pb-10">
                 {step === 1 && (
@@ -469,7 +457,7 @@ export function AvailabilityForm({
                         id="username"
                         name="username" type="text" autoComplete="off" spellCheck={false} autoCapitalize="none" autoCorrect="off" enterKeyHint="next"
                         required
-                        ref={step1Ref}
+                        data-step-autofocus=""
                         value={username}
                         onChange={(e) => {
                           setUsername(e.target.value)
@@ -504,7 +492,7 @@ export function AvailabilityForm({
                           required
                         >
                           <SelectTrigger aria-label="Main role"
-                            ref={step2Ref}
+                            
                             className={cn(
                               "h-12 w-full min-w-0 rounded-xl border-border/60 bg-secondary/50",
                               fieldError("role") && "border-destructive",
@@ -577,6 +565,35 @@ export function AvailabilityForm({
 
                 {step === 2 && (
                   <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-right-2 duration-200">
+                    {/* Jam Itch.io (optional) */}
+                    <div className="flex flex-col gap-3">
+                      <Label className="text-sm font-bold text-foreground">Link to an Itch.io jam (optional)</Label>
+                      <JamSearchSelector
+                        value={jamId}
+                        onValueChange={setJamId}
+                        onJamMetaChange={handleJamMetaChange}
+                        placeholder="Choose an Itch.io jam…"
+                        syncOnOpen={true}
+                        activeOnly={true}
+                      />
+                    </div>
+
+                    <DateRangeField
+                      label="Availability date(s)"
+                      value={dateRange}
+                      onChange={setDateRange}
+                      placeholder="Pick your available dates"
+                      drawerTitle="Choose your availability"
+                      dateFormat="short"
+                      rangeSeparator=" - "
+                      disabled={{ before: new Date() }}
+                      numberOfMonthsDesktop={2}
+                    />
+                  </div>
+                )}
+
+                {step === 3 && (
+                  <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-right-2 duration-200">
                     {/* Jam Style */}
                     <div className="flex flex-col gap-3">
                       <Label className="text-sm font-bold text-foreground">Jam style</Label>
@@ -602,7 +619,7 @@ export function AvailabilityForm({
                     </div>
 
                     {/* Engine & Language row */}
-                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div className="grid grid-cols-2 gap-4 sm:gap-6">
                       <div className="flex flex-col gap-3">
                         <Label className="text-sm font-bold text-foreground">Preferred engine</Label>
                         <Select
@@ -671,36 +688,27 @@ export function AvailabilityForm({
                         )}
                       </div>
                     </div>
-
-                    {/* Jam Itch.io (optional) */}
-                    <div className="flex flex-col gap-3">
-                      <Label className="text-sm font-bold text-foreground">Link to an Itch.io jam (optional)</Label>
-                      <JamSearchSelector
-                        value={jamId}
-                        onValueChange={setJamId}
-                        onJamMetaChange={handleJamMetaChange}
-                        placeholder="Choose an Itch.io jam…"
-                        syncOnOpen={true}
-                        activeOnly={true}
-                      />
-                    </div>
-
-                    <DateRangeField
-                      label="Availability date(s)"
-                      value={dateRange}
-                      onChange={setDateRange}
-                      placeholder="Pick your available dates"
-                      drawerTitle="Choose your availability"
-                      dateFormat="short"
-                      rangeSeparator=" - "
-                      disabled={{ before: new Date() }}
-                      numberOfMonthsDesktop={2}
-                    />
                   </div>
                 )}
 
-                {step === 3 && (
-                  <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-left-2 duration-200">
+                {step === 4 && (
+                  <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-right-2 duration-200">
+                    {/* About me: isolated pitch field, the future formatting toolbar plugs in here (FORM-1) */}
+                    <PitchField
+                      id="about"
+                      name="about"
+                      label="About me"
+                      rows={4}
+                      data-step-autofocus=""
+                      value={bio}
+                      onChange={(e) => {
+                        setBio(e.target.value)
+                        clearFieldError("bio")
+                      }}
+                      error={fieldError("bio")}
+                      errorId="availability-bio-error"
+                    />
+
                     {/* Portfolio / Itch.io */}
                     <div className="flex flex-col gap-3">
                       <Label htmlFor="portfolio_link" className="text-sm font-bold text-foreground">
@@ -733,35 +741,6 @@ export function AvailabilityForm({
                       <p className="text-xs text-muted-foreground">
                         Show off your best projects and games!
                       </p>
-                    </div>
-
-                    {/* About Me */}
-                    <div className="flex flex-col gap-3">
-                      <Label htmlFor="about" className="text-sm font-bold text-foreground">About me</Label>
-                      <Textarea
-                        id="about"
-                        name="about" autoComplete="off" autoCapitalize="sentences"
-                        required
-                        rows={4}
-                        ref={step3Ref}
-                        value={bio}
-                        onChange={(e) => {
-                          setBio(e.target.value)
-                          clearFieldError("bio")
-                        }}
-                        className={cn(
-                          "rounded-xl border-border/60 bg-secondary/50",
-                          fieldError("bio") && "border-destructive",
-                        )}
-                        aria-invalid={!!fieldError("bio")}
-                        aria-describedby={fieldError("bio") ? "availability-bio-error" : undefined}
-                      />
-                      {fieldError("bio") && (
-                        <div id="availability-bio-error" className="status-error flex items-center gap-2 text-xs text-destructive">
-                          <CircleAlert className="size-4 shrink-0" aria-hidden />
-                          <span>{fieldError("bio")}</span>
-                        </div>
-                      )}
                     </div>
 
                     {/* Review */}
@@ -808,8 +787,9 @@ export function AvailabilityForm({
                 hint={
                   <>
                       {step === 1 && "Who you are — username & role."}
-                      {step === 2 && "Your preferences — jam style, engine & language."}
-                      {step === 3 && "Your profile — links and bio."}
+                      {step === 2 && "Your jam — which jam and when you are free."}
+                      {step === 3 && "Your preferences — jam style, engine & language."}
+                      {step === 4 && "Your profile — bio and links."}
                   </>
                 }
               >

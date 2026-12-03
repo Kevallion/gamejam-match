@@ -14,7 +14,10 @@ import { Button } from "@/components/ui/button"
 import { DateRangeField } from "@/components/date-range-field"
 import { supabase } from "@/lib/supabase"
 import type { User } from "@supabase/supabase-js"
-import { Progress } from "@/components/ui/progress"
+import { WizardProgress } from "@/components/wizard/wizard-progress"
+import { PitchField } from "@/components/wizard/pitch-field"
+import { WIZARD_CARD_CLASS, WIZARD_CARD_CONTENT_CLASS } from "@/components/wizard/wizard-surface"
+
 import { WizardActions } from "@/components/wizard/wizard-actions"
 import { isCoarsePointer, revealFirstError } from "@/lib/reveal-first-error"
 import { scrollBehavior } from "@/lib/motion"
@@ -25,7 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { ArrowRight, Plus, X, Rocket, LoaderCircle, CircleAlert } from "lucide-react"
+import { ArrowRight, ChevronDown, Plus, X, Rocket, LoaderCircle, CircleAlert } from "lucide-react"
 import { SignInButton } from "@/components/sign-in-button"
 import { toast } from "sonner"
 import { track } from "@vercel/analytics"
@@ -81,7 +84,7 @@ function nextRoleId() {
 export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTeamFormProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const totalSteps = 3
+  const totalSteps = 4
   const [step, setStep] = useState(1)
   const [loading, setLoading] = useState(false)
   const [teamName, setTeamName] = useState("")
@@ -111,9 +114,6 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
   const [user, setUser] = useState<User | null>(null)
   const [checkingAuth, setCheckingAuth] = useState(true)
 
-  const step1Ref = useRef<HTMLInputElement | null>(null)
-  const step2Ref = useRef<HTMLButtonElement | null>(null)
-  const step3Ref = useRef<HTMLTextAreaElement | null>(null)
   const formRef = useRef<HTMLFormElement | null>(null)
   /** Évite un second « clic » sur le bouton qui devient « Publish » au même endroit (surtout au tactile). */
   const [publishTapGuard, setPublishTapGuard] = useState(false)
@@ -210,17 +210,11 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
       if (!isFirstRender) formRef.current?.scrollIntoView({ block: "start", behavior: scrollBehavior() })
       return
     }
-    if (step === 1) {
-      step1Ref.current?.focus()
-    } else if (step === 2) {
-      step2Ref.current?.focus()
-    } else if (step === 3) {
-      step3Ref.current?.focus()
-    }
+    formRef.current?.querySelector<HTMLElement>("[data-step-autofocus]")?.focus()
   }, [step])
 
   useEffect(() => {
-    if (step !== 3) {
+    if (step !== totalSteps) {
       setPublishTapGuard(false)
       return
     }
@@ -244,10 +238,10 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
     return null
   }
 
+  /** Same rules as before FORM-1, regrouped by step: 1 jam, 2 squad, 3 roles, 4 pitch / invite. */
   function validateStep(currentStep: number) {
     if (currentStep === 1) {
       const errors: Partial<Record<StepField, string>> = {}
-      if (!teamName.trim()) errors.teamName = "Enter a squad name."
       if (!jamName.trim()) errors.jamName = "Enter the game jam name."
       const jamDates = validateOptionalJamRange(jamDateRange)
       if (!jamDates.ok) errors.jamDates = jamDates.message
@@ -259,31 +253,27 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
     }
 
     if (currentStep === 2) {
-      let valid = true
       const errors: Partial<Record<StepField, string>> = {}
-
-      if (!engine) {
-        errors.engine = "Pick an engine."
-        valid = false
-      }
-      if (!language) {
-        errors.language = "Pick a spoken language."
-        valid = false
-      }
+      if (!teamName.trim()) errors.teamName = "Enter a squad name."
+      if (!engine) errors.engine = "Pick an engine."
+      if (!language) errors.language = "Pick a spoken language."
       setFieldErrors(errors)
-      const roleError = roleStepError()
-      if (roleError) {
-        setRolesError(roleError)
-        valid = false
-      }
-
-      if (!valid) {
+      if (Object.keys(errors).length > 0) {
         revealFirstError(formRef.current)
         return false
       }
     }
 
-    if (currentStep === 3 && inviteContext && !inviteMessage.trim()) {
+    if (currentStep === 3) {
+      const roleError = roleStepError()
+      if (roleError) {
+        setRolesError(roleError)
+        revealFirstError(formRef.current)
+        return false
+      }
+    }
+
+    if (currentStep === 4 && inviteContext && !inviteMessage.trim()) {
       setFieldErrors({ inviteMessage: "Write your invitation message." })
       revealFirstError(formRef.current)
       return false
@@ -300,7 +290,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
 
   function goToNextStep() {
     if (!validateStep(step)) return
-    if (step === 2) {
+    if (step === totalSteps - 1) {
       setPublishTapGuard(true)
     }
     setStep((prev) => Math.min(prev + 1, totalSteps))
@@ -376,8 +366,11 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
     if (step !== totalSteps) return
 
     // Ensure previous steps are valid before final submission
-    if (!validateStep(1) || !validateStep(2)) {
-      return
+    for (const previousStep of [1, 2, 3]) {
+      if (!validateStep(previousStep)) {
+        setStep(previousStep)
+        return
+      }
     }
 
     // Same rule as the former native `required` on the textarea, shown inline (FORM-1).
@@ -531,73 +524,18 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
 
       {/* Form (shown only when user is signed in) */}
       {user && (
-        <Card className="rounded-2xl border-border/50 bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]">
-          <CardContent className="p-6 md:p-10">
+        <Card className={WIZARD_CARD_CLASS}>
+          <CardContent className={WIZARD_CARD_CONTENT_CLASS}>
             <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex scroll-mt-24 flex-col gap-6">
-              <div className="mb-2 flex flex-col gap-3">
-                <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-                  <span>Step {step} of {totalSteps}</span>
-                  <span>
-                    {step === 1 && "Basics"}
-                    {step === 2 && "Squad setup"}
-                    {step === 3 && (isEmbeddedInvite ? "Invite message" : "Final details")}
-                  </span>
-                </div>
-                <Progress
-                  aria-label={`Step ${step} of ${totalSteps}`}
-                  value={(step / totalSteps) * 100}
-                  className="h-2 rounded-full bg-secondary"
-                />
-              </div>
+              <WizardProgress
+                step={step}
+                total={totalSteps}
+                title={["Jam", "Squad", "Roles", isEmbeddedInvite ? "Invite message" : "Pitch"][step - 1]}
+              />
 
               <div className="relative flex flex-col gap-8 pb-28 md:pb-10">
                 {step === 1 && (
-                  <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-left-2 duration-200">
-                    {/* Team / Project Name */}
-                    <div className="flex flex-col gap-3">
-                      <Label htmlFor="teamName" className="text-sm font-bold text-foreground">
-                        Squad name
-                      </Label>
-                      <Input
-                        id="teamName"
-                        name="teamName" type="text" autoComplete="off" autoCapitalize="words" enterKeyHint="next"
-                        required
-                        ref={step1Ref}
-                        placeholder="e.g. The Pixel Knights…"
-                        value={teamName}
-                        onChange={(e) => {
-                          setTeamName(e.target.value)
-                          clearFieldError("teamName")
-                        }}
-                        aria-invalid={fieldErrors.teamName ? true : undefined}
-                        aria-describedby={fieldErrors.teamName ? "teamName-error" : undefined}
-                        className="h-12 rounded-xl border-border/60 bg-secondary/50 text-foreground"
-                      />
-                      <FieldError id="teamName-error" message={fieldErrors.teamName} />
-                    </div>
-
-                    {/* Game Jam Name */}
-                    <div className="flex flex-col gap-3">
-                      <Label htmlFor="jamName" className="text-sm font-bold text-foreground">
-                        Game jam name
-                      </Label>
-                      <Input
-                        id="jamName"
-                        name="jamName" type="text" autoComplete="off" autoCapitalize="words" enterKeyHint="next"
-                        required
-                        placeholder="e.g. Ludum Dare 57, GMTK 2026…"
-                        value={jamName}
-                        onChange={(e) => {
-                          setJamName(e.target.value)
-                          clearFieldError("jamName")
-                        }}
-                        aria-invalid={fieldErrors.jamName ? true : undefined}
-                        aria-describedby={fieldErrors.jamName ? "jamName-error" : undefined}
-                        className="h-12 rounded-xl border-border/60 bg-secondary/50 text-foreground"
-                      />
-                      <FieldError id="jamName-error" message={fieldErrors.jamName} />
-                    </div>
-
+                  <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-right-2 duration-200">
                     {/* Jam Itch.io (optional link) */}
                     <div className="flex flex-col gap-3">
                       <Label className="text-sm font-bold text-foreground">
@@ -611,6 +549,29 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                         syncOnOpen={true}
                         activeOnly={true}
                       />
+                    </div>
+
+                    {/* Game Jam Name */}
+                    <div className="flex flex-col gap-3">
+                      <Label htmlFor="jamName" className="text-sm font-bold text-foreground">
+                        Game jam name
+                      </Label>
+                      <Input
+                        id="jamName"
+                        data-step-autofocus=""
+                        name="jamName" type="text" autoComplete="off" autoCapitalize="words" enterKeyHint="next"
+                        required
+                        placeholder="e.g. Ludum Dare 57, GMTK 2026…"
+                        value={jamName}
+                        onChange={(e) => {
+                          setJamName(e.target.value)
+                          clearFieldError("jamName")
+                        }}
+                        aria-invalid={fieldErrors.jamName ? true : undefined}
+                        aria-describedby={fieldErrors.jamName ? "jamName-error" : undefined}
+                        className="h-12 rounded-xl border-border/60 bg-secondary/50 text-foreground"
+                      />
+                      <FieldError id="jamName-error" message={fieldErrors.jamName} />
                     </div>
 
                     <DateRangeField
@@ -632,16 +593,38 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
 
                 {step === 2 && (
                   <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-right-2 duration-200">
+                    {/* Team / Project Name */}
+                    <div className="flex flex-col gap-3">
+                      <Label htmlFor="teamName" className="text-sm font-bold text-foreground">
+                        Squad name
+                      </Label>
+                      <Input
+                        id="teamName"
+                        name="teamName" type="text" autoComplete="off" autoCapitalize="words" enterKeyHint="next"
+                        required
+                        data-step-autofocus=""
+                        placeholder="e.g. The Pixel Knights…"
+                        value={teamName}
+                        onChange={(e) => {
+                          setTeamName(e.target.value)
+                          clearFieldError("teamName")
+                        }}
+                        aria-invalid={fieldErrors.teamName ? true : undefined}
+                        aria-describedby={fieldErrors.teamName ? "teamName-error" : undefined}
+                        className="h-12 rounded-xl border-border/60 bg-secondary/50 text-foreground"
+                      />
+                      <FieldError id="teamName-error" message={fieldErrors.teamName} />
+                    </div>
+
                     {/* Engine & Language row */}
-                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div className="grid grid-cols-2 gap-4 sm:gap-6">
                       <div className="flex flex-col gap-3">
                         <Label className="text-sm font-bold text-foreground">Engine</Label>
                         <Select value={engine} onValueChange={(value) => { setEngine(value); clearFieldError("engine") }} required>
                           <SelectTrigger aria-label="Engine"
                             aria-invalid={fieldErrors.engine ? true : undefined}
                             aria-describedby={fieldErrors.engine ? "engine-error" : undefined}
-                            ref={step2Ref}
-                            className="h-12 w-full rounded-xl border-border/60 bg-secondary/50"
+                                                        className="h-12 w-full rounded-xl border-border/60 bg-secondary/50"
                           >
                             <SelectValue placeholder="Pick an engine" />
                           </SelectTrigger>
@@ -674,7 +657,15 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                     </div>
 
                     {!isEmbeddedInvite && (
-                      <>
+                      <details className="group rounded-2xl border border-border/50 bg-secondary/20">
+                        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 py-2 text-sm font-bold text-foreground [&::-webkit-details-marker]:hidden">
+                          <span>
+                            More options{" "}
+                            <span className="font-normal text-muted-foreground">(jam style, experience)</span>
+                          </span>
+                          <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+                        </summary>
+                        <div className="flex flex-col gap-6 px-4 pt-2 pb-4">
                         {/* Jam Style — full width to avoid dropdown overlap */}
                         <div className="flex flex-col gap-3">
                           <Label className="text-sm font-bold text-foreground">Jam style</Label>
@@ -722,9 +713,14 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                             Indicates the minimum experience you expect.
                           </p>
                         </div>
-                      </>
+                      </div>
+                      </details>
                     )}
+                  </div>
+                )}
 
+                {step === 3 && (
+                  <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-right-2 duration-200">
                     {/* Roles Needed */}
                     <div className="flex flex-col gap-4">
                       <div className="flex items-center justify-between">
@@ -827,10 +823,26 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                   </div>
                 )}
 
-                {step === 3 && (
-                  <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-left-2 duration-200">
+                {step === 4 && (
+                  <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-right-2 duration-200">
                     {!isEmbeddedInvite && (
                       <>
+                        {/* Pitch: isolated field, the future formatting toolbar plugs in here (FORM-1) */}
+                        <PitchField
+                          id="description"
+                          name="description"
+                          label="Project description / vibe"
+                          placeholder="Tell people about your project idea…"
+                          rows={5}
+                          data-step-autofocus=""
+                          value={description}
+                          onChange={(e) => {
+                            setDescription(e.target.value)
+                            clearFieldError("description")
+                          }}
+                          error={fieldErrors.description}
+                        />
+
                         {/* Discord Invitation Link */}
                         <div className="flex flex-col gap-3">
                           <Label htmlFor="discordLink" className="text-sm font-bold text-foreground">
@@ -862,31 +874,35 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                             </div>
                           )}
                         </div>
-
-                        {/* Description */}
-                        <div className="flex flex-col gap-3">
-                          <Label htmlFor="description" className="text-sm font-bold text-foreground">
-                            Project description / vibe
-                          </Label>
-                          <Textarea
-                            id="description"
-                            name="description" autoComplete="off" autoCapitalize="sentences"
-                            required
-                            ref={step3Ref}
-                            placeholder="Tell people about your project idea…"
-                            rows={5}
-                            value={description}
-                            onChange={(e) => {
-                            setDescription(e.target.value)
-                            clearFieldError("description")
-                          }}
-                          aria-invalid={fieldErrors.description ? true : undefined}
-                          aria-describedby={fieldErrors.description ? "description-error" : undefined}
-                          className="rounded-xl border-border/60 bg-secondary/50 text-foreground"
-                        />
-                        <FieldError id="description-error" message={fieldErrors.description} />
-                        </div>
                       </>
+                    )}
+
+                    {inviteContext && (
+                      <div className="flex flex-col gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-4">
+                        <Label htmlFor="inviteMessage" className="text-sm font-bold text-foreground">
+                          Invitation message for {inviteContext.inviteeUsername}
+                        </Label>
+                        <Textarea
+                          id="inviteMessage"
+                          data-step-autofocus=""
+                          name="inviteMessage" autoComplete="off" autoCapitalize="sentences"
+                          required
+                          placeholder="Write a short message to invite this jammer…"
+                          rows={4}
+                          value={inviteMessage}
+                          onChange={(e) => {
+                            setInviteMessage(e.target.value)
+                            clearFieldError("inviteMessage")
+                          }}
+                          aria-invalid={fieldErrors.inviteMessage ? true : undefined}
+                          aria-describedby={fieldErrors.inviteMessage ? "inviteMessage-error" : undefined}
+                          className="rounded-xl border-border/60 bg-background text-foreground"
+                        />
+                        <FieldError id="inviteMessage-error" message={fieldErrors.inviteMessage} />
+                        <p className="text-xs text-muted-foreground">
+                          This message will be sent automatically after your squad is created.
+                        </p>
+                      </div>
                     )}
 
                     {/* Mini review */}
@@ -935,33 +951,6 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                         })()}
                       </p>
                     </div>
-
-                    {inviteContext && (
-                      <div className="flex flex-col gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-4">
-                        <Label htmlFor="inviteMessage" className="text-sm font-bold text-foreground">
-                          Invitation message for {inviteContext.inviteeUsername}
-                        </Label>
-                        <Textarea
-                          id="inviteMessage"
-                          name="inviteMessage" autoComplete="off" autoCapitalize="sentences"
-                          required
-                          placeholder="Write a short message to invite this jammer…"
-                          rows={4}
-                          value={inviteMessage}
-                          onChange={(e) => {
-                            setInviteMessage(e.target.value)
-                            clearFieldError("inviteMessage")
-                          }}
-                          aria-invalid={fieldErrors.inviteMessage ? true : undefined}
-                          aria-describedby={fieldErrors.inviteMessage ? "inviteMessage-error" : undefined}
-                          className="rounded-xl border-border/60 bg-background text-foreground"
-                        />
-                        <FieldError id="inviteMessage-error" message={fieldErrors.inviteMessage} />
-                        <p className="text-xs text-muted-foreground">
-                          This message will be sent automatically after your squad is created.
-                        </p>
-                      </div>
-                    )}
                   </div>
                 )}
 
@@ -969,12 +958,13 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                 <WizardActions
                   hint={
                     <>
-                      {step === 1 && "Basics — squad name & jam."}
-                      {step === 2 && "Squad setup — engine, language & roles."}
-                      {step === 3 &&
+                      {step === 1 && "Jam — which jam and when."}
+                      {step === 2 && "Squad — name, engine & language."}
+                      {step === 3 && "Roles — who you are looking for."}
+                      {step === 4 &&
                         (isEmbeddedInvite
                           ? "Final step — write your invitation message."
-                          : "Final details — description & Discord.")}
+                          : "Pitch — description & Discord.")}
                     </>
                   }
                 >
