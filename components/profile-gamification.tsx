@@ -36,6 +36,7 @@ import {
 } from "@/lib/gamification-badge-progress"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
+import { formatNumber } from "@/lib/format-number"
 
 export type { BadgeRarity }
 
@@ -813,7 +814,7 @@ export function ProfileGamification({
     return gamificationLevelProgress(x)
   }, [xp])
 
-  const progressLabel = `Level ${progress.level} • ${progress.xpInLevel}/${progress.span} XP to next level`
+  const progressLabel = `Level ${progress.level} • ${formatNumber(progress.xpInLevel)}/${formatNumber(progress.span)} XP to next level`
 
   const sortedBadgeIds = useMemo(() => {
     return [...ALL_BADGE_IDS].sort((a, b) => {
@@ -963,7 +964,7 @@ export function ProfileGamification({
                 <span className="text-2xl font-extrabold tracking-tight text-foreground">
                   Level {progress.level}
                 </span>
-                <span className="text-sm text-muted-foreground">{xp ?? 0} total XP</span>
+                <span className="text-sm text-muted-foreground">{formatNumber(xp ?? 0)} total XP</span>
               </div>
               {error ? (
                 <p className="mt-1 text-xs text-destructive">{error}</p>

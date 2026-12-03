@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button"
 import type { BadgeProgressSnapshot } from "@/lib/gamification-badge-progress"
 import { ICON } from "@/lib/icons"
 import { cn } from "@/lib/utils"
+import { formatNumber } from "@/lib/format-number"
 
 /**
  * Filled Bento tiles (T7c v3). Pure presentational: data comes in via props
@@ -96,10 +97,10 @@ export function LevelHero({ level, compact }: { level: BentoLevel; compact?: boo
         </div>
         <div className="mt-3 flex items-baseline justify-between gap-2">
           <p className="truncate text-base font-extrabold">
-            {toNext} XP to Level {level.level + 1}
+            {formatNumber(toNext)} XP to Level {level.level + 1}
           </p>
           <span className="shrink-0 text-xs font-bold text-lavender-foreground">
-            {level.xp} / {level.xpForNextLevel} XP
+            {formatNumber(level.xp)} / {formatNumber(level.xpForNextLevel)} XP
           </span>
         </div>
         <div
@@ -118,7 +119,7 @@ export function LevelHero({ level, compact }: { level: BentoLevel; compact?: boo
         <div className="mt-3 flex flex-wrap gap-2">
           <HeroPill icon={ICON.dates} tone="peach" label={`${level.streakDays}-day streak`} />
           {level.xpThisWeek != null ? (
-            <HeroPill icon={ICON.xp} tone="teal" label={`+${level.xpThisWeek} XP this week`} />
+            <HeroPill icon={ICON.xp} tone="teal" label={`+${formatNumber(level.xpThisWeek)} XP this week`} />
           ) : null}
           {!compact ? (
             <HeroPill icon={ICON.kudos} tone="pink" label={`${level.kudos} kudos received`} />
@@ -543,7 +544,7 @@ export function XpWeekCard({ weeks }: { weeks: BentoXpWeek[] }) {
       iconTone="teal"
       action={
         <span className="rounded-full border border-teal/40 bg-teal/15 px-2 py-0.5 text-base font-extrabold text-teal">
-          +{current?.xp ?? 0} XP
+          +{formatNumber(current?.xp ?? 0)} XP
         </span>
       }
       className="min-h-[220px]"

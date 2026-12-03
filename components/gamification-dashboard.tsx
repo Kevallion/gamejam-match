@@ -25,6 +25,7 @@ import type { BadgeProgressSnapshot } from "@/lib/gamification-badge-progress"
 import { AppIcon } from "@/components/ui/app-icon"
 import { ICON } from "@/lib/icons"
 import { cn } from "@/lib/utils"
+import { formatNumber } from "@/lib/format-number"
 
 export const ACHIEVEMENTS_SECTION_IDS = {
   title: "achievements-title",
@@ -195,7 +196,7 @@ export function GamificationDashboardFull({
 
   const progress = gamificationLevelProgress(xp ?? 0)
   const level = levelFromTotalXp(xp ?? 0)
-  const xpLabel = `${progress.xpInLevel} / ${progress.span} XP → next level`
+  const xpLabel = `${formatNumber(progress.xpInLevel)} / ${formatNumber(progress.span)} XP → next level`
 
   if (loading) {
     return <GamificationDashboardFullSkeleton className={className} />
@@ -309,10 +310,10 @@ function AchievementsHeaderCard({
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 text-base">
             <span className="font-semibold tabular-nums text-foreground">
-              {progress.xpInLevel} / {progress.span} XP
+              {formatNumber(progress.xpInLevel)} / {formatNumber(progress.span)} XP
             </span>
             <span className="text-muted-foreground">
-              {remaining} XP to Level {level + 1}
+              {formatNumber(remaining)} XP to Level {level + 1}
             </span>
           </div>
           <div
