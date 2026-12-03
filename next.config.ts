@@ -30,6 +30,14 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Permanent aliases: these paths have no page and must not shadow /api/jams.
+  // 308 keeps the method (unlike 301) and tells browsers the move is lasting.
+  async redirects() {
+    return [
+      { source: "/me", destination: "/dashboard?hub=me", permanent: true },
+      { source: "/jams", destination: "/teams", permanent: true },
+    ]
+  },
   async headers() {
     return [
       {
