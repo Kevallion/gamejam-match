@@ -1,5 +1,41 @@
 import type { NextConfig } from "next";
 
+/**
+ * Production CSP is the frozen baseline. Preview-only additions (Vercel Toolbar)
+ * are appended when VERCEL_ENV === "preview". The value is read here in config,
+ * never from a .env file in application code.
+ */
+export function contentSecurityPolicy(env = process.env.VERCEL_ENV): string {
+  const isPreview = env === "preview"
+  return [
+    "default-src 'self'",
+    [
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com https://www.googletagmanager.com",
+      isPreview ? "https://vercel.live" : "",
+    ].filter(Boolean).join(" "),
+    [
+      "style-src 'self' 'unsafe-inline'",
+      isPreview ? "https://vercel.live" : "",
+    ].filter(Boolean).join(" "),
+    "img-src 'self' data: blob: https:",
+    [
+      "font-src 'self' data:",
+      isPreview ? "https://vercel.live https://assets.vercel.com" : "",
+    ].filter(Boolean).join(" "),
+    [
+      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://va.vercel-scripts.com https://vitals.vercel-insights.com https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com",
+      isPreview ? "https://vercel.live wss://ws-us3.pusher.com" : "",
+    ].filter(Boolean).join(" "),
+    [
+      "frame-src https://www.googletagmanager.com",
+      isPreview ? "https://vercel.live" : "",
+    ].filter(Boolean).join(" "),
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join("; ")
+}
+
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
@@ -52,18 +88,7 @@ const nextConfig: NextConfig = {
           },
           {
             key: "Content-Security-Policy",
-            value: [
-              "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com https://www.googletagmanager.com",
-              "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' data: blob: https:",
-              "font-src 'self' data:",
-              "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://va.vercel-scripts.com https://vitals.vercel-insights.com https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com",
-              "frame-src https://www.googletagmanager.com",
-              "frame-ancestors 'none'",
-              "base-uri 'self'",
-              "form-action 'self'",
-            ].join("; "),
+            value: contentSecurityPolicy(),
           },
         ],
       },
