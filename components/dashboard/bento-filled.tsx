@@ -174,7 +174,7 @@ export function KpiGrid({ kpis }: { kpis: BentoKpis }) {
             <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-background/20">
               <AppIcon icon={item.icon} size="md" />
             </span>
-            <span className="min-w-0 truncate pt-1 text-right text-base font-extrabold opacity-75">
+            <span className="min-w-0 truncate pt-1 text-right text-base font-extrabold">
               {item.hint}
             </span>
           </div>
