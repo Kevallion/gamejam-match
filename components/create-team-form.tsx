@@ -533,7 +533,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                 title={["Jam", "Squad", "Roles", isEmbeddedInvite ? "Invite message" : "Pitch"][step - 1]}
               />
 
-              <div className="relative flex flex-col gap-8 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] md:pb-10">
+              <div className="relative flex flex-col gap-8 pb-[calc(7rem+env(safe-area-inset-bottom,0px)+var(--app-kb-inset,0px))] md:pb-10">
                 {step === 1 && (
                   <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-right-2 duration-200">
                     {/* Jam Itch.io (optional link) */}
