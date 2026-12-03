@@ -1,6 +1,6 @@
 "use client"
 
-import type { ReactNode } from "react"
+import { ViewTransition, type ReactNode } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { UserAvatar } from "@/components/user-avatar"
@@ -58,6 +58,8 @@ export type ProfileCardProps = {
   badges?: ReactNode
   /** When set, only this many programming-language badges are shown; the rest collapse into a +N badge. Unset keeps the current "show all" behavior. */
   maxVisibleProgrammingLanguages?: number
+  /** DS-30: when set, the avatar morphs from/to the element with the same view-transition name (jammer card avatar) during a navigation. */
+  avatarTransitionName?: string
 }
 
 function defaultRoleLabel(value: string | null | undefined): string | null {
@@ -153,6 +155,7 @@ export function ProfileCard({
   className,
   badges,
   maxVisibleProgrammingLanguages,
+  avatarTransitionName,
 }: ProfileCardProps) {
   const name = displayName?.trim() || fallbackName?.trim() || "Jammer"
   const fb = fallbackName?.trim() || name
@@ -169,12 +172,23 @@ export function ProfileCard({
   return (
     <div className={cn("flex items-start gap-3 sm:gap-5", className)}>
       <div className="shrink-0 rounded-2xl border border-border bg-card p-1 shadow-[3px_3px_0_0_var(--neo-shadow)]">
-        <UserAvatar
-          src={avatarUrl}
-          fallbackName={fb}
-          size={avatarPropSize[size]}
-          className={cn(avatarSize[size], "shrink-0 ring-2 ring-border")}
-        />
+        {avatarTransitionName ? (
+          <ViewTransition name={avatarTransitionName} share="vt-morph" default="none">
+            <UserAvatar
+              src={avatarUrl}
+              fallbackName={fb}
+              size={avatarPropSize[size]}
+              className={cn(avatarSize[size], "shrink-0 ring-2 ring-border")}
+            />
+          </ViewTransition>
+        ) : (
+          <UserAvatar
+            src={avatarUrl}
+            fallbackName={fb}
+            size={avatarPropSize[size]}
+            className={cn(avatarSize[size], "shrink-0 ring-2 ring-border")}
+          />
+        )}
       </div>
       <div className="min-w-0 flex-1 space-y-2">
         <div className="flex flex-wrap items-center gap-2 gap-y-1">

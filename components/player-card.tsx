@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, ViewTransition } from "react"
 import { UserAvatar } from "@/components/user-avatar"
 import { JammerLevelBadge, JammerTitleBadge } from "@/components/profile-card"
 import { Badge } from "@/components/ui/badge"
@@ -27,6 +27,7 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import { supabase } from "@/lib/supabase"
 import { cn } from "@/lib/utils"
+import { jammerAvatarTransitionName } from "@/lib/view-transition-names"
 import {
   CalendarDays,
   Mail,
@@ -162,6 +163,9 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
   const [selectedSquad, setSelectedSquad] = useState<SquadOption | null>(null)
   const [selectedRoleIdx, setSelectedRoleIdx] = useState<number | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
+  // DS-30: while the details dialog is open, its avatar (not the card one) carries the shared name.
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const avatarTransitionName = jammerAvatarTransitionName(player.id)
   const [message, setMessage] = useState("")
   const [loading, setLoading] = useState(false)
   const [sentSquadIds, setSentSquadIds] = useState<Set<string>>(new Set())
@@ -317,17 +321,19 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
 
   return (
     <>
-      <Dialog>
+      <Dialog onOpenChange={setDetailsOpen}>
         <DialogTrigger asChild>
           <Card className={cn("card-interactive group relative flex h-full min-w-0 w-full cursor-pointer flex-col overflow-hidden py-4 transition-colors motion-reduce:transition-none hover:ring-2 hover:ring-primary/50 sm:py-6", cardClassName)}>
             <CardContent className="flex flex-1 flex-col gap-4 px-4 pt-0 sm:px-6 sm:pt-0">
               {/* Avatar + Username + Share */}
               <div className="flex min-w-0 items-start gap-4">
-                <UserAvatar
-                  src={player.avatar_url}
-                  fallbackName={player.username}
-                  size="md"
-                />
+                <ViewTransition name={detailsOpen ? undefined : avatarTransitionName} share="vt-morph" default="none">
+                  <UserAvatar
+                    src={player.avatar_url}
+                    fallbackName={player.username}
+                    size="md"
+                  />
+                </ViewTransition>
                 <div className="min-w-0 flex-1">
                   <div className="flex min-h-8 min-w-0 flex-nowrap items-center gap-2">
                     <h3 className="min-w-0 flex-1 truncate text-lg font-bold text-foreground">
@@ -473,11 +479,13 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
         <DialogContent className="max-w-lg overflow-hidden rounded-2xl border-border bg-card p-0 shadow-[3px_3px_0_0_var(--neo-shadow)]">
           <DialogHeader className="px-6 pt-6 pb-4 space-y-1 text-left border-b border-border/60">
             <div className="flex items-center gap-4">
-              <UserAvatar
-                src={player.avatar_url}
-                fallbackName={player.username}
-                size="lg"
-              />
+              <ViewTransition name={avatarTransitionName} share="vt-morph" default="none">
+                <UserAvatar
+                  src={player.avatar_url}
+                  fallbackName={player.username}
+                  size="lg"
+                />
+              </ViewTransition>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2 gap-y-1">
                   <DialogTitle className="text-xl font-bold text-foreground">

@@ -7,6 +7,7 @@ import { Navbar } from "@/components/navbar"
 import { PublicProfileBadges } from "@/components/profile-gamification"
 import { normalizePortfolioUrl } from "@/lib/portfolio-url"
 import { ProfileCard, VerifiedJammerBadge } from "@/components/profile-card"
+import { jammerAvatarTransitionName } from "@/lib/view-transition-names"
 import { GiveKudosControl } from "@/components/give-kudos-control"
 import { InviteToSquadControl, type OwnedSquadOption } from "@/components/invite-to-squad-control"
 import { Button } from "@/components/ui/button"
@@ -287,6 +288,7 @@ export default async function JammerPublicProfilePage({ params }: PageProps) {
                   roleSlots={roleSlots}
                   defaultEngine={profile.default_engine ?? null}
                   size="lg"
+                  avatarTransitionName={jammerAvatarTransitionName(userId)}
                   badges={isVerifiedJammer ? <VerifiedJammerBadge /> : null}
                   subtitle={
                     isVerifiedJammer
