@@ -941,7 +941,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                         variant="ghost"
                         disabled={step === 1 || loading}
                         onClick={goToPreviousStep}
-                        className="rounded-xl text-muted-foreground hover:text-foreground"
+                        className="shrink-0 rounded-xl text-muted-foreground hover:text-foreground"
                       >
                         Back
                       </Button>
@@ -949,7 +949,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                         type="button"
                         disabled={loading || (step === totalSteps && publishTapGuard)}
                         onClick={handlePrimaryAction}
-                        className="ml-auto flex-1 justify-center gap-2 rounded-2xl bg-primary py-3 text-sm font-extrabold text-primary-foreground sm:flex-none sm:px-6"
+                        className="ml-auto h-auto min-w-0 flex-1 justify-center gap-2 whitespace-normal rounded-2xl bg-primary py-3 text-center text-sm font-extrabold leading-tight text-primary-foreground sm:flex-none sm:px-6"
                       >
                         {step === totalSteps ? (
                           loading ? (
