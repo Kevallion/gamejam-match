@@ -7,7 +7,7 @@ import { selectDateRangeDay } from "@/lib/date-range-selection"
 import { CalendarDays } from "lucide-react"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Button } from "@/components/ui/button"
-import { Calendar } from "@/components/ui/calendar"
+import { useIdleLoad } from "@/hooks/use-idle-component"
 import { Label } from "@/components/ui/label"
 import {
   Popover,
@@ -24,6 +24,15 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer"
 import { cn } from "@/lib/utils"
+
+// DS-28: react-day-picker only renders inside the popover / drawer, so it is fetched on idle.
+type CalendarComponent = typeof import("@/components/ui/calendar").Calendar
+let LoadedCalendar: CalendarComponent | null = null
+const loadCalendar = () =>
+  import("@/components/ui/calendar").then((m) => {
+    LoadedCalendar = m.Calendar
+  })
+const isCalendarLoaded = () => LoadedCalendar !== null
 
 /** Shared chrome for all range date pickers (create team, availability, manage). */
 export const DATE_RANGE_POPOVER_CONTENT_CLASS =
@@ -86,6 +95,7 @@ export function DateRangeField({
   labelId,
 }: DateRangeFieldProps) {
   const isMobile = useIsMobile()
+  const calendarReady = useIdleLoad(loadCalendar, isCalendarLoaded)
   const sep =
     rangeSeparator ?? (dateFormat === "short" ? " - " : " → ")
   const display = formatRangeLabel(value, dateFormat, sep, placeholder)
@@ -101,8 +111,8 @@ export function DateRangeField({
     onChange(selectDateRangeDay(value, day))
   }
 
-  const calendar = (
-    <Calendar
+  const calendar = calendarReady && LoadedCalendar ? (
+    <LoadedCalendar
       mode="range"
       min={1}
       selected={value}
@@ -114,6 +124,10 @@ export function DateRangeField({
       numberOfMonths={isMobile ? 1 : numberOfMonthsDesktop}
       showOutsideDays={false}
     />
+  ) : (
+    <p className="p-4 text-base text-muted-foreground" role="status">
+      Loading calendar…
+    </p>
   )
 
   return (

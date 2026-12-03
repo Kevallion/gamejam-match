@@ -53,7 +53,7 @@ import { sendTeamInvitation } from "@/app/actions/invite-actions"
 import { showGamificationRewards } from "@/components/gamification-reward-toasts"
 import { gamificationRewardHasToast } from "@/lib/gamification-reward-types"
 import { KudosBadgeRow } from "@/components/kudos-badges"
-import { CreateTeamForm } from "@/components/create-team-form"
+import { useIdleLoad } from "@/hooks/use-idle-component"
 import { AppIcon } from "@/components/ui/app-icon"
 import { ICON } from "@/lib/icons"
 import type { KudosCounts } from "@/lib/kudos"
@@ -162,6 +162,15 @@ interface JammerCardProps {
   cardClassName?: string
 }
 
+// DS-28: the create-squad form (date picker, wizard) is only shown in a dialog: fetch it on idle.
+type CreateTeamFormComponent = typeof import("@/components/create-team-form").CreateTeamForm
+let LoadedCreateTeamForm: CreateTeamFormComponent | null = null
+const loadCreateTeamForm = () =>
+  import("@/components/create-team-form").then((m) => {
+    LoadedCreateTeamForm = m.CreateTeamForm
+  })
+const isCreateTeamFormLoaded = () => LoadedCreateTeamForm !== null
+
 export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps) {
   const [selectedSquad, setSelectedSquad] = useState<SquadOption | null>(null)
   const [selectedRoleIdx, setSelectedRoleIdx] = useState<number | null>(null)
@@ -172,6 +181,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
   const [pendingInviteTeamIds, setPendingInviteTeamIds] = useState<Set<string>>(new Set())
   const [statusMsg, setStatusMsg] = useState<{ type: "error" | "success"; text: string } | null>(null)
   const [createSquadDialogOpen, setCreateSquadDialogOpen] = useState(false)
+  const createTeamFormReady = useIdleLoad(loadCreateTeamForm, isCreateTeamFormLoaded)
 
   const mySquadIdsKey = mySquads
     .map((s) => s.id)
@@ -830,7 +840,8 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
             </DialogDescription>
           </DialogHeader>
           <div className="p-4 sm:p-6">
-            <CreateTeamForm
+            {createTeamFormReady && LoadedCreateTeamForm ? (
+            <LoadedCreateTeamForm
               embeddedInvite={{
                 inviteeId: player.id,
                 inviteeUsername: player.username,
@@ -841,6 +852,11 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                 toast.success("You can now manage your new squad from the dashboard.")
               }}
             />
+            ) : (
+              <p className="text-base text-muted-foreground" role="status">
+                Loading the squad form…
+              </p>
+            )}
           </div>
         </DialogContent>
       </Dialog>
