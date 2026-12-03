@@ -531,7 +531,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                         id="jamName"
                         name="jamName" type="text" autoComplete="off"
                         required
-                        placeholder="e.g. Ludum Dare 57, GMTK 2026?"
+                        placeholder="e.g. Ludum Dare 57, GMTK 2026…"
                         value={jamName}
                         onChange={(e) => {
                           setJamName(e.target.value)
@@ -812,7 +812,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                             name="description" autoComplete="off"
                             required
                             ref={step3Ref}
-                            placeholder="Tell people about your project idea?"
+                            placeholder="Tell people about your project idea…"
                             rows={5}
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
@@ -878,7 +878,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                           id="inviteMessage"
                           name="inviteMessage" autoComplete="off"
                           required
-                          placeholder="Write a short message to invite this jammer?"
+                          placeholder="Write a short message to invite this jammer…"
                           rows={4}
                           value={inviteMessage}
                           onChange={(e) => {
@@ -929,7 +929,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                           loading ? (
                             <>
                               <LoaderCircle className="size-4 animate-spin" />
-                              {isEmbeddedInvite ? "Creating squad & sending invite?" : "Publishing?"}
+                              {isEmbeddedInvite ? "Creating squad & sending invite…" : "Publishing…"}
                             </>
                           ) : (
                             <>

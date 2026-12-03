@@ -238,12 +238,12 @@ function TabPanelLoading({ label }: { label: string }) {
 
 const ProfileSettings = dynamic(
   () => import("@/components/profile-settings").then((mod) => mod.ProfileSettings),
-  { loading: () => <TabPanelLoading label="Loading settings?" />, ssr: false },
+  { loading: () => <TabPanelLoading label="Loading settings…" />, ssr: false },
 )
 
 const DashboardAchievementsTab = dynamic(
   () => import("@/components/gamification-dashboard").then((mod) => mod.DashboardAchievementsTab),
-  { loading: () => <TabPanelLoading label="Loading achievements?" />, ssr: false },
+  { loading: () => <TabPanelLoading label="Loading achievements…" />, ssr: false },
 )
 
 function DashboardLoadingSkeleton() {
@@ -1700,7 +1700,7 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
         }
         title="Leave this squad?"
         description="You will be removed from the squad. The owner is notified, and this cannot be undone from here."
-        confirmLabel={leavingTeam ? "Leaving?" : "Leave squad"}
+        confirmLabel={leavingTeam ? "Leaving…" : "Leave squad"}
         cancelLabel="Stay"
         onConfirm={() => void confirmLeaveTeam()}
         onCancel={() => {

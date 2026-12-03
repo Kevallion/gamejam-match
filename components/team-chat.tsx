@@ -367,7 +367,7 @@ export function TeamChat({ teamId, currentUserId }: TeamChatProps) {
             autoComplete="off"
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
-            placeholder="Write a message?"
+            placeholder="Write a message…"
             className="h-11 rounded-xl text-base"
             disabled={sending}
             maxLength={1000}

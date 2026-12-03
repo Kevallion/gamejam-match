@@ -655,7 +655,7 @@ export default function TeamManagePage() {
         <Navbar />
         <div className="flex flex-1 flex-col items-center justify-center gap-3">
           <LoaderCircle className="size-6 animate-spin text-primary" />
-          <p className="text-sm text-muted-foreground">Loading?</p>
+          <p className="text-sm text-muted-foreground">Loading…</p>
         </div>
       </div>
     )
@@ -816,7 +816,7 @@ export default function TeamManagePage() {
                         onChange={(e) =>
                           setEditForm((prev) => ({ ...prev, description: e.target.value }))
                         }
-                        placeholder="Tell people about your project?"
+                        placeholder="Tell people about your project…"
                         rows={4}
                         className="rounded-xl"
                         required
@@ -970,7 +970,7 @@ export default function TeamManagePage() {
                         {editSaving ? (
                           <>
                             <LoaderCircle className="size-4 animate-spin" />
-                            Saving?
+                            Saving…
                           </>
                         ) : (
                           "Save"
@@ -1149,7 +1149,7 @@ export default function TeamManagePage() {
                     <Input
                       id="discord-link-manage" name="discord_link" autoComplete="off" spellCheck={false}
                       type="url"
-                      placeholder="https://discord.gg/?"
+                      placeholder="https://discord.gg/…"
                       value={discordInput}
                       onChange={(e) => setDiscordInput(e.target.value)}
                       aria-invalid={!!discordError}
@@ -1171,7 +1171,7 @@ export default function TeamManagePage() {
                       {discordSaving ? (
                         <>
                           <LoaderCircle className="size-4 animate-spin" />
-                          Saving?
+                          Saving…
                         </>
                       ) : (
                         "Save Discord link"

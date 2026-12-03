@@ -250,7 +250,7 @@ export function TeamDetailClient({ teamId }: { teamId: string }) {
         <Navbar />
         <div className="flex flex-1 flex-col items-center justify-center gap-3">
           <LoaderCircle className="size-6 animate-spin text-primary" />
-          <p className="text-sm text-muted-foreground">Loading?</p>
+          <p className="text-sm text-muted-foreground">Loading…</p>
         </div>
       </div>
     )
