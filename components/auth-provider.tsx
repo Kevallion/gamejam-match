@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useEffect, useState } from "react"
+import { createContext, use, useEffect, useState } from "react"
 import { supabase } from "@/lib/supabase"
 
 type AuthContextValue = {
@@ -13,7 +13,7 @@ const AuthContext = createContext<AuthContextValue>({
 })
 
 export function useAuth() {
-  return useContext(AuthContext)
+  return use(AuthContext)
 }
 
 /**
@@ -59,8 +59,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   return (
-    <AuthContext.Provider value={{ isInitializing }}>
+    <AuthContext value={{ isInitializing }}>
       {children}
-    </AuthContext.Provider>
+    </AuthContext>
   )
 }

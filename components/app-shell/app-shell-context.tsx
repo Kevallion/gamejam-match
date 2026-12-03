@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, type ReactNode } from "react"
+import { createContext, use, type ReactNode } from "react"
 
 type AppShellContextValue = {
   active: true
@@ -9,10 +9,10 @@ type AppShellContextValue = {
 const AppShellContext = createContext<AppShellContextValue | null>(null)
 
 export function AppShellProvider({ children }: { children: ReactNode }) {
-  return <AppShellContext.Provider value={{ active: true }}>{children}</AppShellContext.Provider>
+  return <AppShellContext value={{ active: true }}>{children}</AppShellContext>
 }
 
 /** True when the signed-in web-app chrome (hotbar / Me) is wrapping the page. */
 export function useIsInAppShell(): boolean {
-  return useContext(AppShellContext)?.active === true
+  return use(AppShellContext)?.active === true
 }

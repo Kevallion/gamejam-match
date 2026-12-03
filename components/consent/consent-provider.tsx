@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react"
+import { createContext, use, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react"
 import {
   GA_MEASUREMENT_ID,
   clearAnalyticsCookies,
@@ -26,7 +26,7 @@ type ConsentContextValue = {
 const ConsentContext = createContext<ConsentContextValue | null>(null)
 
 export function useConsent() {
-  const value = useContext(ConsentContext)
+  const value = use(ConsentContext)
   if (!value) throw new Error("useConsent must be used inside <ConsentProvider>")
   return value
 }
@@ -87,7 +87,7 @@ export function ConsentProvider({
   const showBanner = hydrated && consent === null
 
   return (
-    <ConsentContext.Provider value={value}>
+    <ConsentContext value={value}>
       {showBanner ? (
         <CookieBanner
           onAcceptAll={() => {
@@ -115,6 +115,6 @@ export function ConsentProvider({
         />
       ) : null}
       {analyticsEnabled && consent?.categories.analytics ? <AnalyticsScripts /> : null}
-    </ConsentContext.Provider>
+    </ConsentContext>
   )
 }
