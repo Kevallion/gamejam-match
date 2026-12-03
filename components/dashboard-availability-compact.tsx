@@ -1,8 +1,9 @@
 "use client"
 
+import { useEffect } from "react"
+import dynamic from "next/dynamic"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
-import { AvailabilityForm } from "@/components/availability-form"
 import { COMPOSE_AVAILABILITY_HREF, dashboardHref, editAvailabilityHref } from "@/components/app-shell/nav-config"
 import { KudosBadgeRow } from "@/components/kudos-badges"
 import type { KudosCounts } from "@/lib/kudos"
@@ -36,6 +37,11 @@ function daysUntil(expiresAt: string): number {
 
 const QUOTA = 3
 
+// DS-28: the post form (date picker, selects) only shows in compose / edit mode.
+// It stays server-rendered there (next/dynamic keeps SSR) and is fetched on idle otherwise.
+const loadAvailabilityForm = () => import("@/components/availability-form")
+const AvailabilityForm = dynamic(() => loadAvailabilityForm().then((m) => m.AvailabilityForm))
+
 export function DashboardAvailabilityCompact({
   posts,
   renewingPostId,
@@ -52,6 +58,14 @@ export function DashboardAvailabilityCompact({
   onPostsChanged?: () => void
 }) {
   const searchParams = useSearchParams()
+  useEffect(() => {
+    if (typeof window.requestIdleCallback !== "function") {
+      const timer = window.setTimeout(() => void loadAvailabilityForm(), 200)
+      return () => window.clearTimeout(timer)
+    }
+    const handle = window.requestIdleCallback(() => void loadAvailabilityForm(), { timeout: 2000 })
+    return () => window.cancelIdleCallback(handle)
+  }, [])
   const composing = searchParams.get("new") === "1"
   const editId = searchParams.get("edit")
   const postToEdit = editId ? posts.find((post) => post.id === editId) : undefined
