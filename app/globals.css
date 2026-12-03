@@ -664,6 +664,16 @@ html:has(.app-shell) [data-slot="alert-dialog-content"] {
 
 
 
+/* FORM-1: a dialog that is full screen on phones (data-mobile-fullscreen) keeps its own top-0 / full
+ * height below sm. Without this the band rule above pushed it to mid-screen, so its lower half and
+ * its wizard action bar were off-screen. From sm up it is a centred dialog and the band rule applies. */
+@media (max-width: 639px) {
+  html:has(.app-shell) [data-slot="dialog-content"][data-mobile-fullscreen] {
+    top: 0;
+    max-height: none;
+  }
+}
+
 /* Wizard actions stay at the bottom of the screen and above the on-screen keyboard
  * (--app-kb-inset comes from useKeyboardInset, FORM-1). */
 .app-wizard-actions {
