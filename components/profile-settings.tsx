@@ -133,7 +133,7 @@ function SectionLink({
       </span>
       <span className="min-w-0">
         <span className="block text-sm font-bold">{section.label}</span>
-        <span className="block truncate text-xs text-muted-foreground">{section.hint}</span>
+        <span className={cn("block truncate text-xs", active ? "text-foreground" : "text-muted-foreground")}>{section.hint}</span>
       </span>
     </a>
   )
