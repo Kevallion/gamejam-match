@@ -20,7 +20,7 @@ export function FeedbackButton() {
   }
 
   return (
-    <div className="feedback-fab fixed z-50">
+    <aside className="feedback-fab fixed z-50" aria-label="Feedback">
       <Tooltip delayDuration={300}>
         <TooltipTrigger asChild>
           <a
@@ -37,6 +37,6 @@ export function FeedbackButton() {
           Report a bug / Suggestion
         </TooltipContent>
       </Tooltip>
-    </div>
+    </aside>
   )
 }
