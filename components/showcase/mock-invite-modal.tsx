@@ -1,7 +1,7 @@
 "use client"
 
 import { Mail, Target, MessageSquareText, Send } from "lucide-react"
-import { TagIcon } from "@/components/tag-icon"
+import { TagLabel } from "@/components/tag-icon"
 
 export function MockInviteModal() {
   return (
@@ -63,7 +63,7 @@ export function MockInviteModal() {
                       key={role.key}
                       className={role.selected ? "ring-2 ring-primary ring-offset-2 ring-offset-card " : undefined}
                     >
-                      <TagIcon kind="role" value={role.key} size="xs" showLabel withTooltip={false} />
+                      <TagLabel kind="role" value={role.key} size="xs" />
                     </span>
                   ))}
                 </div>

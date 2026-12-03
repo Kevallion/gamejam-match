@@ -27,7 +27,7 @@ import { SignInButton } from "@/components/sign-in-button"
 import { toast } from "sonner"
 import { track } from "@vercel/analytics"
 import { ENGINE_OPTIONS, EXPERIENCE_OPTIONS, JAM_STYLE_OPTIONS, ROLE_OPTIONS, engineOptionLabel, languageOptionLabel } from "@/lib/constants"
-import { TagIcon } from "@/components/tag-icon"
+import { TagMark } from "@/components/tag-icon"
 import { JamSearchSelector } from "@/components/jam-search-selector"
 import { createTeam } from "@/app/actions/create-team-actions"
 import { sendTeamInvitation } from "@/app/actions/invite-actions"
@@ -659,7 +659,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                               {JAM_STYLE_OPTIONS.map((opt) => (
                                 <SelectItem key={opt.value} value={opt.value}>
                                   <div className="flex min-w-0 items-center gap-2">
-                                    <TagIcon kind="style" value={opt.value} size="xs" withTooltip={false} />
+                                    <TagMark kind="style" value={opt.value} size="xs" />
                                     <span>{opt.label}</span>
                                     <span className="text-xs text-muted-foreground">— {opt.description}</span>
                                   </div>
@@ -684,7 +684,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                               {EXPERIENCE_OPTIONS.map((opt) => (
                                 <SelectItem key={opt.value} value={opt.value}>
                                   <span className="inline-flex min-w-0 items-center gap-2">
-                                    <TagIcon kind="level" value={opt.value} size="xs" withTooltip={false} />
+                                    <TagMark kind="level" value={opt.value} size="xs" />
                                     <span className="truncate">{opt.label}</span>
                                   </span>
                                 </SelectItem>
@@ -736,7 +736,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                                   {ROLE_OPTIONS.map((opt) => (
                                     <SelectItem key={opt.value} value={opt.value}>
                                       <span className="inline-flex min-w-0 items-center gap-2">
-                                        <TagIcon kind="role" value={opt.value} size="xs" withTooltip={false} />
+                                        <TagMark kind="role" value={opt.value} size="xs" />
                                         <span className="truncate">{opt.label}</span>
                                       </span>
                                     </SelectItem>
@@ -752,7 +752,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                                   {EXPERIENCE_OPTIONS.map((opt) => (
                                     <SelectItem key={opt.value} value={opt.value}>
                                       <span className="inline-flex min-w-0 items-center gap-2">
-                                        <TagIcon kind="level" value={opt.value} size="xs" withTooltip={false} />
+                                        <TagMark kind="level" value={opt.value} size="xs" />
                                         <span className="truncate">{opt.label}</span>
                                       </span>
                                     </SelectItem>

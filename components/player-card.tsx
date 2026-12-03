@@ -46,7 +46,7 @@ import {
 import Link from "next/link"
 import { parseISO, isPast, addDays, isBefore } from "date-fns"
 import { FLEXIBLE_DATES_LABEL, isUnspecifiedAvailability } from "@/lib/listing-dates"
-import { TagIcon, TagIconRow } from "@/components/tag-icon"
+import { TagLabel, TagIconRow } from "@/components/tag-icon"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { toast } from "sonner"
 import { sendTeamInvitation } from "@/app/actions/invite-actions"
@@ -540,22 +540,20 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
               {(showRoleChip || showLevelChip || player.jamStyle || engineLabel) ? (
               <div className="flex flex-wrap items-center gap-2">
                 {showRoleChip ? (
-                  <TagIcon
+                  <TagLabel
                     kind="role"
                     value={player.role.key || "other"}
                     size="xs"
-                    showLabel
-                    withTooltip={false}
                   />
                 ) : null}
                 {showLevelChip && player.level.key ? (
-                  <TagIcon kind="level" value={player.level.key} size="xs" showLabel withTooltip={false} />
+                  <TagLabel kind="level" value={player.level.key} size="xs" />
                 ) : null}
                 {player.jamStyle?.key ? (
-                  <TagIcon kind="style" value={player.jamStyle.key} size="xs" showLabel withTooltip={false} />
+                  <TagLabel kind="style" value={player.jamStyle.key} size="xs" />
                 ) : null}
                 {engineLabel ? (
-                  <TagIcon kind="engine" value={player.engine} size="xs" showLabel withTooltip={false} />
+                  <TagLabel kind="engine" value={player.engine} size="xs" />
                 ) : null}
               </div>
               ) : null}
@@ -753,7 +751,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                               : "border border-border/70 bg-secondary/40 text-foreground hover:border-primary/40",
                           ].join(" ")}
                         >
-                          <TagIcon kind="role" value={role.key || "other"} size="xs" showLabel withTooltip={false} />
+                          <TagLabel kind="role" value={role.key || "other"} size="xs" />
                         </button>
                       )
                     })}

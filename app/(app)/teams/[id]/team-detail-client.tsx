@@ -15,7 +15,7 @@ import { TEAMS_PUBLIC_WITH_MEMBERS, sanitizeJamDisplayName } from "@/lib/teams-p
 import { formatTeamToCardData, type TeamRowDb } from "@/lib/team-utils"
 import type { TeamCardData } from "@/components/team-card"
 import { LoaderCircle, ArrowLeft, TriangleAlert, UsersRound, Globe, Info } from "lucide-react"
-import { TagIcon } from "@/components/tag-icon"
+import { TagLabel } from "@/components/tag-icon"
 import { IconTile } from "@/components/ui/app-icon"
 import { toast } from "sonner"
 import { UserAvatar } from "@/components/user-avatar"
@@ -329,7 +329,7 @@ export function TeamDetailClient({ teamId }: { teamId: string }) {
 
               <div className="flex flex-wrap gap-2">
                 {squad.engine ? (
-                  <TagIcon kind="engine" value={squad.engine} size="xs" showLabel withTooltip={false} />
+                  <TagLabel kind="engine" value={squad.engine} size="xs" />
                 ) : null}
                 {squad.language ? (
                   <Badge

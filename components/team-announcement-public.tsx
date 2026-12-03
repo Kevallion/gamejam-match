@@ -10,7 +10,7 @@ import { JamTitleBlock, type TeamCardData } from "@/components/team-card"
 import { JamStatusBadge } from "@/components/jam-status-badge"
 import { UserAvatar } from "@/components/user-avatar"
 import { engineOptionLabel, languageOptionLabel } from "@/lib/constants"
-import { TagIcon } from "@/components/tag-icon"
+import { TagLabel } from "@/components/tag-icon"
 import { getJamListingStatus } from "@/lib/jam-calendar-status"
 import { formatListingDatesLabel, listingHasRealJamDates } from "@/lib/listing-dates"
 import { formatJamCalendarDate } from "@/lib/jam-date-utc"
@@ -167,11 +167,10 @@ export function TeamAnnouncementPublic({
                             role.filled ? "bg-muted/50" : "bg-secondary/30",
                           ].join(" ")}
                         >
-                          <TagIcon
+                          <TagLabel
                             kind="role"
                             value={role.key}
                             size="md"
-                            showLabel
                             wrap
                           />
                           {role.filled ? (
@@ -211,13 +210,13 @@ export function TeamAnnouncementPublic({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  {engineLabel ? <TagIcon kind="engine" value={team.engine} size="md" showLabel wrap /> : null}
+                  {engineLabel ? <TagLabel kind="engine" value={team.engine} size="md" wrap /> : null}
                   {languageLabel ? (
-                    <TagIcon kind="language" value={team.language} size="md" showLabel wrap />
+                    <TagLabel kind="language" value={team.language} size="md" wrap />
                   ) : null}
-                  {team.level.key ? <TagIcon kind="level" value={team.level.key} size="md" showLabel wrap /> : null}
+                  {team.level.key ? <TagLabel kind="level" value={team.level.key} size="md" wrap /> : null}
                   {team.teamVibe?.key ? (
-                    <TagIcon kind="style" value={team.teamVibe.key} size="md" showLabel wrap />
+                    <TagLabel kind="style" value={team.teamVibe.key} size="md" wrap />
                   ) : null}
                 </div>
 

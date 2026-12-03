@@ -50,7 +50,7 @@ import {
 } from "@/lib/jam-calendar-status"
 import { JamStatusBadge } from "@/components/jam-status-badge"
 import { IconTile } from "@/components/ui/app-icon"
-import { TagIcon } from "@/components/tag-icon"
+import { TagLabel } from "@/components/tag-icon"
 
 export type TeamData = {
   id: string
@@ -314,7 +314,7 @@ export function DashboardMyTeams({
                 {/* Engine + language row */}
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                   {team.engine ? (
-                    <TagIcon kind="engine" value={team.engine} size="xs" showLabel withTooltip={false} />
+                    <TagLabel kind="engine" value={team.engine} size="xs" />
                   ) : null}
                   <span className="inline-flex items-center gap-1">
                     <Globe className="size-3 text-teal" />
@@ -329,21 +329,17 @@ export function DashboardMyTeams({
 
                 {/* Role + level badges */}
                 <div className="flex flex-wrap items-center gap-1">
-                  <TagIcon
+                  <TagLabel
                     kind="level"
                     value={team.level.key || "beginner"}
                     size="xs"
-                    showLabel
-                    withTooltip={false}
                   />
                   {team.roles.map((role, roleIdx) => (
-                    <TagIcon
+                    <TagLabel
                       key={`${role.key ?? role.label}-${roleIdx}`}
                       kind="role"
                       value={role.key || "other"}
                       size="xs"
-                      showLabel
-                      withTooltip={false}
                     />
                   ))}
                 </div>
@@ -531,11 +527,11 @@ export function DashboardMyTeams({
                             </span>
                           </div>
                           <div className="mt-2 flex flex-wrap items-center gap-2">
-                            <TagIcon kind="role" value={roleValue} size="xs" showLabel withTooltip={false} />
+                            <TagLabel kind="role" value={roleValue} size="xs" />
                             <span className="inline-flex items-center rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
                               {engineLabel(p.engine)}
                             </span>
-                            <TagIcon kind="level" value={levelValue} size="xs" showLabel withTooltip={false} />
+                            <TagLabel kind="level" value={levelValue} size="xs" />
                           </div>
                         </div>
                       </div>

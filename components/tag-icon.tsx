@@ -121,28 +121,50 @@ function toneStyle(token: string): CSSProperties {
   }
 }
 
-export function TagIcon({
-  kind,
-  value,
-  size = "sm",
-  withTooltip = true,
-  showLabel = false,
-  wrap = false,
-  className,
-}: {
+type TagProps = {
   kind: TagKind
   value: string | null | undefined
   size?: TagSize
-  withTooltip?: boolean
-  /** Visible name beside the mark. Filters and detail rows keep this on. */
-  showLabel?: boolean
+  className?: string
+}
+
+/**
+ * DS-29: three explicit variants instead of the showLabel / withTooltip booleans.
+ * - TagIcon: the mark alone, its name in a tooltip (cards, compact rows).
+ * - TagMark: the mark alone, no tooltip (menus and options that already print the name).
+ * - TagLabel: the mark with its visible name (detail rows, lists).
+ */
+export function TagIcon(props: TagProps) {
+  return <TagView {...props} display="tooltip" />
+}
+
+export function TagMark(props: TagProps) {
+  return <TagView {...props} display="mark" />
+}
+
+export function TagLabel({
+  wrap = false,
+  ...props
+}: TagProps & {
   /**
    * Pill adapts to its content and may never overflow its container: the wrapper can shrink
    * (min-w-0, max-w-full) and a long label wraps instead of being truncated.
    */
   wrap?: boolean
-  className?: string
 }) {
+  return <TagView {...props} display="label" wrap={wrap} />
+}
+
+function TagView({
+  kind,
+  value,
+  size = "sm",
+  display,
+  wrap = false,
+  className,
+}: TagProps & { display: "tooltip" | "mark" | "label"; wrap?: boolean }) {
+  const showLabel = display === "label"
+  const withTooltip = display === "tooltip"
   const raw = value?.trim() ?? ""
   if (!raw || raw.toLowerCase() === "all") return null
 
@@ -155,19 +177,18 @@ export function TagIcon({
       <span
         className={cn(
           "inline-flex shrink-0 items-center justify-center rounded-full font-bold tabular-nums",
-          resolved.wide || (dense && resolved.neutral)
+          resolved.shape === "wide" || (dense && resolved.shape === "neutral")
             ? dense
               ? size === "mini"
                 ? "h-5 min-w-5 px-1 text-base leading-none"
                 : "h-6 min-w-6 px-1.5 text-base leading-none"
               : "h-8 min-w-8 px-2 text-base leading-none"
-            : resolved.gauge
+            : resolved.shape === "gauge"
               ? dense
                 ? "h-6 px-1.5"
                 : "h-8 px-2"
               : PILL[size],
-          resolved.neutral && "bg-secondary text-foreground",
-          resolved.mono && "bg-secondary text-muted-foreground",
+          resolved.shape === "neutral" && "bg-secondary text-foreground",
         )}
         style={{
           ...(resolved.tone ? toneStyle(resolved.tone) : {}),
@@ -217,11 +238,11 @@ type ResolvedTag = {
   label: string
   node: (iconClass: string) => ReactNode
   tone?: string
-  mono?: boolean
-  neutral?: boolean
-  gauge?: boolean
-  /** Short text pill (programming languages) instead of a fixed square. */
-  wide?: boolean
+  /**
+   * Pill shape: neutral (spoken language ISO code), gauge (level pips), wide (short text pill
+   * for programming languages). Unset: the fixed square of the size.
+   */
+  shape?: "neutral" | "gauge" | "wide"
   /** Full name shown beside a non-official engine mark. */
   forceLabel?: boolean
 }
@@ -253,7 +274,7 @@ function resolveTag(kind: TagKind, raw: string): ResolvedTag | null {
     if (!rank && !EXPERIENCE_STYLES[key]) return null
     return {
       label: levelLabel(key),
-      gauge: true,
+      shape: "gauge",
       node: () => <ExperiencePips rank={rank || 1} />,
     }
   }
@@ -263,7 +284,7 @@ function resolveTag(kind: TagKind, raw: string): ResolvedTag | null {
     if (!option) return null
     return {
       label: option.label,
-      wide: true,
+      shape: "wide",
       tone: "--lavender",
       node: () => <span aria-hidden>{option.short}</span>,
     }
@@ -275,7 +296,7 @@ function resolveTag(kind: TagKind, raw: string): ResolvedTag | null {
     if (!iso && !languageOptionLabel(raw)) return null
     return {
       label: languageOptionLabel(raw) || raw,
-      neutral: true,
+      shape: "neutral",
       node: () => <span aria-hidden>{iso ?? canonical.slice(0, 2).toUpperCase()}</span>,
     }
   }
@@ -364,7 +385,7 @@ export function TagIconRow({
             <ul className="flex flex-col gap-1">
               {hidden.map((item, index) => (
                 <li key={item.key ?? `${item.value}-${index}`}>
-                  <TagIcon kind={item.kind} value={item.value} size="xs" showLabel withTooltip={false} />
+                  <TagLabel kind={item.kind} value={item.value} size="xs" />
                 </li>
               ))}
             </ul>
@@ -387,7 +408,7 @@ export function TagFilterChoice({
 }) {
   return (
     <span className="inline-flex min-w-0 items-center gap-2">
-      <TagIcon kind={kind} value={value} size="xs" withTooltip={false} />
+      <TagMark kind={kind} value={value} size="xs" />
       <span className="truncate">{label}</span>
     </span>
   )

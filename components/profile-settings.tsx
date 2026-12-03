@@ -40,7 +40,7 @@ import {
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 import { scrollBehavior } from "@/lib/motion"
-import { TagIcon } from "@/components/tag-icon"
+import { TagMark } from "@/components/tag-icon"
 import { AppIcon, IconTile, type AppIconTone } from "@/components/ui/app-icon"
 import { ICON } from "@/lib/icons"
 import { EmailPreferencesRows } from "@/components/settings/email-preferences"
@@ -261,7 +261,7 @@ function RoleSelect({ id, value, onChange, noneLabel, invalid }: { id: string; v
         {ROLE_OPTIONS.map((opt) => (
           <SelectItem key={opt.value} value={opt.value}>
             <span className="inline-flex min-w-0 items-center gap-2">
-              <TagIcon kind="role" value={opt.value} size="xs" withTooltip={false} />
+              <TagMark kind="role" value={opt.value} size="xs" />
               <span className="truncate">{opt.label}</span>
             </span>
           </SelectItem>
@@ -281,7 +281,7 @@ function ExperienceSelect({ id, value, onChange, disabled }: { id: string; value
         {EXPERIENCE_OPTIONS.map((opt) => (
           <SelectItem key={opt.value} value={opt.value}>
             <span className="inline-flex min-w-0 items-center gap-2">
-              <TagIcon kind="level" value={opt.value} size="xs" withTooltip={false} />
+              <TagMark kind="level" value={opt.value} size="xs" />
               <span className="truncate">{opt.label}</span>
             </span>
           </SelectItem>
@@ -297,7 +297,7 @@ function RoleSlot({ title, role, children }: { title: string; role: string; chil
     <div className="flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-background/40 p-3">
       <div className="flex min-h-6 items-center justify-between gap-2">
         <span className="text-sm font-extrabold text-foreground">{title}</span>
-        {role ? <TagIcon kind="role" value={role} size="xs" withTooltip={false} /> : <span className="text-xs text-muted-foreground">Not set</span>}
+        {role ? <TagMark kind="role" value={role} size="xs" /> : <span className="text-xs text-muted-foreground">Not set</span>}
       </div>
       {children}
     </div>
@@ -798,7 +798,7 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
                       {JAM_STYLE_OPTIONS.map((opt) => (
                         <SelectItem key={opt.value} value={opt.value}>
                           <span className="inline-flex min-w-0 items-center gap-2">
-                            <TagIcon kind="style" value={opt.value} size="xs" withTooltip={false} />
+                            <TagMark kind="style" value={opt.value} size="xs" />
                             <span className="truncate">{opt.label}</span>
                           </span>
                         </SelectItem>

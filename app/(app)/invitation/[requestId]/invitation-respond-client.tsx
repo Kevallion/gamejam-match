@@ -14,7 +14,7 @@ import {
   notifyOwnerInvitationDeclined,
 } from "@/app/actions/team-actions"
 import { ENGINE_OPTIONS, EXPERIENCE_STYLES, ROLE_STYLES } from "@/lib/constants"
-import { TagIcon } from "@/components/tag-icon"
+import { TagLabel } from "@/components/tag-icon"
 import { supabase } from "@/lib/supabase"
 import { Check, Gamepad2, LoaderCircle, X } from "lucide-react"
 import { toast } from "sonner"
@@ -197,7 +197,7 @@ export function InvitationRespondClient(props: {
           <CardContent className="space-y-5 p-6">
             <div className="flex flex-wrap items-center gap-2">
               {roleValue ? (
-                <TagIcon kind="role" value={roleValue} size="xs" showLabel withTooltip={false} />
+                <TagLabel kind="role" value={roleValue} size="xs" />
               ) : null}
               {props.team.game_name?.trim() ? (
                 <Badge className="gap-2 rounded-full bg-peach/15 px-3 py-1 text-xs font-semibold text-peach">

@@ -65,7 +65,7 @@ import { fetchTeamDiscordLink, upsertTeamDiscordLink } from "@/lib/team-discord"
 import { showGamificationRewards } from "@/components/gamification-reward-toasts"
 import { gamificationRewardHasToast } from "@/lib/gamification-reward-types"
 import { EXPERIENCE_OPTIONS, JAM_STYLE_OPTIONS, ROLE_OPTIONS, ROLE_STYLES } from "@/lib/constants"
-import { TagIcon } from "@/components/tag-icon"
+import { TagLabel, TagMark } from "@/components/tag-icon"
 import { DateRangeField } from "@/components/date-range-field"
 import { FLEXIBLE_DATES_LABEL, validateOptionalJamYmd } from "@/lib/listing-dates"
 import { JamDatesChip } from "@/components/jam-dates-chip"
@@ -867,7 +867,7 @@ export default function TeamManagePage() {
                           {JAM_STYLE_OPTIONS.map((opt) => (
                             <SelectItem key={opt.value} value={opt.value}>
                               <span className="inline-flex min-w-0 items-center gap-2">
-                                <TagIcon kind="style" value={opt.value} size="xs" withTooltip={false} />
+                                <TagMark kind="style" value={opt.value} size="xs" />
                                 <span className="truncate">{opt.label}</span>
                               </span>
                             </SelectItem>
@@ -894,7 +894,7 @@ export default function TeamManagePage() {
                           {EXPERIENCE_OPTIONS.map((opt) => (
                             <SelectItem key={opt.value} value={opt.value}>
                               <span className="inline-flex min-w-0 items-center gap-2">
-                                <TagIcon kind="level" value={opt.value} size="xs" withTooltip={false} />
+                                <TagMark kind="level" value={opt.value} size="xs" />
                                 <span className="truncate">{opt.label}</span>
                               </span>
                             </SelectItem>
@@ -926,7 +926,7 @@ export default function TeamManagePage() {
                                 {ROLE_OPTIONS.map((opt) => (
                                   <SelectItem key={opt.value} value={opt.value}>
                                     <span className="inline-flex min-w-0 items-center gap-2">
-                                      <TagIcon kind="role" value={opt.value} size="xs" withTooltip={false} />
+                                      <TagMark kind="role" value={opt.value} size="xs" />
                                       <span className="truncate">{opt.label}</span>
                                     </span>
                                   </SelectItem>
@@ -944,7 +944,7 @@ export default function TeamManagePage() {
                                 {EXPERIENCE_OPTIONS.map((opt) => (
                                   <SelectItem key={opt.value} value={opt.value}>
                                     <span className="inline-flex min-w-0 items-center gap-2">
-                                      <TagIcon kind="level" value={opt.value} size="xs" withTooltip={false} />
+                                      <TagMark kind="level" value={opt.value} size="xs" />
                                       <span className="truncate">{opt.label}</span>
                                     </span>
                                   </SelectItem>
@@ -1046,7 +1046,7 @@ export default function TeamManagePage() {
                                 <p className="text-xs text-muted-foreground">Discord: {member.discord_username}</p>
                               ) : null}
                               {roleValue ? (
-                                <TagIcon kind="role" value={roleValue} size="xs" showLabel withTooltip={false} />
+                                <TagLabel kind="role" value={roleValue} size="xs" />
                               ) : null}
                             </div>
                           </div>

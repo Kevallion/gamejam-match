@@ -4,7 +4,7 @@ import { UserAvatar } from "@/components/user-avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { TagIcon } from "@/components/tag-icon"
+import { TagLabel } from "@/components/tag-icon"
 import { ROLE_STYLES } from "@/lib/constants"
 import { MessageCircle, Send, UserRoundPlus, CircleX } from "lucide-react"
 import { IconTile } from "@/components/ui/app-icon"
@@ -119,7 +119,7 @@ export function DashboardSentOutbox({
                     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                       <span className="font-semibold text-foreground">{app.teamName}</span>
                       {roleValue ? (
-                        <TagIcon kind="role" value={roleValue} size="xs" showLabel withTooltip={false} />
+                        <TagLabel kind="role" value={roleValue} size="xs" />
                       ) : null}
                       <span className={st.className}>{st.label}</span>
                     </div>
@@ -222,7 +222,7 @@ export function DashboardSentOutbox({
                         </p>
                         <div className="mt-2 flex flex-wrap items-center gap-2">
                           {roleValue ? (
-                            <TagIcon kind="role" value={roleValue} size="xs" showLabel withTooltip={false} />
+                            <TagLabel kind="role" value={roleValue} size="xs" />
                           ) : null}
                           <span className={st.className}>{st.label}</span>
                         </div>

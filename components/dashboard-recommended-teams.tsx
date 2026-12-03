@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { TagIcon } from "@/components/tag-icon"
+import { TagLabel } from "@/components/tag-icon"
 import { BentoCard } from "@/components/dashboard/bento-card"
 import { AppIcon } from "@/components/ui/app-icon"
 import type { SmartRecommendedTeam } from "@/lib/queries"
@@ -73,13 +73,11 @@ export function DashboardRecommendedTeams({
               <div className="flex flex-col gap-2 text-sm font-bold text-muted-foreground">
                 <span className="inline-flex flex-wrap items-center gap-2">
                   Engine:
-                  <TagIcon
+                  <TagLabel
                     kind="engine"
                     value={team.team_engine_label}
                     size="xs"
-                    showLabel
                     wrap
-                    withTooltip={false}
                   />
                 </span>
                 {team.matches_your_engine ? (

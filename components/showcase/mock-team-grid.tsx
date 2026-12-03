@@ -1,7 +1,7 @@
 "use client"
 
 import { UsersRound, Globe, ArrowRight } from "lucide-react"
-import { TagIcon } from "@/components/tag-icon"
+import { TagLabel } from "@/components/tag-icon"
 
 const MOCK_TEAMS = [
   {
@@ -81,7 +81,7 @@ export function MockTeamGrid() {
 
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground mb-1.5">
                 {team.engine ? (
-                  <TagIcon kind="engine" value={team.engine} size="xs" showLabel wrap withTooltip={false} />
+                  <TagLabel kind="engine" value={team.engine} size="xs" wrap />
                 ) : null}
                 <span className="inline-flex min-w-0 items-center gap-1">
                   <Globe className="size-3 text-teal" />
@@ -94,16 +94,14 @@ export function MockTeamGrid() {
               </p>
 
               <div className="mb-2 flex flex-wrap items-center gap-1">
-                <TagIcon kind="level" value={team.level} size="xs" showLabel wrap withTooltip={false} />
+                <TagLabel kind="level" value={team.level} size="xs" wrap />
                 {team.roles.map((role) => (
-                  <TagIcon
+                  <TagLabel
                     key={role.key}
                     kind="role"
                     value={role.key}
                     size="xs"
-                    showLabel
                     wrap
-                    withTooltip={false}
                     className={role.filled ? "opacity-40 line-through" : undefined}
                   />
                 ))}

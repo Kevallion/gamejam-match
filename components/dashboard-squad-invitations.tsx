@@ -3,7 +3,7 @@
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { TagIcon } from "@/components/tag-icon"
+import { TagLabel } from "@/components/tag-icon"
 import { ROLE_STYLES } from "@/lib/constants"
 import { Check, X, Mail, Gamepad2 } from "lucide-react"
 import { IconTile } from "@/components/ui/app-icon"
@@ -111,7 +111,7 @@ export function DashboardSquadInvitations({
                         {/* Role + Game enrichis */}
                         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                           {roleValue ? (
-                            <TagIcon kind="role" value={roleValue} size="xs" showLabel withTooltip={false} />
+                            <TagLabel kind="role" value={roleValue} size="xs" />
                           ) : null}
                           {inv.gameName && (
                             <span className="inline-flex items-center gap-1 rounded-full bg-peach/10 px-3 py-0.5 text-xs font-semibold text-peach">

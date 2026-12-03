@@ -17,7 +17,7 @@ import {
 import Link from "next/link"
 import { EXPERIENCE_STYLES, ROLE_STYLES, engineOptionLabel, languageOptionLabel } from "@/lib/constants"
 import { KudosBadgeRow } from "@/components/kudos-badges"
-import { TagIcon } from "@/components/tag-icon"
+import { TagLabel } from "@/components/tag-icon"
 import { IconTile } from "@/components/ui/app-icon"
 import { formatAvailabilityLabel } from "@/lib/listing-dates"
 import type { KudosCounts } from "@/lib/kudos"
@@ -86,8 +86,8 @@ function AnnouncementCard({ post, onDelete, onRenew, isRenewing, profileAvatarUr
 
         {/* Role & Level */}
         <div className="flex flex-wrap items-center gap-2">
-          <TagIcon kind="role" value={roleValue} size="xs" showLabel withTooltip={false} />
-          <TagIcon kind="level" value={levelValue} size="xs" showLabel withTooltip={false} />
+          <TagLabel kind="role" value={roleValue} size="xs" />
+          <TagLabel kind="level" value={levelValue} size="xs" />
         </div>
 
         <KudosBadgeRow counts={post.kudosCounts} />
@@ -119,7 +119,7 @@ function AnnouncementCard({ post, onDelete, onRenew, isRenewing, profileAvatarUr
 
         {/* Game engine */}
         {engineOptionLabel(post.engine) ? (
-          <TagIcon kind="engine" value={post.engine} size="xs" showLabel withTooltip={false} />
+          <TagLabel kind="engine" value={post.engine} size="xs" />
         ) : null}
 
         {/* Portfolio */}

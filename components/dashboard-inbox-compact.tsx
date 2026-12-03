@@ -13,7 +13,7 @@ import type {
   SentInvitationOutboxItem,
 } from "@/components/dashboard-sent-outbox"
 import { UserAvatar } from "@/components/user-avatar"
-import { TagIcon } from "@/components/tag-icon"
+import { TagLabel } from "@/components/tag-icon"
 import { ICON } from "@/lib/icons"
 import { cn } from "@/lib/utils"
 
@@ -181,12 +181,10 @@ export function DashboardInboxCompact({
                             {app.role.key ? (
                               <span className="ml-1 font-medium text-muted-foreground">
                                 ·{" "}
-                                <TagIcon
+                                <TagLabel
                                   kind="role"
                                   value={app.role.key}
                                   size="xs"
-                                  showLabel
-                                  withTooltip={false}
                                 />
                               </span>
                             ) : null}

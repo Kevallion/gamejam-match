@@ -15,7 +15,7 @@ import {
 } from "lucide-react"
 import { IconTile } from "@/components/ui/app-icon"
 import { formatDistanceToNow } from "date-fns"
-import { TagIcon } from "@/components/tag-icon"
+import { TagLabel } from "@/components/tag-icon"
 
 export type ApplicationData = {
   id: string
@@ -102,7 +102,7 @@ export function DashboardIncomingApplications({
         <div className="flex flex-col gap-4">
           {applications.map((app) => {
             const roleTag = app.role.key ? (
-              <TagIcon kind="role" value={app.role.key} size="xs" showLabel withTooltip={false} />
+              <TagLabel kind="role" value={app.role.key} size="xs" />
             ) : (
               <span className="font-semibold text-foreground">{app.role.label}</span>
             )

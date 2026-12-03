@@ -1,7 +1,7 @@
 "use client"
 
 import { Globe, ArrowRight, UserRoundSearch } from "lucide-react"
-import { TagIcon } from "@/components/tag-icon"
+import { TagLabel } from "@/components/tag-icon"
 
 const MOCK_PLAYERS = [
   {
@@ -92,14 +92,14 @@ export function MockPlayers() {
 
               {/* Role + Level badges */}
               <div className="mb-2 flex flex-wrap items-center gap-1">
-                <TagIcon kind="role" value={player.role} size="xs" showLabel wrap withTooltip={false} />
-                <TagIcon kind="level" value={player.level} size="xs" showLabel wrap withTooltip={false} />
+                <TagLabel kind="role" value={player.role} size="xs" wrap />
+                <TagLabel kind="level" value={player.level} size="xs" wrap />
               </div>
 
               {/* Engine */}
               {player.engine ? (
                 <div className="mb-1.5">
-                  <TagIcon kind="engine" value={player.engine} size="xs" showLabel wrap withTooltip={false} />
+                  <TagLabel kind="engine" value={player.engine} size="xs" wrap />
                 </div>
               ) : null}
 

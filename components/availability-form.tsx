@@ -25,7 +25,7 @@ import { SignInButton } from "@/components/sign-in-button"
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 import { ENGINE_OPTIONS_WITH_ANY, EXPERIENCE_OPTIONS, JAM_STYLE_OPTIONS, ROLE_OPTIONS } from "@/lib/constants"
-import { TagIcon } from "@/components/tag-icon"
+import { TagMark } from "@/components/tag-icon"
 import { JamSearchSelector } from "@/components/jam-search-selector"
 import type { ExternalJam } from "@/app/actions/jam-actions"
 import { dateRangeFromExternalJam } from "@/lib/jam-dates-from-external"
@@ -500,7 +500,7 @@ export function AvailabilityForm({
                             {ROLE_OPTIONS.map((opt) => (
                               <SelectItem key={opt.value} value={opt.value}>
                                 <span className="inline-flex min-w-0 items-center gap-2">
-                                  <TagIcon kind="role" value={opt.value} size="xs" withTooltip={false} />
+                                  <TagMark kind="role" value={opt.value} size="xs" />
                                   <span className="truncate">{opt.label}</span>
                                 </span>
                               </SelectItem>
@@ -539,7 +539,7 @@ export function AvailabilityForm({
                             {EXPERIENCE_OPTIONS.map((opt) => (
                               <SelectItem key={opt.value} value={opt.value}>
                                 <span className="inline-flex min-w-0 items-center gap-2">
-                                  <TagIcon kind="level" value={opt.value} size="xs" withTooltip={false} />
+                                  <TagMark kind="level" value={opt.value} size="xs" />
                                   <span className="truncate">{opt.label}</span>
                                 </span>
                               </SelectItem>
@@ -570,7 +570,7 @@ export function AvailabilityForm({
                           {JAM_STYLE_OPTIONS.map((opt) => (
                             <SelectItem key={opt.value} value={opt.value}>
                               <div className="flex min-w-0 items-center gap-2">
-                                <TagIcon kind="style" value={opt.value} size="xs" withTooltip={false} />
+                                <TagMark kind="style" value={opt.value} size="xs" />
                                 <span>{opt.label}</span>
                                 <span className="text-xs text-muted-foreground">— {opt.description}</span>
                               </div>

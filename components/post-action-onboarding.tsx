@@ -17,7 +17,7 @@ import { getAvailablePlayers, type AvailablePlayerListItem } from "@/lib/queries
 import { ROLE_STYLES, EXPERIENCE_STYLES, languageOptionLabel } from "@/lib/constants"
 
 import { UserAvatar } from "@/components/user-avatar"
-import { TagIcon } from "@/components/tag-icon"
+import { TagLabel } from "@/components/tag-icon"
 import { AppIcon, IconTile } from "@/components/ui/app-icon"
 import { ICON } from "@/lib/icons"
 import { sendTeamInvitation } from "@/app/actions/invite-actions"
@@ -384,7 +384,7 @@ export function PostActionOnboarding() {
                               </div>
                               <div className="mt-2 flex flex-wrap items-center gap-2">
                                 {p.role.key ? (
-                                  <TagIcon kind="role" value={p.role.key} size="xs" showLabel withTooltip={false} />
+                                  <TagLabel kind="role" value={p.role.key} size="xs" />
                                 ) : (
                                   <Badge
                                     className="rounded-full border-border/60 bg-muted px-3 py-0.5 text-base font-bold text-muted-foreground"
@@ -394,7 +394,7 @@ export function PostActionOnboarding() {
                                   </Badge>
                                 )}
                                 {p.level.key ? (
-                                  <TagIcon kind="level" value={p.level.key} size="xs" showLabel withTooltip={false} />
+                                  <TagLabel kind="level" value={p.level.key} size="xs" />
                                 ) : null}
                               </div>
 
@@ -526,12 +526,10 @@ export function PostActionOnboarding() {
 
                             <div className="mt-3 flex flex-wrap items-center gap-2">
                               {matchedRoleKey ? (
-                                <TagIcon
+                                <TagLabel
                                   kind="role"
                                   value={ROLE_STYLES[matchedRoleKey] ? matchedRoleKey : "other"}
                                   size="xs"
-                                  showLabel
-                                  withTooltip={false}
                                 />
                               ) : (
                                 <Badge className="rounded-full bg-secondary/50 px-3 py-1 text-base font-bold text-muted-foreground" variant="secondary">
@@ -540,7 +538,7 @@ export function PostActionOnboarding() {
                               )}
 
                               {levelKey && EXPERIENCE_STYLES[levelKey] ? (
-                                <TagIcon kind="level" value={levelKey} size="xs" showLabel withTooltip={false} />
+                                <TagLabel kind="level" value={levelKey} size="xs" />
                               ) : null}
 
                               {languageOptionLabel(team.language) ? (

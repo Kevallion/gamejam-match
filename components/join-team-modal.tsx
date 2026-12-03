@@ -35,7 +35,7 @@ import { track } from "@vercel/analytics"
 import { notifyOwnerNewApplication } from "@/app/actions/team-actions"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { hasPendingApplicationToTeam } from "@/lib/queries"
-import { TagIcon } from "@/components/tag-icon"
+import { TagLabel } from "@/components/tag-icon"
 
 const MOTIVATION_MAX_CHARS = 500
 
@@ -442,7 +442,7 @@ export function JoinTeamModal({
                       ].join(" ")}
                     >
                       {role.filled && <Lock className="size-3" />}
-                      <TagIcon kind="role" value={role.key || "other"} size="xs" showLabel withTooltip={false} />
+                      <TagLabel kind="role" value={role.key || "other"} size="xs" />
                       {role.filled && <span className="ml-0.5 text-xs">Filled</span>}
                     </button>
                   )

@@ -19,7 +19,7 @@ import { anonymousMemberRows, fetchTeamMemberCounts } from "@/lib/team-member-co
 import { formatTeamToCardData, type TeamRowDb } from "@/lib/team-utils"
 import type { TeamCardData } from "@/components/team-card"
 import { ArrowLeft, UsersRound, Globe, Info } from "lucide-react"
-import { TagIcon } from "@/components/tag-icon"
+import { TagLabel } from "@/components/tag-icon"
 import { toast } from "sonner"
 import { UserAvatar } from "@/components/user-avatar"
 import { Badge } from "@/components/ui/badge"
@@ -410,7 +410,7 @@ export function TeamPageClient() {
                       </h2>
                       <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
                         {squad.engine ? (
-                          <TagIcon kind="engine" value={squad.engine} size="xs" showLabel withTooltip={false} />
+                          <TagLabel kind="engine" value={squad.engine} size="xs" />
                         ) : null}
                         <span className="inline-flex items-center gap-2">
                           <Globe className="size-3.5 text-teal" />
