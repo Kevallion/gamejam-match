@@ -207,9 +207,9 @@ export function ProfileCard({
         ) : null}
 
         <div className="flex flex-wrap items-center gap-2">
-          {jamStyle ? <TagIcon kind="style" value={jamStyle} size="md" showLabel /> : null}
-          {langLabel ? <TagIcon kind="language" value={defaultLanguage} size="md" showLabel /> : null}
-          {engineLabel ? <TagIcon kind="engine" value={defaultEngine} size="md" showLabel /> : null}
+          {jamStyle ? <TagIcon kind="style" value={jamStyle} size="md" showLabel wrap /> : null}
+          {langLabel ? <TagIcon kind="language" value={defaultLanguage} size="md" showLabel wrap /> : null}
+          {engineLabel ? <TagIcon kind="engine" value={defaultEngine} size="md" showLabel wrap /> : null}
         </div>
 
         {codeKeys.length > 0 ? (
@@ -219,7 +219,7 @@ export function ProfileCard({
             items={codeKeys.map((key) => ({
               key,
               label: programmingLanguageOption(key)?.label ?? key,
-              node: <TagIcon kind="code" value={key} size="sm" showLabel />,
+              node: <TagIcon kind="code" value={key} size="sm" showLabel wrap />,
             }))}
           />
         ) : null}
@@ -244,8 +244,8 @@ export function ProfileCard({
                         Secondary
                       </span>
                     )}
-                    <TagIcon kind="role" value={rKey} size="md" showLabel />
-                    <TagIcon kind="level" value={expKey} size="sm" showLabel />
+                    <TagIcon kind="role" value={rKey} size="md" showLabel wrap />
+                    <TagIcon kind="level" value={expKey} size="sm" showLabel wrap />
                   </li>
                 )
               })}
@@ -253,10 +253,10 @@ export function ProfileCard({
           </div>
         ) : roleLabel || secondaryRoleLabel ? (
           <div className="flex flex-wrap items-center gap-2">
-            {defaultRole ? <TagIcon kind="role" value={defaultRole} size="md" showLabel /> : null}
+            {defaultRole ? <TagIcon kind="role" value={defaultRole} size="md" showLabel wrap /> : null}
             {secondaryRole ? (
-              <span className="inline-flex items-center gap-2">
-                <TagIcon kind="role" value={secondaryRole} size="md" showLabel />
+              <span className="inline-flex min-w-0 max-w-full items-center gap-2">
+                <TagIcon kind="role" value={secondaryRole} size="md" showLabel wrap />
                 <span className="text-xs font-bold text-muted-foreground">Secondary</span>
               </span>
             ) : null}
