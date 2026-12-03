@@ -572,7 +572,7 @@ export function AvailabilityForm({
                         value={jamId}
                         onValueChange={setJamId}
                         onJamMetaChange={handleJamMetaChange}
-                        placeholder="Choose an Itch.io jam…"
+                        hint="Pick a jam from the Itch.io list, or paste a jam link. We fill in the dates for you."
                         syncOnOpen={true}
                         activeOnly={true}
                       />

@@ -37,13 +37,15 @@ import type { ExternalJam } from "@/app/actions/jam-actions"
 import { getExternalJams, importJamByUrl, syncItchJams } from "@/app/actions/jam-actions"
 
 const ITCH_JAM_HTTPS_PREFIX = "https://itch.io/jam/"
+const DEFAULT_JAM_HINT = "Pick a jam from the Itch.io list, or paste a jam link."
 
 type JamSearchSelectorProps = {
   value: string | null
   onValueChange: (jamId: string | null) => void
   /** Appelé quand la jam liée change (sélection, import, clear, ou chargement depuis la base). */
   onJamMetaChange?: (jam: ExternalJam | null) => void
-  placeholder?: string
+  /** Helper line shown while no jam is linked. */
+  hint?: string
   className?: string
   /** Si true, appelle syncItchJams à l’ouverture du popover pour rafraîchir la liste */
   syncOnOpen?: boolean
@@ -59,7 +61,7 @@ export function JamSearchSelector({
   value,
   onValueChange,
   onJamMetaChange,
-  placeholder = "Choose a Jam…",
+  hint = DEFAULT_JAM_HINT,
   className,
   syncOnOpen = true,
   activeOnly = true,
@@ -204,7 +206,7 @@ export function JamSearchSelector({
         </div>
       ) : (
         <p className="text-xs text-muted-foreground">
-          {placeholder} — use one of the options below.
+          {hint}
         </p>
       )}
 

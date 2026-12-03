@@ -812,7 +812,6 @@ export default function TeamManagePage() {
                         onValueChange={(jamId) =>
                           setEditForm((prev) => ({ ...prev, jam_id: jamId }))
                         }
-                        placeholder="Choose an Itch.io jam…"
                         syncOnOpen={true}
                         activeOnly={true}
                       />

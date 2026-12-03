@@ -545,7 +545,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                         value={jamId}
                         onValueChange={setJamId}
                         onJamMetaChange={handleJamMetaChange}
-                        placeholder="Choose an Itch.io jam…"
+                        hint="Pick a jam from the Itch.io list, or paste a jam link. We fill in the name and dates for you."
                         syncOnOpen={true}
                         activeOnly={true}
                       />
