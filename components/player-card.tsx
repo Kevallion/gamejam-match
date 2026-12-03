@@ -58,7 +58,7 @@ import { useIdleLoad } from "@/hooks/use-idle-component"
 import { AppIcon } from "@/components/ui/app-icon"
 import { ICON } from "@/lib/icons"
 import type { KudosCounts } from "@/lib/kudos"
-import { ENGINE_OPTIONS_WITH_ANY, LANGUAGE_OPTIONS } from "@/lib/constants"
+import { engineOptionLabel, languageOptionLabel } from "@/lib/constants"
 import { fetchPendingInvitationTeamIdsForInvitee } from "@/lib/queries"
 
 const MONTH_DAY = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" })
@@ -66,20 +66,6 @@ const MONTH_DAY = new Intl.DateTimeFormat("en-US", { month: "short", day: "numer
 function isPlaceholderChip(label: string | null | undefined): boolean {
   const trimmed = label?.trim() ?? ""
   return trimmed.length === 0 || trimmed === "—" || trimmed === "-"
-}
-
-function languageDisplayLabel(value: string | undefined): string {
-  const raw = (value ?? "").trim()
-  if (!raw) return ""
-  const key = raw.toLowerCase()
-  return LANGUAGE_OPTIONS.find((o) => o.value === key)?.label ?? raw
-}
-
-function engineDisplayLabel(value: string | undefined): string {
-  const raw = (value ?? "").trim()
-  if (!raw) return ""
-  const key = raw.toLowerCase()
-  return ENGINE_OPTIONS_WITH_ANY.find((o) => o.value === key)?.label ?? raw
 }
 
 export type JammerCardData = {
@@ -210,8 +196,8 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
   }, [player.id, mySquadIdsKey])
 
   const maxChars = 500
-  const languageLabel = languageDisplayLabel(player.language)
-  const engineLabel = engineDisplayLabel(player.engine)
+  const languageLabel = languageOptionLabel(player.language)
+  const engineLabel = engineOptionLabel(player.engine)
 
   async function handleShare(e: React.MouseEvent) {
     e.preventDefault()
@@ -855,8 +841,8 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
 
 /** Read-only member card for settings / marketing previews (no invite actions). */
 export function JammerCardPreview({ player, className }: { player: JammerCardData; className?: string }) {
-  const languageLabel = languageDisplayLabel(player.language)
-  const engineLabel = engineDisplayLabel(player.engine)
+  const languageLabel = languageOptionLabel(player.language)
+  const engineLabel = engineOptionLabel(player.engine)
   const showRoleChip = !isPlaceholderChip(player.role.label)
   const showLevelChip = !isPlaceholderChip(player.level.label)
 
