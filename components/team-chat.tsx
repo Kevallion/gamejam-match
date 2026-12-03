@@ -266,7 +266,7 @@ export function TeamChat({ teamId, currentUserId }: TeamChatProps) {
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <div className="relative">
-          <ScrollArea className="h-72 rounded-xl border border-border/60 bg-background/40 p-3">
+          <ScrollArea className="h-72 rounded-xl border border-border/60 bg-background/40 p-3 [&_[data-slot=scroll-area-viewport]>div]:block!">
             {loading ? (
               <div className="flex h-full items-center justify-center gap-2 text-xs text-muted-foreground">
                 <LoaderCircle className="size-4 animate-spin" />
