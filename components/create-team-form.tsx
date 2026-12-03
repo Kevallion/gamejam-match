@@ -387,6 +387,14 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
       return
     }
 
+    // The form is noValidate since FORM-1 lot 0: keep the invite message rule
+    // (formerly native `required` + the step 3 check) enforced on submit.
+    if (inviteContext && !inviteMessage.trim()) {
+      setFieldErrors({ inviteMessage: "Write your invitation message." })
+      revealFirstError(formRef.current)
+      return
+    }
+
     setLoading(true)
     setDiscordLinkError("")
     setRolesError("")
