@@ -14,7 +14,7 @@ import { TagLabel } from "@/components/tag-icon"
 import { getJamListingStatus } from "@/lib/jam-calendar-status"
 import { formatListingDatesLabel, listingHasRealJamDates } from "@/lib/listing-dates"
 import { formatJamCalendarDate } from "@/lib/jam-date-utc"
-import { toast } from "sonner"
+import { shareLink } from "@/lib/share-link"
 import { ArrowLeft, ArrowRight, Share2, CircleCheck } from "lucide-react"
 import { MainRegion } from "@/components/main-region"
 
@@ -92,21 +92,7 @@ export function TeamAnnouncementPublic({
       availableRoles.filter((role) => !role.filled).map((role) => role.label).join(", ") || "members"
     const text = `Check out ${team.name} on GameJamCrew! They are looking for: ${openRoleLabels}.`
     const url = `${window.location.origin}/teams/${team.id}`
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: team.name, text, url })
-        toast.success("Shared!")
-        return
-      }
-      throw new Error("Share not supported")
-    } catch {
-      try {
-        await navigator.clipboard.writeText(`${text} ${url}`)
-        toast.success("Link copied to clipboard!")
-      } catch {
-        toast.error("Could not share this squad.")
-      }
-    }
+    await shareLink({ title: team.name, text, url, failureMessage: "Could not share this squad." })
   }
 
   return (

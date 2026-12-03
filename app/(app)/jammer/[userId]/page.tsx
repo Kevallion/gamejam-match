@@ -5,6 +5,7 @@ import { ArrowLeft, ExternalLink } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { Navbar } from "@/components/navbar"
 import { PublicProfileBadges } from "@/components/profile-gamification"
+import { normalizePortfolioUrl } from "@/lib/portfolio-url"
 import { ProfileCard, VerifiedJammerBadge } from "@/components/profile-card"
 import { GiveKudosControl } from "@/components/give-kudos-control"
 import { InviteToSquadControl, type OwnedSquadOption } from "@/components/invite-to-squad-control"
@@ -31,15 +32,6 @@ type CompletedJamTeam = {
   jam_start_date: string | null
   jam_end_date: string | null
   created_at: string | null
-}
-
-function normalizePortfolioUrl(url: string | null | undefined): string | null {
-  const raw = url?.trim()
-  if (!raw) return null
-  if (raw.startsWith("http://") || raw.startsWith("https://")) {
-    return raw
-  }
-  return `https://${raw}`
 }
 
 function isCompletedJamTeam(team: CompletedJamTeam, nowIso: string): boolean {

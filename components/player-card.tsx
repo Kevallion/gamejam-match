@@ -49,6 +49,7 @@ import { FLEXIBLE_DATES_LABEL, isUnspecifiedAvailability } from "@/lib/listing-d
 import { TagLabel, TagIconRow } from "@/components/tag-icon"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { toast } from "sonner"
+import { shareLink } from "@/lib/share-link"
 import { sendTeamInvitation } from "@/app/actions/invite-actions"
 import { showGamificationRewards } from "@/components/gamification-reward-toasts"
 import { gamificationRewardHasToast } from "@/lib/gamification-reward-types"
@@ -220,21 +221,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
     const text = `${player.username} is looking for a squad as a ${player.role.label}${enginePart}! View their GameJamCrew profile:`
     const profileUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/jammer/${player.id}`
     const url = profileUrl
-    try {
-      if (typeof navigator !== "undefined" && navigator.share) {
-        await navigator.share({ title, text, url })
-        toast.success("Shared!")
-      } else {
-        throw new Error("Share not supported")
-      }
-    } catch {
-      try {
-        await navigator.clipboard.writeText(`${text} ${url}`)
-        toast.success("Link copied to clipboard!")
-      } catch {
-        toast.error("Could not copy link")
-      }
-    }
+    await shareLink({ title, text, url })
   }
 
   const squadRoles = selectedSquad?.needed_roles ?? []

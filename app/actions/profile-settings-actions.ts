@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server"
 import { parseProgrammingLanguages } from "@/lib/constants"
 import { isMissingColumnError } from "@/lib/optional-column"
 import { upsertOwnDiscordUsername } from "@/lib/profile-discord"
+import { normalizePortfolioUrl } from "@/lib/portfolio-url"
 import {
   saveProfileSettingsSchema,
   type SaveProfileSettingsInput,
@@ -37,15 +38,6 @@ function toFieldErrorMap(
 function normalizeText(value: string | null | undefined): string | null {
   const trimmed = value?.trim() ?? ""
   return trimmed ? trimmed : null
-}
-
-function normalizePortfolioUrl(value: string | null | undefined): string | null {
-  const trimmed = value?.trim() ?? ""
-  if (!trimmed) return null
-  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-    return trimmed
-  }
-  return `https://${trimmed}`
 }
 
 function normalizeRolePayload(input: SaveProfileSettingsInput["roles"]) {

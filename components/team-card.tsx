@@ -10,7 +10,7 @@ import {
   Sparkles,
   Flame,
 } from "lucide-react"
-import { toast } from "sonner"
+import { shareLink } from "@/lib/share-link"
 import { cn } from "@/lib/utils"
 
 import { engineOptionLabel, languageOptionLabel } from "@/lib/constants"
@@ -130,21 +130,7 @@ export function TeamCard({
     const openRoleLabels = openRoles.map((r) => r.label).join(", ") || "members"
     const text = `Check out ${team.name} on GameJamCrew! They are looking for: ${openRoleLabels}.`
     const url = `${typeof window !== "undefined" ? window.location.origin : ""}/teams/${team.id}`
-    try {
-      if (typeof navigator !== "undefined" && navigator.share) {
-        await navigator.share({ title, text, url })
-        toast.success("Shared!")
-      } else {
-        throw new Error("Share not supported")
-      }
-    } catch {
-      try {
-        await navigator.clipboard.writeText(`${text} ${url}`)
-        toast.success("Link copied to clipboard!")
-      } catch {
-        toast.error("Could not copy link")
-      }
-    }
+    await shareLink({ title, text, url })
   }
 
   return (
