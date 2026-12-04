@@ -432,7 +432,8 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const tabFromUrl = searchParams.get("tab")
-  const highlightRequestId = searchParams.get("highlightRequest")
+    const highlightRequestId = searchParams.get("highlightRequest")
+  const availabilityWizardOpen = searchParams.get("new") === "1" || Boolean(searchParams.get("edit")?.trim())
 
   const urlTab = useMemo(
     () => resolveDashboardTab(tabFromUrl ?? defaultTabProp),
@@ -1627,9 +1628,9 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
               </div>
             </TabsContent>
 
-            <TabsContent value="availability" className="mt-0 flex min-w-0 max-w-full flex-col gap-4 md:gap-6">
-              <div className="mx-auto grid w-full min-w-0 max-w-6xl gap-4 lg:grid-cols-12">
-                <div className="min-w-0 space-y-4 lg:col-span-8">
+                        <TabsContent value="availability" className="mt-0 flex min-w-0 max-w-full flex-col gap-4 md:gap-6">
+              <div className={cn("mx-auto grid w-full min-w-0 max-w-6xl gap-4", availabilityWizardOpen ? "" : "lg:grid-cols-12")}>
+                <div className={cn("min-w-0 space-y-4", availabilityWizardOpen ? "" : "lg:col-span-8")}>
                   <DashboardAvailabilityCompact
                     posts={availabilityPosts}
                     onDeletePost={handleDeleteAvailabilityPostClick}
@@ -1638,14 +1639,18 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
                     profileAvatarUrl={profile?.avatar_url ?? null}
                     onPostsChanged={() => void loadData()}
                   />
-                  <div className="lg:hidden">
+                  {availabilityWizardOpen ? null : (
+                    <div className="lg:hidden">
+                      <DashboardRecommendedTeams teams={recommendedTeams} ready={recommendedReady} compact headingId="availability-recommended-squads-heading" />
+                    </div>
+                  )}
+                </div>
+                {availabilityWizardOpen ? null : (
+                  <div className="hidden space-y-4 lg:col-span-4 lg:sticky lg:top-[88px] lg:block lg:self-start">
                     <DashboardRecommendedTeams teams={recommendedTeams} ready={recommendedReady} compact headingId="availability-recommended-squads-heading" />
+                    <DashboardRecentActivity items={activityNotifications} />
                   </div>
-                </div>
-                <div className="hidden space-y-4 lg:col-span-4 lg:sticky lg:top-[88px] lg:block lg:self-start">
-                  <DashboardRecommendedTeams teams={recommendedTeams} ready={recommendedReady} compact headingId="availability-recommended-squads-heading" />
-                  <DashboardRecentActivity items={activityNotifications} />
-                </div>
+                )}
               </div>
             </TabsContent>
 
