@@ -32,6 +32,7 @@ import { SignInButton } from "@/components/sign-in-button"
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 import { ENGINE_OPTIONS_WITH_ANY, EXPERIENCE_OPTIONS, JAM_STYLE_OPTIONS, ROLE_OPTIONS } from "@/lib/constants"
+import { JamStyleSelectItems } from "@/components/jam-style-select-items"
 import { TagMark } from "@/components/tag-icon"
 import { JamSearchSelector } from "@/components/jam-search-selector"
 import type { ExternalJam } from "@/app/actions/jam-actions"
@@ -612,16 +613,8 @@ export function AvailabilityForm({
                         <SelectTrigger aria-label="Jam style" className="h-12 w-full min-w-0 rounded-xl border-border/60 bg-secondary/50">
                           <SelectValue placeholder="What vibe are you looking for?" />
                         </SelectTrigger>
-                        <SelectContent className="rounded-xl">
-                          {JAM_STYLE_OPTIONS.map((opt) => (
-                            <SelectItem key={opt.value} value={opt.value}>
-                              <div className="flex min-w-0 items-center gap-2">
-                                <TagMark kind="style" value={opt.value} size="xs" />
-                                <span>{opt.label}</span>
-                                <span className="text-xs text-muted-foreground">— {opt.description}</span>
-                              </div>
-                            </SelectItem>
-                          ))}
+                                                <SelectContent className="rounded-xl">
+                          <JamStyleSelectItems />
                         </SelectContent>
                       </Select>
                                             <p className="text-xs text-muted-foreground">

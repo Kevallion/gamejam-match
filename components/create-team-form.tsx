@@ -32,7 +32,8 @@ import { ArrowRight, ChevronDown, Plus, X, Rocket, LoaderCircle, CircleAlert } f
 import { SignInButton } from "@/components/sign-in-button"
 import { toast } from "sonner"
 import { track } from "@vercel/analytics"
-import { ENGINE_OPTIONS, EXPERIENCE_OPTIONS, JAM_STYLE_OPTIONS, ROLE_OPTIONS, engineOptionLabel, languageOptionLabel } from "@/lib/constants"
+import { ENGINE_OPTIONS, EXPERIENCE_OPTIONS, ROLE_OPTIONS, engineOptionLabel, languageOptionLabel } from "@/lib/constants"
+import { JamStyleSelectItems } from "@/components/jam-style-select-items"
 import { TagMark } from "@/components/tag-icon"
 import { JamSearchSelector } from "@/components/jam-search-selector"
 import { createTeam } from "@/app/actions/create-team-actions"
@@ -672,16 +673,8 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                             <SelectTrigger aria-label="Jam style" className="h-12 w-full rounded-xl border-border/60 bg-secondary/50">
                               <SelectValue placeholder="What vibe is your squad?" />
                             </SelectTrigger>
-                            <SelectContent className="rounded-xl">
-                              {JAM_STYLE_OPTIONS.map((opt) => (
-                                <SelectItem key={opt.value} value={opt.value}>
-                                  <div className="flex min-w-0 items-center gap-2">
-                                    <TagMark kind="style" value={opt.value} size="xs" />
-                                    <span>{opt.label}</span>
-                                    <span className="text-xs text-muted-foreground">— {opt.description}</span>
-                                  </div>
-                                </SelectItem>
-                              ))}
+                                                        <SelectContent className="rounded-xl">
+                              <JamStyleSelectItems />
                             </SelectContent>
                           </Select>
                           <p className="text-xs text-muted-foreground">
