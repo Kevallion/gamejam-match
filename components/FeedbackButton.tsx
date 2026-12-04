@@ -14,13 +14,15 @@ export const FEEDBACK_URL =
 export function FeedbackButton() {
   const pathname = usePathname()
   // Floating feedback lives in Me hub / app sidebar on the dashboard shell.
+  // Below md the button is hidden, as in prod: it covered the action button of list cards, and the
+  // same link stays one tap away in the More tab (Me hub) and in the mobile menu.
   // Keep it on create flows — those pages use Navbar only (no Me hub).
   if (pathname?.startsWith("/dashboard")) {
     return null
   }
 
   return (
-    <aside className="feedback-fab fixed z-50" aria-label="Feedback">
+    <aside className="feedback-fab fixed z-50 hidden md:block" aria-label="Feedback">
       <Tooltip delayDuration={300}>
         <TooltipTrigger asChild>
           <a

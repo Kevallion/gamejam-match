@@ -643,9 +643,8 @@ html:has(.app-shell) {
   right: max(1.5rem, env(safe-area-inset-right, 1.5rem));
 }
 
-/* Sit above the signed-in hotbar so the More tab stays clickable. */
+/* Sit above the signed-in hotbar so the More tab stays clickable (md and up: the button is hidden on phones). */
 html:has(.app-shell) .feedback-fab {
-  display: block;
   bottom: calc(var(--app-hotbar-h) + max(var(--app-hotbar-inset), env(safe-area-inset-bottom, 0px)) + 0.5rem);
 }
 
