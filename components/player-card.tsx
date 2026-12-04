@@ -335,7 +335,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                   />
                 </ViewTransition>
                 <div className="min-w-0 flex-1">
-                  <div className="flex min-h-8 min-w-0 flex-nowrap items-center gap-2">
+                  <div className="flex min-w-0 flex-nowrap items-center gap-2">
                     <h3 className="min-w-0 flex-1 truncate text-lg font-bold text-foreground">
                       <Link
                         href={`/jammer/${player.id}`}
@@ -350,19 +350,15 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                       <JammerLevelBadge level={player.jammerLevel} className="shrink-0 text-xs" />
                     ) : null}
                   </div>
-                  <div className="min-h-7">
-                    {player.jammerTitle?.trim() ? (
-                      <JammerTitleBadge title={player.jammerTitle.trim()} className="text-xs" />
-                    ) : null}
-                  </div>
-                  <div className="flex min-h-6 min-w-0 items-center gap-2 text-sm text-muted-foreground">
-                    {languageLabel ? (
-                      <>
-                        <Globe className="size-3.5 shrink-0 text-teal" />
-                        <span className="truncate">{languageLabel}</span>
-                      </>
-                    ) : null}
-                  </div>
+                  {player.jammerTitle?.trim() ? (
+                    <JammerTitleBadge title={player.jammerTitle.trim()} className="text-xs" />
+                  ) : null}
+                  {languageLabel ? (
+                    <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+                      <Globe className="size-3.5 shrink-0 text-teal" />
+                      <span className="truncate">{languageLabel}</span>
+                    </div>
+                  ) : null}
                 </div>
                 <Button
                   variant="ghost"
@@ -375,57 +371,53 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                 </Button>
               </div>
 
-              <div className="min-h-8">
+              <TagIconRow
+                size="compact"
+                max={5}
+                items={[
+                  ...(showRoleChip && player.role.key ? [{ kind: "role" as const, value: player.role.key }] : []),
+                  ...(showLevelChip && player.level.key ? [{ kind: "level" as const, value: player.level.key }] : []),
+                  ...(player.jamStyle?.key ? [{ kind: "style" as const, value: player.jamStyle.key }] : []),
+                  ...(engineLabel ? [{ kind: "engine" as const, value: player.engine }] : []),
+                  ...(languageLabel ? [{ kind: "language" as const, value: player.language }] : []),
+                ]}
+              />
+
+              {player.programmingLanguages && player.programmingLanguages.length > 0 ? (
                 <TagIconRow
-                  items={[
-                    ...(showRoleChip && player.role.key ? [{ kind: "role" as const, value: player.role.key }] : []),
-                    ...(showLevelChip && player.level.key ? [{ kind: "level" as const, value: player.level.key }] : []),
-                    ...(player.jamStyle?.key ? [{ kind: "style" as const, value: player.jamStyle.key }] : []),
-                    ...(engineLabel ? [{ kind: "engine" as const, value: player.engine }] : []),
-                    ...(languageLabel ? [{ kind: "language" as const, value: player.language }] : []),
-                  ]}
+                  items={player.programmingLanguages.map((value) => ({ kind: "code" as const, value }))}
+                  max={6}
+                  size="mini"
                 />
-              </div>
+              ) : null}
 
-              <div className="min-h-8">
-                {player.programmingLanguages && player.programmingLanguages.length > 0 ? (
-                  <TagIconRow
-                    items={player.programmingLanguages.map((value) => ({ kind: "code" as const, value }))}
-                    max={3}
-                    size="xs"
-                  />
-                ) : null}
-              </div>
+              <KudosBadgeRow counts={player.kudosCounts} className="gap-2" size="xs" />
 
-              <div className="min-h-8">
-                <KudosBadgeRow counts={player.kudosCounts} className="gap-2" size="xs" />
-              </div>
+              {/* Linked game jam */}
+              {player.jam?.title ? (
+                <div className="inline-flex min-w-0 max-w-full items-center gap-2 rounded-lg border border-border/60 bg-muted/30 px-3 py-1 text-xs font-medium text-muted-foreground">
+                  <Target className="size-3.5 shrink-0 text-lavender" />
+                  {player.jam.url ? (
+                    <a
+                      href={player.jam.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-w-0 max-w-full cursor-pointer items-center gap-1 truncate font-medium text-lavender hover:underline"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <span className="truncate">{player.jam.title}</span>
+                      <ExternalLink className="size-3 shrink-0 opacity-70" aria-hidden />
+                    <span className="sr-only"> (opens in a new tab)</span></a>
+                  ) : (
+                    <span className="min-w-0 truncate">{player.jam.title}</span>
+                  )}
+                </div>
+              ) : null}
 
-              <div className="min-h-9">
-                {player.jam?.title ? (
-                  <div className="inline-flex min-w-0 max-w-full items-center gap-2 rounded-lg border border-border/60 bg-muted/30 px-3 py-1 text-xs font-medium text-muted-foreground">
-                    <Target className="size-3.5 shrink-0 text-lavender" />
-                    {player.jam.url ? (
-                      <a
-                        href={player.jam.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-w-0 max-w-full cursor-pointer items-center gap-1 truncate font-medium text-lavender hover:underline"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <span className="truncate">{player.jam.title}</span>
-                        <ExternalLink className="size-3 shrink-0 opacity-70" aria-hidden />
-                      <span className="sr-only"> (opens in a new tab)</span></a>
-                    ) : (
-                      <span className="min-w-0 truncate">{player.jam.title}</span>
-                    )}
-                  </div>
-                ) : null}
-              </div>
-
-              <p className="line-clamp-2 min-h-[3.25rem] text-sm leading-relaxed text-muted-foreground">
-                {player.bio?.trim() ?? ""}
-              </p>
+              {/* Bio */}
+              {player.bio?.trim() ? (
+                <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{player.bio}</p>
+              ) : null}
             </CardContent>
 
             <CardFooter className="mt-auto flex flex-row items-center justify-between gap-2 px-4 sm:px-6">
