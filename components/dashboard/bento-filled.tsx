@@ -697,11 +697,7 @@ function SquadBody({
       >
         {squad.status}
       </span>
-                  {squad.isOwner ? (
-        <Button asChild variant="outline" className="relative z-10 mt-3 h-11 w-full rounded-xl pointer-events-auto">
-          <Link href={`/teams/${squad.id}/manage`}>Manage</Link>
-        </Button>
-      ) : onLeave ? (
+      {!squad.isOwner && onLeave ? (
         <Button
           type="button"
           variant="outline"
