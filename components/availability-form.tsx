@@ -17,6 +17,7 @@ import { WIZARD_CARD_CLASS, WIZARD_CARD_CONTENT_CLASS } from "@/components/wizar
 import { WizardActions } from "@/components/wizard/wizard-actions"
 import { isCoarsePointer, revealFirstError } from "@/lib/reveal-first-error"
 import { scrollBehavior } from "@/lib/motion"
+import { notifyAvailabilityPostsChanged } from "@/lib/availability-count"
 import { supabase } from "@/lib/supabase"
 import type { User } from "@supabase/supabase-js"
 import {
@@ -392,6 +393,7 @@ export function AvailabilityForm({
       if (postError) {
         toast.error("Could not add announcement.", { description: postError.message })
       } else {
+        notifyAvailabilityPostsChanged()
         if (insertedPost?.id) {
           const xpRes = await claimAvailabilityPostXp(insertedPost.id)
           if (

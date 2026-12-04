@@ -20,6 +20,7 @@ import type {
 } from "@/components/dashboard-sent-outbox"
 import { AppIcon } from "@/components/ui/app-icon"
 import { ICON } from "@/lib/icons"
+import { notifyAvailabilityPostsChanged } from "@/lib/availability-count"
 import { Trash2 } from "lucide-react"
 import { Tabs, TabsContent } from "@/components/ui/tabs"
 import { Card, CardContent } from "@/components/ui/card"
@@ -1188,6 +1189,7 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
         return
       }
       setAvailabilityPosts((prev) => prev.filter((p) => p.id !== postId))
+      notifyAvailabilityPostsChanged()
       setAvailabilityPostIdToDelete(null)
       toast.success("Announcement removed.")
     } catch (err) {
@@ -1221,6 +1223,7 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
         return
       }
       await loadData()
+      notifyAvailabilityPostsChanged()
       toast.success("Announcement renewed.", {
         description: "Your post stays visible on Available Players for another 30 days.",
       })
@@ -1540,6 +1543,7 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
         return
       }
       setAvailabilityPosts([])
+      notifyAvailabilityPostsChanged()
       toast.success("You're no longer on the Available Players list.")
     } catch (err) {
       toast.error("An error occurred.", { description: err instanceof Error ? err.message : "Please try again." })

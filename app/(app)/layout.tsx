@@ -27,10 +27,10 @@ export default async function AppRoutesLayout({ children }: { children: ReactNod
     )
   }
 
-  const { account, hasCompletedOnboarding } = await loadSignedInAppSession(user)
+  const { account, hasCompletedOnboarding, availabilityCount } = await loadSignedInAppSession(user)
   if (!hasCompletedOnboarding) {
     redirect("/create-profile")
   }
 
-  return <SignedInAppShell account={account}>{children}</SignedInAppShell>
+  return <SignedInAppShell account={account} availabilityCount={availabilityCount}>{children}</SignedInAppShell>
 }

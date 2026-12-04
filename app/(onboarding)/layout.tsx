@@ -15,6 +15,6 @@ export default async function OnboardingLayout({ children }: { children: ReactNo
     return children
   }
 
-  const { account } = await loadSignedInAppSession(user)
-  return <SignedInAppShell account={account}>{children}</SignedInAppShell>
+  const { account, availabilityCount } = await loadSignedInAppSession(user)
+  return <SignedInAppShell account={account} availabilityCount={availabilityCount}>{children}</SignedInAppShell>
 }
