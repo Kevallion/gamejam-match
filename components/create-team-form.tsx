@@ -413,8 +413,8 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
       revealFirstError(formRef.current)
       return
     }
-    const effectiveTeamVibe = isEmbeddedInvite ? "chill" : teamVibe || null
-    const effectiveExperienceRequired = isEmbeddedInvite ? "any" : experienceRequired || null
+        const effectiveTeamVibe = isEmbeddedInvite ? (teamVibe || "chill") : teamVibe || null
+    const effectiveExperienceRequired = isEmbeddedInvite ? (experienceRequired || "any") : experienceRequired || null
 
     const jamDates = validateOptionalJamRange(jamDateRange)
     if (!jamDates.ok) {
@@ -656,8 +656,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                       </div>
                     </div>
 
-                    {!isEmbeddedInvite && (
-                      <details className="group rounded-2xl border border-border/50 bg-secondary/20">
+                                        <details className="group rounded-2xl border border-border/50 bg-secondary/20">
                         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 py-2 text-sm font-bold text-foreground [&::-webkit-details-marker]:hidden">
                           <span>
                             More options{" "}
@@ -714,8 +713,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                           </p>
                         </div>
                       </div>
-                      </details>
-                    )}
+                                            </details>
                   </div>
                 )}
 

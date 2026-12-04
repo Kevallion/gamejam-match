@@ -26,7 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { LoaderCircle, CircleAlert } from "lucide-react"
+import { ChevronDown, LoaderCircle, CircleAlert } from "lucide-react"
 import { SignInButton } from "@/components/sign-in-button"
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
@@ -594,6 +594,15 @@ export function AvailabilityForm({
 
                 {step === 3 && (
                   <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-right-2 duration-200">
+                                        <details className="group rounded-2xl border border-border/50 bg-secondary/20">
+                      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 py-2 text-sm font-bold text-foreground [&::-webkit-details-marker]:hidden">
+                        <span>
+                          More options{" "}
+                          <span className="font-normal text-muted-foreground">(jam style)</span>
+                        </span>
+                        <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+                      </summary>
+                      <div className="flex flex-col gap-6 px-4 pt-2 pb-4">
                     {/* Jam Style */}
                     <div className="flex flex-col gap-3">
                       <Label className="text-sm font-bold text-foreground">Jam style</Label>
@@ -613,10 +622,12 @@ export function AvailabilityForm({
                           ))}
                         </SelectContent>
                       </Select>
-                      <p className="text-xs text-muted-foreground">
+                                            <p className="text-xs text-muted-foreground">
                         Chill, Learning, Dedicated, Competitive — helps match you with teams that share your approach.
                       </p>
                     </div>
+                      </div>
+                    </details>
 
                     {/* Engine & Language row */}
                     <div className="grid grid-cols-2 gap-4 sm:gap-6">
