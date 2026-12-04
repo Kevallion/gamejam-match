@@ -298,11 +298,10 @@ function AchievementsHeaderCard({
             <button
               type="button"
               onClick={onTitleClick}
-              className="inline-flex max-w-full items-center gap-2 rounded-full border border-teal/35 bg-teal/10 px-3 py-1 text-left transition-colors hover:border-teal/50 hover:bg-teal/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+              className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-teal/35 bg-teal/10 px-3 py-1 text-left transition-colors hover:border-teal/50 hover:bg-teal/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
             >
               <AppIcon icon={ICON.title} size="xs" tone="teal" />
-              <JammerTitleBadge title={currentTitle} className="text-xs sm:text-sm" />
-              <span className="text-xs font-semibold text-teal">Equipped</span>
+              <JammerTitleBadge title={currentTitle} className="text-base" />
             </button>
           </div>
         </div>
