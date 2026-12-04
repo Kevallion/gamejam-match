@@ -302,37 +302,37 @@ export function PostActionOnboarding() {
           <button
             type="button"
             aria-label="Close"
-            className="absolute right-4 top-4 rounded-xl p-2 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="absolute right-2 top-2 z-10 grid size-11 place-items-center rounded-xl text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             onClick={(e) => {
               e.stopPropagation()
               setCloseReason("x")
             }}
           >
-            <X className="size-4" />
+            <X className="size-5" />
           </button>
         </DialogClose>
         <div className="p-5 sm:p-6">
           {mode === "new-team" ? (
             <>
-              <DialogHeader className="space-y-2">
-                <div className="flex items-center gap-3">
+              <DialogHeader className="space-y-2 text-left">
+                <div className="flex items-center gap-3 pr-10">
                   <IconTile icon={Rocket} tone="teal" />
-                  <DialogTitle className="text-2xl font-extrabold tracking-tight text-foreground">
+                  <DialogTitle className="min-w-0 text-xl font-extrabold leading-tight tracking-tight text-foreground sm:text-2xl">
                     Your squad is live!
                   </DialogTitle>
                 </div>
-                <DialogDescription className="text-sm leading-relaxed text-muted-foreground">
+                <DialogDescription className="text-base leading-relaxed text-muted-foreground">
                   Next step: browse <span className="font-semibold text-foreground">Find Members</span> to invite
                   more teammates manually. Meanwhile, here are a few jammers you match right now.
                 </DialogDescription>
               </DialogHeader>
 
-              <div className="mt-5 flex items-center justify-between gap-3">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
                 <Badge
                   variant="outline"
-                  className="rounded-full border-teal/30 bg-teal/10 px-3 py-1 text-xs font-semibold text-teal"
+                  className="h-auto min-w-0 max-w-full justify-start whitespace-normal rounded-full border-teal/30 bg-teal/10 px-3 py-1 text-left text-base font-semibold text-teal [overflow-wrap:anywhere]"
                 >
-                  <UsersRound className="size-3.5" />
+                  <UsersRound className="size-3.5 shrink-0" />
                   {teamData?.team_name?.trim() || "Your squad"}
                 </Badge>
                 <Button asChild variant="outline" className="rounded-xl border-primary/40 text-primary hover:bg-primary/10">
@@ -344,7 +344,7 @@ export function PostActionOnboarding() {
               </div>
 
               <div className="mt-4 space-y-3">
-                <h3 className="text-sm font-bold text-foreground">Suggested jammers</h3>
+                <h3 className="text-base font-bold text-foreground">Suggested jammers</h3>
 
                 {loading ? (
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -360,7 +360,7 @@ export function PostActionOnboarding() {
                   </div>
                 ) : players.length === 0 ? (
                   <Card className="rounded-2xl border-border/60 bg-card p-4">
-                    <p className="text-sm font-medium text-muted-foreground">No matching players found.</p>
+                    <p className="text-base font-medium text-muted-foreground">No matching players found.</p>
                   </Card>
                 ) : (
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -380,7 +380,7 @@ export function PostActionOnboarding() {
                             <UserAvatar src={p.avatar_url} fallbackName={p.username} size="sm" />
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center justify-between gap-2">
-                                <p className="truncate text-sm font-bold text-foreground">{p.username}</p>
+                                <p className="truncate text-base font-bold text-foreground">{p.username}</p>
                               </div>
                               <div className="mt-2 flex flex-wrap items-center gap-2">
                                 {p.role.key ? (
@@ -398,7 +398,7 @@ export function PostActionOnboarding() {
                                 ) : null}
                               </div>
 
-                              <div className="mt-2 flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+                              <div className="mt-2 flex items-center gap-2 text-base font-semibold text-muted-foreground">
                                 <span className="truncate">
                                   Language: {p.language?.trim() || "—"}
                                 </span>
@@ -411,8 +411,8 @@ export function PostActionOnboarding() {
                               type="button"
                               className={
                                 invitedIds.includes(p.id)
-                                  ? "w-full rounded-xl border border-success/40 bg-success/10 px-3 py-2 text-sm font-bold text-success hover:bg-success/15 hover:border-success/60 disabled:opacity-100"
-                                  : "w-full rounded-xl bg-primary px-3 py-2 text-sm font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                                  ? "w-full rounded-xl border border-success/40 bg-success/10 px-3 py-2 text-base font-bold text-success hover:bg-success/15 hover:border-success/60 disabled:opacity-100"
+                                  : "w-full rounded-xl bg-primary px-3 py-2 text-base font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                               }
                               onPointerDown={(e) => {
                                 e.stopPropagation()
@@ -453,20 +453,20 @@ export function PostActionOnboarding() {
 
           {mode === "new-player" ? (
             <>
-              <DialogHeader className="space-y-2">
-                <div className="flex items-center gap-3">
+              <DialogHeader className="space-y-2 text-left">
+                <div className="flex items-center gap-3 pr-10">
                   <IconTile icon={UsersRound} tone="lavender" />
-                  <DialogTitle className="text-2xl font-extrabold tracking-tight text-foreground">
+                  <DialogTitle className="min-w-0 text-xl font-extrabold leading-tight tracking-tight text-foreground sm:text-2xl">
                     Nice work! Here are squads for you
                   </DialogTitle>
                 </div>
-                <DialogDescription className="text-sm leading-relaxed text-muted-foreground">
+                <DialogDescription className="text-base leading-relaxed text-muted-foreground">
                   Based on your role and language, these squads are actively looking for teammates.
                 </DialogDescription>
               </DialogHeader>
 
               <div className="mt-5 space-y-3">
-                <h3 className="text-sm font-bold text-foreground">Matching squads</h3>
+                <h3 className="text-base font-bold text-foreground">Matching squads</h3>
 
                 {loading ? (
                   <div className="grid grid-cols-1 gap-3">
@@ -482,13 +482,13 @@ export function PostActionOnboarding() {
                   </div>
                 ) : teams.length === 0 ? (
                   <Card className="rounded-2xl border-border/60 bg-card p-5">
-                    <p className="text-sm font-medium text-muted-foreground">
+                    <p className="text-base font-medium text-muted-foreground">
                       No matching squads right now for your role + language.
                     </p>
                     <div className="mt-4">
                       <Button
                         asChild
-                        className="w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground hover:bg-primary/90"
+                        className="h-auto min-h-11 w-full whitespace-normal rounded-xl bg-primary px-4 py-2 text-center text-base font-bold text-primary-foreground hover:bg-primary/90"
                       >
                         <Link href="/create-team" onClick={cleanUrlAndClose}>
                           No matching squad? Create your own!
@@ -517,9 +517,9 @@ export function PostActionOnboarding() {
                           <CardContent className="p-0">
                             <div className="flex items-start justify-between gap-2">
                               <div className="min-w-0">
-                                <p className="truncate text-sm font-extrabold text-foreground">{team.team_name || "Unnamed squad"}</p>
+                                <p className="truncate text-base font-extrabold text-foreground">{team.team_name || "Unnamed squad"}</p>
                                 {team.game_name?.trim() ? (
-                                  <p className="mt-1 truncate text-sm font-semibold text-primary">{team.game_name}</p>
+                                  <p className="mt-1 truncate text-base font-semibold text-primary">{team.game_name}</p>
                                 ) : null}
                               </div>
                             </div>
