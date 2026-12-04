@@ -6,6 +6,8 @@ import {
   dateInputToUtcStart,
   formatJamCalendarDate,
   isoTimestampToDateInput,
+  jamCalendarMonthDay,
+  jamStartsInLabel,
   utcCalendarDayEndMs,
   utcCalendarDayStartMs,
 } from "../lib/jam-date-utc.ts"
@@ -36,6 +38,8 @@ const requiredSnippets = [
   [sources.labels, "lib/listing-dates.ts", "startYmd > endYmd"],
   [sources.status, "lib/jam-calendar-status.ts", "utcCalendarDayStartMs(jamStartIso)"],
   [sources.status, "lib/jam-calendar-status.ts", "utcCalendarDayEndMs(jamEndIso)"],
+  [readFileSync(join(root, "components/dashboard/bento-real.ts"), "utf8"), "components/dashboard/bento-real.ts", "jamStartsInLabel"],
+  [readFileSync(join(root, "components/dashboard/bento-real.ts"), "utf8"), "components/dashboard/bento-real.ts", "utcCalendarDayEndMs"],
 ]
 
 for (const [source, file, snippet] of requiredSnippets) {
@@ -101,6 +105,34 @@ const cases = [
       return mid <= end && mid >= start && early <= end && early >= start && ended > end && upcoming < start
     },
   },
+
+  {
+    name: "Dec 4 12:00 UTC jam still shows Dec 04 in the date badge",
+    fn: () => {
+      const stamp = jamCalendarMonthDay("2026-12-04T12:00:00.000Z")
+      return stamp && stamp.month === "Dec" && stamp.day === "04"
+    },
+  },
+  {
+    name: "later today (Dec 4 06:46 UTC, start 12:00 UTC) is Starts today, not tomorrow",
+    fn: () => jamStartsInLabel("2026-12-04T12:00:00.000Z", new Date("2026-12-04T06:46:00.000Z")) === "Starts today",
+  },
+  {
+    name: "next UTC calendar day is Starts tomorrow",
+    fn: () => jamStartsInLabel("2026-12-04T12:00:00.000Z", new Date("2026-12-03T15:00:00.000Z")) === "Starts tomorrow",
+  },
+  {
+    name: "two UTC calendar days later is Starts in 2 days",
+    fn: () => jamStartsInLabel("2026-12-04T12:00:00.000Z", new Date("2026-12-02T12:00:00.000Z")) === "Starts in 2 days",
+  },
+  {
+    name: "legacy 23:59:59.999Z end of Dec 8 still badges as Dec 08",
+    fn: () => {
+      const stamp = jamCalendarMonthDay("2026-12-08T23:59:59.999Z")
+      return stamp && stamp.month === "Dec" && stamp.day === "08"
+    },
+  },
+
   {
     name: "no dates stay empty",
     fn: () => isoTimestampToDateInput(null) === "" && isoTimestampToDateInput("") === "" && formatJamCalendarDate(null) === null,

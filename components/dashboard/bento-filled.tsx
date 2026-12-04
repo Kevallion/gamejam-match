@@ -306,12 +306,16 @@ export function LiveJamSlide({ jam }: { jam: BentoLiveJam }) {
 
 export function UpcomingJamSlide({ jam }: { jam: BentoUpcomingJam }) {
   return (
-    <BentoCard className="h-[188px]">
-      <div className="flex flex-1 flex-col">
-        <DateBlock jam={jam} />
-        <p className="mt-3 truncate text-base font-extrabold">{jam.name}</p>
-        <p className="truncate text-xs font-semibold text-muted-foreground">{jam.startsIn}</p>
-        <span className="mt-auto w-fit rounded-full border border-border px-2 py-0.5 text-base font-extrabold text-muted-foreground">
+    <BentoCard>
+      <div className="flex flex-col gap-4">
+        <div className="flex items-start gap-4">
+          <DateBlock jam={jam} />
+          <div className="min-w-0 flex-1 space-y-2">
+            <p className="truncate text-base font-extrabold leading-tight">{jam.name}</p>
+            <p className="truncate text-base font-semibold text-muted-foreground">{jam.startsIn}</p>
+          </div>
+        </div>
+        <span className="w-fit rounded-full border border-border px-3 py-2 text-base font-extrabold text-muted-foreground">
           {jam.duration} jam
         </span>
       </div>
@@ -323,12 +327,12 @@ function DateBlock({ jam }: { jam: BentoUpcomingJam }) {
   return (
     <span
       className={cn(
-        "flex size-10 shrink-0 flex-col items-center justify-center rounded-xl leading-none",
+        "flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center rounded-xl px-2 py-2 leading-none",
         SOLID[jam.tone],
       )}
     >
       <span className="text-base font-extrabold">{jam.month}</span>
-      <span className="text-sm font-black">{jam.day}</span>
+      <span className="text-base font-black tabular-nums">{jam.day}</span>
     </span>
   )
 }

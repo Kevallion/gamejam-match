@@ -76,3 +76,34 @@ export function defaultJamEndYmd(): string {
   d.setUTCDate(d.getUTCDate() + 30)
   return d.toISOString().slice(0, 10)
 }
+
+const MS_DAY = 86_400_000
+
+/** Whole UTC calendar days from `now`'s UTC date to the jam start's UTC date. */
+export function utcCalendarDaysUntil(startIso: string, now: Date = new Date()): number {
+  const startYmd = utcYmdFromIso(startIso)
+  if (!startYmd) return Number.NaN
+  const nowYmd = now.toISOString().slice(0, 10)
+  return Math.round(
+    (Date.parse(`${startYmd}T00:00:00.000Z`) - Date.parse(`${nowYmd}T00:00:00.000Z`)) / MS_DAY,
+  )
+}
+
+/** Relative start copy for upcoming jams. Uses the UTC calendar day (hotfix-3 / 12:00 UTC storage). */
+export function jamStartsInLabel(startIso: string, now: Date = new Date()): string | null {
+  const days = utcCalendarDaysUntil(startIso, now)
+  if (!Number.isFinite(days)) return null
+  if (days <= 0) return "Starts today"
+  if (days === 1) return "Starts tomorrow"
+  return `Starts in ${days} days`
+}
+
+/** Month and day of a stored jam instant, always in UTC so Dec 4 12:00Z stays Dec 4. */
+export function jamCalendarMonthDay(iso: string | null | undefined): { month: string; day: string } | null {
+  if (!iso) return null
+  const date = new Date(iso)
+  if (!Number.isFinite(date.getTime())) return null
+  const month = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" }).format(date)
+  const day = String(date.getUTCDate()).padStart(2, "0")
+  return { month, day }
+}

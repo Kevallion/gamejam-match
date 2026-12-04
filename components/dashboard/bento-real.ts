@@ -24,6 +24,7 @@ import { ALL_BADGE_IDS } from "@/components/profile-gamification"
 import { XP_BY_ACTION } from "@/lib/gamification"
 import type { GamificationSnapshot } from "@/lib/gamification-snapshot"
 import type { NormalizedNotificationFeedItem } from "@/lib/notifications-enriched"
+import { jamCalendarMonthDay, jamStartsInLabel, utcCalendarDayEndMs } from "@/lib/jam-date-utc"
 
 export type BentoSquadInput = {
   id: string
@@ -47,7 +48,6 @@ export type BentoRealInput = {
 }
 
 const TONES: BentoTone[] = ["teal", "pink", "lavender", "peach", "mint"]
-const DAY_MS = 24 * 60 * 60 * 1000
 const MONTH_SHORT = new Intl.DateTimeFormat("en-US", { month: "short" })
 
 function initials(value: string): string {
@@ -211,26 +211,28 @@ export function buildBentoDashboardData(input: BentoRealInput): BentoDashboardDa
     const start = toDate(sq.jamStartDate)
     const end = toDate(sq.jamEndDate)
     if (!start) continue
-    if (end && start <= now && now <= end && !liveJam) {
-      const span = Math.max(1, end.getTime() - start.getTime())
+    const endMs = sq.jamEndDate ? utcCalendarDayEndMs(sq.jamEndDate) : Number.NaN
+    const nowMs = now.getTime()
+    if (Number.isFinite(endMs) && start.getTime() <= nowMs && nowMs <= endMs && !liveJam) {
+      const span = Math.max(1, endMs - start.getTime())
       liveJam = {
         name: sq.jam || sq.name,
         theme: null,
-        endsIn: remainingLabel(end.getTime() - now.getTime()),
-        elapsedPercent: Math.round(((now.getTime() - start.getTime()) / span) * 100),
+        endsIn: remainingLabel(endMs - nowMs),
+        elapsedPercent: Math.round(((nowMs - start.getTime()) / span) * 100),
         squadName: sq.name,
         squadMembers: sq.members,
         squadMax: Math.max(sq.maxMembers, sq.members),
         entries: null,
       }
-    } else if (start > now && upcoming.length < 3) {
-      const days = Math.ceil((start.getTime() - now.getTime()) / DAY_MS)
+    } else if (start.getTime() > nowMs && upcoming.length < 3) {
+      const stamp = jamCalendarMonthDay(sq.jamStartDate)
       upcoming.push({
         id: sq.id,
         name: sq.jam || sq.name,
-        month: MONTH_SHORT.format(start),
-        day: String(start.getDate()).padStart(2, "0"),
-        startsIn: days <= 1 ? "Starts tomorrow" : `Starts in ${days} days`,
+        month: stamp?.month ?? MONTH_SHORT.format(start),
+        day: stamp?.day ?? String(start.getUTCDate()).padStart(2, "0"),
+        startsIn: jamStartsInLabel(sq.jamStartDate ?? "", now) ?? "Starts today",
         duration: end ? durationLabel(end.getTime() - start.getTime()) : "Open",
         tone: TONES[(upcoming.length + 2) % TONES.length],
       })
