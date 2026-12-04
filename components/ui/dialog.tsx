@@ -66,7 +66,7 @@ function DialogContent({
         )}
         {...props}
       >
-        <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto overscroll-contain">
+        <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 gap-4 overflow-y-auto overscroll-contain [&>*]:min-w-0 max-sm:[&_:is(button,[data-slot=button]):not(:has(>svg:only-child))]:h-auto max-sm:[&_:is(button,[data-slot=button])]:max-w-full max-sm:[&_:is(button,[data-slot=button])]:whitespace-normal max-sm:[&_:is(button,[data-slot=button])]:text-center">
           {children}
         </div>
         {showCloseButton && (
@@ -127,7 +127,7 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-lg leading-none font-semibold", className)}
+      className={cn("text-lg leading-none font-semibold [overflow-wrap:anywhere]", className)}
       {...props}
     />
   )
@@ -140,7 +140,7 @@ function DialogDescription({
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn("text-muted-foreground text-sm", className)}
+      className={cn("text-muted-foreground text-sm [overflow-wrap:anywhere]", className)}
       {...props}
     />
   )
