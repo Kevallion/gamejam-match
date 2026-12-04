@@ -26,6 +26,7 @@ import type { BadgeProgressSnapshot } from "@/lib/gamification-badge-progress"
 import { ICON } from "@/lib/icons"
 import { cn } from "@/lib/utils"
 import { formatNumber } from "@/lib/format-number"
+import { ClickUnlessDragLink } from "@/components/dashboard/click-unless-drag-link"
 
 /**
  * Filled Bento tiles (T7c v3). Pure presentational: data comes in via props
@@ -692,12 +693,20 @@ function SquadBody({
       >
         {squad.status}
       </span>
-      {!squad.isOwner && onLeave ? (
+                  {squad.isOwner ? (
+        <Button asChild variant="outline" className="relative z-10 mt-3 h-11 w-full rounded-xl pointer-events-auto">
+          <Link href={`/teams/${squad.id}/manage`}>Manage</Link>
+        </Button>
+      ) : onLeave ? (
         <Button
           type="button"
           variant="outline"
-          className="mt-3 h-11 w-full rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive"
-          onClick={() => onLeave(squad.id)}
+          className="relative z-10 mt-3 h-11 w-full rounded-xl pointer-events-auto text-destructive hover:bg-destructive/10 hover:text-destructive"
+          onClick={(event) => {
+            event.preventDefault()
+            event.stopPropagation()
+            onLeave(squad.id)
+          }}
         >
           <AppIcon icon={ICON.removeMember} size="sm" className="mr-2" />
           Leave squad
@@ -719,17 +728,17 @@ export function MySquadsCard({
       title="My squads"
       icon={ICON.squad}
       iconTone="teal"
-      action={<span className="text-xs font-extrabold text-teal">Manage</span>}
+                  action={<SeeAllSquadsLink />}
       className="min-h-[200px]"
     >
       <div className="grid flex-1 grid-cols-3 gap-3">
-        {squads.map((squad) => (
-          <div
+                        {squads.map((squad) => (
+          <SquadTile
             key={squad.id}
-            className="flex min-w-0 flex-col gap-0 rounded-xl border border-border bg-background/40 p-3"
-          >
-            <SquadBody squad={squad} onLeave={onLeave} />
-          </div>
+            squad={squad}
+            onLeave={onLeave}
+            className="rounded-xl border border-border bg-background/40 p-3"
+          />
         ))}
       </div>
     </BentoCard>
@@ -743,12 +752,50 @@ export function SquadSlide({
   squad: BentoSquad
   onLeave?: (id: string) => void
 }) {
-  return (
+      return (
     <BentoCard className="min-h-[160px]">
-      <div className="flex flex-1 flex-col">
+      <SquadTile squad={squad} onLeave={onLeave} className="flex-1" cover />
+    </BentoCard>
+  )
+}
+
+export function SeeAllSquadsLink() {
+  return (
+    <Link
+      href="/teams"
+      className="inline-flex min-h-11 items-center rounded-lg text-base font-bold text-teal hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+    >
+      See all
+    </Link>
+  )
+}
+
+function SquadTile({
+  squad,
+  onLeave,
+  className,
+  cover = false,
+}: {
+  squad: BentoSquad
+  onLeave?: (id: string) => void
+  className?: string
+  /** When true, the open link covers the parent tile (the slide's BentoCard is already relative). */
+  cover?: boolean
+}) {
+  return (
+    <div className={cn("relative flex min-w-0 flex-col", className)}>
+      <div className="pointer-events-none flex min-w-0 flex-1 flex-col">
         <SquadBody squad={squad} onLeave={onLeave} />
       </div>
-    </BentoCard>
+      <ClickUnlessDragLink
+        href={`/teams/${squad.id}`}
+        aria-label={`Open ${squad.name}`}
+        className={cn(
+                    "z-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+          cover ? "absolute -inset-4 rounded-2xl md:-inset-6" : "absolute inset-0 rounded-xl",
+        )}
+      />
+    </div>
   )
 }
 

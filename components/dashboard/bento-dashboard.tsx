@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
+
 import { BentoCard, BentoPlaceholder } from "@/components/dashboard/bento-card"
 import { BentoCarousel } from "@/components/dashboard/bento-carousel"
 import type { BentoDashboardData } from "@/components/dashboard/bento-data"
@@ -15,7 +16,8 @@ import {
   LiveJamSlide,
   MobileBadgeShelf,
   MobileKpiStrip as MobileKpiStripFilled,
-  MySquadsCard,
+      MySquadsCard,
+  SeeAllSquadsLink,
   QuestPill,
   QuestsCard,
   SquadSlide,
@@ -66,7 +68,7 @@ function SectionHeading({
   icon: typeof ICON.dates
   tone?: "teal" | "lavender" | "peach" | "pink" | "mint"
   title: string
-  action?: string
+    action?: ReactNode
 }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-2 px-0.5">
@@ -74,8 +76,12 @@ function SectionHeading({
         <AppIcon icon={icon} size="md" tone={tone} />
         {title}
       </h2>
-      {action ? (
-        <span className="text-sm font-bold text-teal">{action}</span>
+            {action ? (
+        typeof action === "string" ? (
+          <span className="text-sm font-bold text-teal">{action}</span>
+        ) : (
+          <div className="shrink-0">{action}</div>
+        )
       ) : null}
     </div>
   )
@@ -492,7 +498,7 @@ export function BentoDashboard({ displayName, data, onLeaveSquad, recommendedTea
         </section>
 
         <section>
-          <SectionHeading icon={ICON.squad} tone="teal" title="My squads" action="Manage" />
+                              <SectionHeading icon={ICON.squad} tone="teal" title="My squads" action={<SeeAllSquadsLink />} />
           <BentoCarousel label="My squads" itemClassName="w-[min(226px,72%)]">
             {data && data.squads.length > 0
               ? data.squads.map((squad) => (
