@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { GoogleIcon } from "@/components/brand-icons"
@@ -112,7 +113,8 @@ export function AuthForm({
 
   return (
     <div className="flex flex-col">
-      <div className="space-y-2 px-6 pt-6 pb-4 text-center">
+      {/* The modal (h2) has a 44 px close button in the corner: keep the title clear of it. */}
+      <div className={cn("space-y-2 pt-6 pb-4 text-center", headingLevel === "h2" ? "px-14" : "px-6")}>
         <Heading className="font-display text-xl font-extrabold tracking-tight text-foreground">
           {isSignUp ? "Create your GameJamCrew account" : "Welcome to GameJamCrew"}
         </Heading>

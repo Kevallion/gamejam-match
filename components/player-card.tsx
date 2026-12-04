@@ -477,7 +477,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
 
         {/* Profile Details Modal */}
         <DialogContent className="max-w-lg overflow-hidden rounded-2xl border-border bg-card p-0 shadow-[3px_3px_0_0_var(--neo-shadow)]">
-          <DialogHeader className="px-6 pt-6 pb-4 space-y-1 text-left border-b border-border/60">
+          <DialogHeader className="space-y-1 border-b border-border/60 py-0 pb-4 pl-6 pr-14 pt-6 text-left">
             <div className="flex items-center gap-4">
               <ViewTransition name={avatarTransitionName} share="vt-morph" default="none">
                 <UserAvatar
@@ -579,7 +579,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                 <h4 className="mb-2 text-sm font-semibold text-foreground">
                   About
                 </h4>
-                <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
+                <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
                   {player.bio}
                 </p>
               </div>

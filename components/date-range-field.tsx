@@ -123,6 +123,7 @@ export function DateRangeField({
       disabled={disabled}
       numberOfMonths={isMobile ? 1 : numberOfMonthsDesktop}
       showOutsideDays={false}
+      className="max-[359px]:p-0"
     />
   ) : (
     <p className="p-4 text-base text-muted-foreground" role="status">
@@ -159,7 +160,7 @@ export function DateRangeField({
                 {drawerTitle}
               </DrawerTitle>
             </DrawerHeader>
-            <div className="px-4 pb-4">{calendar}</div>
+            <div className="flex justify-center px-1 pb-4 min-[360px]:px-4">{calendar}</div>
             <DrawerFooter className="flex flex-row gap-3 px-4 pb-6 pt-0">
               <DrawerClose asChild>
                 <Button type="button" className="flex-1 rounded-xl">

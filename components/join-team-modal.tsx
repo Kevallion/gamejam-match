@@ -364,7 +364,7 @@ export function JoinTeamModal({
   const content = (
     <>
       {/* Header */}
-      <div className="relative overflow-hidden rounded-t-2xl px-6 pt-6 pb-4">
+      <div className="relative min-w-0 shrink-0 overflow-hidden rounded-t-2xl px-6 pt-6 pb-4">
 
         <DialogHeader className="space-y-3 text-left">
           <div className="flex items-center gap-2">
@@ -376,9 +376,9 @@ export function JoinTeamModal({
             </DialogTitle>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm text-muted-foreground">Applying to</span>
-            <Badge className="rounded-full border-0 bg-teal/15 px-3 py-0.5 text-xs font-bold text-teal">
+            <Badge className="h-auto min-w-0 max-w-full justify-start whitespace-normal rounded-full border-0 bg-teal/15 px-3 py-0.5 text-left text-xs font-bold text-teal [overflow-wrap:anywhere]">
               {teamName}
             </Badge>
           </div>
@@ -507,7 +507,7 @@ export function JoinTeamModal({
       </div>
 
       {/* Footer */}
-      <DialogFooter className="gap-2 px-6 pt-2 pb-8 flex-row justify-end">
+      <DialogFooter className="flex-row flex-wrap justify-end gap-2 px-6 pt-2 pb-8">
         <Button
           variant="ghost"
           onClick={() => handleOpen(false)}
