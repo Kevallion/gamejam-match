@@ -8,6 +8,7 @@ import type { DateRange } from "react-day-picker"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import { Navbar } from "@/components/navbar"
+import { ManageHeaderNav } from "./manage-header-nav"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { UserAvatar } from "@/components/user-avatar"
@@ -140,7 +141,7 @@ function computeRenewedJamEndIso(jamEndDate: string | null | undefined): string 
   const baseYmd = currentEndYmd && currentEndYmd > todayYmd ? currentEndYmd : todayYmd
   const baseNoon = new Date(`${baseYmd}T12:00:00.000Z`)
   baseNoon.setUTCDate(baseNoon.getUTCDate() + 30)
-  return dateInputToUtcEnd(baseNoon.toISOString().slice(0, 10))
+    return dateInputToUtcEnd(baseNoon.toISOString().slice(0, 10))
 }
 
 export default function TeamManagePage() {
@@ -720,16 +721,7 @@ export default function TeamManagePage() {
       <MainRegion className="flex-1">
         <section className="relative overflow-hidden px-4 pb-8 pt-16 lg:px-6 lg:pt-24 lg:pb-12">
 <div className="relative mx-auto max-w-4xl">
-            <Button
-              asChild
-              variant="ghost"
-              className="mb-6 gap-2 text-muted-foreground hover:text-foreground"
-            >
-              <Link href="/dashboard">
-                <ArrowLeft className="size-4" />
-                Back to Dashboard
-              </Link>
-            </Button>
+            <ManageHeaderNav teamId={team.id} />
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm font-medium text-primary">
               <Settings className="size-4" />
               Squad management
