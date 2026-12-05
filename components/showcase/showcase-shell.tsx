@@ -166,7 +166,7 @@ export function ShowcaseShell() {
 
           <div className="relative mx-auto max-w-6xl">
             <div className="flex flex-col items-center text-center">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-1.5 text-sm font-bold text-foreground shadow-[3px_3px_0px_0px_var(--neo-shadow)]">
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-1.5 text-base font-bold text-foreground shadow-[3px_3px_0px_0px_var(--neo-shadow)]">
                 <Gamepad2 className="size-4 text-teal" />
                 How it works
               </div>
@@ -214,12 +214,12 @@ export function ShowcaseShell() {
                   >
                     <div className="relative flex flex-col gap-4 lg:w-5/12">
                       <div className="flex items-start justify-between gap-4">
-                        <div className="inline-flex w-fit items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-1.5 text-sm font-bold text-foreground shadow-[3px_3px_0px_0px_var(--neo-shadow)]">
+                        <div className="inline-flex w-fit items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-1.5 text-base font-bold text-foreground shadow-[3px_3px_0px_0px_var(--neo-shadow)]">
                           <Icon className={`size-4 shrink-0 ${section.iconColor}`} />
                           {section.badge}
                         </div>
                         <span
-                          className={`select-none text-5xl font-black leading-none tabular-nums opacity-20 lg:text-6xl ${section.numberColor}`}
+                          className={`select-none block text-5xl font-black leading-[1.3] tabular-nums opacity-20 lg:text-6xl ${section.numberColor}`}
                           aria-hidden
                         >
                           {num}
@@ -268,7 +268,7 @@ export function ShowcaseShell() {
 
               <div className="relative rounded-2xl border-2 border-foreground bg-card p-8 text-center md:p-12 lg:p-16">
                 <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-                  <div className="inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-1.5 text-sm font-bold text-foreground shadow-[3px_3px_0px_0px_var(--neo-shadow)]">
+                  <div className="inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-1.5 text-base font-bold text-foreground shadow-[3px_3px_0px_0px_var(--neo-shadow)]">
                     <Sword className="size-4 text-teal" />
                     Your next jam awaits
                   </div>

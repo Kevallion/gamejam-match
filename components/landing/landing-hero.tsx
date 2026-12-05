@@ -89,13 +89,13 @@ export function LandingHero({
           {/* ── Left column: copy ── */}
           <div className="flex-1 text-left">
             {/* Badge */}
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-2 text-sm font-bold text-foreground shadow-[3px_3px_0px_0px_var(--neo-shadow)]">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-2 text-base font-bold text-foreground shadow-[3px_3px_0px_0px_var(--neo-shadow)]">
               <Sword className="size-4 text-teal" aria-hidden />
               <span>{"It's dangerous to go alone!"}</span>
             </div>
 
             {/* Headline */}
-            <h1 className="text-balance font-display text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
+            <h1 className="text-balance font-display text-4xl font-extrabold leading-[1.25] tracking-tight text-foreground sm:text-5xl sm:leading-[1.25]">
               Find your Game Jam squad in 3 clicks.
             </h1>
 
@@ -136,7 +136,7 @@ export function LandingHero({
 
             {featuredTeams.length > 0 && (
               <div className="mt-7 space-y-3">
-                <p className="text-sm font-bold text-muted-foreground">
+                <p className="text-base font-bold text-muted-foreground">
                   Active squads right now
                 </p>
                 <div className="grid gap-2 sm:grid-cols-2">
@@ -147,9 +147,9 @@ export function LandingHero({
                       className="card-interactive rounded-xl border-2 border-border bg-card/80 px-3 py-2"
                       onClick={() => track("Landing Featured Team Clicked", { team_id: team.id })}
                     >
-                      <p className="break-normal text-sm font-semibold text-foreground">{team.name}</p>
-                      <p className="break-normal text-xs text-primary">{team.jam || "Upcoming jam"}</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="break-normal text-base font-semibold text-foreground">{team.name}</p>
+                      <p className="break-normal text-base text-primary">{team.jam || "Upcoming jam"}</p>
+                      <p className="text-base text-muted-foreground">
                         {team.openRoles} open spot{team.openRoles === 1 ? "" : "s"}
                       </p>
                     </Link>
@@ -160,7 +160,7 @@ export function LandingHero({
 
             {upcomingJams.length > 0 && (
               <div className="mt-6 space-y-3">
-                <p className="text-xs font-semibold text-muted-foreground">
+                <p className="text-base font-semibold text-muted-foreground">
                   Upcoming jams
                 </p>
                 <div className="space-y-2">
@@ -168,8 +168,8 @@ export function LandingHero({
                     const label = startsInLabel(jam.startsAt)
                     const content = (
                       <>
-                        <p className="break-normal text-sm font-semibold text-foreground">{jam.title}</p>
-                        <p className="text-xs text-teal">{label}</p>
+                        <p className="break-normal text-base font-semibold text-foreground">{jam.title}</p>
+                        <p className="text-base text-teal">{label}</p>
                       </>
                     )
                     if (jam.url) {
@@ -199,7 +199,7 @@ export function LandingHero({
             )}
 
             {/* Social proof row */}
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-4 text-sm text-muted-foreground lg:justify-start">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-4 text-base text-muted-foreground lg:justify-start">
               <div className="flex items-center gap-2">
                 <UsersRound className="size-4 text-teal" />
                 <span>{socialProofStats.activeJammers}+ Jammers</span>
@@ -258,7 +258,7 @@ function RoleCard({ card }: { card: (typeof roleCards)[number] }) {
         {/* Info */}
         <div className="min-w-0 flex-1">
           <p className="font-extrabold text-foreground leading-tight">{card.role}</p>
-          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-base text-muted-foreground">
             <span>{card.engine}</span>
             <span>&bull;</span>
             <span>{card.language}</span>
@@ -267,7 +267,7 @@ function RoleCard({ card }: { card: (typeof roleCards)[number] }) {
             {card.badges.map((b) => (
               <span
                 key={b}
-                className={cn("rounded-md border px-2 py-0.5 text-xs font-semibold", card.badgeColor)}
+                className={cn("rounded-md border px-2 py-0.5 text-base font-semibold", card.badgeColor)}
               >
                 {b}
               </span>
@@ -280,7 +280,7 @@ function RoleCard({ card }: { card: (typeof roleCards)[number] }) {
           <span className="relative flex size-2.5">
             <span className="relative inline-flex size-2.5 rounded-full bg-teal" />
           </span>
-          <span className="text-xs font-medium text-teal">Open</span>
+          <span className="text-base font-medium text-teal">Open</span>
         </div>
       </div>
     </div>

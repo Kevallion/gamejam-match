@@ -42,7 +42,7 @@ export function LandingMaker() {
             </div>
 
             {/* Caption */}
-            <p className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+            <p className="flex items-center gap-2 text-base font-medium text-muted-foreground">
               <span>Made with</span>
               <Coffee className="size-4 text-peach" />
               <span>and</span>
@@ -54,7 +54,7 @@ export function LandingMaker() {
           {/* ── Right: text ── */}
           <div className="flex-1 max-w-xl">
             {/* Section label chip */}
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-3 py-1 text-xs font-bold text-foreground shadow-[2px_2px_0px_0px_var(--neo-shadow)]">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-3 py-1 text-base font-bold text-foreground shadow-[2px_2px_0px_0px_var(--neo-shadow)]">
               <AppIcon icon={ICON.recommended} size="sm" tone="teal" />
               Meet the Maker
             </div>

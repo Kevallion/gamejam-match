@@ -32,7 +32,7 @@ function InitialsAvatar({ name, className }: { name: string; className?: string 
   return (
     <div
       aria-label={name}
-      className={`flex items-center justify-center rounded-full bg-gradient-to-br text-xs font-bold text-white ${gradient} ${className ?? ""}`}
+      className={`flex items-center justify-center rounded-full bg-gradient-to-br text-base font-bold text-white ${gradient} ${className ?? ""}`}
     >
       {initials}
     </div>
@@ -48,7 +48,7 @@ export function MockDashboard() {
           <div className="flex size-7 items-center justify-center rounded-lg bg-primary/15">
             <Gamepad2 className="size-3.5 text-primary" />
           </div>
-          <span className="text-xs font-extrabold tracking-tight text-foreground">GameJamCrew</span>
+          <span className="text-base font-extrabold tracking-tight text-foreground">GameJamCrew</span>
         </div>
         <div className="flex items-center gap-3">
           <div className="relative">
@@ -75,18 +75,18 @@ export function MockDashboard() {
           <div className="flex items-center gap-3 p-4">
             <InitialsAvatar
               name="PixelDev42"
-              className="size-12 shrink-0 rounded-xl ring-2 ring-border/30 text-sm"
+              className="size-12 shrink-0 rounded-xl ring-2 ring-border/30 text-base"
             />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <p className="break-normal text-sm font-semibold tracking-tight text-foreground">
+                <p className="break-normal text-base font-semibold tracking-tight text-foreground">
                   PixelDev42
                 </p>
-                <span className="shrink-0 rounded-full border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 text-xs font-bold text-amber-600 dark:text-amber-400">
+                <span className="shrink-0 rounded-full border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 text-base font-bold text-amber-600 dark:text-amber-400">
                   Lv. 7
                 </span>
               </div>
-              <p className="mt-0.5 text-xs text-muted-foreground">
+              <p className="mt-0.5 text-base text-muted-foreground">
                 Seasoned Jammer
               </p>
             </div>
@@ -95,7 +95,7 @@ export function MockDashboard() {
       </section>
 
       {/* 3 KPI Cards */}
-      <div className="grid grid-cols-3 gap-2 px-4 pt-3">
+      <div className="grid grid-cols-1 gap-2 px-4 pt-3 min-[480px]:grid-cols-3">
         {/* Teams KPI */}
         <div className="rounded-xl border border-teal/20 bg-teal/5 p-2.5">
           <div className="flex items-center gap-2">
@@ -103,8 +103,8 @@ export function MockDashboard() {
               <UsersRound className="size-3.5 text-teal" />
             </div>
             <div>
-              <p className="text-[8px] font-medium text-muted-foreground">Squads</p>
-              <p className="text-sm font-bold tabular-nums">2</p>
+              <p className="text-base font-medium text-muted-foreground">Squads</p>
+              <p className="text-base font-bold tabular-nums">2</p>
             </div>
           </div>
         </div>
@@ -116,8 +116,8 @@ export function MockDashboard() {
               <Inbox className="size-3.5 text-peach" />
             </div>
             <div>
-              <p className="text-[8px] font-medium text-muted-foreground">Activity</p>
-              <p className="text-sm font-bold tabular-nums">5</p>
+              <p className="text-base font-medium text-muted-foreground">Activity</p>
+              <p className="text-base font-bold tabular-nums">5</p>
             </div>
           </div>
         </div>
@@ -129,8 +129,8 @@ export function MockDashboard() {
               <UserRoundSearch className="size-3.5 text-lavender" />
             </div>
             <div>
-              <p className="text-[8px] font-medium text-muted-foreground">Available</p>
-              <p className="text-sm font-bold tabular-nums">1</p>
+              <p className="text-base font-medium text-muted-foreground">Available</p>
+              <p className="text-base font-bold tabular-nums">1</p>
             </div>
           </div>
         </div>
@@ -138,7 +138,7 @@ export function MockDashboard() {
 
       {/* Tabs */}
       <div className="px-4 pt-4">
-        <div className="flex gap-1 rounded-xl border border-border/50 bg-muted/30 p-1">
+        <div className="flex min-w-0 flex-wrap gap-1 rounded-xl border border-border/50 bg-muted/30 p-1">
           {[
             { icon: UsersRound, label: "Squads", color: "text-teal", active: false },
             { icon: Inbox, label: "Inbox", color: "text-peach", active: true },
@@ -148,7 +148,7 @@ export function MockDashboard() {
           ].map((tab) => (
             <div
               key={tab.label}
-              className={`flex flex-1 items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-xs font-semibold ${
+              className={`flex flex-1 items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-base font-semibold ${
                 tab.active
                   ? "border border-peach/30 bg-background/80 text-peach shadow-sm"
                   : "text-muted-foreground"
@@ -169,10 +169,10 @@ export function MockDashboard() {
               <Inbox className="size-4 text-mint" />
             </div>
             <div>
-              <h2 className="text-xs font-bold text-foreground">Incoming Applications</h2>
-              <p className="text-xs text-muted-foreground">Players who want to join your squads</p>
+              <h2 className="text-base font-bold text-foreground">Incoming Applications</h2>
+              <p className="text-base text-muted-foreground">Players who want to join your squads</p>
             </div>
-            <span className="ml-auto rounded-full bg-mint px-2 py-0.5 text-xs font-bold text-mint-foreground">
+            <span className="ml-auto rounded-full bg-mint px-2 py-0.5 text-base font-bold text-mint-foreground">
               1 pending
             </span>
           </div>
@@ -201,12 +201,12 @@ export function MockDashboard() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <h3 className="text-[11px] font-bold text-foreground">{app.name}</h3>
-                        <span className={`rounded-full px-1.5 py-0.5 text-[8px] font-semibold ${app.roleColor}`}>
+                        <h3 className="text-base font-bold text-foreground">{app.name}</h3>
+                        <span className={`rounded-full px-1.5 py-0.5 text-base font-semibold ${app.roleColor}`}>
                           {app.roleEmoji} {app.role}
                         </span>
                       </div>
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-base text-muted-foreground">
                         <span>
                           Applying to <span className="font-semibold text-foreground">{app.team}</span>
                         </span>
@@ -222,11 +222,11 @@ export function MockDashboard() {
                   <div className="relative overflow-hidden rounded-lg bg-secondary/50">
                     <div className="absolute inset-y-0 left-0 w-0.5 bg-gradient-to-b from-mint/60 to-lavender/40" />
                     <div className="px-3 py-2">
-                      <div className="mb-1 flex items-center gap-1 text-[8px] font-bold text-muted-foreground/80">
+                      <div className="mb-1 flex items-center gap-1 text-base font-bold text-muted-foreground/80">
                         <MessageSquareText className="size-3" />
                         Motivation
                       </div>
-                      <p className="text-xs leading-relaxed text-foreground/80">
+                      <p className="text-base leading-relaxed text-foreground/80">
                         Super excited to join! I&apos;ve been working with Unity for 3 years…
                       </p>
                     </div>
@@ -234,11 +234,11 @@ export function MockDashboard() {
 
                   {/* Action buttons */}
                   <div className="flex items-center gap-2">
-                    <button className="flex items-center gap-1 rounded-lg bg-green-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-green-700">
+                    <button className="flex items-center gap-1 rounded-lg bg-green-600 px-3 py-1.5 text-base font-semibold text-white shadow-sm transition-colors hover:bg-green-700">
                       <Check className="size-3" />
                       Accept
                     </button>
-                    <button className="flex items-center gap-1 rounded-lg border border-red-500/50 px-3 py-1.5 text-xs font-semibold text-red-600 transition-colors hover:bg-red-500/10">
+                    <button className="flex items-center gap-1 rounded-lg border border-red-500/50 px-3 py-1.5 text-base font-semibold text-red-600 transition-colors hover:bg-red-500/10">
                       <X className="size-3" />
                       Decline
                     </button>
@@ -258,8 +258,8 @@ export function MockDashboard() {
               <Send className="size-4 text-teal" />
             </div>
             <div>
-              <h2 className="text-xs font-bold text-foreground">My Sent Applications</h2>
-              <p className="text-xs text-muted-foreground">Track your applications to join a squad</p>
+              <h2 className="text-base font-bold text-foreground">My Sent Applications</h2>
+              <p className="text-base text-muted-foreground">Track your applications to join a squad</p>
             </div>
           </div>
 
@@ -273,12 +273,12 @@ export function MockDashboard() {
                 className="flex items-center justify-between rounded-xl border border-border/40 bg-background/50 px-3 py-2.5"
               >
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="break-normal text-xs font-medium text-foreground">{app.team}</span>
-                  <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[8px] font-semibold ${app.roleColor}`}>
+                  <span className="break-normal text-base font-medium text-foreground">{app.team}</span>
+                  <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-base font-semibold ${app.roleColor}`}>
                     {app.role}
                   </span>
                 </div>
-                <span className={`shrink-0 rounded-lg px-2 py-0.5 text-[8px] font-medium ${
+                <span className={`shrink-0 rounded-lg px-2 py-0.5 text-base font-medium ${
                   app.status === "accepted" 
                     ? "bg-success/10 text-success" 
                     : "bg-muted text-muted-foreground"

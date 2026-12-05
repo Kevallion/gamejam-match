@@ -49,14 +49,14 @@ const features = [
 export function LandingFeatures() {
   return (
     <section
-      className="relative overflow-hidden px-4 py-20 lg:px-8 lg:py-28"
+      className="relative px-4 py-20 lg:px-8 lg:py-28"
       style={{ backgroundImage: DOT_PATTERN, backgroundColor: "var(--background)" }}
     >
-      <div className="relative mx-auto max-w-6xl">
+      <div className="relative mx-auto max-w-6xl p-2">
 
         {/* Section header */}
         <div className="mb-14 flex flex-col items-start text-left">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-2 text-sm font-bold text-foreground shadow-[3px_3px_0px_0px_var(--neo-shadow)]">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-2 text-base font-bold text-foreground shadow-[3px_3px_0px_0px_var(--neo-shadow)]">
             <AppIcon icon={STYLE_ICON.competitive} size="sm" tone="pink" />
             Your Quest Toolkit
           </div>
@@ -115,7 +115,7 @@ function FeatureCard({ feature }: { feature: (typeof features)[number] }) {
         <h3 className="mb-2 text-xl font-extrabold text-foreground leading-snug">
           {feature.title}
         </h3>
-        <p className="mb-5 text-sm leading-relaxed text-muted-foreground">
+        <p className="mb-5 text-base leading-relaxed text-muted-foreground">
           {feature.description}
         </p>
 
@@ -124,7 +124,7 @@ function FeatureCard({ feature }: { feature: (typeof features)[number] }) {
           {feature.tags.map((tag) => (
             <span
               key={tag}
-              className={cn("rounded-md border px-3 py-1 text-xs font-semibold", feature.tagStyle)}
+              className={cn("rounded-md border px-3 py-1 text-base font-semibold", feature.tagStyle)}
             >
               {tag}
             </span>

@@ -188,15 +188,15 @@ export function BentoHotbar({ inboxCount = 0, availabilityCount = 0 }: BentoHotb
           aria-expanded={moreOpen}
           aria-controls="app-more-sheet"
           className={cn(
-            "relative flex min-h-11 min-w-0 flex-1 flex-col items-center gap-0.5 px-0 text-center text-xs font-bold leading-none tracking-tight transition-colors",
+            "relative flex min-h-11 min-w-0 flex-1 flex-col items-center gap-0.5 px-0 text-center text-base font-bold leading-tight tracking-tight transition-colors",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
             moreActive ? "text-primary" : "text-muted-foreground",
           )}
         >
-          <span className="relative">
+          <span className="relative inline-flex size-6 shrink-0 items-center justify-center">
             <AppIcon icon={ICON.more} size="lg" tone={moreActive ? "primary" : "muted"} />
           </span>
-          <span className="max-w-full text-center leading-none tracking-tight">More</span>
+          <span className="max-w-full text-center leading-tight tracking-tight">More</span>
           {moreActive ? (
             <span className="mt-0.5 h-1 w-[18px] rounded-full bg-primary" aria-hidden />
           ) : (
@@ -263,7 +263,7 @@ function HotbarSlot({
           {item.label}
         </span>
       ) : null}
-      <span className="relative">
+      <span className="relative inline-flex size-6 shrink-0 items-center justify-center">
         <AppIcon
           icon={item.icon}
           size="lg"
@@ -292,12 +292,12 @@ function MobileHotbarLink({
       aria-label={item.label}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative flex min-h-11 min-w-0 flex-1 flex-col items-center gap-0.5 px-0 text-center text-xs font-bold leading-none tracking-tight transition-colors",
+        "relative flex min-h-11 min-w-0 flex-1 flex-col items-center gap-0.5 px-0 text-center text-base font-bold leading-tight tracking-tight transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         active ? "text-primary" : "text-muted-foreground",
       )}
     >
-      <span className="relative">
+      <span className="relative inline-flex size-6 shrink-0 items-center justify-center">
         <AppIcon icon={item.icon} size="lg" tone={active ? "primary" : "muted"} />
         {item.badge === "inbox" ? (
           <span className="absolute -right-3 -top-2 flex min-h-[18px] min-w-[18px] items-center justify-center rounded-full border border-border bg-peach px-0.5 text-xs font-bold text-peach-foreground">
@@ -305,7 +305,7 @@ function MobileHotbarLink({
           </span>
         ) : null}
       </span>
-      <span className="max-w-full text-center leading-none tracking-tight">{item.label}</span>
+      <span className="max-w-full text-center leading-tight tracking-tight">{item.label}</span>
       {active ? (
         <span className="mt-0.5 h-1 w-[18px] rounded-full bg-primary" aria-hidden />
       ) : (

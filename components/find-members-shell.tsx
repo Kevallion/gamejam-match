@@ -147,7 +147,7 @@ export function FindMembersShell({
             )}
           >
             {!inAppShell ? (
-              <h1 className="text-balance font-display text-4xl font-extrabold tracking-tight text-foreground">
+              <h1 className="text-balance font-display text-4xl font-extrabold leading-[1.25] tracking-tight text-foreground">
                 Find teammates
               </h1>
             ) : null}

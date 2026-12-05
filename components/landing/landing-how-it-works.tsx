@@ -44,13 +44,13 @@ const steps = [
 export function LandingHowItWorks() {
   return (
     <section
-      className="relative overflow-hidden px-4 py-20 lg:px-8 lg:py-28"
+      className="relative px-4 py-20 lg:px-8 lg:py-28"
       style={{ backgroundImage: DOT_PATTERN, backgroundColor: "var(--background)" }}
     >
-      <div className="relative mx-auto max-w-6xl">
+      <div className="relative mx-auto max-w-6xl p-2">
         {/* Section header */}
         <div className="mb-14 flex flex-col items-start text-left">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-2 text-sm font-bold text-foreground shadow-[3px_3px_0px_0px_var(--neo-shadow)]">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-2 text-base font-bold text-foreground shadow-[3px_3px_0px_0px_var(--neo-shadow)]">
             <Sparkles className="size-4 text-lavender" />
             Simple Process
           </div>
@@ -87,7 +87,7 @@ export function LandingHowItWorks() {
                     </div>
                     <span
                       aria-hidden="true"
-                      className={cn("text-5xl font-black leading-none", step.numberColor, "opacity-20")}
+                      className={cn("block text-5xl font-black leading-[1.3]", step.numberColor, "opacity-20")}
                     >
                       {step.number}
                     </span>
@@ -97,7 +97,7 @@ export function LandingHowItWorks() {
                   <h3 className="mb-2 text-xl font-extrabold text-foreground leading-snug">
                     {step.title}
                   </h3>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
+                  <p className="text-base leading-relaxed text-muted-foreground">
                     {step.description}
                   </p>
                 </div>

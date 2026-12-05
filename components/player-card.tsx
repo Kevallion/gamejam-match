@@ -336,11 +336,11 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                 </ViewTransition>
                 <div className="min-w-0 flex-1">
                   <div className="flex min-w-0 flex-nowrap items-center gap-2">
-                    <h3 className="min-w-0 flex-1 truncate text-lg font-bold text-foreground">
+                    <h3 className="min-w-0 flex-1 break-normal text-lg font-bold text-foreground">
                       <Link
                         href={`/jammer/${player.id}`}
                         title={player.username}
-                        className="block min-w-0 truncate cursor-pointer transition-colors hover:text-teal"
+                        className="block min-w-0 break-normal cursor-pointer transition-colors hover:text-teal"
                         onClick={(e) => e.stopPropagation()}
                       >
                         {player.username}

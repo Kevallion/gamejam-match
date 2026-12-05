@@ -83,7 +83,7 @@ function SectionChrome({
       <div className="relative mx-auto max-w-6xl">
         <div className="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0 max-w-lg">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-2 text-sm font-bold text-foreground shadow-[3px_3px_0_0_var(--neo-shadow)]">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-2 text-base font-bold text-foreground shadow-[3px_3px_0_0_var(--neo-shadow)]">
               <AppIcon icon={ICON.jam} size="sm" tone="teal" />
               Upcoming jams
             </div>
@@ -435,7 +435,7 @@ function UpcomingJamsCarouselInner({
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0 max-w-lg">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-2 text-sm font-bold text-foreground shadow-[3px_3px_0_0_var(--neo-shadow)]">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-2 text-base font-bold text-foreground shadow-[3px_3px_0_0_var(--neo-shadow)]">
               <AppIcon icon={ICON.jam} size="sm" tone="teal" />
               Upcoming jams
             </div>

@@ -11,13 +11,13 @@ export function MockNotifications() {
           <div className="flex size-7 items-center justify-center rounded-lg bg-primary/15">
             <Gamepad2 className="size-3.5 text-primary" />
           </div>
-          <span className="text-xs font-extrabold tracking-tight text-foreground">GameJamCrew</span>
+          <span className="text-base font-extrabold tracking-tight text-foreground">GameJamCrew</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="hidden text-xs text-muted-foreground sm:block">
+          <span className="hidden text-base text-muted-foreground sm:block">
             Hello, <span className="text-foreground font-medium">PixelDev42</span> !
           </span>
-          <div className="rounded-lg border border-primary/30 bg-primary/5 px-2 py-1 text-xs font-medium text-primary">
+          <div className="rounded-lg border border-primary/30 bg-primary/5 px-2 py-1 text-base font-medium text-primary">
             <LayoutDashboard className="inline size-3 mr-0.5" />
             Dashboard
           </div>
@@ -40,8 +40,8 @@ export function MockNotifications() {
           {/* Header */}
           <div className="flex items-center gap-2 px-2 py-1.5">
             <Bell className="size-3.5 text-primary" />
-            <span className="text-xs font-bold text-popover-foreground">Notifications</span>
-            <span className="ml-auto rounded-full bg-primary px-1.5 py-0.5 text-xs font-bold text-primary-foreground">
+            <span className="text-base font-bold text-popover-foreground">Notifications</span>
+            <span className="ml-auto rounded-full bg-primary px-1.5 py-0.5 text-base font-bold text-primary-foreground">
               3
             </span>
           </div>
@@ -78,7 +78,7 @@ export function MockNotifications() {
                   notif.highlight ? "bg-primary/5" : "hover:bg-accent"
                 }`}
               >
-                <span className="text-xs font-medium leading-snug text-popover-foreground">
+                <span className="text-base font-medium leading-snug text-popover-foreground">
                   {notif.type === "application" ? (
                     <>
                       <span className="text-primary">{notif.sender}</span>
@@ -92,7 +92,7 @@ export function MockNotifications() {
                     </>
                   )}
                 </span>
-                <span className="text-xs text-muted-foreground">
+                <span className="text-base text-muted-foreground">
                   Role: {notif.role}
                 </span>
               </div>
@@ -100,7 +100,7 @@ export function MockNotifications() {
           </div>
 
           <div className="my-1 h-px bg-border/60" />
-          <div className="flex items-center justify-center gap-1 rounded-lg py-2 text-xs font-semibold text-primary">
+          <div className="flex items-center justify-center gap-1 rounded-lg py-2 text-base font-semibold text-primary">
             <LayoutDashboard className="size-3" />
             View all in Dashboard
           </div>
@@ -110,12 +110,12 @@ export function MockNotifications() {
       {/* Content behind (blurred / dim effect) */}
       <div className="px-4 py-6 opacity-40">
         <div className="mx-auto max-w-md">
-          <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-peach/20 bg-peach/10 px-2.5 py-0.5 text-xs font-medium text-peach">
+          <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-peach/20 bg-peach/10 px-2.5 py-0.5 text-base font-medium text-peach">
             <LayoutDashboard className="size-3" />
             Command Center
           </div>
           <p className="text-lg font-extrabold tracking-tight text-foreground">Dashboard</p>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1 text-base text-muted-foreground">
             Manage your squads, track applications, stay organized.
           </p>
           <div className="mt-4 grid grid-cols-3 gap-2">

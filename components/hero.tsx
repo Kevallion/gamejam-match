@@ -8,7 +8,7 @@ export function Hero() {
   return (
     <section className="relative px-4 pb-8 pt-16 lg:px-6 lg:pb-12 lg:pt-24">
       <div className="relative mx-auto max-w-2xl text-center">
-        <h1 className="text-balance font-display text-4xl font-extrabold tracking-tight text-foreground">
+        <h1 className="text-balance font-display text-4xl font-extrabold leading-[1.25] tracking-tight text-foreground">
           Find your game jam squad
         </h1>
 

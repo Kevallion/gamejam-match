@@ -174,11 +174,11 @@ export function TeamCard({
           <Button
             variant="ghost"
             size="icon"
-            className="size-8 rounded-full text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="size-11 rounded-full text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             onClick={handleShare}
             aria-label="Share squad"
           >
-            <Share2 className="size-3.5" />
+            <Share2 className="size-4" />
           </Button>
         </div>
       </div>

@@ -286,7 +286,7 @@ function resolveTag(kind: TagKind, raw: string): ResolvedTag | null {
       label: option.label,
       shape: "wide",
       tone: "--lavender",
-      node: () => <span aria-hidden>{option.short}</span>,
+      node: () => <span className="inline-block leading-none py-0.5" aria-hidden>{option.short}</span>,
     }
   }
 
@@ -297,7 +297,7 @@ function resolveTag(kind: TagKind, raw: string): ResolvedTag | null {
     return {
       label: languageOptionLabel(raw) || raw,
       shape: "neutral",
-      node: () => <span aria-hidden>{iso ?? canonical.slice(0, 2).toUpperCase()}</span>,
+      node: () => <span className="inline-block leading-none py-0.5" aria-hidden>{iso ?? canonical.slice(0, 2).toUpperCase()}</span>,
     }
   }
 
@@ -373,7 +373,7 @@ export function TagIconRow({
               className={cn(
                 "relative inline-flex items-center rounded-full bg-muted px-2 font-semibold text-muted-foreground",
                 size === "compact"
-                  ? "z-10 h-6 text-base leading-none [@media(pointer:coarse)]:after:absolute [@media(pointer:coarse)]:after:left-1/2 [@media(pointer:coarse)]:after:top-1/2 [@media(pointer:coarse)]:after:size-11 [@media(pointer:coarse)]:after:-translate-x-1/2 [@media(pointer:coarse)]:after:-translate-y-1/2"
+                  ? "relative z-10 -my-2.5 inline-flex min-h-11 min-w-11 items-center justify-center px-3 text-base leading-none"
                   : "h-8 text-base",
               )}
               aria-label={`${hidden.length} more`}

@@ -47,7 +47,7 @@ export function BrowserFrame({
           />
         </svg>
         {cursorLabel && (
-          <span className="ml-5 mt-1 inline-block whitespace-nowrap rounded-lg bg-foreground px-2.5 py-1 text-xs font-bold text-background shadow-lg">
+          <span className="ml-5 mt-1 inline-block whitespace-nowrap rounded-lg bg-foreground px-2.5 py-1 text-base font-bold text-background shadow-lg">
             {cursorLabel}
           </span>
         )}
@@ -73,7 +73,7 @@ export function BrowserFrame({
               <div className="size-3 rounded-full border-2 border-foreground bg-teal/30" />
             </div>
             <div className="mx-4 min-w-0 flex-1">
-              <div className="mx-auto max-w-sm break-all rounded-lg border border-slate-300 bg-background px-4 py-1.5 text-center text-xs font-mono text-muted-foreground">
+              <div className="mx-auto max-w-sm break-all rounded-lg border border-slate-300 bg-background px-4 py-1.5 text-center text-base font-mono text-muted-foreground">
                 {url}
               </div>
             </div>
@@ -103,7 +103,7 @@ export function BrowserFrame({
           <div className="size-3 rounded-full bg-success/60" />
         </div>
         <div className="mx-4 min-w-0 flex-1">
-          <div className="mx-auto max-w-sm break-all rounded-lg bg-background/80 px-4 py-1.5 text-center text-xs font-medium text-muted-foreground">
+          <div className="mx-auto max-w-sm break-all rounded-lg bg-background/80 px-4 py-1.5 text-center text-base font-medium text-muted-foreground">
             {url}
           </div>
         </div>

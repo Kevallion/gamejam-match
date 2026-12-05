@@ -8,7 +8,7 @@ const DOT_PATTERN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 export function LandingShowcase() {
   return (
     <section
-      className="relative overflow-hidden px-4 py-20 lg:px-8 lg:py-28"
+      className="relative px-4 py-20 lg:px-8 lg:py-28"
       style={{ backgroundImage: DOT_PATTERN, backgroundColor: "var(--background)" }}
     >
       {/* Top divider */}
@@ -19,7 +19,7 @@ export function LandingShowcase() {
       <div className="relative mx-auto max-w-6xl">
         {/* Section header */}
         <div className="mb-14 flex flex-col items-start text-left">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-2 text-sm font-bold text-foreground shadow-[3px_3px_0px_0px_var(--neo-shadow)]">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-2 text-base font-bold text-foreground shadow-[3px_3px_0px_0px_var(--neo-shadow)]">
             <Gamepad2 className="size-4 text-teal" />
             Your Command Center
           </div>
@@ -47,7 +47,7 @@ export function LandingShowcase() {
                 <div className="size-3 rounded-full border-2 border-foreground bg-teal/30" />
               </div>
               <div className="mx-4 min-w-0 flex-1">
-                <div className="mx-auto max-w-sm break-all rounded-lg border border-border bg-background px-4 py-2 text-center text-xs font-mono text-muted-foreground">
+                <div className="mx-auto max-w-sm break-all rounded-lg border border-border bg-background px-4 py-2 text-center text-base font-mono text-muted-foreground">
                   gamejamcrew.com/dashboard
                 </div>
               </div>
@@ -72,8 +72,8 @@ export function LandingShowcase() {
                   <Zap className="size-5 text-teal" />
                 </div>
                 <div>
-                  <p className="font-extrabold text-foreground text-sm">+50 XP Earned!</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">Your squad just joined a new jam.</p>
+                  <p className="font-extrabold text-foreground text-base">+50 XP Earned!</p>
+                  <p className="text-base text-muted-foreground mt-0.5">Your squad just joined a new jam.</p>
                 </div>
               </div>
             </div>
@@ -88,8 +88,8 @@ export function LandingShowcase() {
                   <UsersRound className="size-5 text-pink" />
                 </div>
                 <div>
-                  <p className="font-extrabold text-foreground text-sm">New Invite!</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">Neon Runners wants you on their squad.</p>
+                  <p className="font-extrabold text-foreground text-base">New Invite!</p>
+                  <p className="text-base text-muted-foreground mt-0.5">Neon Runners wants you on their squad.</p>
                 </div>
               </div>
             </div>
