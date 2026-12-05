@@ -5,7 +5,7 @@ import { formatDateSafe } from "./safe-date-format"
 /** Review-step label. Never throws, including Invalid Date after a Server Action. */
 export function formatJamDateRangeReview(
   range: DateRange | undefined,
-  flexLabel: string = "Dates flexibles",
+  flexLabel: string = "Flexible dates",
 ): { text: string; hasEnd: boolean } {
   const startYmd = formatDateSafe(range?.from, "yyyy-MM-dd")
   if (!startYmd) return { text: flexLabel, hasEnd: false }

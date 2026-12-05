@@ -5,8 +5,8 @@ import { formatDateSafe } from "./safe-date-format"
 
 export { formatJamDateRangeReview } from "./format-jam-date-range-review"
 
-/** Exception FR decided by Wisllor on 25 Nov 2026: this label is French, unlike the rest of the UI. */
-export const FLEXIBLE_DATES_LABEL = "Dates flexibles"
+/** English UI label for listings and cards with no specific dates (Wisllor, 5 Dec 2026). */
+export const FLEXIBLE_DATES_LABEL = "Flexible dates"
 
 const UNSPECIFIED_AVAILABILITY = new Set([
   "",
