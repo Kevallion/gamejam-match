@@ -788,8 +788,8 @@ function SquadTile({
         <SquadBody squad={squad} onLeave={onLeave} />
       </div>
       <ClickUnlessDragLink
-        href={`/teams/${squad.id}`}
-        aria-label={`Open ${squad.name}`}
+        href={squad.isOwner ? `/teams/${squad.id}/manage` : `/teams/${squad.id}`}
+        aria-label={squad.isOwner ? `Manage ${squad.name}` : `Open ${squad.name}`}
         className={cn(
                     "z-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
           cover ? "absolute -inset-4 rounded-2xl md:-inset-6" : "absolute inset-0 rounded-xl",
