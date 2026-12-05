@@ -82,7 +82,7 @@ export function MockPlayers() {
                   {player.initials}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-xs font-bold text-foreground">{player.name}</h3>
+                  <h3 className="break-normal text-xs font-bold text-foreground">{player.name}</h3>
                   <div className="flex min-w-0 flex-wrap items-center gap-1 text-xs text-muted-foreground">
                     <Globe className="size-3 text-teal" />
                     {player.language}

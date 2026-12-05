@@ -79,7 +79,7 @@ export function MockDashboard() {
             />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <p className="truncate text-sm font-semibold tracking-tight text-foreground">
+                <p className="break-normal text-sm font-semibold tracking-tight text-foreground">
                   PixelDev42
                 </p>
                 <span className="shrink-0 rounded-full border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 text-xs font-bold text-amber-600 dark:text-amber-400">
@@ -273,7 +273,7 @@ export function MockDashboard() {
                 className="flex items-center justify-between rounded-xl border border-border/40 bg-background/50 px-3 py-2.5"
               >
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-xs font-medium text-foreground truncate">{app.team}</span>
+                  <span className="break-normal text-xs font-medium text-foreground">{app.team}</span>
                   <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[8px] font-semibold ${app.roleColor}`}>
                     {app.role}
                   </span>

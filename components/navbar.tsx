@@ -403,11 +403,11 @@ function NavbarChrome() {
       <header className="sticky top-0 z-40 w-full glass-navbar lg:hidden">
         <nav className="flex h-14 min-w-0 items-center justify-between gap-2 px-4">
           {/* Logo */}
-          <Link href="/" className="flex min-w-0 flex-1 items-center gap-2 self-stretch overflow-hidden text-foreground">
+          <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2 self-stretch text-foreground">
             <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary/15">
               <Gamepad2 className="size-4 text-primary" />
             </div>
-            <span className="truncate font-display text-base font-extrabold tracking-tight" translate="no">GameJamCrew</span>
+            <span className="shrink-0 font-display text-base font-extrabold tracking-tight" translate="no">GameJamCrew</span>
           </Link>
 
           {/* Mobile Actions */}
@@ -415,7 +415,7 @@ function NavbarChrome() {
             {!loading && !user ? (
               <GuestAuthButtons
                 onSignIn={() => setAuthModalOpen(true)}
-                className="mr-1 hidden items-center gap-2 min-[390px]:flex"
+                className="mr-1 hidden items-center gap-2 min-[440px]:flex"
               />
             ) : null}
             {user ? (mounted ? <SupportNavbarPopover className="size-11" /> : (

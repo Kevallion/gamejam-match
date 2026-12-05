@@ -97,10 +97,10 @@ export function LevelHero({ level, compact }: { level: BentoLevel; compact?: boo
           ) : null}
         </div>
         <div className="mt-3 flex items-baseline justify-between gap-2">
-          <p className="truncate text-base font-extrabold">
+          <p className="min-w-0 flex-1 break-normal text-base font-extrabold">
             {formatNumber(toNext)} XP to Level {level.level + 1}
           </p>
-          <span className="shrink-0 text-xs font-bold text-lavender-foreground">
+          <span className="shrink-0 text-base font-bold text-lavender-foreground">
             {formatNumber(level.xp)} / {formatNumber(level.xpForNextLevel)} XP
           </span>
         </div>
@@ -174,13 +174,13 @@ export function KpiGrid({ kpis }: { kpis: BentoKpis }) {
             <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-background/20">
               <AppIcon icon={item.icon} size="md" />
             </span>
-            <span className="min-w-0 truncate pt-1 text-right text-base font-extrabold">
+            <span className="min-w-0 break-normal pt-1 text-right text-base font-extrabold">
               {item.hint}
             </span>
           </div>
           <div className="min-w-0">
             <p className="mb-1 text-[32px] font-black leading-none">{item.value ?? "—"}</p>
-            <p className="truncate text-base font-extrabold">{item.label}</p>
+            <p className="break-normal text-base font-extrabold">{item.label}</p>
           </div>
         </BentoCard>
       ))}
@@ -274,8 +274,8 @@ export function LiveJamCard({ jam }: { jam: BentoLiveJam }) {
             {initialsOf(jam.squadName)}
           </span>
           <div className="min-w-0">
-            <p className="truncate text-sm font-extrabold">{jam.squadName}</p>
-            <p className="truncate text-xs font-semibold opacity-75">
+            <p className="break-normal text-base font-extrabold">{jam.squadName}</p>
+            <p className="break-normal text-base font-semibold opacity-75">
               {jam.squadMembers}/{jam.squadMax} members
               {jam.entries != null ? ` · ${jam.entries} entries so far` : ""}
             </p>
@@ -288,15 +288,15 @@ export function LiveJamCard({ jam }: { jam: BentoLiveJam }) {
 
 export function LiveJamSlide({ jam }: { jam: BentoLiveJam }) {
   return (
-    <BentoCard tone="live" className="h-[188px]">
+    <BentoCard tone="live" className="min-h-[188px]">
       <div className="flex flex-1 flex-col">
         <LivePill />
-        <p className="mt-2 truncate text-lg font-extrabold leading-tight">{jam.name}</p>
-        {jam.theme ? <p className="truncate text-xs font-bold opacity-80">Theme: {jam.theme}</p> : null}
+        <p className="mt-2 break-normal text-lg font-extrabold leading-tight">{jam.name}</p>
+        {jam.theme ? <p className="break-normal text-base font-bold opacity-80">Theme: {jam.theme}</p> : null}
         <div className="mt-3">
           <JamTimeBar jam={jam} />
         </div>
-        <p className="mt-auto truncate text-xs font-extrabold">
+        <p className="mt-auto break-normal text-base font-extrabold">
           {jam.squadName} · {jam.squadMembers}/{jam.squadMax} members
         </p>
       </div>
@@ -311,8 +311,8 @@ export function UpcomingJamSlide({ jam }: { jam: BentoUpcomingJam }) {
         <div className="flex items-start gap-4">
           <DateBlock jam={jam} />
           <div className="min-w-0 flex-1 space-y-2">
-            <p className="truncate text-base font-extrabold leading-tight">{jam.name}</p>
-            <p className="truncate text-base font-semibold text-muted-foreground">{jam.startsIn}</p>
+            <p className="break-normal text-base font-extrabold leading-tight">{jam.name}</p>
+            <p className="break-normal text-base font-semibold text-muted-foreground">{jam.startsIn}</p>
           </div>
         </div>
         <span className="w-fit rounded-full border border-border px-3 py-2 text-base font-extrabold text-muted-foreground">
@@ -349,9 +349,9 @@ export function QuestRow({ quest }: { quest: BentoQuest }) {
     <div className="flex min-w-0 items-start gap-3">
       <span className="mt-0.5 size-4 shrink-0 rounded-[4px] border-2 border-warning" aria-hidden />
       <div className="min-w-0 flex-1">
-        <div className="flex items-center justify-between gap-2">
-          <p className="truncate text-sm font-extrabold">{quest.title}</p>
-          <span className="shrink-0 text-xs font-extrabold text-peach">+{quest.xp} XP</span>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <p className="min-w-0 flex-1 break-normal text-base font-extrabold">{quest.title}</p>
+          <span className="shrink-0 text-base font-extrabold text-peach">+{quest.xp} XP</span>
         </div>
         <div className="mt-2 flex items-center gap-2">
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
@@ -389,12 +389,12 @@ export function QuestsCard({ quests }: { quests: BentoQuest[] }) {
 /** Compact row used inside the mobile quest accordion. */
 export function QuestPill({ quest }: { quest: BentoQuest }) {
   return (
-    <div className="flex h-11 min-w-0 items-center gap-3 rounded-xl bg-background px-3">
-      <span className="min-w-0 flex-1 truncate text-base font-extrabold">{quest.title}</span>
+    <div className="flex min-h-11 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-background px-3 py-2">
+      <span className="min-w-0 flex-1 break-normal text-base font-extrabold">{quest.title}</span>
       <span className="shrink-0 text-base font-bold text-muted-foreground">
         {quest.progress}/{quest.total}
       </span>
-      <span className="shrink-0 text-xs font-extrabold text-peach">+{quest.xp} XP</span>
+      <span className="shrink-0 text-base font-extrabold text-peach">+{quest.xp} XP</span>
     </div>
   )
 }
@@ -464,13 +464,13 @@ function AlmostThere({
     >
       <BadgeMedallion badgeId={next.badgeId} rarity={next.meta.rarity} size="sm" />
       <div className="min-w-0 flex-1">
-        <div className="flex items-baseline justify-between gap-2">
-          <p className="truncate text-base font-extrabold">Almost there: {next.meta.label}</p>
-          <span className="shrink-0 text-xs font-extrabold tabular-nums text-peach">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <p className="min-w-0 flex-1 break-normal text-base font-extrabold">Almost there: {next.meta.label}</p>
+          <span className="shrink-0 text-base font-extrabold tabular-nums text-peach">
             {next.progress.current}/{next.progress.target}
           </span>
         </div>
-        <p className="truncate text-base font-semibold text-muted-foreground">{next.meta.blurb}</p>
+        <p className="break-normal text-base font-semibold text-muted-foreground">{next.meta.blurb}</p>
         <div
           className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"
           role="progressbar"
@@ -528,7 +528,7 @@ export function MobileBadgeShelf({
       {shelf.next ? (
         <AlmostThere next={shelf.next} dense />
       ) : (
-        <p className="mt-3 truncate text-xs font-semibold text-muted-foreground">All badges unlocked</p>
+        <p className="mt-3 break-normal text-base font-semibold text-muted-foreground">All badges unlocked</p>
       )}
     </BentoCard>
   )
@@ -601,8 +601,8 @@ export function UpNextCard({ jams }: { jams: BentoUpcomingJam[] }) {
           <li key={jam.id} className="flex min-w-0 items-center gap-3">
             <DateBlock jam={jam} />
             <div className="min-w-0">
-              <p className="truncate text-sm font-extrabold">{jam.name}</p>
-              <p className="truncate text-base font-semibold text-muted-foreground">
+              <p className="break-normal text-base font-extrabold">{jam.name}</p>
+              <p className="break-normal text-base font-semibold text-muted-foreground">
                 {jam.startsIn} · {jam.duration}
               </p>
             </div>
@@ -630,7 +630,7 @@ export function CrewFeedCard({ items }: { items: BentoFeedItem[] }) {
             >
               {item.initials}
             </span>
-            <p className="min-w-0 flex-1 truncate text-base font-semibold">
+            <p className="min-w-0 flex-1 break-normal text-base font-semibold">
               <span className="font-extrabold">{item.actor}</span>{" "}
               <span className="text-muted-foreground">{item.text}</span>
             </p>
@@ -673,8 +673,8 @@ function SquadBody({
           {squad.initials}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-sm font-extrabold">{squad.name}</p>
-          <p className="truncate text-base font-semibold text-muted-foreground">{squad.jam}</p>
+          <p className="break-normal text-base font-extrabold">{squad.name}</p>
+          <p className="break-normal text-base font-semibold text-muted-foreground">{squad.jam}</p>
         </div>
       </div>
       <div className="mt-3 flex items-center gap-1" aria-label={`${squad.members} of ${squad.maxMembers} members`}>
@@ -691,7 +691,7 @@ function SquadBody({
       </div>
       <span
         className={cn(
-          "mt-auto inline-flex w-fit max-w-full truncate rounded-full px-2 py-0.5 text-base font-extrabold",
+          "mt-auto inline-flex w-fit max-w-full break-normal rounded-full px-2 py-0.5 text-base font-extrabold",
           SOFT[squad.tone],
         )}
       >
@@ -815,9 +815,9 @@ export function SquadMatchCard({ match }: { match: BentoSquadMatch }) {
       className="min-h-[200px]"
     >
       <div className="flex flex-1 flex-col">
-        <p className="truncate text-lg font-extrabold leading-tight">{match.squadName}</p>
-        <p className="truncate text-sm font-bold opacity-85">needs a {match.role}</p>
-        <p className="mt-1 truncate text-xs font-semibold opacity-75">
+        <p className="break-normal text-lg font-extrabold leading-tight">{match.squadName}</p>
+        <p className="break-normal text-base font-bold opacity-85">needs a {match.role}</p>
+        <p className="mt-1 break-normal text-base font-semibold opacity-75">
           {match.jam} · {match.reason}
         </p>
         <div className="mt-auto flex items-center gap-2 pt-3">

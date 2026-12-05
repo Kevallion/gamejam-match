@@ -144,11 +144,11 @@ export function TeamCard({
       <div className="mb-3 flex min-w-0 items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 flex-nowrap items-center gap-2">
-            <h3 className="min-w-0 flex-1 truncate font-display text-xl font-extrabold text-foreground">
+            <h3 className="min-w-0 flex-1 break-normal font-display text-xl font-extrabold text-foreground">
               <Link
                 href={`/teams/${team.id}`}
                 title={team.name}
-                className="block min-w-0 truncate rounded-sm outline-none after:absolute after:inset-0 after:z-0 after:rounded-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="block min-w-0 break-normal rounded-sm outline-none after:absolute after:inset-0 after:z-0 after:rounded-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 <span className="relative z-(--z-raised)">{team.name}</span>
               </Link>
@@ -166,7 +166,7 @@ export function TeamCard({
           </div>
           <JamTitleBlock
             team={team}
-            className="mt-1 truncate text-sm font-medium text-primary"
+            className="mt-1 break-normal text-sm font-medium text-primary"
           />
         </div>
 

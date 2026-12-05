@@ -147,8 +147,8 @@ export function LandingHero({
                       className="card-interactive rounded-xl border-2 border-border bg-card/80 px-3 py-2"
                       onClick={() => track("Landing Featured Team Clicked", { team_id: team.id })}
                     >
-                      <p className="truncate text-sm font-semibold text-foreground">{team.name}</p>
-                      <p className="truncate text-xs text-primary">{team.jam || "Upcoming jam"}</p>
+                      <p className="break-normal text-sm font-semibold text-foreground">{team.name}</p>
+                      <p className="break-normal text-xs text-primary">{team.jam || "Upcoming jam"}</p>
                       <p className="text-xs text-muted-foreground">
                         {team.openRoles} open spot{team.openRoles === 1 ? "" : "s"}
                       </p>
@@ -168,7 +168,7 @@ export function LandingHero({
                     const label = startsInLabel(jam.startsAt)
                     const content = (
                       <>
-                        <p className="truncate text-sm font-semibold text-foreground">{jam.title}</p>
+                        <p className="break-normal text-sm font-semibold text-foreground">{jam.title}</p>
                         <p className="text-xs text-teal">{label}</p>
                       </>
                     )

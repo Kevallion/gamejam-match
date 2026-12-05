@@ -70,7 +70,7 @@ export function MockTeamGrid() {
             >
               <div className="flex items-start justify-between gap-1 mb-2">
                 <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-xs font-bold text-foreground">{team.name}</h3>
+                  <h3 className="break-normal text-xs font-bold text-foreground">{team.name}</h3>
                   <p className="break-words text-xs font-medium text-primary">{team.jam}</p>
                 </div>
                 <span className="text-stat inline-flex shrink-0 items-center gap-0.5 rounded-full border border-border/60 px-1.5 py-0.5 text-xs text-muted-foreground">
