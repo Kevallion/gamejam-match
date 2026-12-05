@@ -15,6 +15,8 @@ type JamDatesChipProps = {
   /** `flexible` (default): no real range shows « Dates flexibles ». `end`: still show a lone end date. */
   empty?: "flexible" | "end"
   className?: string
+  /** Prefer wrapping the label instead of truncating mid-range (SMALL-SCREEN). */
+  wrapLabel?: boolean
 }
 
 /** Neo date chip: UTC calendar days via formatJamCalendarDate, or « Dates flexibles ». */
@@ -24,6 +26,7 @@ export function JamDatesChip({
   createdAt,
   empty = "flexible",
   className,
+  wrapLabel = false,
 }: JamDatesChipProps) {
   const label = listingHasRealJamDates(jamStartDate, jamEndDate, createdAt)
     ? formatListingDatesLabel(jamStartDate, jamEndDate, createdAt)
@@ -41,7 +44,7 @@ export function JamDatesChip({
       )}
     >
       <AppIcon icon={ICON.dates} size="md" tone="teal" />
-      <span className="min-w-0 truncate">{label}</span>
+      <span className={cn("min-w-0", wrapLabel ? "whitespace-normal break-normal" : "truncate")}>{label}</span>
     </span>
   )
 }

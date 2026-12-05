@@ -415,7 +415,7 @@ function NavbarChrome() {
             {!loading && !user ? (
               <GuestAuthButtons
                 onSignIn={() => setAuthModalOpen(true)}
-                className="mr-1 flex items-center gap-2"
+                className="mr-1 hidden items-center gap-2 min-[390px]:flex"
               />
             ) : null}
             {user ? (mounted ? <SupportNavbarPopover className="size-11" /> : (

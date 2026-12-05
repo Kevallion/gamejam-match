@@ -51,7 +51,7 @@ function ProfileJamTeamRow({
   return (
     <Link
       href={`/teams/${team.id}`}
-      className="flex items-center justify-between gap-2 rounded-xl border border-border/50 bg-card/70 px-3 py-2 transition-colors hover:border-teal/40"
+      className="flex flex-col items-stretch gap-2 rounded-xl border border-border/50 bg-card/70 px-3 py-2 transition-colors hover:border-teal/40 sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="min-w-0">
         <p className="truncate text-sm font-semibold text-foreground">
@@ -62,7 +62,8 @@ function ProfileJamTeamRow({
         </p>
       </div>
       <JamDatesChip
-        className="shrink-0"
+        className="w-full sm:w-auto sm:shrink-0"
+        wrapLabel
         empty={empty}
         jamStartDate={team.jam_start_date}
         jamEndDate={team.jam_end_date}

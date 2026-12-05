@@ -419,7 +419,7 @@ export function badgeShelf(badges: BentoBadge[], progress: BadgeProgressSnapshot
 
 function ShelfGrid({ items, dense }: { items: BadgeShelfItem[]; dense?: boolean }) {
   return (
-    <ul className={cn("grid grid-cols-5", dense ? "gap-x-1 gap-y-2" : "gap-x-2 gap-y-2")}>
+    <ul className={cn(dense ? "grid grid-cols-2 gap-x-2 gap-y-3 sm:grid-cols-3" : "grid grid-cols-5 gap-x-2 gap-y-2")}>
       {items.map((item) => (
         <li
           key={item.id}
@@ -435,7 +435,7 @@ function ShelfGrid({ items, dense }: { items: BadgeShelfItem[]; dense?: boolean 
           <span
             className={cn(
               "w-full font-extrabold",
-              dense ? "text-balance break-words text-xs leading-tight" : "truncate text-xs",
+              dense ? "text-balance break-normal text-base leading-tight" : "truncate text-xs",
               !item.earned && "text-muted-foreground",
             )}
           >
