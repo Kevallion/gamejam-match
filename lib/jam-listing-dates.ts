@@ -1,4 +1,4 @@
-import { dateInputToUtcEnd, dateInputToUtcStart, utcYmdFromIso } from "@/lib/jam-date-utc"
+import { dateInputToUtcEnd, dateInputToUtcStart, endOfUtcCalendarDayIso, utcYmdFromIso } from "@/lib/jam-date-utc"
 
 export const JAM_DATES_PAIR_REQUIRED_MSG =
   "Provide both a jam start and a jam end, or leave both empty."
@@ -65,8 +65,8 @@ export function normalizeJamListingDates(input: JamListingDatesInput): JamListin
   return { ok: true, start: dateInputToUtcStart(startYmd), end: dateInputToUtcEnd(endYmd) }
 }
 
-/** When there is no jam end, listings keep the existing 30-day default window. */
+/** expires_at is the end of the jam UTC calendar day, or a 30-day window when there is no jam end. */
 export function defaultTeamExpiresAtIso(jamEndIso: string | null, now = new Date()): string {
-  if (jamEndIso) return jamEndIso
+  if (jamEndIso) return endOfUtcCalendarDayIso(jamEndIso) ?? jamEndIso
   return new Date(now.getTime() + THIRTY_DAYS_MS).toISOString()
 }

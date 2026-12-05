@@ -3,6 +3,8 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, ExternalLink } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
+import { createAnonClient } from "@/lib/supabase/anon"
+import { fetchPublicProfileDisplays } from "@/lib/public-profile-displays"
 import { Navbar } from "@/components/navbar"
 import { PublicProfileBadges } from "@/components/profile-gamification"
 import { normalizePortfolioUrl } from "@/lib/portfolio-url"
@@ -75,9 +77,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!UUID_RE.test(userId)) {
     return { title: "Profile" }
   }
-  const supabase = await createClient()
-  const { data } = await supabase.from("profiles").select("username").eq("id", userId).maybeSingle()
-  const name = data?.username?.trim() || "Jammer"
+  const supabase = createAnonClient()
+  const publicProfiles = await fetchPublicProfileDisplays(supabase, [userId])
+  const name = publicProfiles[userId]?.username?.trim() || "Jammer"
   const title = `${name} — GameJamCrew`
   const description = `View ${name}'s public jammer profile, level, and badges on GameJamCrew.`
   return {

@@ -2,6 +2,7 @@
 -- Needed because jam dates are now stored at 12:00 UTC; the previous trigger
 -- copied that noon instant onto expires_at, so listings dropped ~12 hours early.
 -- Staging only in this ticket; do not apply on production without Wisllor's approval.
+-- HOTFIX-3 ports this to production after a read-only dry-run and explicit approval.
 -- Idempotent: CREATE OR REPLACE of the existing trigger function. EXECUTE stays
 -- revoked from API roles (see 20261120160000_lock_trigger_functions.sql).
 

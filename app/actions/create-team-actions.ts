@@ -57,6 +57,7 @@ export type CreateTeamResult =
 
 export type { CreateTeamInput, CreateTeamLookingForEntry } from "@/lib/team-listing-schema"
 
+
 export async function createTeam(input: CreateTeamInput): Promise<CreateTeamResult> {
   const parsed = createTeamFormSchema.safeParse(input)
   if (!parsed.success) {

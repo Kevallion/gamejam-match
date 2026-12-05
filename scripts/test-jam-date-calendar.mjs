@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url"
 import {
   dateInputToUtcEnd,
   dateInputToUtcStart,
+  endOfUtcCalendarDayIso,
   formatJamCalendarDate,
   isoTimestampToDateInput,
   jamCalendarMonthDay,
@@ -27,19 +28,27 @@ const sources = {
   listingDates: readFileSync(join(root, "lib/jam-listing-dates.ts"), "utf8"),
   labels: readFileSync(join(root, "lib/listing-dates.ts"), "utf8"),
   status: readFileSync(join(root, "lib/jam-calendar-status.ts"), "utf8"),
+  migration: readFileSync(
+    join(root, "supabase/migrations/20261125190000_teams_expires_at_end_of_day.sql"),
+    "utf8",
+  ),
 }
 
 const requiredSnippets = [
   [sources.utc, "lib/jam-date-utc.ts", "T12:00:00.000Z"],
   [sources.utc, "lib/jam-date-utc.ts", "export function formatJamCalendarDate"],
+  [sources.utc, "lib/jam-date-utc.ts", "export function endOfUtcCalendarDayIso"],
   [sources.listingDates, "lib/jam-listing-dates.ts", "startYmd > endYmd"],
   [sources.listingDates, "lib/jam-listing-dates.ts", "dateInputToUtcStart(startYmd)"],
+  [sources.listingDates, "lib/jam-listing-dates.ts", "endOfUtcCalendarDayIso"],
   [sources.labels, "lib/listing-dates.ts", "formatJamCalendarDate"],
   [sources.labels, "lib/listing-dates.ts", "startYmd > endYmd"],
   [sources.status, "lib/jam-calendar-status.ts", "utcCalendarDayStartMs(jamStartIso)"],
   [sources.status, "lib/jam-calendar-status.ts", "utcCalendarDayEndMs(jamEndIso)"],
   [readFileSync(join(root, "components/dashboard/bento-real.ts"), "utf8"), "components/dashboard/bento-real.ts", "jamStartsInLabel"],
   [readFileSync(join(root, "components/dashboard/bento-real.ts"), "utf8"), "components/dashboard/bento-real.ts", "utcCalendarDayEndMs"],
+  [sources.migration, "teams_expires_at_end_of_day.sql", "23:59:59.999"],
+  [sources.migration, "teams_expires_at_end_of_day.sql", "search_path = ''"],
 ]
 
 for (const [source, file, snippet] of requiredSnippets) {
@@ -132,10 +141,16 @@ const cases = [
       return stamp && stamp.month === "Dec" && stamp.day === "08"
     },
   },
-
   {
     name: "no dates stay empty",
     fn: () => isoTimestampToDateInput(null) === "" && isoTimestampToDateInput("") === "" && formatJamCalendarDate(null) === null,
+  },
+  {
+    name: "expires_at is 23:59:59.999 UTC of the end calendar day",
+    fn: () =>
+      endOfUtcCalendarDayIso(noon) === "2026-12-08T23:59:59.999Z" &&
+      endOfUtcCalendarDayIso(legacyEnd) === "2026-12-08T23:59:59.999Z" &&
+      endOfUtcCalendarDayIso(legacyStart) === "2026-12-08T23:59:59.999Z",
   },
 ]
 

@@ -23,11 +23,9 @@ async function countOnboardedJammers(
 ): Promise<{ count: number | null }> {
   const rpc = await supabase.rpc("count_onboarded_jammers")
   if (!rpc.error && typeof rpc.data === "number") return { count: rpc.data }
-  const { count } = await supabase
-    .from("profiles")
-    .select("id", { count: "exact", head: true })
-    .eq("has_completed_onboarding", true)
-  return { count }
+  // No table fallback: anon cannot SELECT profiles (S7). The RPC is the
+  // public counter; a failed call leaves the stat empty.
+  return { count: null }
 }
 
 /**
@@ -36,13 +34,8 @@ async function countOnboardedJammers(
  * get_team_member_counts RPC (counts only).
  */
 async function fetchFeaturedTeamRows(supabase: ReturnType<typeof createAnonClient>, nowIso: string) {
-  const withCount = await supabase
-    .from("teams")
-    .select("id, team_name, game_name, looking_for, team_members(count)")
-    .gt("expires_at", nowIso)
-    .order("created_at", { ascending: false })
-    .limit(5)
-  if (!withCount.error) return withCount.data ?? []
+  // Never embed team_members: anon has no SELECT (S7) and the embed 42501
+  // was filling Postgres logs. Counts come from get_team_member_counts.
   const { data } = await supabase
     .from("teams")
     .select("id, team_name, game_name, looking_for")

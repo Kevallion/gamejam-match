@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/empty"
 import { getRecommendedTeams } from "@/lib/matchmaking"
 import { supabase } from "@/lib/supabase"
-import { fetchProfilesMap } from "@/lib/profiles"
+import { fetchPublicProfileDisplays } from "@/lib/public-profile-displays"
 import { TEAMS_READABLE_COLUMNS } from "@/lib/team-discord"
 import { anonymousMemberRows, fetchTeamMemberCounts } from "@/lib/team-member-counts"
 import { LoaderCircle, UsersRound } from "lucide-react"
@@ -81,7 +81,7 @@ async function attachOwnerProfiles(teams: TeamWithMeta[]): Promise<TeamWithMeta[
   const ownerIds = teams
     .map((t) => t.user_id)
     .filter((id): id is string => Boolean(id))
-  const profilesMap = await fetchProfilesMap(ownerIds)
+  const profilesMap = await fetchPublicProfileDisplays(supabase, ownerIds)
   return teams.map((team) => {
     const owner = team.user_id ? profilesMap[team.user_id] : undefined
     const ownerUsername = owner?.username?.trim() || ""
@@ -219,15 +219,23 @@ export function TeamGrid({
 
   const fetchPage = useCallback(async (from: number, append: boolean) => {
     const nowIso = new Date().toISOString()
-    let { data, error } = await supabase
-      .from("teams")
-      .select(`${TEAMS_READABLE_COLUMNS}, team_members(id, role, user_id)`)
-      .gt("expires_at", nowIso)
-      .order("created_at", { ascending: false })
-      .range(from, from + PAGE_SIZE - 1)
-    if (error) {
-      // Signed-out visitors cannot read team_members (S7): list squads without it,
-      // with counts from the get_team_member_counts RPC.
+    const {
+      data: { session },
+    } = await supabase.auth.getSession()
+    let data: TeamRowDb[] | null = null
+    let error: { message: string } | null = null
+    if (session?.user) {
+      const withMembers = await supabase
+        .from("teams")
+        .select(`${TEAMS_READABLE_COLUMNS}, team_members(id, role, user_id)`)
+        .gt("expires_at", nowIso)
+        .order("created_at", { ascending: false })
+        .range(from, from + PAGE_SIZE - 1)
+      data = withMembers.data
+      error = withMembers.error
+    } else {
+      // Signed-out visitors cannot read team_members (S7): never embed it
+      // (avoids a 42501), and take counts from get_team_member_counts.
       const listingOnly = await supabase
         .from("teams")
         .select(TEAMS_READABLE_COLUMNS)
@@ -240,8 +248,11 @@ export function TeamGrid({
         data = rows.map((row) => ({
           ...row,
           team_members: anonymousMemberRows(row.id as string, counts[row.id as string] ?? 0),
-        })) as typeof data
+        })) as TeamRowDb[]
         error = null
+      } else {
+        data = listingOnly.data
+        error = listingOnly.error
       }
     }
 

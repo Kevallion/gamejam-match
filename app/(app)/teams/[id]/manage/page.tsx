@@ -61,7 +61,13 @@ import {
 } from "@/app/actions/team-actions"
 import { claimTeamJamCompletedXp } from "@/app/actions/team-gamification-actions"
 import { updateTeamJamListing } from "@/app/actions/create-team-actions"
-import { dateInputToUtcEnd, dateInputToUtcStart, formatJamCalendarDate, isoTimestampToDateInput } from "@/lib/jam-date-utc"
+import {
+  dateInputToUtcEnd,
+  dateInputToUtcStart,
+  endOfUtcCalendarDayIso,
+  formatJamCalendarDate,
+  isoTimestampToDateInput,
+} from "@/lib/jam-date-utc"
 import { fetchTeamDiscordLink, upsertTeamDiscordLink } from "@/lib/team-discord"
 import { showGamificationRewards } from "@/components/gamification-reward-toasts"
 import { gamificationRewardHasToast } from "@/lib/gamification-reward-types"
@@ -583,14 +589,22 @@ export default function TeamManagePage() {
   const handleRenewListing = async () => {
     if (!team) return
     const newEnd = computeRenewedJamEndIso(team.jam_end_date)
+    const newExpiresAt = endOfUtcCalendarDayIso(newEnd)
+    if (!newExpiresAt) {
+      toast.error("Could not renew listing.", { description: "Invalid date." })
+      return
+    }
+    const dateInputEnd = isoTimestampToDateInput(newEnd)
     setRenewListingBusy(true)
     try {
-      const { error } = await supabase.from("teams").update({ jam_end_date: newEnd }).eq("id", teamId)
+      const { error } = await supabase
+        .from("teams")
+        .update({ jam_end_date: newEnd, expires_at: newExpiresAt })
+        .eq("id", teamId)
       if (error) {
         toast.error("Could not renew listing.", { description: error.message })
         return
       }
-      const dateInputEnd = isoTimestampToDateInput(newEnd)
       setTeam((prev) => (prev ? { ...prev, jam_end_date: newEnd } : null))
       setEditForm((p) => ({ ...p, jam_end_date: dateInputEnd }))
       toast.success("Listing renewed.", {
