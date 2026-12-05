@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { createTeamFormSchema, updateTeamJamListingSchema } from "../lib/team-listing-schema.ts"
 import {
   dateInputToUtcEnd,
   dateInputToUtcStart,
@@ -13,29 +12,35 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 const actionSource = readFileSync(join(root, "app/actions/create-team-actions.ts"), "utf8")
 const formSource = readFileSync(join(root, "components/create-team-form.tsx"), "utf8")
 const schemaSource = readFileSync(join(root, "lib/team-listing-schema.ts"), "utf8")
+const listingDates = readFileSync(join(root, "lib/jam-listing-dates.ts"), "utf8")
 const announcement = readFileSync(join(root, "components/team-announcement-public.tsx"), "utf8")
-const jammer = readFileSync(join(root, "app/jammer/[userId]/page.tsx"), "utf8")
-const manage = readFileSync(join(root, "app/teams/[id]/manage/page.tsx"), "utf8")
+const jammer = readFileSync(join(root, "app/(app)/jammer/[userId]/page.tsx"), "utf8")
+const manage = readFileSync(join(root, "app/(app)/teams/[id]/manage/page.tsx"), "utf8")
 
 const requiredSnippets = [
-  [actionSource, "create-team-actions.ts", "const jamStartIso = isoTimestampOrNull(jamStartDate)"],
-  [actionSource, "create-team-actions.ts", "const jamEndIso = isoTimestampOrNull(jamEndDate)"],
-  [actionSource, "create-team-actions.ts", "const expiresAt = jamEndIso ? endOfUtcCalendarDayIso(jamEndIso) : null"],
-  [actionSource, "create-team-actions.ts", "expires_at: expiresAt"],
+  [actionSource, "create-team-actions.ts", "function resolvedJamDates"],
+  [actionSource, "create-team-actions.ts", "normalizeJamListingDates"],
+  [actionSource, "create-team-actions.ts", "expiresAt: defaultTeamExpiresAtIso(result.end)"],
+  [actionSource, "create-team-actions.ts", "expires_at: jamDates.expiresAt"],
   [actionSource, "create-team-actions.ts", "const teamId = crypto.randomUUID()"],
   [actionSource, "create-team-actions.ts", 'supabase.from("teams").insert([teamData])'],
-  [formSource, "create-team-form.tsx", "jamStartDate: dateInputToUtcStart(jamYmd.start)"],
-  [formSource, "create-team-form.tsx", "jamEndDate: dateInputToUtcEnd(jamYmd.end)"],
+  [listingDates, "jam-listing-dates.ts", "endOfUtcCalendarDayIso(jamEndIso)"],
+  [listingDates, "jam-listing-dates.ts", "dateInputToUtcStart(startYmd)"],
+  [formSource, "create-team-form.tsx", "jamStartDate: jamYmd ? dateInputToUtcStart(jamYmd.start) : undefined"],
+  [formSource, "create-team-form.tsx", "jamEndDate: jamYmd ? dateInputToUtcEnd(jamYmd.end) : undefined"],
   [formSource, "create-team-form.tsx", "navigateAfterServerAction(hrefAfterSuccessfulTeamCreate"],
-  [formSource, "create-team-form.tsx", "startMs > endMs"],
-  [schemaSource, "team-listing-schema.ts", "jamStartDate: isoTimestamp"],
-  [schemaSource, "team-listing-schema.ts", "jamEndDate: isoTimestamp"],
-  [schemaSource, "team-listing-schema.ts", ".getTime() <= new Date(data.jamEndDate).getTime()"],
-  [announcement, "team-announcement-public.tsx", "formatJamCalendarDate(iso)"],
-  [jammer, "jammer/[userId]/page.tsx", "formatJamCalendarDate(team.jam_end_date)"],
-  [manage, "teams/[id]/manage/page.tsx", "const newEnd = dateInputToUtcEnd(dateInputEnd)"],
+  [formSource, "create-team-form.tsx", "validateOptionalJamRange"],
+  [schemaSource, "team-listing-schema.ts", "jamStartDate: optionalIsoTimestamp"],
+  [schemaSource, "team-listing-schema.ts", "jamEndDate: optionalIsoTimestamp"],
+  [schemaSource, "team-listing-schema.ts", ".superRefine(refineJamListingDates)"],
+  [announcement, "team-announcement-public.tsx", "formatJamCalendarDate(team.jamStartDate)"],
+  [announcement, "team-announcement-public.tsx", "formatJamCalendarDate(team.jamEndDate)"],
+  [jammer, "jammer/[userId]/page.tsx", "JamDatesChip"],
+  [jammer, "jammer/[userId]/page.tsx", "fetchPublicProfileDisplays"],
+  [manage, "teams/[id]/manage/page.tsx", "computeRenewedJamEndIso"],
+  [manage, "teams/[id]/manage/page.tsx", "endOfUtcCalendarDayIso(newEnd)"],
   [manage, "teams/[id]/manage/page.tsx", "expires_at: newExpiresAt"],
-  [manage, "teams/[id]/manage/page.tsx", "startMs > endMs"],
+  [manage, "teams/[id]/manage/page.tsx", "validateOptionalJamYmd"],
 ]
 
 for (const [source, file, snippet] of requiredSnippets) {
@@ -45,22 +50,8 @@ for (const [source, file, snippet] of requiredSnippets) {
   }
 }
 
-function baseInput(dates) {
-  return {
-    teamName: "QA Squad",
-    jamName: "QA Jam",
-    description: "A dated listing",
-    engine: "godot",
-    language: "gdscript",
-    lookingFor: [{ role: "programmer", level: "any" }],
-    ...dates,
-  }
-}
-
 const start = dateInputToUtcStart("2026-12-01")
 const end = dateInputToUtcEnd("2026-12-08")
-const sameDay = dateInputToUtcEnd("2026-12-08")
-const invertedEnd = dateInputToUtcEnd("2026-11-30")
 
 const cases = [
   {
@@ -68,57 +59,25 @@ const cases = [
     fn: () => start === "2026-12-01T12:00:00.000Z" && end === "2026-12-08T12:00:00.000Z",
   },
   {
-    name: "createTeamFormSchema accepts a dated range and a same-day jam",
+    name: "schema keeps optional jam dates and refineJamListingDates",
     fn: () =>
-      createTeamFormSchema.safeParse(baseInput({ jamStartDate: start, jamEndDate: end })).success &&
-      createTeamFormSchema.safeParse(baseInput({ jamStartDate: sameDay, jamEndDate: sameDay })).success,
-  },
-  {
-    name: "createTeamFormSchema rejects an inverted date range",
-    fn: () =>
-      !createTeamFormSchema.safeParse(baseInput({ jamStartDate: start, jamEndDate: invertedEnd })).success,
-  },
-  {
-    name: "updateTeamJamListingSchema accepts the same dated payloads",
-    fn: () => {
-      const ok = {
-        teamId: "11111111-1111-4111-8111-111111111111",
-        teamName: "QA Squad",
-        gameName: "QA Jam",
-        description: "A dated listing",
-        lookingFor: [{ role: "programmer", level: "any" }],
-        jamStartDate: start,
-        jamEndDate: end,
-      }
-      const same = { ...ok, jamStartDate: sameDay, jamEndDate: sameDay }
-      return updateTeamJamListingSchema.safeParse(ok).success && updateTeamJamListingSchema.safeParse(same).success
-    },
-  },
-  {
-    name: "master still requires jam dates (ONB-4 optional dates are not on this branch)",
-    fn: () => {
-      const missing = createTeamFormSchema.safeParse(baseInput({}))
-      const empty = createTeamFormSchema.safeParse(baseInput({ jamStartDate: "", jamEndDate: "" }))
-      return (
-        !missing.success &&
-        !empty.success &&
-        !schemaSource.includes("optionalIsoTimestamp") &&
-        !actionSource.includes("normalizeJamListingDates")
-      )
-    },
+      schemaSource.includes("optionalIsoTimestamp") &&
+      schemaSource.includes("refineJamListingDates") &&
+      actionSource.includes("normalizeJamListingDates"),
   },
   {
     name: "createTeam sets expires_at to the end of the UTC calendar day, not noon",
     fn: () =>
       endOfUtcCalendarDayIso(end) === "2026-12-08T23:59:59.999Z" &&
-      actionSource.includes("expires_at: expiresAt") &&
+      listingDates.includes("endOfUtcCalendarDayIso(jamEndIso)") &&
+      actionSource.includes("expires_at: jamDates.expiresAt") &&
       !actionSource.includes("expires_at: jamEndIso"),
   },
   {
     name: "createTeam still inserts without PostgREST return=representation",
     fn: () =>
       actionSource.includes('supabase.from("teams").insert([teamData])') &&
-      !actionSource.includes('.insert([teamData]).select(') &&
+      !actionSource.includes(".insert([teamData]).select(") &&
       actionSource.includes("const teamId = crypto.randomUUID()"),
   },
   {

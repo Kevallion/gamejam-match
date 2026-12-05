@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 const actionSource = readFileSync(join(root, "app/actions/create-team-actions.ts"), "utf8")
+const listingDates = readFileSync(join(root, "lib/jam-listing-dates.ts"), "utf8")
 const s7Path = join(root, "supabase/migrations/20261120140000_profiles_rls_lockdown.sql")
 const s7Source = readFileSync(s7Path, "utf8")
 
@@ -11,9 +12,12 @@ const requiredSnippets = [
   [actionSource, "app/actions/create-team-actions.ts", "const teamId = crypto.randomUUID()"],
   [actionSource, "app/actions/create-team-actions.ts", "id: teamId"],
   [actionSource, "app/actions/create-team-actions.ts", 'supabase.from("teams").insert([teamData])'],
-  [actionSource, "app/actions/create-team-actions.ts", "const jamStartIso = isoTimestampOrNull(jamStartDate)"],
-  [actionSource, "app/actions/create-team-actions.ts", "const jamEndIso = isoTimestampOrNull(jamEndDate)"],
-  [actionSource, "app/actions/create-team-actions.ts", "function isoTimestampOrNull"],
+  [actionSource, "app/actions/create-team-actions.ts", "function resolvedJamDates"],
+  [actionSource, "app/actions/create-team-actions.ts", "normalizeJamListingDates"],
+  [actionSource, "app/actions/create-team-actions.ts", "jamDates.jamStartIso"],
+  [actionSource, "app/actions/create-team-actions.ts", "jamDates.jamEndIso"],
+  [actionSource, "app/actions/create-team-actions.ts", "expires_at: jamDates.expiresAt"],
+  [listingDates, "lib/jam-listing-dates.ts", "endOfUtcCalendarDayIso(jamEndIso)"],
   [s7Source, "20261120140000_profiles_rls_lockdown.sql", "REVOKE SELECT ON TABLE public.teams FROM anon, authenticated"],
   [s7Source, "20261120140000_profiles_rls_lockdown.sql", "IF col.attname = 'discord_link' THEN"],
 ]
@@ -37,20 +41,18 @@ const cases = [
     name: "createTeam inserts without PostgREST return=representation",
     fn: () =>
       actionSource.includes('supabase.from("teams").insert([teamData])') &&
-      !actionSource.includes('.insert([teamData]).select(') &&
+      !actionSource.includes(".insert([teamData]).select(") &&
       !actionSource.includes('.select("id").single()'),
   },
   {
-    name: "createTeam still requires jam start and end dates",
+    name: "createTeam stores optional jam dates at UTC noon and expires_at at end of UTC day",
     fn: () =>
-      actionSource.includes("const jamStartIso = isoTimestampOrNull(jamStartDate)") &&
-      actionSource.includes("const jamEndIso = isoTimestampOrNull(jamEndDate)") &&
-      actionSource.includes("function isoTimestampOrNull") &&
-      actionSource.includes('return { success: false, error: "Invalid date." }') &&
-      actionSource.includes("jam_start_date: jamStartIso") &&
-      actionSource.includes("jam_end_date: jamEndIso") &&
-      !actionSource.includes("normalizeJamListingDates") &&
-      !actionSource.includes("jamDates.jamStartIso"),
+      actionSource.includes("function resolvedJamDates") &&
+      actionSource.includes("normalizeJamListingDates") &&
+      actionSource.includes("jamDates.jamStartIso") &&
+      actionSource.includes("jamDates.jamEndIso") &&
+      actionSource.includes("expires_at: jamDates.expiresAt") &&
+      listingDates.includes("endOfUtcCalendarDayIso(jamEndIso)"),
   },
   {
     name: "S7 still hides teams.discord_link from other roles",
