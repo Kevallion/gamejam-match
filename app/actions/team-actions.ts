@@ -14,6 +14,8 @@ import { gamificationRewardHasToast } from "@/lib/gamification-reward-types"
 import { formatBadgeLabel } from "@/lib/gamification-toast-labels"
 import { NOTIFICATION_TYPE_GAMIFICATION_SQUAD_COMPLETE } from "@/lib/notification-constants"
 import { publicJammerName } from "@/lib/public-display-name"
+import { createClient } from "@/lib/supabase/server"
+import { authorizeDiscordUpdatedNotification } from "@/lib/discord-notify-auth"
 
 const SITE_URL = getPublicSiteUrl()
 const DASHBOARD_URL = getPublicDashboardUrl()
@@ -687,28 +689,40 @@ export async function notifyPlayerKicked(
 }
 
 /**
- * Notifie tous les membres actuels (propriétaire inclus) lorsqu'un lien Discord est mis à jour
- * et leur envoie un e-mail pour les inviter à rejoindre le serveur.
+ * Notifies current squad members (owner included, editor excluded) when the
+ * Discord link is updated, and emails them. The author is the signed-in
+ * session user; a client-supplied actor id is ignored. Non-owners and
+ * unauthenticated callers are rejected before any notification is sent.
  */
+export type NotifyTeamDiscordUpdatedResult =
+  | { success: true }
+  | {
+      success: false
+      error: string
+      code: "UNAUTHORIZED" | "FORBIDDEN" | "UNKNOWN"
+    }
+
 export async function notifyTeamDiscordUpdated(
   teamId: string,
   teamName: string,
   options?: {
-    actorUserId?: string | null
     previousLink?: string | null
     nextLink?: string | null
   },
-): Promise<void> {
+): Promise<NotifyTeamDiscordUpdatedResult> {
   try {
     const { filterRecipientsAlreadyNotified, shouldNotifyDiscordLinkChange } = await import(
       "@/lib/notification-discord-dedupe"
     )
-    if (
-      options &&
-      ("previousLink" in options || "nextLink" in options) &&
-      !shouldNotifyDiscordLinkChange(options.previousLink, options.nextLink)
-    ) {
-      return
+
+    const supabase = await createClient()
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser()
+    const sessionUserId = !authError && user ? user.id : null
+    if (!sessionUserId) {
+      return { success: false, error: "You must be signed in.", code: "UNAUTHORIZED" }
     }
 
     const admin = createAdminClient()
@@ -719,16 +733,36 @@ export async function notifyTeamDiscordUpdated(
       .eq("id", teamId)
       .single()
 
-    if (teamError || !teamRow?.user_id) return
+    const authz = authorizeDiscordUpdatedNotification({
+      sessionUserId,
+      teamOwnerId: (teamRow?.user_id as string | null | undefined) ?? null,
+    })
+    if (teamError || !authz.ok) {
+      return {
+        success: false,
+        error: "Only the squad owner can notify members about a Discord link change.",
+        code: "FORBIDDEN",
+      }
+    }
+    const actorUserId = authz.actorUserId
+
+    if (
+      options &&
+      ("previousLink" in options || "nextLink" in options) &&
+      !shouldNotifyDiscordLinkChange(options.previousLink, options.nextLink)
+    ) {
+      return { success: true }
+    }
 
     const { data: memberRows, error: membersError } = await admin
       .from("team_members")
       .select("user_id")
       .eq("team_id", teamId)
 
-    if (membersError) return
+    if (membersError) {
+      return { success: false, error: "Could not load squad members.", code: "UNKNOWN" }
+    }
 
-    const actorUserId = options?.actorUserId?.trim() || null
     const recipientIds = new Set<string>()
     recipientIds.add(teamRow.user_id as string)
     for (const row of memberRows ?? []) {
@@ -736,7 +770,7 @@ export async function notifyTeamDiscordUpdated(
     }
     if (actorUserId) recipientIds.delete(actorUserId)
 
-    if (recipientIds.size === 0) return
+    if (recipientIds.size === 0) return { success: true }
 
     const notifMessage = `The Discord link for your squad "${teamName}" has been updated. Join the server!`
     const notifLink = `/teams/${teamId}`
@@ -756,7 +790,7 @@ export async function notifyTeamDiscordUpdated(
       candidateIds,
       (recent ?? []).map((row) => row.user_id as string | null),
     )
-    if (allRecipientIds.length === 0) return
+    if (allRecipientIds.length === 0) return { success: true }
 
     try {
       await admin.from("notifications").insert(
@@ -797,14 +831,12 @@ export async function notifyTeamDiscordUpdated(
         recipient: { userId: id, category: "team_activity" },
       })
     }
+    return { success: true }
   } catch {
-    // Silent error
+    return { success: false, error: "Could not send Discord update notifications.", code: "UNKNOWN" }
   }
 }
 
-/**
- * E-mail au propriétaire lorsque l’annonce d’équipe est archivée (fin du jam / suppression automatique).
- */
 export async function notifyOwnerJamListingArchived(
   ownerUserId: string,
   teamName: string,

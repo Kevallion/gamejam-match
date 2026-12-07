@@ -675,7 +675,6 @@ export default function TeamManagePage() {
       // One notification per member only when the invite actually changed.
       if (result.changed && result.nextLink && team?.team_name) {
         void notifyTeamDiscordUpdated(teamId, team.team_name, {
-          actorUserId: result.actorUserId,
           previousLink: result.previousLink,
           nextLink: result.nextLink,
         })
