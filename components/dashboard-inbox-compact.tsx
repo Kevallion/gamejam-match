@@ -29,6 +29,34 @@ function shortAge(dateIso?: string | null): string {
   return `${Math.floor(h / 24)}d`
 }
 
+function ExpandableMessage({ text }: { text: string }) {
+  const [open, setOpen] = useState(false)
+  const long = text.length > 140 || text.split(/\s+/).length > 28
+  return (
+    <div className="space-y-2">
+      <p
+        className={cn(
+          "rounded-xl bg-secondary/50 px-3 py-2 text-base leading-relaxed text-foreground [overflow-wrap:anywhere]",
+          !open && long ? "line-clamp-3" : null,
+        )}
+      >
+        “{text}”
+      </p>
+      {long ? (
+        <Button
+          type="button"
+          variant="ghost"
+          className="min-h-11 rounded-xl px-3 text-base"
+          aria-expanded={open}
+          onClick={() => setOpen((value) => !value)}
+        >
+          {open ? "Show less" : "Read more"}
+        </Button>
+      ) : null}
+    </div>
+  )
+}
+
 function sentStatusUi(status: string): { label: string; className: string } {
   const normalized = status.toLowerCase()
   if (normalized === "accepted") {
@@ -105,7 +133,7 @@ export function DashboardInboxCompact({
               setFilter(tab.id === "sent" ? "sent" : "all")
             }}
             className={cn(
-              "min-h-11 flex-1 rounded-lg px-3 text-sm font-semibold transition-colors",
+              "min-h-11 flex-1 rounded-lg px-3 text-base font-semibold transition-colors",
               segment === tab.id ? "bg-card text-foreground" : "text-muted-foreground",
             )}
           >
@@ -128,7 +156,7 @@ export function DashboardInboxCompact({
               type="button"
               onClick={() => setFilter(chip.id)}
               className={cn(
-                "min-h-9 rounded-full border px-3 text-xs font-semibold transition-colors",
+                "min-h-11 rounded-full border px-3 text-base font-semibold transition-colors",
                 filter === chip.id
                   ? "border-teal/40 bg-teal/15 text-teal"
                   : "border-border/50 bg-card text-muted-foreground hover:text-foreground",
@@ -148,8 +176,8 @@ export function DashboardInboxCompact({
                 <AppIcon icon={ICON.applications} size="xl" tone="peach" />
               </span>
               <div>
-                <p className="text-sm font-bold text-foreground">Nothing to handle</p>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <p className="text-base font-bold text-foreground">Nothing to handle</p>
+                <p className="mt-1 text-base text-muted-foreground">
                   Applications and invites land here
                 </p>
               </div>
@@ -167,47 +195,33 @@ export function DashboardInboxCompact({
                     id={`inbox-request-${app.id}`}
                     className="min-w-0 border-border/50 bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]"
                   >
-                    <CardContent className="space-y-3 p-4">
+                    <CardContent className="space-y-4 p-4">
                       <div className="flex items-start gap-3">
                         <UserAvatar
                           src={app.avatar_url}
                           fallbackName={app.username}
                           size="md"
-                          className="size-10 shrink-0"
+                          className="size-11 shrink-0"
                         />
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-bold text-foreground">
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <p className="text-base font-bold leading-snug text-foreground [overflow-wrap:anywhere]">
                             {app.username}
-                            {app.role.key ? (
-                              <span className="ml-1 font-medium text-muted-foreground">
-                                ·{" "}
-                                <TagLabel
-                                  kind="role"
-                                  value={app.role.key}
-                                  size="xs"
-                                />
-                              </span>
-                            ) : null}
                           </p>
-                          <p className="truncate text-xs text-muted-foreground">
+                          <p className="text-base leading-snug text-muted-foreground [overflow-wrap:anywhere]">
                             wants to join {app.teamName}
                           </p>
+                          {app.role.key ? (
+                            <TagLabel kind="role" value={app.role.key} size="sm" />
+                          ) : null}
                         </div>
-                        <Badge className="shrink-0 rounded-full border-peach/40 bg-peach/15 text-base text-peach">
-                          Application
-                        </Badge>
                       </div>
-                      {app.motivation ? (
-                        <p className="line-clamp-2 rounded-lg bg-secondary/50 px-3 py-2 text-xs text-muted-foreground">
-                          “{app.motivation}”
-                        </p>
-                      ) : null}
+                      {app.motivation ? <ExpandableMessage text={app.motivation} /> : null}
                       <p className="text-base text-muted-foreground">{shortAge(app.createdAt)} ago</p>
                       <div className="flex gap-2">
                         <Button
                           type="button"
                           variant="outline"
-                          className="h-11 flex-1 rounded-xl"
+                          className="h-11 flex-1 rounded-xl text-base"
                           disabled={busyRequestId === app.id}
                           onClick={() => onDeclineApplication(app.id)}
                         >
@@ -215,7 +229,7 @@ export function DashboardInboxCompact({
                         </Button>
                         <Button
                           type="button"
-                          className="h-11 flex-1 rounded-xl bg-teal text-teal-foreground hover:bg-teal/90"
+                          className="h-11 flex-1 rounded-xl bg-teal text-base text-teal-foreground hover:bg-teal/90"
                           disabled={busyRequestId === app.id}
                           onClick={() => onAcceptApplication(app.id)}
                         >
@@ -240,8 +254,8 @@ export function DashboardInboxCompact({
                           <AppIcon icon={ICON.invitations} size="md" tone="mint" />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-bold text-foreground">{inv.squadName}</p>
-                          <p className="truncate text-xs text-muted-foreground">
+                          <p className="text-base font-bold leading-snug text-foreground [overflow-wrap:anywhere]">{inv.squadName}</p>
+                          <p className="text-base leading-snug text-muted-foreground [overflow-wrap:anywhere]">
                             invites you{inv.targetRole ? ` as ${inv.targetRole}` : ""}
                           </p>
                         </div>
@@ -249,16 +263,12 @@ export function DashboardInboxCompact({
                           Invite
                         </Badge>
                       </div>
-                      {inv.captainMessage ? (
-                        <p className="line-clamp-2 rounded-lg bg-secondary/50 px-3 py-2 text-xs text-muted-foreground">
-                          “{inv.captainMessage}”
-                        </p>
-                      ) : null}
+                      {inv.captainMessage ? <ExpandableMessage text={inv.captainMessage} /> : null}
                       <div className="flex gap-2">
                         <Button
                           type="button"
                           variant="outline"
-                          className="h-11 flex-1 rounded-xl"
+                          className="h-11 flex-1 rounded-xl text-base"
                           disabled={busyRequestId === inv.id}
                           onClick={() => onDeclineInvitation(inv.id)}
                         >
@@ -266,7 +276,7 @@ export function DashboardInboxCompact({
                         </Button>
                         <Button
                           type="button"
-                          className="h-11 flex-1 rounded-xl bg-teal text-teal-foreground hover:bg-teal/90"
+                          className="h-11 flex-1 rounded-xl bg-teal text-base text-teal-foreground hover:bg-teal/90"
                           disabled={busyRequestId === inv.id}
                           onClick={() => onAcceptInvitation(inv)}
                         >

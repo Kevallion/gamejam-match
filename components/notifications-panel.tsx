@@ -109,7 +109,7 @@ function NotificationsBody({
             type="button"
             onClick={() => setFilter("all")}
             className={cn(
-              "min-h-9 rounded-lg px-3 text-xs font-semibold transition-colors",
+              "min-h-11 rounded-lg px-3 text-base font-semibold transition-colors",
               filter === "all" ? "bg-card text-foreground" : "text-muted-foreground",
             )}
           >
@@ -119,7 +119,7 @@ function NotificationsBody({
             type="button"
             onClick={() => setFilter("unread")}
             className={cn(
-              "min-h-9 rounded-lg px-3 text-xs font-semibold transition-colors",
+              "min-h-11 rounded-lg px-3 text-base font-semibold transition-colors",
               filter === "unread" ? "bg-card text-foreground" : "text-muted-foreground",
             )}
           >
@@ -130,7 +130,7 @@ function NotificationsBody({
           type="button"
           onClick={onMarkAllRead}
           disabled={unreadCount === 0}
-          className="min-h-9 text-xs font-semibold text-teal disabled:cursor-not-allowed disabled:opacity-50"
+          className="min-h-11 text-base font-semibold text-teal disabled:cursor-not-allowed disabled:opacity-50"
         >
           Mark all read
         </button>
@@ -144,29 +144,22 @@ function NotificationsBody({
             <Skeleton className="h-14 w-full rounded-xl" />
           </div>
         ) : groups.length === 0 ? (
-          <p className="py-10 text-center text-sm text-muted-foreground">You&apos;re all caught up</p>
+          <p className="py-10 text-center text-base text-muted-foreground">You&apos;re all caught up</p>
         ) : (
           <div className="space-y-4">
             {groups.map((group) => (
               <div key={group.label}>
-                <p className="mb-2 px-1 text-xs font-semibold text-muted-foreground">
+                <p className="mb-2 px-1 text-base font-semibold text-muted-foreground">
                   {group.label}
                 </p>
                 <div className="space-y-1">
                   {group.items.map((n) => (
-                    <div key={n.id} className="relative">
-                      {!n.is_read ? (
-                        <span
-                          className="absolute left-1 top-1/2 z-10 size-2 -translate-y-1/2 rounded-full bg-teal"
-                          aria-hidden
-                        />
-                      ) : null}
-                      <NavbarNotificationRow
-                        notification={n}
-                        onMarkRead={onMarkRead}
-                        compact={compact}
-                      />
-                    </div>
+                    <NavbarNotificationRow
+                      key={n.id}
+                      notification={n}
+                      onMarkRead={onMarkRead}
+                      compact={compact}
+                    />
                   ))}
                 </div>
               </div>
@@ -279,7 +272,7 @@ export function NotificationsPanel({
       >
         <div className="mb-2 flex items-center gap-2">
           <AppIcon icon={ICON.notifications} size="md" tone="primary" />
-          <p className="text-sm font-bold text-foreground">Notifications</p>
+          <p className="text-base font-bold text-foreground">Notifications</p>
         </div>
         {body}
       </PopoverContent>
