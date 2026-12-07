@@ -28,6 +28,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { TeamNotFoundView } from "./team-not-found-view"
 import { MainRegion } from "@/components/main-region"
 import { JamDatesChip } from "@/components/jam-dates-chip"
+import { JoinSquadDiscordButton } from "@/components/join-squad-discord-button"
 
 type SquadViewData = {
   id: string
@@ -435,21 +436,9 @@ export function TeamPageClient() {
                           <Globe className="size-3.5 text-teal" />
                           {languageOptionLabel(squad.language)}
                         </span>
-                        {squad.discord_link && (
-                          <Button
-                            asChild
-                            variant="outline"
-                            className="gap-2 rounded-xl border-primary/40 text-primary hover:bg-primary/10 hover:text-primary"
-                          >
-                            <Link
-                              href={squad.discord_link}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              Join Discord
-                            <span className="sr-only"> (opens in a new tab)</span></Link>
-                          </Button>
-                        )}
+                        {squad.discord_link ? (
+                          <JoinSquadDiscordButton href={squad.discord_link} />
+                        ) : null}
                       </div>
                       <p className="text-sm leading-relaxed text-muted-foreground whitespace-pre-wrap">
                         {squad.description}

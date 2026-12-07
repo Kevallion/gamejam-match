@@ -1,4 +1,4 @@
-import { siFacebook, siInstagram, siReddit, siX } from "simple-icons"
+import { siDiscord, siFacebook, siInstagram, siReddit, siX } from "simple-icons"
 
 type BrandIconProps = { className?: string }
 
@@ -16,6 +16,10 @@ export function InstagramIcon({ className }: BrandIconProps) {
 
 export function FacebookIcon({ className }: BrandIconProps) {
   return <SimpleIcon path={siFacebook.path} className={className} />
+}
+
+export function DiscordIcon({ className }: BrandIconProps) {
+  return <SimpleIcon path={siDiscord.path} className={className} />
 }
 
 /** X (formerly Twitter) brand mark. */

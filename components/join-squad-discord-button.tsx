@@ -1,0 +1,66 @@
+"use client"
+
+import { useState } from "react"
+import { DiscordIcon } from "@/components/brand-icons"
+import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+
+type JoinSquadDiscordButtonProps = {
+  href: string
+}
+
+export function JoinSquadDiscordButton({ href }: JoinSquadDiscordButtonProps) {
+  const [open, setOpen] = useState(false)
+
+  function join() {
+    setOpen(false)
+    window.open(href, "_blank", "noopener,noreferrer")
+  }
+
+  return (
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        className="size-11 shrink-0 rounded-xl border-primary/40 text-[#5865F2] hover:bg-primary/10 hover:text-[#5865F2]"
+        aria-label="Join squad Discord"
+        onClick={() => setOpen(true)}
+      >
+        <DiscordIcon className="size-5" />
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-md rounded-2xl border-border bg-card p-6 shadow-[3px_3px_0_0_var(--neo-shadow)]">
+          <DialogHeader className="text-left">
+            <DialogTitle className="text-left text-base font-bold tracking-tight text-foreground">
+              Join the squad Discord?
+            </DialogTitle>
+            <DialogDescription className="text-left text-base leading-relaxed text-muted-foreground">
+              This opens the squad Discord invite in a new tab.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11 rounded-xl text-base"
+              onClick={() => setOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button type="button" className="min-h-11 rounded-xl text-base" onClick={join}>
+              Join
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  )
+}

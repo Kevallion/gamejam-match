@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { NotificationsPanel } from "@/components/notifications-panel"
+import { SupportNavbarPopover } from "@/components/support-navbar-popover"
 import { UserAvatar } from "@/components/user-avatar"
 import type { NormalizedNotificationRow } from "@/hooks/use-notifications"
 import { ICON } from "@/lib/icons"
@@ -176,6 +177,7 @@ export function AppHeader({
 
         <div className="ml-auto flex shrink-0 items-center gap-1">
           <AppSearch variant="mobile" className="max-[439px]:hidden" />
+          <SupportNavbarPopover className="size-11" />
           <div className="md:hidden">
             <NotificationsPanel
               variant="mobile"

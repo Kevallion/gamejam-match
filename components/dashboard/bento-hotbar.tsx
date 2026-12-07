@@ -73,8 +73,8 @@ export function BentoHotbar({ inboxCount = 0, availabilityCount = 0 }: BentoHotb
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [router])
 
-  const leftDesktop = HOTBAR_SLOTS.filter((s) => s.key === "1" || s.key === "2")
-  const rightDesktop = HOTBAR_SLOTS.filter((s) => s.key === "3" || s.key === "4" || s.key === "5")
+  const leftDesktop = HOTBAR_SLOTS.filter((s) => s.key === "1" || s.key === "2" || s.key === "3")
+  const rightDesktop = HOTBAR_SLOTS.filter((s) => s.key === "4" || s.key === "5")
   const mobileSlots = MOBILE_TABS.filter((item) => !item.create && !item.more)
   const moreActive = mobileActiveId === "more"
 

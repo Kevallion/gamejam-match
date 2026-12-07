@@ -143,12 +143,12 @@ export const SIDEBAR_EXPLORE: {
   { label: "How it works", href: "/showcase", icon: ICON.recommended },
 ]
 
-export type HotbarSlotId = "home" | "squads" | "inbox" | "rewards" | "explore"
+export type HotbarSlotId = "home" | "squads" | "explore" | "settings" | "inbox"
 
 /**
  * Nav 2 floating hotbar (desktop numbered 1–5 + create).
  * Same destinations as the previous rail / sidebar explore links.
- * Settings & My posts remain reachable via the Me hub (avatar).
+ * Rewards & My posts remain reachable via the More sheet and the Me hub.
  */
 export const HOTBAR_SLOTS: {
   key: "1" | "2" | "3" | "4" | "5"
@@ -157,21 +157,12 @@ export const HOTBAR_SLOTS: {
   href: string
   icon: LucideIcon
   badge?: "inbox"
-  /** Desktop-only slots (hidden on the compact mobile hotbar). */
-  desktopOnly?: boolean
 }[] = [
   { key: "1", id: "home", label: "Home", href: dashboardHref("squads"), icon: ICON.dashboard },
   { key: "2", id: "squads", label: "Squad", href: "/teams", icon: ICON.squad },
-  { key: "3", id: "inbox", label: "Inbox", href: dashboardHref("inbox"), icon: ICON.applications, badge: "inbox" },
-  { key: "4", id: "rewards", label: "Rewards", href: dashboardHref("achievements"), icon: ICON.achievement },
-  {
-    key: "5",
-    id: "explore",
-    label: "Explore",
-    href: "/find-members",
-    icon: ICON.findJammers,
-    desktopOnly: true,
-  },
+  { key: "3", id: "explore", label: "Explore", href: "/find-members", icon: ICON.findJammers },
+  { key: "4", id: "settings", label: "Settings", href: dashboardHref("settings"), icon: ICON.settings },
+  { key: "5", id: "inbox", label: "Inbox", href: dashboardHref("inbox"), icon: ICON.applications, badge: "inbox" },
 ]
 
 /** Destinations grouped behind the mobile More sheet (5th slot). */
@@ -233,8 +224,8 @@ export function hotbarActiveId(pathname: string, search: string): HotbarSlotId |
   if (!isDashboardPath(pathname)) return null
   if (hubMe) return null
   if (tab === "inbox") return "inbox"
-  if (tab === "achievements") return "rewards"
-  if (tab === "availability" || tab === "settings") return null
+  if (tab === "settings") return "settings"
+  if (tab === "availability" || tab === "achievements") return null
   return "home"
 }
 
