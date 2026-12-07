@@ -444,7 +444,7 @@ export default function TeamManagePage() {
 
     setSendingDiscordToUserId(userId)
     try {
-      await notifyMemberDiscordLink(userId, team.team_name, team.discord_link)
+      await notifyMemberDiscordLink(teamId, userId)
       toast.success("Discord link sent.", {
         description: "The member has received the Discord invite by email.",
       })
@@ -674,10 +674,7 @@ export default function TeamManagePage() {
 
       // One notification per member only when the invite actually changed.
       if (result.changed && result.nextLink && team?.team_name) {
-        void notifyTeamDiscordUpdated(teamId, team.team_name, {
-          previousLink: result.previousLink,
-          nextLink: result.nextLink,
-        })
+        void notifyTeamDiscordUpdated(teamId)
       }
 
       toast.success("Discord link updated.", {

@@ -15,7 +15,13 @@ import { formatBadgeLabel } from "@/lib/gamification-toast-labels"
 import { NOTIFICATION_TYPE_GAMIFICATION_SQUAD_COMPLETE } from "@/lib/notification-constants"
 import { publicJammerName } from "@/lib/public-display-name"
 import { createClient } from "@/lib/supabase/server"
-import { authorizeDiscordUpdatedNotification } from "@/lib/discord-notify-auth"
+import {
+  authorizeDiscordUpdatedNotification,
+  authorizeMemberDiscordInvite,
+  authorizeSquadChatNotification,
+  discordUpdatedNotificationContent,
+} from "@/lib/discord-notify-auth"
+import { fetchTeamDiscordLink } from "@/lib/team-discord"
 
 const SITE_URL = getPublicSiteUrl()
 const DASHBOARD_URL = getPublicDashboardUrl()
@@ -420,15 +426,70 @@ export async function notifyCandidateAccepted(
  * Intended to be triggered from the team management page ("Send Discord link" button).
  * Errors are handled silently so they don't impact the UX.
  */
-export async function notifyMemberDiscordLink(
-  memberUserId: string,
-  teamName: string,
-  discordLink: string,
-): Promise<void> {
-  try {
-    const email = await getUserEmail(memberUserId)
-    if (!email) return
+export type NotifyMemberDiscordLinkResult =
+  | { success: true }
+  | {
+      success: false
+      error: string
+      code: "UNAUTHORIZED" | "FORBIDDEN" | "NO_DISCORD_LINK" | "UNKNOWN"
+    }
 
+export async function notifyMemberDiscordLink(
+  teamId: string,
+  memberUserId: string,
+): Promise<NotifyMemberDiscordLinkResult> {
+  try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser()
+    const sessionUserId = !authError && user ? user.id : null
+    if (!sessionUserId) {
+      return { success: false, error: "You must be signed in.", code: "UNAUTHORIZED" }
+    }
+
+    const admin = createAdminClient()
+    const { data: teamRow, error: teamError } = await admin
+      .from("teams")
+      .select("id, team_name, user_id")
+      .eq("id", teamId)
+      .maybeSingle()
+
+    const { data: memberRows, error: membersError } = await admin
+      .from("team_members")
+      .select("user_id")
+      .eq("team_id", teamId)
+
+    const authz = authorizeMemberDiscordInvite({
+      sessionUserId,
+      teamOwnerId: (teamRow?.user_id as string | null | undefined) ?? null,
+      memberUserIds: (memberRows ?? []).map((row) => row.user_id as string | null),
+      recipientUserId: memberUserId,
+    })
+    if (teamError || membersError || !authz.ok) {
+      return {
+        success: false,
+        error: authz.ok
+          ? "Only the squad owner can email the Discord invite to a member."
+          : authz.error,
+        code: "FORBIDDEN",
+      }
+    }
+
+    const discordLink = await fetchTeamDiscordLink(supabase, teamId)
+    if (!discordLink) {
+      return {
+        success: false,
+        error: "No Discord link configured for this squad.",
+        code: "NO_DISCORD_LINK",
+      }
+    }
+
+    const email = await getUserEmail(memberUserId)
+    if (!email) return { success: true }
+
+    const teamName = (teamRow?.team_name as string | null | undefined)?.trim() || "your squad"
     const safeTeamName = escapeHtml(teamName)
     const safeDiscordLink = escapeHtml(discordLink)
 
@@ -442,8 +503,9 @@ export async function notifyMemberDiscordLink(
     void sendEmailWithLayout(email, subject, "Discord invite", contentHtml, {
       recipient: { userId: memberUserId, category: "team_activity" },
     })
+    return { success: true }
   } catch {
-    // Silent error: don't crash the main action
+    return { success: false, error: "Could not send the Discord invite.", code: "UNKNOWN" }
   }
 }
 
@@ -453,11 +515,28 @@ export async function notifyMemberDiscordLink(
  * - sends a throttled "new messages" email (max once per hour) to (potentially) offline members.
  * It is intentionally best-effort and never throws.
  */
+export type NotifyTeamChatNewMessageResult =
+  | { success: true }
+  | {
+      success: false
+      error: string
+      code: "UNAUTHORIZED" | "FORBIDDEN" | "UNKNOWN"
+    }
+
 export async function notifyTeamChatNewMessage(
   teamId: string,
-  senderId: string,
-): Promise<void> {
+): Promise<NotifyTeamChatNewMessageResult> {
   try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser()
+    const sessionUserId = !authError && user ? user.id : null
+    if (!sessionUserId) {
+      return { success: false, error: "You must be signed in.", code: "UNAUTHORIZED" }
+    }
+
     const admin = createAdminClient()
 
     const { data: teamRow, error: teamError } = await admin
@@ -466,14 +545,32 @@ export async function notifyTeamChatNewMessage(
       .eq("id", teamId)
       .single()
 
-    if (teamError || !teamRow) return
+    if (teamError || !teamRow) {
+      return {
+        success: false,
+        error: "Only a member of this squad can send chat notifications.",
+        code: "FORBIDDEN",
+      }
+    }
 
     const { data: memberRows, error: membersError } = await admin
       .from("team_members")
       .select("user_id")
       .eq("team_id", teamId)
 
-    if (membersError) return
+    const authz = authorizeSquadChatNotification({
+      sessionUserId,
+      teamOwnerId: (teamRow?.user_id as string | null | undefined) ?? null,
+      memberUserIds: (memberRows ?? []).map((row) => row.user_id as string | null),
+    })
+    if (membersError || !authz.ok) {
+      return {
+        success: false,
+        error: "Only a member of this squad can send chat notifications.",
+        code: "FORBIDDEN",
+      }
+    }
+    const senderId = authz.sessionUserId
 
     const recipientIds = new Set<string>()
     recipientIds.add(teamRow.user_id as string)
@@ -482,7 +579,7 @@ export async function notifyTeamChatNewMessage(
     }
     recipientIds.delete(senderId)
 
-    if (recipientIds.size === 0) return
+    if (recipientIds.size === 0) return { success: true }
 
     const allRecipientIds = Array.from(recipientIds)
 
@@ -559,8 +656,9 @@ export async function notifyTeamChatNewMessage(
         // Ignore update failure
       }
     }
+    return { success: true }
   } catch {
-    // Fully silent: chat should never fail because of notifications
+    return { success: false, error: "Could not send chat notifications.", code: "UNKNOWN" }
   }
 }
 
@@ -704,14 +802,9 @@ export type NotifyTeamDiscordUpdatedResult =
 
 export async function notifyTeamDiscordUpdated(
   teamId: string,
-  teamName: string,
-  options?: {
-    previousLink?: string | null
-    nextLink?: string | null
-  },
 ): Promise<NotifyTeamDiscordUpdatedResult> {
   try {
-    const { filterRecipientsAlreadyNotified, shouldNotifyDiscordLinkChange } = await import(
+    const { filterRecipientsAlreadyNotified } = await import(
       "@/lib/notification-discord-dedupe"
     )
 
@@ -729,7 +822,7 @@ export async function notifyTeamDiscordUpdated(
 
     const { data: teamRow, error: teamError } = await admin
       .from("teams")
-      .select("id, user_id")
+      .select("id, user_id, team_name")
       .eq("id", teamId)
       .single()
 
@@ -746,13 +839,15 @@ export async function notifyTeamDiscordUpdated(
     }
     const actorUserId = authz.actorUserId
 
-    if (
-      options &&
-      ("previousLink" in options || "nextLink" in options) &&
-      !shouldNotifyDiscordLinkChange(options.previousLink, options.nextLink)
-    ) {
+    const storedDiscordLink = await fetchTeamDiscordLink(supabase, teamId)
+    const content = discordUpdatedNotificationContent({
+      dbTeamName: (teamRow?.team_name as string | null | undefined) ?? null,
+      dbDiscordLink: storedDiscordLink,
+    })
+    if (!content.notify) {
       return { success: true }
     }
+    const teamName = content.teamName
 
     const { data: memberRows, error: membersError } = await admin
       .from("team_members")
@@ -772,7 +867,7 @@ export async function notifyTeamDiscordUpdated(
 
     if (recipientIds.size === 0) return { success: true }
 
-    const notifMessage = `The Discord link for your squad "${teamName}" has been updated. Join the server!`
+    const notifMessage = content.message
     const notifLink = `/teams/${teamId}`
     const candidateIds = Array.from(recipientIds)
 

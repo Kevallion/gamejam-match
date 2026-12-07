@@ -294,7 +294,7 @@ export function TeamChat({ teamId, currentUserId, demoMessages, demoMode = false
         return
       }
 
-      void notifyTeamChatNewMessage(teamId, currentUserId)
+      void notifyTeamChatNewMessage(teamId)
       setNewMessage("")
       setSendError(null)
       stickToBottomRef.current = true
