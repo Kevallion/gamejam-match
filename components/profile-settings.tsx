@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { ProfileCard } from "@/components/profile-card"
+import { ProfileAvatarPicker } from "@/components/profile-avatar-picker"
 import { levelFromTotalXp } from "@/lib/gamification-level"
 import { PushNotificationManager } from "@/components/push-notification-manager"
 import {
@@ -422,6 +423,7 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
     parseProgrammingLanguages(profile?.programming_languages),
   )
   const [portfolioUrl, setPortfolioUrl] = useState(profile?.portfolio_url?.trim() ?? "")
+  const [avatarUrl, setAvatarUrl] = useState(profile?.avatar_url?.trim() ?? "")
   const [usernameTouched, setUsernameTouched] = useState(false)
 
   useEffect(() => {
@@ -440,6 +442,7 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
     setDefaultLanguage(profile?.default_language?.trim() ?? "")
     setProgrammingLanguages(parseProgrammingLanguages(profile?.programming_languages))
     setPortfolioUrl(profile?.portfolio_url?.trim() ?? "")
+    setAvatarUrl(profile?.avatar_url?.trim() ?? "")
   }, [
     profile?.username,
     profile?.discord_username,
@@ -450,6 +453,7 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
     profile?.default_language,
     profile?.programming_languages,
     profile?.portfolio_url,
+    profile?.avatar_url,
     profile?.xp,
     profile?.current_title,
   ])
@@ -721,7 +725,7 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
             >
               <h2 className="font-display text-xl font-extrabold text-foreground">Your profile card</h2>
               <ProfileCard
-                avatarUrl={profile?.avatar_url ?? null}
+                avatarUrl={avatarUrl || null}
                 displayName={displayName}
                 fallbackName={displayNameFallback ?? undefined}
                 currentTitle={profile?.current_title?.trim() ? profile.current_title.trim() : "Rookie Jammer"}
@@ -729,7 +733,12 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
                 programmingLanguages={programmingLanguages}
                 maxVisibleProgrammingLanguages={3}
                 size="lg"
-                subtitle="Your avatar is synced from your login provider"
+                subtitle="Choose a gallery avatar or your Discord or Google photo"
+              />
+              <ProfileAvatarPicker
+                currentAvatarUrl={avatarUrl || null}
+                displayName={displayName}
+                onSaved={setAvatarUrl}
               />
             </aside>
           </div>
