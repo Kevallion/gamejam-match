@@ -1,18 +1,9 @@
 import { createClient } from "@/lib/supabase/server"
-import type { User } from "@supabase/supabase-js"
 import { NextResponse } from "next/server"
+import { extractProviderAvatarFromAuthUser } from "@/lib/profile-provider-avatar"
+import { shouldSyncProviderAvatarOnLogin } from "@/lib/avatar-gallery"
 
 const AUTH_FAILED_REASON = "auth_failed"
-
-/** Extrait l'URL d'avatar des métadonnées (Discord: avatar_url, Google: picture ou avatar_url) */
-function extractAvatarUrl(metadata: User["user_metadata"]): string | null {
-  if (!metadata || typeof metadata !== "object") return null
-  const avatar = (metadata.avatar_url ?? metadata.picture) as unknown
-  if (typeof avatar !== "string" || !avatar.trim()) return null
-  const trimmed = avatar.trim()
-  if (!trimmed.startsWith("http://") && !trimmed.startsWith("https://")) return null
-  return trimmed
-}
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
@@ -46,17 +37,27 @@ export async function GET(request: Request) {
       return NextResponse.redirect(`${errorUrl}?reason=${reason}`)
     }
 
-    // Sync avatar from provider (Discord/Google) to profiles — try/catch pour ne jamais bloquer la redirection
+    // Sync avatar from provider (Discord/Google) only when the profile has no
+    // photo yet, or still uses a provider photo. Do not overwrite a gallery /
+    // DiceBear choice on the next login.
     try {
       const { data: { user } } = await supabase.auth.getUser()
       if (user) {
-        const avatarUrl = extractAvatarUrl(user.user_metadata)
-        if (avatarUrl) {
-          const { error } = await supabase
+        const extracted = extractProviderAvatarFromAuthUser(user)
+        if (extracted) {
+          const { data: profile } = await supabase
             .from("profiles")
-            .update({ avatar_url: avatarUrl })
+            .select("avatar_url")
             .eq("id", user.id)
-          if (error) console.error("[auth/callback] Avatar sync failed:", error.message)
+            .maybeSingle()
+          const current = (profile?.avatar_url as string | null | undefined) ?? null
+          if (shouldSyncProviderAvatarOnLogin(current)) {
+            const { error: avatarError } = await supabase
+              .from("profiles")
+              .update({ avatar_url: extracted.url })
+              .eq("id", user.id)
+            if (avatarError) console.error("[auth/callback] Avatar sync failed:", avatarError.message)
+          }
         }
       }
     } catch (err) {

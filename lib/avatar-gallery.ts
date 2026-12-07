@@ -64,3 +64,14 @@ export function isAllowedProfileAvatarUrl(url: string): boolean {
   if (AVATAR_GALLERY.some((item) => item.url === trimmed)) return true
   return DICEBEAR_URL_RE.test(trimmed)
 }
+
+/**
+ * The OAuth callback may refresh a missing or provider photo, but must not
+ * overwrite an explicit gallery / DiceBear choice on the next login.
+ */
+export function shouldSyncProviderAvatarOnLogin(currentAvatarUrl: string | null | undefined): boolean {
+  const current = (currentAvatarUrl ?? "").trim()
+  if (!current) return true
+  if (isAllowedProfileAvatarUrl(current)) return false
+  return true
+}

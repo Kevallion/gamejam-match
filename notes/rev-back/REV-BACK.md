@@ -1,9 +1,9 @@
 # REV-BACK — Discord link delay, notification burst, avatar choice backend
 
 Date: 7 December 2026 (Europe/Paris)
-Branch: `rev-back` (worktree `E:\wislo\Documents\GitHub\gamejam-match-revback`)
-Base: `origin/ds20-preview` at the worktree creation point (later merged into the latest `ds20-preview`).
-Ticket: Wisllor review, relayed by Capitaine (7/12 9:48). No migration applied, no staging/prod writes, nothing on master/prod.
+Branches: `rev-back` (merged into `origin/ds20-preview` as `5e02ab8`) and `rev-avatar-back` (REV-AVATAR-BACK, not pushed).
+Worktree: `E:\wislo\Documents\GitHub\gamejam-match-revavatar` (base: latest `origin/ds20-preview`, includes `5e02ab8`).
+Ticket: Wisllor review, relayed by Capitaine (7/12 9:48), plus avatar revert (7/12 11:25): « Oui, il faut pouvoir revenir à sa photo Discord ou Google : Pixel ajoute ce retour ». No migration applied, no staging/prod writes, nothing on master/prod.
 
 ## 1. Discord link delay
 
@@ -59,20 +59,37 @@ Today, if `profiles.avatar_url` is empty (no Discord/Google photo), `UserAvatar`
 
 2. **List (session):** `getProfileAvatarOptions()` in `app/actions/profile-avatar-actions.ts`  
    - Auth: `supabase.auth.getUser()` only.  
-   - Success: `{ success: true, options: { id, url }[] }`  
+   - Success: `{ success: true, options: { id, url }[], providerAvatar: { available, url, provider, isCurrent } }`  
+     - `provider` is `"discord"` | `"google"` | `null`.  
+     - `url` is the provider photo read **server-side** from `user.identities[].identity_data` (Discord first, then Google) or `user.user_metadata.avatar_url` / `picture`.  
+     - `isCurrent` is true when `profiles.avatar_url` already equals that provider URL.  
+     - When no provider photo exists: `{ available: false, url: null, provider: null, isCurrent: false }`.  
    - Failure: `{ success: false, error, code: "UNAUTHORIZED" }`
 
-3. **Save:** `saveProfileAvatarChoice(avatarUrl: string)` in the same file  
+3. **Save:** `saveProfileAvatarChoice(choice)` in the same file  
    - Auth: session only (`getUser()`). Updates `profiles.avatar_url` for `user.id`.  
-   - Validation: `isAllowedProfileAvatarUrl(avatarUrl)` — URL must be in `AVATAR_GALLERY` **or** match `https://api.dicebear.com/9.x/(adventurer|lorelei|avataaars)/svg?seed={1..80 chars A-Za-z0-9_-}&backgroundColor=d1d4f9` (so a later Shuffle result can be saved). Other hosts, `http:`, `javascript:`, and other DiceBear styles are rejected.  
+   - **Gallery / Shuffle (unchanged):** pass a URL string or `{ kind: "gallery", url }`. Validation: `isAllowedProfileAvatarUrl` — URL must be in `AVATAR_GALLERY` **or** match `https://api.dicebear.com/9.x/(adventurer|lorelei|avataaars)/svg?seed={1..80 chars A-Za-z0-9_-}&backgroundColor=d1d4f9`. Other hosts, `http:`, `javascript:`, and other DiceBear styles are rejected.  
+   - **Revert to Discord/Google:** pass `{ kind: "provider" }`. The URL is taken **only** from the session’s auth metadata (same extraction as above). A client-supplied provider URL is ignored. If none exists: `{ success: false, error, code: "NO_PROVIDER_AVATAR" }`.  
    - Success: `{ success: true, avatarUrl }` and `revalidatePath("/dashboard")`, `revalidatePath("/find-members")`.  
-   - Failure: `UNAUTHORIZED` | `INVALID_INPUT` | `UNKNOWN`.
+   - Failure: `UNAUTHORIZED` | `INVALID_INPUT` | `NO_PROVIDER_AVATAR` | `UNKNOWN`.
 
-Sentinelle can build the picker with `listProfileAvatarOptions()` (or the server action) and call `saveProfileAvatarChoice(url)` on confirm. No migration.
+Sentinelle can build the picker with `listProfileAvatarOptions()` (or the server action), show a “Use my Discord/Google photo” action when `providerAvatar.available` is true, call `saveProfileAvatarChoice({ kind: "provider" })` to revert, and `saveProfileAvatarChoice(url)` on a gallery confirm. No migration.
+
+## 4. REV-AVATAR-BACK — OAuth callback finding
+
+`app/(site)/auth/callback/route.ts` used to **unconditionally** write the provider photo to `profiles.avatar_url` after every Discord/Google login (`extractAvatarUrl(user.user_metadata)` then `.update({ avatar_url })`, previously lines 50–60). That would have reset a gallery / DiceBear choice on the next login.
+
+**Fix (trivial, in scope):** the callback now uses `extractProviderAvatarFromAuthUser` and `shouldSyncProviderAvatarOnLogin`. It still seeds a missing avatar, and still refreshes the URL when the profile already holds a provider photo. It does **not** overwrite a URL that passes `isAllowedProfileAvatarUrl` (curated gallery or official DiceBear pattern).
+
+Other write paths checked (no further change):
+
+- `components/availability-form.tsx` (~315–334) already keeps `existingProfile.avatar_url` and only falls back to `user_metadata.avatar_url` when the profile has none. Comment already says this is to avoid overwriting a gallery choice.
+- `dashboard-client.tsx` (~879–925) only uses metadata as a **display** fallback in React state; it does not write `profiles.avatar_url`.
+- No other login / OAuth path updates `profiles.avatar_url`.
 
 ## Tests
 
-- Unit: `node scripts/test-rev-back.mjs` (dedupe + avatar validation).
+- Unit: `node scripts/test-rev-back.mjs` (dedupe + avatar validation + provider option / login sync).
 - Also `npx tsc --noEmit`, `npm run lint`, `npm run build`.
 
 ## Migrations
