@@ -59,6 +59,7 @@ import {
   notifyPlayerKicked,
   notifyTeamDiscordUpdated,
 } from "@/app/actions/team-actions"
+import { updateTeamDiscordLink } from "@/app/actions/team-discord-actions"
 import { claimTeamJamCompletedXp } from "@/app/actions/team-gamification-actions"
 import { updateTeamJamListing } from "@/app/actions/create-team-actions"
 import {
@@ -68,7 +69,7 @@ import {
   formatJamCalendarDate,
   isoTimestampToDateInput,
 } from "@/lib/jam-date-utc"
-import { fetchTeamDiscordLink, upsertTeamDiscordLink } from "@/lib/team-discord"
+import { fetchTeamDiscordLink } from "@/lib/team-discord"
 import { showGamificationRewards } from "@/components/gamification-reward-toasts"
 import { gamificationRewardHasToast } from "@/lib/gamification-reward-types"
 import { EXPERIENCE_OPTIONS, JAM_STYLE_OPTIONS, ROLE_OPTIONS, ROLE_STYLES } from "@/lib/constants"
@@ -653,12 +654,11 @@ export default function TeamManagePage() {
     }
 
     setDiscordSaving(true)
-    const previousLink = team?.discord_link ?? null
     try {
-      const { error } = await upsertTeamDiscordLink(supabase, teamId, trimmed || null)
+      const result = await updateTeamDiscordLink(teamId, trimmed || null)
 
-      if (error) {
-        toast.error("Could not update Discord link.", { description: error })
+      if (!result.success) {
+        toast.error("Could not update Discord link.", { description: result.error })
         return
       }
 
@@ -666,14 +666,19 @@ export default function TeamManagePage() {
         prev
           ? {
               ...prev,
-              discord_link: trimmed || null,
+              discord_link: result.nextLink,
             }
           : prev,
       )
+      router.refresh()
 
-      // Notifier les membres uniquement lorsqu'un lien Discord valide est défini ou modifié
-      if (trimmed && trimmed !== previousLink && team?.team_name) {
-        void notifyTeamDiscordUpdated(teamId, team.team_name)
+      // One notification per member only when the invite actually changed.
+      if (result.changed && result.nextLink && team?.team_name) {
+        void notifyTeamDiscordUpdated(teamId, team.team_name, {
+          actorUserId: result.actorUserId,
+          previousLink: result.previousLink,
+          nextLink: result.nextLink,
+        })
       }
 
       toast.success("Discord link updated.", {

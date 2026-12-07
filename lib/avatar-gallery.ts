@@ -39,3 +39,28 @@ export const AVATAR_GALLERY = [
   { id: "avataaars-2", url: "https://api.dicebear.com/9.x/avataaars/svg?seed=2&backgroundColor=d1d4f9" },
   { id: "avataaars-3", url: "https://api.dicebear.com/9.x/avataaars/svg?seed=3&backgroundColor=d1d4f9" },
 ] as const
+
+export const AVATAR_DICEBEAR_STYLES = STYLES
+export const AVATAR_DICEBEAR_BACKGROUND = BG
+export const AVATAR_DICEBEAR_API = API
+
+const DICEBEAR_URL_RE =
+  /^https:\/\/api\.dicebear\.com\/9\.x\/(adventurer|lorelei|avataaars)\/svg\?seed=[A-Za-z0-9_-]{1,80}&backgroundColor=d1d4f9$/
+
+export type ProfileAvatarOption = { id: string; url: string }
+
+/** Curated picker list (stable ids). Sentinelle can render this as the default grid. */
+export function listProfileAvatarOptions(): ProfileAvatarOption[] {
+  return AVATAR_GALLERY.map((item) => ({ id: item.id, url: item.url }))
+}
+
+/**
+ * True when `url` is in the curated gallery or matches the official DiceBear
+ * pattern used by getRandomAvatarGallery (same host, styles, and background).
+ */
+export function isAllowedProfileAvatarUrl(url: string): boolean {
+  const trimmed = url.trim()
+  if (!trimmed) return false
+  if (AVATAR_GALLERY.some((item) => item.url === trimmed)) return true
+  return DICEBEAR_URL_RE.test(trimmed)
+}
