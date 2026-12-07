@@ -876,3 +876,8 @@ html[data-consent-open] body {
     animation: none !important;
   }
 }
+
+/* Color-emoji fallback for squad chat and the in-repo picker. */
+.font-emoji {
+  font-family: var(--font-sans), "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+}
