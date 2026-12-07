@@ -296,44 +296,54 @@ export function DashboardInboxCompact({
               <AppIcon icon={ICON.send} size="xl" tone="teal" />
             </span>
             <div>
-              <p className="text-sm font-bold text-foreground">No sent requests yet</p>
-              <p className="mt-1 text-xs text-muted-foreground">
+              <p className="text-base font-bold text-foreground">No sent requests yet</p>
+              <p className="mt-1 text-base text-muted-foreground">
                 Apply to a squad or invite a jammer to see them here
               </p>
             </div>
-            <Button asChild className="h-11 rounded-xl bg-teal text-teal-foreground hover:bg-teal/90">
+            <Button asChild className="h-11 rounded-xl bg-teal text-base text-teal-foreground hover:bg-teal/90">
               <Link href="/teams">Browse squads</Link>
             </Button>
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-3">
           {sentApplications.map((request) => {
             const status = sentStatusUi(request.status)
             return (
-              <Card key={request.id} className="border-border/50 bg-card">
-                <CardContent className="flex min-w-0 items-center justify-between gap-3 p-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-foreground">
-                      {request.teamName} · Application
-                    </p>
-                    <p className="text-xs text-muted-foreground">{status.label}</p>
+              <Card
+                key={request.id}
+                className="min-w-0 border-border/50 bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]"
+              >
+                <CardContent className="space-y-3 p-4">
+                  <div className="flex items-start gap-3">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <p className="text-base font-bold leading-snug text-foreground [overflow-wrap:anywhere]">
+                        {request.teamName}
+                      </p>
+                      <p className="text-base leading-snug text-muted-foreground [overflow-wrap:anywhere]">
+                        Application{request.target_role ? ` as ${request.target_role}` : ""}
+                      </p>
+                      {request.target_role ? <TagLabel kind="role" value={request.target_role} size="sm" /> : null}
+                    </div>
+                    <Badge className={cn("shrink-0 rounded-full border px-2 py-0.5 text-base", status.className)}>
+                      {status.label}
+                    </Badge>
                   </div>
+                  {request.createdAt ? (
+                    <p className="text-base text-muted-foreground">{shortAge(request.createdAt)} ago</p>
+                  ) : null}
                   {request.status === "pending" ? (
                     <Button
                       type="button"
                       variant="outline"
-                      className="h-11 shrink-0 rounded-xl"
+                      className="h-11 w-full rounded-xl text-base"
                       disabled={cancellingSentRequestId === request.id}
                       onClick={() => onCancelPendingSentRequest(request.id)}
                     >
                       Cancel
                     </Button>
-                  ) : (
-                    <Badge className={cn("rounded-full border px-2 py-0.5 text-base", status.className)}>
-                      {status.label}
-                    </Badge>
-                  )}
+                  ) : null}
                 </CardContent>
               </Card>
             )
@@ -341,29 +351,46 @@ export function DashboardInboxCompact({
           {sentInvitations.map((request) => {
             const status = sentStatusUi(request.status)
             return (
-              <Card key={request.id} className="border-border/50 bg-card">
-                <CardContent className="flex min-w-0 items-center justify-between gap-3 p-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-foreground">
-                      {request.teamName} · Invite to {request.inviteeUsername}
-                    </p>
-                    <p className="text-xs text-muted-foreground">{status.label}</p>
+              <Card
+                key={request.id}
+                className="min-w-0 border-border/50 bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]"
+              >
+                <CardContent className="space-y-3 p-4">
+                  <div className="flex items-start gap-3">
+                    <UserAvatar
+                      src={request.inviteeAvatarUrl}
+                      fallbackName={request.inviteeUsername}
+                      size="md"
+                      className="size-11 shrink-0"
+                    />
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <p className="text-base font-bold leading-snug text-foreground [overflow-wrap:anywhere]">
+                        {request.teamName}
+                      </p>
+                      <p className="text-base leading-snug text-muted-foreground [overflow-wrap:anywhere]">
+                        Invite to {request.inviteeUsername}
+                        {request.target_role ? ` as ${request.target_role}` : ""}
+                      </p>
+                      {request.target_role ? <TagLabel kind="role" value={request.target_role} size="sm" /> : null}
+                    </div>
+                    <Badge className={cn("shrink-0 rounded-full border px-2 py-0.5 text-base", status.className)}>
+                      {status.label}
+                    </Badge>
                   </div>
+                  {request.createdAt ? (
+                    <p className="text-base text-muted-foreground">{shortAge(request.createdAt)} ago</p>
+                  ) : null}
                   {request.status === "pending" ? (
                     <Button
                       type="button"
                       variant="outline"
-                      className="h-11 shrink-0 rounded-xl"
+                      className="h-11 w-full rounded-xl text-base"
                       disabled={cancellingSentRequestId === request.id}
                       onClick={() => onCancelPendingSentRequest(request.id)}
                     >
                       Cancel
                     </Button>
-                  ) : (
-                    <Badge className={cn("rounded-full border px-2 py-0.5 text-base", status.className)}>
-                      {status.label}
-                    </Badge>
-                  )}
+                  ) : null}
                 </CardContent>
               </Card>
             )

@@ -1012,6 +1012,7 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
             target_role: a.target_role ?? null,
             teamName: t?.team_name || "Unknown squad",
             discord_link: t?.discord_link ?? null,
+            createdAt: a.created_at ?? null,
           } satisfies SentApplicationOutboxItem
         }),
       )
@@ -1037,6 +1038,7 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
             inviteeUserId: inviteeId,
             inviteeUsername: prof?.username?.trim() || row.sender_name?.trim() || "Jammer",
             inviteeAvatarUrl: prof?.avatar_url ?? null,
+            createdAt: row.created_at ?? null,
           } satisfies SentInvitationOutboxItem
         }),
       )

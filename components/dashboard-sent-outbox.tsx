@@ -15,6 +15,7 @@ export type SentApplicationOutboxItem = {
   target_role?: string | null
   teamName: string
   discord_link?: string | null
+  createdAt?: string | null
 }
 
 export type SentInvitationOutboxItem = {
@@ -25,6 +26,7 @@ export type SentInvitationOutboxItem = {
   inviteeUserId: string
   inviteeUsername: string
   inviteeAvatarUrl: string | null
+  createdAt?: string | null
 }
 
 function joinRequestStatusUi(status: string): { label: string; className: string } {
