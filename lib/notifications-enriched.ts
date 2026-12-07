@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { isEmailDerivedLabel, publicJammerName } from "@/lib/public-display-name"
+import { dedupeDiscordUpdatedFeed } from "@/lib/notification-discord-dedupe"
 
 export type NotificationSender = {
   username: string | null
@@ -416,7 +417,7 @@ export async function fetchNotificationsAsNormalized(
       )
     }
   }
-  return dedupeNotificationFeed(hydrated.map((row) => buildNormalizedFeedItem(row, profileMap)))
+  return dedupeDiscordUpdatedFeed(dedupeNotificationFeed(hydrated.map((row) => buildNormalizedFeedItem(row, profileMap))))
 }
 
 /** @deprecated Utiliser `fetchNotificationsAsNormalized` pour avatar / pseudo corrects. */

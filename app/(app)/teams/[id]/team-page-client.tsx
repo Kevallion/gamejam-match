@@ -327,6 +327,25 @@ export function TeamPageClient() {
     }
   }, [teamId])
 
+  useEffect(() => {
+    if (!teamId) return
+    const refreshDiscordLink = async () => {
+      const link = await fetchTeamDiscordLink(supabase, teamId)
+      setSquad((prev) => (prev ? { ...prev, discord_link: link } : prev))
+    }
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void refreshDiscordLink()
+    }
+    window.addEventListener("focus", onVisible)
+    window.addEventListener("pageshow", onVisible)
+    document.addEventListener("visibilitychange", onVisible)
+    return () => {
+      window.removeEventListener("focus", onVisible)
+      window.removeEventListener("pageshow", onVisible)
+      document.removeEventListener("visibilitychange", onVisible)
+    }
+  }, [teamId])
+
   if (viewMode === "loading") {
     return (
       <div className="flex min-h-dvh flex-col bg-background">

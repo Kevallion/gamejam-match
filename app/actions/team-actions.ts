@@ -693,8 +693,24 @@ export async function notifyPlayerKicked(
 export async function notifyTeamDiscordUpdated(
   teamId: string,
   teamName: string,
+  options?: {
+    actorUserId?: string | null
+    previousLink?: string | null
+    nextLink?: string | null
+  },
 ): Promise<void> {
   try {
+    const { filterRecipientsAlreadyNotified, shouldNotifyDiscordLinkChange } = await import(
+      "@/lib/notification-discord-dedupe"
+    )
+    if (
+      options &&
+      ("previousLink" in options || "nextLink" in options) &&
+      !shouldNotifyDiscordLinkChange(options.previousLink, options.nextLink)
+    ) {
+      return
+    }
+
     const admin = createAdminClient()
 
     const { data: teamRow, error: teamError } = await admin
@@ -712,17 +728,35 @@ export async function notifyTeamDiscordUpdated(
 
     if (membersError) return
 
+    const actorUserId = options?.actorUserId?.trim() || null
     const recipientIds = new Set<string>()
     recipientIds.add(teamRow.user_id as string)
     for (const row of memberRows ?? []) {
       if (row.user_id) recipientIds.add(row.user_id as string)
     }
+    if (actorUserId) recipientIds.delete(actorUserId)
 
     if (recipientIds.size === 0) return
 
-    const allRecipientIds = Array.from(recipientIds)
     const notifMessage = `The Discord link for your squad "${teamName}" has been updated. Join the server!`
     const notifLink = `/teams/${teamId}`
+    const candidateIds = Array.from(recipientIds)
+
+    const since = new Date(Date.now() - 30_000).toISOString()
+    const { data: recent } = await admin
+      .from("notifications")
+      .select("user_id")
+      .eq("type", "discord_updated")
+      .eq("team_id", teamId)
+      .eq("message", notifMessage)
+      .gte("created_at", since)
+      .in("user_id", candidateIds)
+
+    const allRecipientIds = filterRecipientsAlreadyNotified(
+      candidateIds,
+      (recent ?? []).map((row) => row.user_id as string | null),
+    )
+    if (allRecipientIds.length === 0) return
 
     try {
       await admin.from("notifications").insert(
@@ -732,6 +766,7 @@ export async function notifyTeamDiscordUpdated(
           message: notifMessage,
           link: notifLink,
           team_id: teamId,
+          sender_id: actorUserId,
         })),
       )
       for (const id of allRecipientIds) {
