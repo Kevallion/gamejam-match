@@ -338,9 +338,7 @@ export default function TeamManagePage() {
         prev ? { ...prev, members: prev.members.filter((m) => m.user_id !== userId) } : null
       )
 
-      if (team?.team_name) {
-        void notifyPlayerKicked(userId, team.team_name, teamId, currentUserId)
-      }
+      void notifyPlayerKicked(teamId, userId)
 
       toast.success("Member removed.", {
         description: "The slot is now available for new applicants.",
@@ -395,7 +393,11 @@ export default function TeamManagePage() {
 
     setSendingDiscordToUserId(userId)
     try {
-      await notifyMemberDiscordLink(userId, team.team_name, team.discord_link)
+      const result = await notifyMemberDiscordLink(teamId, userId)
+      if (!result.success) {
+        toast.error("Could not send Discord link.", { description: result.error })
+        return
+      }
       toast.success("Discord link sent.", {
         description: "The member has received the Discord invite by email.",
       })
@@ -634,7 +636,7 @@ export default function TeamManagePage() {
 
       // Notifier les membres uniquement lorsqu'un lien Discord valide est défini ou modifié
       if (trimmed && trimmed !== previousLink && team?.team_name) {
-        void notifyTeamDiscordUpdated(teamId, team.team_name)
+        void notifyTeamDiscordUpdated(teamId)
       }
 
       toast.success("Discord link updated.", {

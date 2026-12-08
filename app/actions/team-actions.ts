@@ -14,6 +14,24 @@ import { gamificationRewardHasToast } from "@/lib/gamification-reward-types"
 import { formatBadgeLabel } from "@/lib/gamification-toast-labels"
 import { NOTIFICATION_TYPE_GAMIFICATION_SQUAD_COMPLETE } from "@/lib/notification-constants"
 import { publicJammerName } from "@/lib/public-display-name"
+import { createClient } from "@/lib/supabase/server"
+import {
+  authorizeDiscordUpdatedNotification,
+  authorizeMemberDiscordInvite,
+  authorizeSquadChatNotification,
+  discordUpdatedNotificationContent,
+} from "@/lib/discord-notify-auth"
+import { filterRecipientsAlreadyNotified } from "@/lib/notification-discord-dedupe"
+import {
+  authorizeApplicantDeclinedNotification,
+  authorizeApplicationReceivedNotification,
+  authorizeInvitationDeclinedNotification,
+  authorizeMarkNotificationsRead,
+  authorizePlayerKickedNotification,
+  type JoinNotifyActionResult,
+  type JoinRequestAuthRow,
+} from "@/lib/join-request-notify-auth"
+import { fetchTeamDiscordLink } from "@/lib/team-discord"
 
 const SITE_URL = getPublicSiteUrl()
 const DASHBOARD_URL = getPublicDashboardUrl()
@@ -35,6 +53,65 @@ function escapeHtml(text: string): string {
 }
 
 /* Smart Match e-mails : `lib/smart-match-new-team-email.ts` */
+
+/** Server session user (never a client-supplied id). */
+async function getSessionUserId(): Promise<string | null> {
+  try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser()
+    return !error && user ? user.id : null
+  } catch {
+    return null
+  }
+}
+
+type JoinRequestContext = {
+  request: NonNullable<JoinRequestAuthRow> & { id: string; sender_name: string | null }
+  teamId: string
+  teamOwnerId: string | null
+  teamName: string | null
+}
+
+/** Reads a join request and its squad from the database (service role). */
+async function loadJoinRequestContext(joinRequestId: unknown): Promise<JoinRequestContext | null> {
+  if (typeof joinRequestId !== "string" || !joinRequestId.trim()) return null
+  try {
+    const admin = createAdminClient()
+    const { data, error } = await admin
+      .from("join_requests")
+      .select("id, team_id, sender_id, sender_name, type, status, teams(team_name, user_id)")
+      .eq("id", joinRequestId.trim())
+      .maybeSingle()
+    if (error || !data) return null
+    const embed = data.teams as
+      | { team_name?: string | null; user_id?: string | null }
+      | { team_name?: string | null; user_id?: string | null }[]
+      | null
+    const team = Array.isArray(embed) ? embed[0] : embed
+    return {
+      request: {
+        id: data.id as string,
+        team_id: (data.team_id as string | null) ?? null,
+        sender_id: (data.sender_id as string | null) ?? null,
+        sender_name: (data.sender_name as string | null) ?? null,
+        type: (data.type as string | null) ?? null,
+        status: (data.status as string | null) ?? null,
+      },
+      teamId: data.team_id as string,
+      teamOwnerId: team?.user_id ?? null,
+      teamName: team?.team_name?.trim() || null,
+    }
+  } catch {
+    return null
+  }
+}
+
+function unauthorizedResult(): JoinNotifyActionResult {
+  return { success: false, error: "You must be signed in.", code: "UNAUTHORIZED" }
+}
 
 type NotificationInsertExtras = {
   sender_id?: string | null
@@ -140,18 +217,41 @@ async function insertNotification(
 }
 
 /**
- * Marque comme lues les notifications liées à une demande (acceptation / refus).
- * Appel côté serveur (service role).
+ * Marks as read the notifications tied to a join request, for the session user
+ * only (the applicant / invitee or the squad owner). Never touches another
+ * user's notifications.
  */
-export async function markNotificationsReadForJoinRequest(joinRequestId: string): Promise<void> {
+export async function markNotificationsReadForJoinRequest(
+  joinRequestId: string,
+): Promise<JoinNotifyActionResult> {
   try {
+    const sessionUserId = await getSessionUserId()
+    if (!sessionUserId) return unauthorizedResult()
+
+    const ctx = await loadJoinRequestContext(joinRequestId)
+    const authz = authorizeMarkNotificationsRead({
+      sessionUserId,
+      request: ctx?.request ?? null,
+      teamOwnerId: ctx?.teamOwnerId ?? null,
+    })
+    if (!authz.ok || !ctx) {
+      return {
+        success: false,
+        error: authz.ok ? "Request not found." : authz.error,
+        code: authz.ok ? "FORBIDDEN" : authz.code,
+      }
+    }
+
     const admin = createAdminClient()
-    await admin
+    const { error } = await admin
       .from("notifications")
       .update({ is_read: true })
-      .eq("join_request_id", joinRequestId)
+      .eq("join_request_id", ctx.request.id)
+      .eq("user_id", authz.recipientUserId)
+    if (error) return { success: false, error: "Could not update notifications.", code: "UNKNOWN" }
+    return { success: true }
   } catch {
-    /* best-effort */
+    return { success: false, error: "Could not update notifications.", code: "UNKNOWN" }
   }
 }
 
@@ -197,31 +297,59 @@ export type NotifyApplicationContext = {
  * and creates an in-app notification for them.
  */
 export async function notifyOwnerNewApplication(
-  ownerUserId: string,
-  candidateName: string,
-  teamName: string,
-  ctx?: NotifyApplicationContext | null,
-): Promise<void> {
+  joinRequestId: string,
+): Promise<JoinNotifyActionResult> {
   try {
+    const sessionUserId = await getSessionUserId()
+    if (!sessionUserId) return unauthorizedResult()
+
+    const ctx = await loadJoinRequestContext(joinRequestId)
+    const authz = authorizeApplicationReceivedNotification({
+      sessionUserId,
+      request: ctx?.request ?? null,
+      teamOwnerId: ctx?.teamOwnerId ?? null,
+    })
+    if (!authz.ok || !ctx) {
+      return {
+        success: false,
+        error: authz.ok ? "Application not found." : authz.error,
+        code: authz.ok ? "FORBIDDEN" : authz.code,
+      }
+    }
+    const ownerUserId = authz.ownerUserId
+    const candidateUserId = authz.candidateUserId
+    const teamId = ctx.teamId
+    const verifiedRequestId = ctx.request.id
+
+    // One announcement per application: a repeated call must not re-send the e-mail.
+    {
+      const admin = createAdminClient()
+      const { data: already } = await admin
+        .from("notifications")
+        .select("id")
+        .eq("user_id", ownerUserId)
+        .eq("type", "application_received")
+        .eq("join_request_id", verifiedRequestId)
+        .limit(1)
+      if ((already ?? []).length > 0) return { success: true }
+    }
+
+    const teamName = ctx.teamName ?? "your squad"
     const email = await getUserEmail(ownerUserId)
 
-    const inboxLink = ctx
-      ? `/dashboard?tab=inbox&highlightRequest=${ctx.joinRequestId}`
-      : "/dashboard?tab=inbox"
-    const safeName = await resolvePublicJammerName(ctx?.candidateUserId, candidateName)
+    const inboxLink = `/dashboard?tab=inbox&highlightRequest=${verifiedRequestId}`
+    const safeName = await resolvePublicJammerName(candidateUserId, ctx.request.sender_name)
     const message = `${safeName} applied to your squad "${teamName}".`
     void insertNotification(ownerUserId, "application_received", message, inboxLink, {
-      sender_id: ctx?.candidateUserId ?? null,
-      team_id: ctx?.teamId ?? null,
-      join_request_id: ctx?.joinRequestId ?? null,
+      sender_id: candidateUserId,
+      team_id: teamId,
+      join_request_id: verifiedRequestId,
     })
 
-    if (!email) return
+    if (!email) return { success: true }
 
-    const reviewUrl = ctx
-      ? `${SITE_URL}/dashboard?tab=inbox&highlightRequest=${ctx.joinRequestId}`
-      : DASHBOARD_URL
-    const profileUrl = ctx ? getPublicJammerProfileUrl(ctx.candidateUserId) : null
+    const reviewUrl = `${SITE_URL}/dashboard?tab=inbox&highlightRequest=${verifiedRequestId}`
+    const profileUrl = getPublicJammerProfileUrl(candidateUserId)
     const ctaPrimary = `display:inline-block;padding:12px 24px;background-color:#14b8a6;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;margin:4px 8px 4px 0;`
     const ctaSecondary = `display:inline-block;padding:12px 24px;background-color:#f3f4f6;color:#111827;text-decoration:none;border-radius:6px;font-weight:600;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;border:1px solid #e5e7eb;margin:4px 8px 4px 0;`
 
@@ -246,8 +374,9 @@ export async function notifyOwnerNewApplication(
     void sendEmailWithLayout(email, subject, "New application!", contentHtml, {
       recipient: { userId: ownerUserId, category: "team_activity" },
     })
+    return { success: true }
   } catch {
-    // Silent error: don't crash the main action
+    return { success: false, error: "Could not send the notification.", code: "UNKNOWN" }
   }
 }
 
@@ -324,23 +453,57 @@ export async function notifyInviteeInvitation(
  * and creates an in-app notification for them.
  */
 export async function notifyApplicantDeclined(
-  candidateUserId: string,
-  teamId?: string | null,
-  ownerUserId?: string | null,
-  teamName?: string | null,
-): Promise<void> {
+  joinRequestId: string,
+): Promise<JoinNotifyActionResult> {
   try {
+    const sessionUserId = await getSessionUserId()
+    if (!sessionUserId) return unauthorizedResult()
+
+    const ctx = await loadJoinRequestContext(joinRequestId)
+    const authz = authorizeApplicantDeclinedNotification({
+      sessionUserId,
+      request: ctx?.request ?? null,
+      teamOwnerId: ctx?.teamOwnerId ?? null,
+    })
+    if (!authz.ok || !ctx) {
+      return {
+        success: false,
+        error: authz.ok ? "Application not found." : authz.error,
+        code: authz.ok ? "FORBIDDEN" : authz.code,
+      }
+    }
+    const candidateUserId = authz.candidateUserId
+    const ownerUserId = authz.ownerUserId
+    const teamId = ctx.teamId
+    const teamName = ctx.teamName
+
+    // A repeated call within a minute must not re-send the notice or the e-mail.
+    {
+      const admin = createAdminClient()
+      const since = new Date(Date.now() - 60_000).toISOString()
+      const { data: recent } = await admin
+        .from("notifications")
+        .select("id")
+        .eq("user_id", candidateUserId)
+        .eq("type", "application_declined")
+        .eq("team_id", teamId)
+        .eq("sender_id", ownerUserId)
+        .gte("created_at", since)
+        .limit(1)
+      if ((recent ?? []).length > 0) return { success: true }
+    }
+
     const email = await getUserEmail(candidateUserId)
 
     const message = teamName
       ? `Your application to join "${teamName}" was declined.`
       : "Your application was declined. New squads are waiting for you in the dashboard."
     void insertNotification(candidateUserId, "application_declined", message, "/dashboard?tab=inbox", {
-      team_id: teamId ?? null,
-      sender_id: ownerUserId ?? null,
+      team_id: teamId,
+      sender_id: ownerUserId,
     })
 
-    if (!email) return
+    if (!email) return { success: true }
 
     const teamsUrl = `${SITE_URL}/teams`
     const ctaPrimary = `display:inline-block;padding:12px 24px;background-color:#14b8a6;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;`
@@ -361,8 +524,9 @@ export async function notifyApplicantDeclined(
     void sendEmailWithLayout(email, subject, "Application update", contentHtml, {
       recipient: { userId: candidateUserId, category: "team_activity" },
     })
+    return { success: true }
   } catch {
-    // Silent error: don't crash the main action
+    return { success: false, error: "Could not send the notification.", code: "UNKNOWN" }
   }
 }
 
@@ -419,14 +583,61 @@ export async function notifyCandidateAccepted(
  * Errors are handled silently so they don't impact the UX.
  */
 export async function notifyMemberDiscordLink(
+  teamId: string,
   memberUserId: string,
-  teamName: string,
-  discordLink: string,
-): Promise<void> {
+): Promise<JoinNotifyActionResult> {
   try {
-    const email = await getUserEmail(memberUserId)
-    if (!email) return
+    const supabase = await createClient()
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser()
+    const sessionUserId = !authError && user ? user.id : null
+    if (!sessionUserId) {
+      return { success: false, error: "You must be signed in.", code: "UNAUTHORIZED" }
+    }
 
+    const admin = createAdminClient()
+    const { data: teamRow, error: teamError } = await admin
+      .from("teams")
+      .select("id, team_name, user_id")
+      .eq("id", teamId)
+      .maybeSingle()
+
+    const { data: memberRows, error: membersError } = await admin
+      .from("team_members")
+      .select("user_id")
+      .eq("team_id", teamId)
+
+    const authz = authorizeMemberDiscordInvite({
+      sessionUserId,
+      teamOwnerId: (teamRow?.user_id as string | null | undefined) ?? null,
+      memberUserIds: (memberRows ?? []).map((row) => row.user_id as string | null),
+      recipientUserId: memberUserId,
+    })
+    if (teamError || membersError || !authz.ok) {
+      return {
+        success: false,
+        error: authz.ok
+          ? "Only the squad owner can email the Discord invite to a member."
+          : authz.error,
+        code: "FORBIDDEN",
+      }
+    }
+
+    const discordLink = await fetchTeamDiscordLink(supabase, teamId)
+    if (!discordLink) {
+      return {
+        success: false,
+        error: "No Discord link configured for this squad.",
+        code: "NO_DISCORD_LINK",
+      }
+    }
+
+    const email = await getUserEmail(memberUserId)
+    if (!email) return { success: true }
+
+    const teamName = (teamRow?.team_name as string | null | undefined)?.trim() || "your squad"
     const safeTeamName = escapeHtml(teamName)
     const safeDiscordLink = escapeHtml(discordLink)
 
@@ -440,8 +651,9 @@ export async function notifyMemberDiscordLink(
     void sendEmailWithLayout(email, subject, "Discord invite", contentHtml, {
       recipient: { userId: memberUserId, category: "team_activity" },
     })
+    return { success: true }
   } catch {
-    // Silent error: don't crash the main action
+    return { success: false, error: "Could not send the Discord invite.", code: "UNKNOWN" }
   }
 }
 
@@ -453,9 +665,18 @@ export async function notifyMemberDiscordLink(
  */
 export async function notifyTeamChatNewMessage(
   teamId: string,
-  senderId: string,
-): Promise<void> {
+): Promise<JoinNotifyActionResult> {
   try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser()
+    const sessionUserId = !authError && user ? user.id : null
+    if (!sessionUserId) {
+      return { success: false, error: "You must be signed in.", code: "UNAUTHORIZED" }
+    }
+
     const admin = createAdminClient()
 
     const { data: teamRow, error: teamError } = await admin
@@ -464,14 +685,32 @@ export async function notifyTeamChatNewMessage(
       .eq("id", teamId)
       .single()
 
-    if (teamError || !teamRow) return
+    if (teamError || !teamRow) {
+      return {
+        success: false,
+        error: "Only a member of this squad can send chat notifications.",
+        code: "FORBIDDEN",
+      }
+    }
 
     const { data: memberRows, error: membersError } = await admin
       .from("team_members")
       .select("user_id")
       .eq("team_id", teamId)
 
-    if (membersError) return
+    const authz = authorizeSquadChatNotification({
+      sessionUserId,
+      teamOwnerId: (teamRow?.user_id as string | null | undefined) ?? null,
+      memberUserIds: (memberRows ?? []).map((row) => row.user_id as string | null),
+    })
+    if (membersError || !authz.ok) {
+      return {
+        success: false,
+        error: "Only a member of this squad can send chat notifications.",
+        code: "FORBIDDEN",
+      }
+    }
+    const senderId = authz.sessionUserId
 
     const recipientIds = new Set<string>()
     recipientIds.add(teamRow.user_id as string)
@@ -480,7 +719,7 @@ export async function notifyTeamChatNewMessage(
     }
     recipientIds.delete(senderId)
 
-    if (recipientIds.size === 0) return
+    if (recipientIds.size === 0) return { success: true }
 
     const allRecipientIds = Array.from(recipientIds)
 
@@ -557,8 +796,9 @@ export async function notifyTeamChatNewMessage(
         // Ignore update failure
       }
     }
+    return { success: true }
   } catch {
-    // Fully silent: chat should never fail because of notifications
+    return { success: false, error: "Could not send chat notifications.", code: "UNKNOWN" }
   }
 }
 
@@ -567,29 +807,37 @@ export async function notifyTeamChatNewMessage(
  * Notification in-app uniquement (pas d'e-mail).
  */
 export async function notifyOwnerInvitationDeclined(
-  teamId: string,
-  playerName: string,
-  declinerUserId?: string | null,
-): Promise<void> {
+  joinRequestId: string,
+): Promise<JoinNotifyActionResult> {
   try {
-    const admin = createAdminClient()
-    const { data: teamRow, error } = await admin
-      .from("teams")
-      .select("id, user_id")
-      .eq("id", teamId)
-      .single()
+    const sessionUserId = await getSessionUserId()
+    if (!sessionUserId) return unauthorizedResult()
 
-    if (error || !teamRow?.user_id) return
+    const ctx = await loadJoinRequestContext(joinRequestId)
+    const authz = authorizeInvitationDeclinedNotification({
+      sessionUserId,
+      request: ctx?.request ?? null,
+      teamOwnerId: ctx?.teamOwnerId ?? null,
+    })
+    if (!authz.ok || !ctx) {
+      return {
+        success: false,
+        error: authz.ok ? "Invitation not found." : authz.error,
+        code: authz.ok ? "FORBIDDEN" : authz.code,
+      }
+    }
 
-    const safeName = await resolvePublicJammerName(declinerUserId, playerName)
+    const teamId = ctx.teamId
+    const safeName = await resolvePublicJammerName(authz.declinerUserId)
     const managePath = `/teams/${teamId}/manage`
     const message = `Player ${safeName} declined your invitation to join the squad.`
-    void insertNotification(teamRow.user_id as string, "invitation_declined", message, managePath, {
+    void insertNotification(authz.ownerUserId, "invitation_declined", message, managePath, {
       team_id: teamId,
-      sender_id: declinerUserId ?? null,
+      sender_id: authz.declinerUserId,
     })
+    return { success: true }
   } catch {
-    // Silent error
+    return { success: false, error: "Could not send the notification.", code: "UNKNOWN" }
   }
 }
 
@@ -655,20 +903,81 @@ export async function notifyOwnerMemberLeft(teamId: string, memberUserId: string
  * Notifie un joueur lorsqu'il est retiré d'une équipe (kick) et lui envoie un e-mail.
  */
 export async function notifyPlayerKicked(
+  teamId: string,
   playerUserId: string,
-  teamName: string,
-  teamId?: string | null,
-  ownerUserId?: string | null,
-): Promise<void> {
+): Promise<JoinNotifyActionResult> {
   try {
+    const sessionUserId = await getSessionUserId()
+    if (!sessionUserId) return unauthorizedResult()
+    if (typeof teamId !== "string" || !teamId.trim() || typeof playerUserId !== "string" || !playerUserId.trim()) {
+      return { success: false, error: "Invalid request.", code: "FORBIDDEN" }
+    }
+
+    const admin = createAdminClient()
+    const { data: teamRow, error: teamError } = await admin
+      .from("teams")
+      .select("id, user_id, team_name")
+      .eq("id", teamId)
+      .maybeSingle()
+    if (teamError || !teamRow) {
+      return {
+        success: false,
+        error: "Only the squad owner can notify a player that they were removed.",
+        code: "FORBIDDEN",
+      }
+    }
+
+    const { data: memberRows, error: membersError } = await admin
+      .from("team_members")
+      .select("user_id")
+      .eq("team_id", teamId)
+    // The member row is deleted before this notice is sent: the player must be gone,
+    // and must have a membership history (accepted request, or application marked rejected by the removal).
+    const { data: historyRows, error: historyError } = await admin
+      .from("join_requests")
+      .select("id, type, status")
+      .eq("team_id", teamId)
+      .eq("sender_id", playerUserId)
+      .in("status", ["accepted", "rejected"])
+    if (membersError || historyError) {
+      return { success: false, error: "Could not verify the removal.", code: "UNKNOWN" }
+    }
+    const hasMembershipHistory = (historyRows ?? []).some(
+      (row) => row.status === "accepted" || row.type === "application",
+    )
+
+    const authz = authorizePlayerKickedNotification({
+      sessionUserId,
+      teamOwnerId: (teamRow.user_id as string | null) ?? null,
+      recipientUserId: playerUserId,
+      currentMemberUserIds: (memberRows ?? []).map((row) => row.user_id as string | null),
+      hasMembershipHistory,
+    })
+    if (!authz.ok) return { success: false, error: authz.error, code: authz.code }
+
+    // A repeated call within a minute must not re-send the notice or the e-mail.
+    {
+      const since = new Date(Date.now() - 60_000).toISOString()
+      const { data: recent } = await admin
+        .from("notifications")
+        .select("id")
+        .eq("user_id", authz.recipientUserId)
+        .eq("type", "team_kicked")
+        .eq("team_id", teamId)
+        .gte("created_at", since)
+        .limit(1)
+      if ((recent ?? []).length > 0) return { success: true }
+    }
+
+    const teamName = (teamRow.team_name as string | null)?.trim() || "your squad"
     const message = `You have been removed from the squad "${teamName}".`
-    void insertNotification(playerUserId, "team_kicked", message, "/dashboard", {
-      team_id: teamId ?? null,
-      sender_id: ownerUserId ?? null,
+    void insertNotification(authz.recipientUserId, "team_kicked", message, "/dashboard", {
+      team_id: teamId,
+      sender_id: authz.ownerUserId,
     })
 
-    const email = await getUserEmail(playerUserId)
-    if (!email) return
+    const email = await getUserEmail(authz.recipientUserId)
+    if (!email) return { success: true }
 
     const safeTeamName = escapeHtml(teamName)
     const subject = "You have been removed from a squad | GameJamCrew"
@@ -679,10 +988,11 @@ export async function notifyPlayerKicked(
     `
 
     void sendEmailWithLayout(email, subject, "Squad update", contentHtml, {
-      recipient: { userId: playerUserId, category: "team_activity" },
+      recipient: { userId: authz.recipientUserId, category: "team_activity" },
     })
+    return { success: true }
   } catch {
-    // Silent error
+    return { success: false, error: "Could not send the notification.", code: "UNKNOWN" }
   }
 }
 
@@ -692,37 +1002,86 @@ export async function notifyPlayerKicked(
  */
 export async function notifyTeamDiscordUpdated(
   teamId: string,
-  teamName: string,
-): Promise<void> {
+): Promise<JoinNotifyActionResult> {
   try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser()
+    const sessionUserId = !authError && user ? user.id : null
+    if (!sessionUserId) {
+      return { success: false, error: "You must be signed in.", code: "UNAUTHORIZED" }
+    }
+
     const admin = createAdminClient()
 
     const { data: teamRow, error: teamError } = await admin
       .from("teams")
-      .select("id, user_id")
+      .select("id, user_id, team_name")
       .eq("id", teamId)
       .single()
 
-    if (teamError || !teamRow?.user_id) return
+    const authz = authorizeDiscordUpdatedNotification({
+      sessionUserId,
+      teamOwnerId: (teamRow?.user_id as string | null | undefined) ?? null,
+    })
+    if (teamError || !authz.ok) {
+      return {
+        success: false,
+        error: "Only the squad owner can notify members about a Discord link change.",
+        code: "FORBIDDEN",
+      }
+    }
+    const actorUserId = authz.actorUserId
+
+    const storedDiscordLink = await fetchTeamDiscordLink(supabase, teamId)
+    const content = discordUpdatedNotificationContent({
+      dbTeamName: (teamRow?.team_name as string | null | undefined) ?? null,
+      dbDiscordLink: storedDiscordLink,
+    })
+    if (!content.notify) {
+      return { success: true }
+    }
+    const teamName = content.teamName
 
     const { data: memberRows, error: membersError } = await admin
       .from("team_members")
       .select("user_id")
       .eq("team_id", teamId)
 
-    if (membersError) return
+    if (membersError) {
+      return { success: false, error: "Could not load squad members.", code: "UNKNOWN" }
+    }
 
     const recipientIds = new Set<string>()
     recipientIds.add(teamRow.user_id as string)
     for (const row of memberRows ?? []) {
       if (row.user_id) recipientIds.add(row.user_id as string)
     }
+    if (actorUserId) recipientIds.delete(actorUserId)
 
-    if (recipientIds.size === 0) return
+    if (recipientIds.size === 0) return { success: true }
 
-    const allRecipientIds = Array.from(recipientIds)
-    const notifMessage = `The Discord link for your squad "${teamName}" has been updated. Join the server!`
+    const notifMessage = content.message
     const notifLink = `/teams/${teamId}`
+    const candidateIds = Array.from(recipientIds)
+
+    const since = new Date(Date.now() - 30_000).toISOString()
+    const { data: recent } = await admin
+      .from("notifications")
+      .select("user_id")
+      .eq("type", "discord_updated")
+      .eq("team_id", teamId)
+      .eq("message", notifMessage)
+      .gte("created_at", since)
+      .in("user_id", candidateIds)
+
+    const allRecipientIds = filterRecipientsAlreadyNotified(
+      candidateIds,
+      (recent ?? []).map((row) => row.user_id as string | null),
+    )
+    if (allRecipientIds.length === 0) return { success: true }
 
     try {
       await admin.from("notifications").insert(
@@ -732,6 +1091,7 @@ export async function notifyTeamDiscordUpdated(
           message: notifMessage,
           link: notifLink,
           team_id: teamId,
+          sender_id: actorUserId,
         })),
       )
       for (const id of allRecipientIds) {
@@ -762,8 +1122,9 @@ export async function notifyTeamDiscordUpdated(
         recipient: { userId: id, category: "team_activity" },
       })
     }
+    return { success: true }
   } catch {
-    // Silent error
+    return { success: false, error: "Could not send Discord update notifications.", code: "UNKNOWN" }
   }
 }
 

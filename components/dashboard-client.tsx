@@ -1442,12 +1442,6 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null }: 
     setBusyInboxRequestId(id)
     setApplications((prev) => prev.filter((a) => a.id !== id))
     try {
-      const { data: request } = await supabase
-        .from("join_requests")
-        .select("sender_id, team_id, teams(team_name)")
-        .eq("id", id)
-        .single()
-
       const { error } = await supabase.from("join_requests").update({ status: 'rejected' }).eq("id", id)
       if (error) {
         if (removed) setApplications((prev) => [removed, ...prev.filter((a) => a.id !== removed.id)])
@@ -1457,17 +1451,9 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null }: 
 
       void markNotificationsReadForJoinRequest(id)
 
-      // Email notification to the declined applicant (async, non-blocking)
-      if (request?.sender_id) {
-        const teamMeta = request.teams as { team_name?: string | null } | { team_name?: string | null }[] | null
-        const tn = Array.isArray(teamMeta) ? (teamMeta[0]?.team_name ?? null) : (teamMeta?.team_name ?? null)
-        void notifyApplicantDeclined(
-          request.sender_id as string,
-          (request.team_id as string | null) ?? null,
-          session?.user?.id ?? null,
-          tn,
-        )
-      }
+      // Email notification to the declined applicant (async, non-blocking).
+      // The server reads the applicant, squad and owner from the request row.
+      void notifyApplicantDeclined(id)
 
       toast.success("Application declined.")
     } catch (err) {
@@ -1547,12 +1533,6 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null }: 
     setBusyInboxRequestId(id)
     setInvitations((prev) => prev.filter((item) => item.id !== id))
     try {
-      const { data: request } = await supabase
-        .from("join_requests")
-        .select("id, team_id")
-        .eq("id", id)
-        .single()
-
       const { error } = await supabase.from("join_requests").update({ status: "rejected" }).eq("id", id)
       if (error) {
         if (removed) setInvitations((prev) => [removed, ...prev.filter((item) => item.id !== removed.id)])
@@ -1562,13 +1542,7 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null }: 
 
       void markNotificationsReadForJoinRequest(id)
 
-      if (request?.team_id) {
-        void notifyOwnerInvitationDeclined(
-          request.team_id,
-          profile?.username?.trim() || "",
-          session?.user?.id ?? null,
-        )
-      }
+      void notifyOwnerInvitationDeclined(id)
 
       toast.success("Invitation declined.", {
         description: "The squad captain has been notified.",

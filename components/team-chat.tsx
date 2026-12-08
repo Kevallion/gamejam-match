@@ -238,7 +238,7 @@ export function TeamChat({ teamId, currentUserId }: TeamChatProps) {
       }
 
       // Trigger async notifications (in-app + throttled email)
-      void notifyTeamChatNewMessage(teamId, currentUserId)
+      void notifyTeamChatNewMessage(teamId)
 
       setNewMessage("")
     } catch (err) {
