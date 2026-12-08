@@ -19,6 +19,7 @@ import {
 import { enqueueSmartMatchEmailsForNewTeam } from "@/lib/smart-match-new-team-email"
 import { sendTeamCreationFollowUp } from "@/lib/mail"
 import { endOfUtcCalendarDayIso } from "@/lib/jam-date-utc"
+import { utcDayKey, validateJamEndDateChange, validateNewJamEndDate } from "@/lib/jam-end-date-rules"
 
 const ENGINE_VALUES = new Set<string>(ENGINE_OPTIONS.map((o) => o.value))
 const LANGUAGE_VALUES = new Set<string>(LANGUAGE_OPTIONS.map((o) => o.value))
@@ -125,6 +126,10 @@ export async function createTeam(input: CreateTeamInput): Promise<CreateTeamResu
   const expiresAt = jamEndIso ? endOfUtcCalendarDayIso(jamEndIso) : null
   if (!jamEndIso || !jamStartIso || !expiresAt) {
     return { success: false, error: "Invalid date." }
+  }
+  const endCheck = validateNewJamEndDate({ endIso: jamEndIso, nowMs: Date.now() })
+  if (!endCheck.ok) {
+    return { success: false, error: endCheck.error }
   }
   const { sanitizeJamDisplayName } = await import("@/lib/teams-public")
   const safeJamName = sanitizeJamDisplayName(jamName) || jamName.trim()
@@ -238,7 +243,7 @@ export async function updateTeamJamListing(
 
   const { data: existing, error: fetchError } = await supabase
     .from("teams")
-    .select("id, user_id, jam_start_date, jam_end_date")
+    .select("id, user_id, jam_start_date, jam_end_date, jam_completion_xp_claimed")
     .eq("id", teamId)
     .single()
 
@@ -253,6 +258,7 @@ export async function updateTeamJamListing(
   const row = existing as {
     jam_start_date?: string | null
     jam_end_date?: string | null
+    jam_completion_xp_claimed?: boolean | null
   }
 
   if (row.jam_start_date == null || row.jam_end_date == null) {
@@ -278,10 +284,28 @@ export async function updateTeamJamListing(
     }
   }
 
-  const jamEndIso = isoTimestampOrNull(jamEndDate)
+  const requestedEndIso = isoTimestampOrNull(jamEndDate)
   const jamStartIso = isoTimestampOrNull(jamStartDate)
-  const expiresAt = jamEndIso ? endOfUtcCalendarDayIso(jamEndIso) : null
-  if (!jamEndIso || !jamStartIso || !expiresAt) {
+  if (!requestedEndIso || !jamStartIso) {
+    return { success: false, error: "Invalid date." }
+  }
+  const endCheck = validateJamEndDateChange({
+    existingEndIso: row.jam_end_date,
+    nextEndIso: requestedEndIso,
+    alreadyClaimed: row.jam_completion_xp_claimed === true,
+    nowMs: Date.now(),
+  })
+  if (!endCheck.ok) {
+    return { success: false, error: endCheck.error }
+  }
+  // Same UTC day as today's value: keep the stored instant (no needless change to
+  // jam_end_date, which the DB guards once the completion reward is claimed).
+  const jamEndIso =
+    utcDayKey(requestedEndIso) === utcDayKey(row.jam_end_date)
+      ? (isoTimestampOrNull(row.jam_end_date as string) ?? requestedEndIso)
+      : requestedEndIso
+  const expiresAt = endOfUtcCalendarDayIso(jamEndIso)
+  if (!expiresAt) {
     return { success: false, error: "Invalid date." }
   }
 
