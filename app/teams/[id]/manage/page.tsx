@@ -64,6 +64,7 @@ import {
   endOfUtcCalendarDayIso,
   isoTimestampToDateInput,
 } from "@/lib/jam-date-utc"
+import { countOtherMembers, isJamUtcDayOver } from "@/lib/jam-completion-claim"
 import { fetchTeamDiscordLink, upsertTeamDiscordLink } from "@/lib/team-discord"
 import { showGamificationRewards } from "@/components/gamification-reward-toasts"
 import { gamificationRewardHasToast } from "@/lib/gamification-reward-types"
@@ -160,6 +161,11 @@ export default function TeamManagePage() {
   const [discordSaving, setDiscordSaving] = useState(false)
   const [discordError, setDiscordError] = useState<string | null>(null)
   const [jamXpClaimBusy, setJamXpClaimBusy] = useState(false)
+  const [nowMs, setNowMs] = useState(() => Date.now())
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 60_000)
+    return () => window.clearInterval(id)
+  }, [])
   const [editJamRange, setEditJamRange] = useState<DateRange | undefined>(undefined)
   const [renewListingBusy, setRenewListingBusy] = useState(false)
   const [deleteTeamDialogOpen, setDeleteTeamDialogOpen] = useState(false)
@@ -1079,20 +1085,36 @@ export default function TeamManagePage() {
                   </p>
                 </CardHeader>
                 <CardContent>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    className="gap-2 rounded-xl"
-                    disabled={jamXpClaimBusy}
-                    onClick={() => void handleClaimJamCompletionXp()}
-                  >
-                    {jamXpClaimBusy ? (
-                      <LoaderCircle className="size-4 animate-spin" />
-                    ) : (
-                      <Trophy className="size-4" />
-                    )}
-                    Claim jam rewards (+150 XP)
-                  </Button>
+                  {(() => {
+                    const jamDayOver = isJamUtcDayOver(team.jam_end_date, nowMs)
+                    const hasOtherMember = countOtherMembers(team.members, team.user_id) >= 1
+                    const canClaim = jamDayOver && hasOtherMember
+                    return (
+                      <>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          className="gap-2 rounded-xl"
+                          disabled={jamXpClaimBusy || !canClaim}
+                          onClick={() => void handleClaimJamCompletionXp()}
+                        >
+                          {jamXpClaimBusy ? (
+                            <LoaderCircle className="size-4 animate-spin" />
+                          ) : (
+                            <Trophy className="size-4" />
+                          )}
+                          Claim jam rewards (+150 XP)
+                        </Button>
+                        {!canClaim ? (
+                          <p className="mt-2 text-xs text-muted-foreground">
+                            {!jamDayOver
+                              ? "Available once the jam end date's day is over (00:00 UTC the next day)."
+                              : "Available once at least one member besides you has joined the squad."}
+                          </p>
+                        ) : null}
+                      </>
+                    )
+                  })()}
                 </CardContent>
               </Card>
             ) : null}

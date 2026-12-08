@@ -4,12 +4,14 @@ import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { awardXP } from "@/lib/gamification"
 import type { GamificationRewardSummary } from "@/lib/gamification-reward-types"
-import { decideJamCompletionClaim } from "@/lib/jam-completion-claim"
+import { countOtherMembers, decideJamCompletionClaim, startOfUtcDayIso } from "@/lib/jam-completion-claim"
 
 /**
  * Team owner claims one-time TEAM_COMPLETED XP + title for this squad.
  *
- * SEC-5: the jam must have ended (teams.jam_end_date in the past), and the
+ * D1 follow-up: "ended" means the UTC day of teams.jam_end_date is over (now >=
+ * 00:00 UTC of the next day; same cutoff in the conditional update), and the squad
+ * must have at least one team_members row besides the owner. The
  * "claimed" flag is set FIRST with a conditional update
  * (WHERE jam_completion_xp_claimed = false). Postgres locks the row, so of two
  * simultaneous claims only one gets the row back; only that one awards XP.
@@ -23,7 +25,7 @@ export async function claimTeamJamCompletedXp(teamId: string) {
   } = await supabase.auth.getUser()
   const sessionUserId = !authError && user ? user.id : null
   if (!sessionUserId) {
-    return { success: false as const, error: "You must be signed in." }
+    return { success: false as const, code: "UNAUTHORIZED" as const, error: "You must be signed in." }
   }
 
   const admin = createAdminClient()
@@ -37,19 +39,34 @@ export async function claimTeamJamCompletedXp(teamId: string) {
     return { success: false as const, error: "Could not read the squad." }
   }
 
-  const decision = decideJamCompletionClaim({ sessionUserId, team, nowMs: Date.now() })
-  if (!decision.ok) {
-    return { success: false as const, error: decision.error }
+  // Members besides the owner (team_members has no status column: a row = accepted member).
+  let otherMemberCount = 0
+  if (team) {
+    const { data: members, error: membersError } = await admin
+      .from("team_members")
+      .select("user_id")
+      .eq("team_id", teamId)
+    if (membersError) {
+      return { success: false as const, error: "Could not read the squad members." }
+    }
+    otherMemberCount = countOtherMembers(members, team.user_id)
   }
 
-  const nowIso = new Date().toISOString()
+  const nowMs = Date.now()
+  const decision = decideJamCompletionClaim({ sessionUserId, team, otherMemberCount, nowMs })
+  if (!decision.ok) {
+    return { success: false as const, code: decision.code, error: decision.error }
+  }
+
+  // Atomic: the flag flip only succeeds if the jam's UTC day is over at update time.
+  const dayCutoffIso = startOfUtcDayIso(nowMs)
   const { data: flagged, error: flagError } = await admin
     .from("teams")
     .update({ jam_completion_xp_claimed: true })
     .eq("id", teamId)
     .eq("user_id", sessionUserId)
     .eq("jam_completion_xp_claimed", false)
-    .lte("jam_end_date", nowIso)
+    .lt("jam_end_date", dayCutoffIso)
     .select("id")
     .maybeSingle()
 
@@ -58,7 +75,11 @@ export async function claimTeamJamCompletedXp(teamId: string) {
     return { success: false as const, error: "Could not claim the reward. Try again." }
   }
   if (!flagged) {
-    return { success: false as const, error: "Claim was already recorded for this team." }
+    return {
+      success: false as const,
+      code: "ALREADY_CLAIMED" as const,
+      error: "Claim was already recorded for this team, or the jam day is not over yet.",
+    }
   }
 
   const gamification = await awardXP(sessionUserId, "TEAM_COMPLETED")

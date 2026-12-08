@@ -76,14 +76,14 @@ const other = "22222222-2222-4222-8222-222222222222"
 const now = Date.parse("2026-12-08T12:00:00Z")
 const ended = { user_id: owner, jam_completion_xp_claimed: false, jam_end_date: "2026-12-01T00:00:00Z" }
 const code = (r, c) => r.ok === false && r.code === c
-assert("claim: no session -> UNAUTHORIZED", code(decideJamCompletionClaim({ sessionUserId: null, team: ended, nowMs: now }), "UNAUTHORIZED"))
-assert("claim: unknown team -> NOT_FOUND", code(decideJamCompletionClaim({ sessionUserId: owner, team: null, nowMs: now }), "NOT_FOUND"))
-assert("claim: not the owner -> FORBIDDEN", code(decideJamCompletionClaim({ sessionUserId: other, team: ended, nowMs: now }), "FORBIDDEN"))
-assert("claim: already claimed -> ALREADY_CLAIMED", code(decideJamCompletionClaim({ sessionUserId: owner, team: { ...ended, jam_completion_xp_claimed: true }, nowMs: now }), "ALREADY_CLAIMED"))
-assert("claim: jam still running -> JAM_NOT_ENDED", code(decideJamCompletionClaim({ sessionUserId: owner, team: { ...ended, jam_end_date: "2027-01-01T00:00:00Z" }, nowMs: now }), "JAM_NOT_ENDED"))
-assert("claim: no jam end date -> JAM_NOT_ENDED", code(decideJamCompletionClaim({ sessionUserId: owner, team: { ...ended, jam_end_date: null }, nowMs: now }), "JAM_NOT_ENDED"))
-assert("claim: invalid jam end date -> JAM_NOT_ENDED", code(decideJamCompletionClaim({ sessionUserId: owner, team: { ...ended, jam_end_date: "nope" }, nowMs: now }), "JAM_NOT_ENDED"))
-assert("claim: owner, ended jam, not claimed -> ok", decideJamCompletionClaim({ sessionUserId: owner, team: ended, nowMs: now }).ok === true)
+assert("claim: no session -> UNAUTHORIZED", code(decideJamCompletionClaim({ otherMemberCount: 1, sessionUserId: null, team: ended, nowMs: now }), "UNAUTHORIZED"))
+assert("claim: unknown team -> NOT_FOUND", code(decideJamCompletionClaim({ otherMemberCount: 1, sessionUserId: owner, team: null, nowMs: now }), "NOT_FOUND"))
+assert("claim: not the owner -> FORBIDDEN", code(decideJamCompletionClaim({ otherMemberCount: 1, sessionUserId: other, team: ended, nowMs: now }), "FORBIDDEN"))
+assert("claim: already claimed -> ALREADY_CLAIMED", code(decideJamCompletionClaim({ otherMemberCount: 1, sessionUserId: owner, team: { ...ended, jam_completion_xp_claimed: true }, nowMs: now }), "ALREADY_CLAIMED"))
+assert("claim: jam still running -> JAM_NOT_FINISHED", code(decideJamCompletionClaim({ otherMemberCount: 1, sessionUserId: owner, team: { ...ended, jam_end_date: "2027-01-01T00:00:00Z" }, nowMs: now }), "JAM_NOT_FINISHED"))
+assert("claim: no jam end date -> JAM_NOT_FINISHED", code(decideJamCompletionClaim({ otherMemberCount: 1, sessionUserId: owner, team: { ...ended, jam_end_date: null }, nowMs: now }), "JAM_NOT_FINISHED"))
+assert("claim: invalid jam end date -> JAM_NOT_FINISHED", code(decideJamCompletionClaim({ otherMemberCount: 1, sessionUserId: owner, team: { ...ended, jam_end_date: "nope" }, nowMs: now }), "JAM_NOT_FINISHED"))
+assert("claim: owner, ended jam, not claimed -> ok", decideJamCompletionClaim({ otherMemberCount: 1, sessionUserId: owner, team: ended, nowMs: now }).ok === true)
 
 if (failed > 0) {
   console.error(`\n${failed} check(s) failed`)
