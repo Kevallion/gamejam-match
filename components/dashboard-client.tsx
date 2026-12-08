@@ -1363,7 +1363,7 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
         if (mountedRef.current) setBusyInboxRequestId(null)
       }
     },
-    [loadData, profile?.username, restoreInboxItem, session?.user?.id],
+    [loadData, restoreInboxItem],
   )
 
   const undoPendingInboxAction = useCallback(
