@@ -34,7 +34,7 @@ import {
 import { supabase } from "@/lib/supabase"
 import { toast } from "sonner"
 import type { ExternalJam } from "@/app/actions/jam-actions"
-import { getExternalJams, importJamByUrl, syncItchJams } from "@/app/actions/jam-actions"
+import { getExternalJams, importJamByUrl } from "@/app/actions/jam-actions"
 
 const ITCH_JAM_HTTPS_PREFIX = "https://itch.io/jam/"
 
@@ -45,8 +45,6 @@ type JamSearchSelectorProps = {
   onJamMetaChange?: (jam: ExternalJam | null) => void
   placeholder?: string
   className?: string
-  /** Si true, appelle syncItchJams à l’ouverture du popover pour rafraîchir la liste */
-  syncOnOpen?: boolean
   /** Afficher uniquement les jams dont ends_at est dans le futur ou null */
   activeOnly?: boolean
 }
@@ -61,14 +59,12 @@ export function JamSearchSelector({
   onJamMetaChange,
   placeholder = "Choose a Jam…",
   className,
-  syncOnOpen = true,
   activeOnly = true,
 }: JamSearchSelectorProps) {
   const [browseOpen, setBrowseOpen] = React.useState(false)
   const [importDialogOpen, setImportDialogOpen] = React.useState(false)
   const [jams, setJams] = React.useState<ExternalJam[]>([])
   const [loading, setLoading] = React.useState(false)
-  const [syncing, setSyncing] = React.useState(false)
   const [importUrl, setImportUrl] = React.useState("")
   const [importError, setImportError] = React.useState<string | null>(null)
   const [importFetching, setImportFetching] = React.useState(false)
@@ -83,17 +79,10 @@ export function JamSearchSelector({
 
   React.useEffect(() => {
     if (browseOpen) {
-      if (syncOnOpen) {
-        setSyncing(true)
-        syncItchJams()
-          .then(() => loadJams())
-          .catch(() => loadJams())
-          .finally(() => setSyncing(false))
-      } else {
-        loadJams()
-      }
+      // The itch.io list is refreshed by the scheduled server job only (SEC-5).
+      loadJams()
     }
-  }, [browseOpen, syncOnOpen, loadJams])
+  }, [browseOpen, loadJams])
 
   React.useEffect(() => {
     if (!value) {
@@ -227,14 +216,14 @@ export function JamSearchSelector({
             <Command shouldFilter={true}>
               <CommandInput placeholder="Search jams by name…" />
               <CommandList>
-                {(loading || syncing) && (
+                {loading && (
                   <div className="flex items-center justify-center gap-2 py-4 text-sm text-muted-foreground">
                     <LoaderCircle className="size-4 animate-spin" />
-                    {syncing ? "Syncing itch.io…" : "Loading…"}
+                    Loading…
                   </div>
                 )}
                 <CommandEmpty>No jam found.</CommandEmpty>
-                {!loading && !syncing && jams.length > 0 && (
+                {!loading && jams.length > 0 && (
                   <CommandGroup>
                     <CommandItem
                       value="__none__"
