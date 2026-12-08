@@ -83,11 +83,6 @@ export function InvitationRespondClient(props: {
   const handleDecline = async () => {
     setBusy("decline")
     try {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession()
-      const uid = session?.user?.id ?? null
-
       const { error } = await supabase
         .from("join_requests")
         .update({ status: "rejected" })
@@ -99,7 +94,7 @@ export function InvitationRespondClient(props: {
       }
 
       void markNotificationsReadForJoinRequest(props.requestId)
-      void notifyOwnerInvitationDeclined(props.teamId, "", uid)
+      void notifyOwnerInvitationDeclined(props.requestId)
 
       toast.success("Invitation declined.", {
         description: "The squad captain has been notified.",

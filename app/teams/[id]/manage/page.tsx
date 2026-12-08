@@ -64,6 +64,7 @@ import {
   endOfUtcCalendarDayIso,
   isoTimestampToDateInput,
 } from "@/lib/jam-date-utc"
+import { countOtherMembers, isJamUtcDayOver } from "@/lib/jam-completion-claim"
 import { fetchTeamDiscordLink, upsertTeamDiscordLink } from "@/lib/team-discord"
 import { showGamificationRewards } from "@/components/gamification-reward-toasts"
 import { gamificationRewardHasToast } from "@/lib/gamification-reward-types"
@@ -140,7 +141,6 @@ export default function TeamManagePage() {
   const [loading, setLoading] = useState(true)
   const [team, setTeam] = useState<TeamManageData | null>(null)
   const [isOwner, setIsOwner] = useState(false)
-  const [currentUserId, setCurrentUserId] = useState<string | null>(null)
   const [removingUserId, setRemovingUserId] = useState<string | null>(null)
   const [sendingDiscordToUserId, setSendingDiscordToUserId] = useState<string | null>(null)
   const [editOpen, setEditOpen] = useState(false)
@@ -161,6 +161,11 @@ export default function TeamManagePage() {
   const [discordSaving, setDiscordSaving] = useState(false)
   const [discordError, setDiscordError] = useState<string | null>(null)
   const [jamXpClaimBusy, setJamXpClaimBusy] = useState(false)
+  const [nowMs, setNowMs] = useState(() => Date.now())
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 60_000)
+    return () => window.clearInterval(id)
+  }, [])
   const [editJamRange, setEditJamRange] = useState<DateRange | undefined>(undefined)
   const [renewListingBusy, setRenewListingBusy] = useState(false)
   const [deleteTeamDialogOpen, setDeleteTeamDialogOpen] = useState(false)
@@ -200,7 +205,6 @@ export default function TeamManagePage() {
       }
 
       setIsOwner(true)
-      setCurrentUserId(session.user.id)
 
       const { data: membersData } = await supabase
         .from("team_members")
@@ -338,9 +342,7 @@ export default function TeamManagePage() {
         prev ? { ...prev, members: prev.members.filter((m) => m.user_id !== userId) } : null
       )
 
-      if (team?.team_name) {
-        void notifyPlayerKicked(userId, team.team_name, teamId, currentUserId)
-      }
+      void notifyPlayerKicked(teamId, userId)
 
       toast.success("Member removed.", {
         description: "The slot is now available for new applicants.",
@@ -395,7 +397,11 @@ export default function TeamManagePage() {
 
     setSendingDiscordToUserId(userId)
     try {
-      await notifyMemberDiscordLink(userId, team.team_name, team.discord_link)
+      const result = await notifyMemberDiscordLink(teamId, userId)
+      if (!result.success) {
+        toast.error("Could not send Discord link.", { description: result.error })
+        return
+      }
       toast.success("Discord link sent.", {
         description: "The member has received the Discord invite by email.",
       })
@@ -634,7 +640,7 @@ export default function TeamManagePage() {
 
       // Notifier les membres uniquement lorsqu'un lien Discord valide est défini ou modifié
       if (trimmed && trimmed !== previousLink && team?.team_name) {
-        void notifyTeamDiscordUpdated(teamId, team.team_name)
+        void notifyTeamDiscordUpdated(teamId)
       }
 
       toast.success("Discord link updated.", {
@@ -787,7 +793,6 @@ export default function TeamManagePage() {
                           setEditForm((prev) => ({ ...prev, jam_id: jamId }))
                         }
                         placeholder="Choose an Itch.io jam…"
-                        syncOnOpen={true}
                         activeOnly={true}
                       />
                     </div>
@@ -1080,20 +1085,36 @@ export default function TeamManagePage() {
                   </p>
                 </CardHeader>
                 <CardContent>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    className="gap-2 rounded-xl"
-                    disabled={jamXpClaimBusy}
-                    onClick={() => void handleClaimJamCompletionXp()}
-                  >
-                    {jamXpClaimBusy ? (
-                      <LoaderCircle className="size-4 animate-spin" />
-                    ) : (
-                      <Trophy className="size-4" />
-                    )}
-                    Claim jam rewards (+150 XP)
-                  </Button>
+                  {(() => {
+                    const jamDayOver = isJamUtcDayOver(team.jam_end_date, nowMs)
+                    const hasOtherMember = countOtherMembers(team.members, team.user_id) >= 1
+                    const canClaim = jamDayOver && hasOtherMember
+                    return (
+                      <>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          className="gap-2 rounded-xl"
+                          disabled={jamXpClaimBusy || !canClaim}
+                          onClick={() => void handleClaimJamCompletionXp()}
+                        >
+                          {jamXpClaimBusy ? (
+                            <LoaderCircle className="size-4 animate-spin" />
+                          ) : (
+                            <Trophy className="size-4" />
+                          )}
+                          Claim jam rewards (+150 XP)
+                        </Button>
+                        {!canClaim ? (
+                          <p className="mt-2 text-xs text-muted-foreground">
+                            {!jamDayOver
+                              ? "Available once the jam end date's day is over (00:00 UTC the next day)."
+                              : "Available once at least one member besides you has joined the squad."}
+                          </p>
+                        ) : null}
+                      </>
+                    )
+                  })()}
                 </CardContent>
               </Card>
             ) : null}

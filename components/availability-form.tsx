@@ -571,7 +571,6 @@ export function AvailabilityForm() {
                         value={jamId}
                         onValueChange={setJamId}
                         placeholder="Choose an Itch.io jam…"
-                        syncOnOpen={true}
                         activeOnly={true}
                       />
                     </div>

@@ -551,7 +551,6 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                         onValueChange={setJamId}
                         onJamMetaChange={handleJamMetaChange}
                         placeholder="Choose an Itch.io jam…"
-                        syncOnOpen={true}
                         activeOnly={true}
                       />
                     </div>

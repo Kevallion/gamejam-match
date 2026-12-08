@@ -4,13 +4,13 @@ import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { awardXP, tryAwardCaptainBadgeForFullRoster } from "@/lib/gamification"
 import type { GamificationRewardSummary } from "@/lib/gamification-reward-types"
+import { markNotificationsReadForJoinRequest } from "@/app/actions/team-actions"
 import {
-  markNotificationsReadForJoinRequest,
   notifyCandidateAccepted,
   notifyOwnerMemberLeft,
   notifyOwnerPlayerJoined,
   notifyOwnerSquadRosterComplete,
-} from "@/app/actions/team-actions"
+} from "@/lib/team-notifications"
 
 export type MembershipActionResult =
   | {
@@ -131,11 +131,9 @@ export async function acceptJoinApplication(joinRequestId: string): Promise<Memb
     return { success: false, error: "This request was already handled." }
   }
 
-  const teamName = teamMeta.team_name ?? undefined
-  if (teamName) {
-    void notifyCandidateAccepted(senderId, teamName, teamId, user.id, joinRequestId)
-  }
-  void notifyOwnerPlayerJoined(teamId, (request.sender_name as string | null) ?? "", senderId)
+  // Internal notifications: actor = session owner; candidate, squad and names are re-read from the accepted row.
+  void notifyCandidateAccepted({ actorUserId: user.id, joinRequestId })
+  void notifyOwnerPlayerJoined({ actorUserId: user.id, joinRequestId })
   void markNotificationsReadForJoinRequest(joinRequestId)
 
   let ownerGamification: GamificationRewardSummary | undefined
@@ -150,7 +148,11 @@ export async function acceptJoinApplication(joinRequestId: string): Promise<Memb
         ownerGamification = captainRes.reward
       }
       if (captainRes?.ok) {
-        void notifyOwnerSquadRosterComplete(user.id, captainRes.reward ?? undefined)
+        void notifyOwnerSquadRosterComplete({
+          actorUserId: user.id,
+          teamId,
+          reward: captainRes.reward ?? undefined,
+        })
       }
     } catch (err) {
       console.error("[gamification] after accept application:", err)
@@ -232,7 +234,7 @@ export async function acceptTeamInvitation(invitationId: string): Promise<Member
     return { success: false, error: "This invitation was already handled." }
   }
 
-  void notifyOwnerPlayerJoined(teamId, "", user.id)
+  void notifyOwnerPlayerJoined({ actorUserId: user.id, joinRequestId: invitationId })
   void markNotificationsReadForJoinRequest(invitationId)
 
   let joinGamification: GamificationRewardSummary | undefined
@@ -250,10 +252,11 @@ export async function acceptTeamInvitation(invitationId: string): Promise<Member
         ownerGamification = captainRes.reward
       }
       if (captainRes?.ok) {
-        const { data: teamRow } = await supabase.from("teams").select("user_id").eq("id", teamId).maybeSingle()
-        if (teamRow?.user_id) {
-          void notifyOwnerSquadRosterComplete(teamRow.user_id as string, captainRes.reward ?? undefined)
-        }
+        void notifyOwnerSquadRosterComplete({
+          actorUserId: user.id,
+          teamId,
+          reward: captainRes.reward ?? undefined,
+        })
       }
     } catch (err) {
       console.error("[gamification] after accept invitation:", err)
@@ -337,6 +340,6 @@ export async function leaveTeam(teamId: string): Promise<MembershipActionResult>
     console.error("[leaveTeam] notification cleanup:", err)
   }
 
-  void notifyOwnerMemberLeft(teamId, user.id)
+  void notifyOwnerMemberLeft({ actorUserId: user.id, teamId })
   return { success: true }
 }
