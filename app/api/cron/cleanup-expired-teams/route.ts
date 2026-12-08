@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { notifyOwnerJamListingArchived } from "@/app/actions/team-actions"
+import { notifyOwnerJamListingArchived } from "@/lib/team-notifications"
 
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
@@ -36,10 +36,8 @@ export async function GET(request: Request) {
   let deleted = 0
   for (const row of rows ?? []) {
     const id = row.id as string
-    const ownerId = row.user_id as string
-    const name = String((row as { team_name?: string | null }).team_name ?? "Your squad")
-
-    await notifyOwnerJamListingArchived(ownerId, name)
+    // Owner and squad name are re-read from the database; the jam end date is re-checked.
+    await notifyOwnerJamListingArchived({ teamId: id })
 
     const { error: delErr } = await admin.from("teams").delete().eq("id", id)
     if (!delErr) deleted += 1

@@ -19,6 +19,7 @@ import {
 } from "@/lib/constants"
 import { enqueueSmartMatchEmailsForNewTeam } from "@/lib/smart-match-new-team-email"
 import { sendTeamCreationFollowUp } from "@/lib/mail"
+import { utcDayKey, validateJamEndDateChange, validateNewJamEndDate } from "@/lib/jam-end-date-rules"
 
 const ENGINE_VALUES = new Set<string>(ENGINE_OPTIONS.map((o) => o.value))
 const LANGUAGE_VALUES = new Set<string>(LANGUAGE_OPTIONS.map((o) => o.value))
@@ -133,7 +134,12 @@ export async function createTeam(input: CreateTeamInput): Promise<CreateTeamResu
   if (!jamDates.ok) {
     return { success: false, error: jamDates.error }
   }
-
+  if (jamDates.jamEndIso) {
+    const endCheck = validateNewJamEndDate({ endIso: jamDates.jamEndIso, nowMs: Date.now() })
+    if (!endCheck.ok) {
+      return { success: false, error: endCheck.error }
+    }
+  }
   const { sanitizeJamDisplayName } = await import("@/lib/teams-public")
   const safeJamName = sanitizeJamDisplayName(jamName) || jamName.trim()
 
@@ -243,7 +249,7 @@ export async function updateTeamJamListing(
 
   const { data: existing, error: fetchError } = await supabase
     .from("teams")
-    .select("id, user_id, jam_start_date, jam_end_date")
+    .select("id, user_id, jam_start_date, jam_end_date, jam_completion_xp_claimed")
     .eq("id", teamId)
     .single()
 
@@ -255,6 +261,11 @@ export async function updateTeamJamListing(
     return { success: false, error: "Only the squad owner can update this listing." }
   }
 
+  const row = existing as {
+    jam_start_date?: string | null
+    jam_end_date?: string | null
+    jam_completion_xp_claimed?: boolean | null
+  }
   const vibeTrim = rawVibe?.trim() || null
   if (vibeTrim && !JAM_STYLE_VALUES.has(vibeTrim)) {
     return { success: false, error: "Invalid team vibe." }
@@ -278,6 +289,31 @@ export async function updateTeamJamListing(
   if (!jamDates.ok) {
     return { success: false, error: jamDates.error }
   }
+  // D1 rules apply when a jam end date is set (ds20 allows listings without jam dates).
+  let jamEndIso = jamDates.jamEndIso
+  if (jamEndIso) {
+    const endCheck = validateJamEndDateChange({
+      existingEndIso: row.jam_end_date,
+      nextEndIso: jamEndIso,
+      alreadyClaimed: row.jam_completion_xp_claimed === true,
+      nowMs: Date.now(),
+    })
+    if (!endCheck.ok) {
+      return { success: false, error: endCheck.error }
+    }
+    // Same UTC day as the stored value: keep the stored instant (no needless change
+    // to jam_end_date, which the DB guards once the completion reward is claimed).
+    if (utcDayKey(jamEndIso) === utcDayKey(row.jam_end_date)) {
+      jamEndIso = row.jam_end_date as string
+    }
+  } else if (row.jam_end_date && row.jam_completion_xp_claimed === true) {
+    return {
+      success: false,
+      error: "The jam end date can no longer be changed after the completion reward was claimed.",
+    }
+  }
+  const expiresAt = defaultTeamExpiresAtIso(jamEndIso)
+  const jamStartIso = jamDates.jamStartIso
 
   const { error: updateError } = await supabase
     .from("teams")
@@ -289,9 +325,9 @@ export async function updateTeamJamListing(
       experience_required: experienceRequired,
       looking_for: lookingFor,
       jam_id: rawJamId?.trim() || null,
-      jam_start_date: jamDates.jamStartIso,
-      jam_end_date: jamDates.jamEndIso,
-      expires_at: jamDates.expiresAt,
+      jam_start_date: jamStartIso,
+      jam_end_date: jamEndIso,
+      expires_at: expiresAt,
     })
     .eq("id", teamId)
     .eq("user_id", user.id)

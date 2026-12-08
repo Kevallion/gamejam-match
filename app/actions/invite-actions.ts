@@ -1,7 +1,7 @@
 "use server"
 
 import { createClient } from "@/lib/supabase/server"
-import { notifyInviteeInvitation } from "@/app/actions/team-actions"
+import { notifyInviteeInvitation } from "@/lib/team-notifications"
 import { awardXP } from "@/lib/gamification"
 import type { GamificationRewardSummary } from "@/lib/gamification-reward-types"
 import { ROLE_OPTIONS } from "@/lib/constants"
@@ -124,15 +124,10 @@ export async function sendTeamInvitation(input: SendTeamInvitationInput): Promis
     return { success: false, error: insertError.message }
   }
 
-  const teamName = (team.team_name as string) || "your squad"
   const requestId = inserted?.id as string | undefined
   if (requestId) {
-    void notifyInviteeInvitation(input.inviteeUserId, teamName, {
-      teamId: input.teamId,
-      joinRequestId: requestId,
-      inviterUserId: user.id,
-      personalMessage: msg,
-    })
+    // Internal (not a server action): actor = session owner, invitee/squad/message are re-read from the invitation row.
+    void notifyInviteeInvitation({ actorUserId: user.id, joinRequestId: requestId })
   }
 
   let gamification: GamificationRewardSummary | undefined
@@ -240,12 +235,7 @@ export async function sendProfileInvitation(
   }
 
   if (inserted?.id) {
-    void notifyInviteeInvitation(input.inviteeUserId, team.team_name || "your squad", {
-      teamId: input.teamId,
-      joinRequestId: inserted.id as string,
-      inviterUserId: user.id,
-      personalMessage: message,
-    })
+    void notifyInviteeInvitation({ actorUserId: user.id, joinRequestId: inserted.id as string })
   }
 
   return { success: true }

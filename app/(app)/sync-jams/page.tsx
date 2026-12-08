@@ -23,7 +23,7 @@ export default function SyncJamsPage() {
     <MainRegion className="container mx-auto max-w-md px-4 py-16">
       <h1 className="mb-2 text-2xl font-bold">Sync Itch.io Jams</h1>
       <p className="mb-6 text-sm text-muted-foreground">
-        Run the sync to fetch current jams from itch.io and fill the{" "}
+        Itch.io jams are fetched by a scheduled server job and stored in the{" "}
         <code className="rounded bg-muted px-1 py-0.5">external_jams</code> table.
       </p>
       <SyncJamsClient />

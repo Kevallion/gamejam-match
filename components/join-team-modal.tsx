@@ -327,12 +327,8 @@ export function JoinTeamModal({
       })
 
       // Notification e-mail au propriétaire de l'équipe (asynchrone, non bloquant)
-      if (ownerUserId && insertedRequest?.id) {
-        void notifyOwnerNewApplication(ownerUserId, senderName, teamName, {
-          candidateUserId: session.user.id,
-          teamId,
-          joinRequestId: insertedRequest.id,
-        })
+      if (insertedRequest?.id) {
+        void notifyOwnerNewApplication(insertedRequest.id)
       }
 
       setHasPendingApplication(true)

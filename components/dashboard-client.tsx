@@ -1286,12 +1286,6 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
         }
 
         if (pending.kind === "decline-application") {
-          const { data: request } = await supabase
-            .from("join_requests")
-            .select("sender_id, team_id, teams(team_name)")
-            .eq("id", id)
-            .single()
-
           const { error } = await supabase.from("join_requests").update({ status: "rejected" }).eq("id", id)
           if (error) {
             restoreInboxItem(pending)
@@ -1303,21 +1297,8 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
 
           void markNotificationsReadForJoinRequest(id)
 
-          if (request?.sender_id) {
-            const teamMeta = request.teams as
-              | { team_name?: string | null }
-              | { team_name?: string | null }[]
-              | null
-            const tn = Array.isArray(teamMeta)
-              ? (teamMeta[0]?.team_name ?? null)
-              : (teamMeta?.team_name ?? null)
-            void notifyApplicantDeclined(
-              request.sender_id as string,
-              (request.team_id as string | null) ?? null,
-              session?.user?.id ?? null,
-              tn,
-            )
-          }
+          // The server reads the applicant, squad and owner from the request row.
+          void notifyApplicantDeclined(id)
 
           if (mountedRef.current) toast.success("Application declined.")
           return
@@ -1350,12 +1331,6 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
         }
 
         if (pending.kind === "decline-invitation") {
-          const { data: request } = await supabase
-            .from("join_requests")
-            .select("id, team_id")
-            .eq("id", id)
-            .single()
-
           const { error } = await supabase.from("join_requests").update({ status: "rejected" }).eq("id", id)
           if (error) {
             restoreInboxItem(pending)
@@ -1367,13 +1342,7 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
 
           void markNotificationsReadForJoinRequest(id)
 
-          if (request?.team_id) {
-            void notifyOwnerInvitationDeclined(
-              request.team_id,
-              profile?.username?.trim() || "",
-              session?.user?.id ?? null,
-            )
-          }
+          void notifyOwnerInvitationDeclined(id)
 
           if (mountedRef.current) {
             toast.success("Invitation declined.", {
