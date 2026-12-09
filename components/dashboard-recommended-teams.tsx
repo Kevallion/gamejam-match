@@ -80,7 +80,7 @@ export function DashboardRecommendedTeams({ teams, className, compact = false }:
                 compact ? "h-7 text-xs" : "",
               )}
             >
-              <Link href={`/teams/${t.id}`}>Quick View</Link>
+              <Link prefetch={false} href={`/teams/${t.id}`}>Quick View</Link>
             </Button>
           </article>
         ))}

@@ -135,7 +135,7 @@ export function MonthlyKudosLeaderboard() {
                   ) : (
                     <Medal className="size-4 shrink-0 text-muted-foreground" />
                   )}
-                  <Link href={`/jammer/${row.userId}`} className="min-w-0 truncate text-sm font-semibold text-foreground hover:text-primary">
+                  <Link prefetch={false} href={`/jammer/${row.userId}`} className="min-w-0 truncate text-sm font-semibold text-foreground hover:text-primary">
                     {idx + 1}. {row.username}
                   </Link>
                 </div>

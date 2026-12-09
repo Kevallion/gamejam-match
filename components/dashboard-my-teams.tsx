@@ -380,7 +380,7 @@ export function DashboardMyTeams({
                         size="sm"
                         className="flex-1 gap-1.5 rounded-xl border-primary/30 text-primary hover:bg-primary/10 hover:text-primary text-xs"
                       >
-                        <Link href={`/teams/${team.id}`}>
+                        <Link prefetch={false} href={`/teams/${team.id}`}>
                           <MessageCircle className="size-3.5" />
                           Squad Space
                         </Link>
@@ -391,7 +391,7 @@ export function DashboardMyTeams({
                         size="sm"
                         className="flex-1 gap-1.5 rounded-xl border-border/60 text-foreground hover:bg-muted text-xs"
                       >
-                        <Link href={`/teams/${team.id}/manage`}>
+                        <Link prefetch={false} href={`/teams/${team.id}/manage`}>
                           <Settings className="size-3.5" />
                           Manage
                         </Link>
@@ -406,7 +406,7 @@ export function DashboardMyTeams({
                       size="sm"
                       className="w-full gap-1.5 rounded-xl border-primary/30 text-primary hover:bg-primary/10 hover:text-primary text-xs"
                     >
-                      <Link href={`/teams/${team.id}`}>
+                      <Link prefetch={false} href={`/teams/${team.id}`}>
                         <MessageCircle className="size-3.5" />
                         Open Squad Space
                       </Link>
