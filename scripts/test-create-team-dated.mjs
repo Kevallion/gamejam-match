@@ -15,7 +15,7 @@ const formSource = readFileSync(join(root, "components/create-team-form.tsx"), "
 const schemaSource = readFileSync(join(root, "lib/team-listing-schema.ts"), "utf8")
 const announcement = readFileSync(join(root, "components/team-announcement-public.tsx"), "utf8")
 const jammer = readFileSync(join(root, "app/jammer/[userId]/page.tsx"), "utf8")
-const manage = readFileSync(join(root, "app/teams/[id]/manage/page.tsx"), "utf8")
+const manage = readFileSync(join(root, "app/teams/[id]/manage/manage-client.tsx"), "utf8")
 
 const requiredSnippets = [
   [actionSource, "create-team-actions.ts", "const jamStartIso = isoTimestampOrNull(jamStartDate)"],
@@ -33,9 +33,9 @@ const requiredSnippets = [
   [schemaSource, "team-listing-schema.ts", ".getTime() <= new Date(data.jamEndDate).getTime()"],
   [announcement, "team-announcement-public.tsx", "formatJamCalendarDate(iso)"],
   [jammer, "jammer/[userId]/page.tsx", "formatJamCalendarDate(team.jam_end_date)"],
-  [manage, "teams/[id]/manage/page.tsx", "const newEnd = dateInputToUtcEnd(dateInputEnd)"],
-  [manage, "teams/[id]/manage/page.tsx", "expires_at: newExpiresAt"],
-  [manage, "teams/[id]/manage/page.tsx", "startMs > endMs"],
+  [manage, "teams/[id]/manage/manage-client.tsx", "const newEnd = dateInputToUtcEnd(dateInputEnd)"],
+  [manage, "teams/[id]/manage/manage-client.tsx", "expires_at: newExpiresAt"],
+  [manage, "teams/[id]/manage/manage-client.tsx", "startMs > endMs"],
 ]
 
 for (const [source, file, snippet] of requiredSnippets) {
