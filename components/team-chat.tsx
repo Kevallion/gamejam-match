@@ -24,6 +24,27 @@ type TeamChatProps = {
   /** Fixture/demo only: skip network and seed these messages. */
   demoMessages?: ChatMessage[]
   demoMode?: boolean
+  /** Message list height classes (defaults to the old fixed h-72). */
+  listClassName?: string
+  /**
+   * Reserved for the unread badge ("X new"). Nothing passes it yet: the unread API
+   * (Pixel) is not ready, and the badge renders nothing while this is undefined.
+   */
+  unreadCount?: number
+}
+
+/** "X new" pill for the chat header. Renders nothing until a count above zero is passed. */
+export function ChatUnreadBadge({ count }: { count?: number }) {
+  if (typeof count !== "number" || !Number.isFinite(count) || count <= 0) return null
+  const shown = count > 99 ? "99+" : String(count)
+  return (
+    <span
+      className="inline-flex min-h-6 shrink-0 items-center rounded-full bg-pink px-3 text-base font-bold text-pink-foreground"
+      aria-label={`${shown} new messages`}
+    >
+      {shown} new
+    </span>
+  )
 }
 
 export type ChatMessage = {
@@ -58,7 +79,14 @@ function sameGroup(current: ChatMessage, previous: ChatMessage | undefined): boo
   return Math.abs(now - then) <= GROUP_WINDOW_MS
 }
 
-export function TeamChat({ teamId, currentUserId, demoMessages, demoMode = false }: TeamChatProps) {
+export function TeamChat({
+  teamId,
+  currentUserId,
+  demoMessages,
+  demoMode = false,
+  listClassName,
+  unreadCount,
+}: TeamChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>(demoMessages ?? [])
   const [loading, setLoading] = useState(!demoMode)
   const [sending, setSending] = useState(false)
@@ -325,16 +353,20 @@ export function TeamChat({ teamId, currentUserId, demoMessages, demoMode = false
         <div className="flex min-w-0 items-center gap-2">
           <MessageCircle className="size-5 shrink-0 text-primary" aria-hidden />
           <div className="min-w-0">
-            <h3 className="text-base font-semibold text-foreground">Squad chat</h3>
+            <h2 className="text-base font-semibold text-foreground">Squad chat</h2>
             <p className="text-base text-muted-foreground">Chat with your squad directly here.</p>
           </div>
         </div>
+        <ChatUnreadBadge count={unreadCount} />
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <div
           ref={listRef}
           onScroll={handleListScroll}
-          className="h-72 overflow-y-auto overflow-x-hidden rounded-xl border border-border/60 bg-background/40 p-3"
+          className={cn(
+            "overflow-y-auto overflow-x-hidden rounded-xl border border-border/60 bg-background/40 p-3",
+            listClassName ?? "h-72",
+          )}
         >
           {loading ? (
             <div role="status" className="flex h-full items-center justify-center gap-2 text-base text-muted-foreground">

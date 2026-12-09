@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { DiscordIcon } from "@/components/brand-icons"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import {
   Dialog,
   DialogContent,
@@ -14,9 +15,12 @@ import {
 
 type JoinSquadDiscordButtonProps = {
   href: string
+  /** Visible label. Without it the button stays the 44 px icon-only control. */
+  label?: string
+  className?: string
 }
 
-export function JoinSquadDiscordButton({ href }: JoinSquadDiscordButtonProps) {
+export function JoinSquadDiscordButton({ href, label, className }: JoinSquadDiscordButtonProps) {
   const [open, setOpen] = useState(false)
 
   function join() {
@@ -26,16 +30,30 @@ export function JoinSquadDiscordButton({ href }: JoinSquadDiscordButtonProps) {
 
   return (
     <>
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        className="size-11 shrink-0 rounded-xl border-primary/40 text-[#5865F2] hover:bg-primary/10 hover:text-[#5865F2]"
-        aria-label="Join squad Discord"
-        onClick={() => setOpen(true)}
-      >
-        <DiscordIcon className="size-5" />
-      </Button>
+      {label ? (
+        <Button
+          type="button"
+          className={cn("min-h-11 gap-2 rounded-xl text-base", className)}
+          onClick={() => setOpen(true)}
+        >
+          <DiscordIcon className="size-5" />
+          {label}
+        </Button>
+      ) : (
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          className={cn(
+            "size-11 shrink-0 rounded-xl border-primary/40 text-[#5865F2] hover:bg-primary/10 hover:text-[#5865F2]",
+            className,
+          )}
+          aria-label="Join squad Discord"
+          onClick={() => setOpen(true)}
+        >
+          <DiscordIcon className="size-5" />
+        </Button>
+      )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-md rounded-2xl border-border bg-card p-6 shadow-[3px_3px_0_0_var(--neo-shadow)]">
           <DialogHeader className="text-left">

@@ -18,17 +18,16 @@ import { fetchTeamDiscordLink, TEAMS_READABLE_COLUMNS } from "@/lib/team-discord
 import { anonymousMemberRows, fetchTeamMemberCounts } from "@/lib/team-member-counts"
 import { formatTeamToCardData, type TeamRowDb } from "@/lib/team-utils"
 import type { TeamCardData } from "@/components/team-card"
-import { ArrowLeft, UsersRound, Globe, Info } from "lucide-react"
-import { TagLabel } from "@/components/tag-icon"
+import { ArrowLeft, Info } from "lucide-react"
 import { toast } from "sonner"
-import { UserAvatar } from "@/components/user-avatar"
-import { Badge } from "@/components/ui/badge"
-import { ROLE_STYLES, languageOptionLabel } from "@/lib/constants"
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
+import { ROLE_STYLES } from "@/lib/constants"
 import { TeamNotFoundView } from "./team-not-found-view"
 import { MainRegion } from "@/components/main-region"
-import { JamDatesChip } from "@/components/jam-dates-chip"
-import { JoinSquadDiscordButton } from "@/components/join-squad-discord-button"
+import { SquadHeader } from "@/components/squad/squad-header"
+import { SquadActions } from "@/components/squad/squad-actions"
+import { SquadMembers, type SquadMemberView } from "@/components/squad/squad-members"
+import { ClaimJamXpButton } from "@/components/squad/claim-jam-xp-button"
+import { SQUAD_FLAT_SURFACE } from "@/lib/squad-surface"
 
 type SquadViewData = {
   id: string
@@ -44,15 +43,7 @@ type SquadViewData = {
   created_at: string | null
 }
 
-type SquadMember = {
-  userId: string
-  username: string
-  avatarUrl: string | null
-  roleKey: string | null
-  roleLabel: string
-  isLeader: boolean
-  discordUsername?: string | null
-}
+type SquadMember = SquadMemberView
 
 type ViewMode = "loading" | "not_found" | "announcement" | "squad"
 
@@ -69,6 +60,8 @@ export function TeamPageClient() {
   const [members, setMembers] = useState<SquadMember[]>([])
   const [publicRoster, setPublicRoster] = useState<PublicRosterMember[]>([])
   const [clockMs, setClockMs] = useState<number | null>(null)
+  // Read from the listing row already loaded below (TEAMS_READABLE_COLUMNS); no extra query.
+  const [xpClaimed, setXpClaimed] = useState(false)
 
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -147,6 +140,8 @@ export function TeamPageClient() {
         setViewMode("not_found")
         return
       }
+
+      setXpClaimed((teamRow as { jam_completion_xp_claimed?: boolean | null }).jam_completion_xp_claimed === true)
 
       let cardData = formatTeamToCardData(teamRow as TeamRowDb)
       const linkedJamId = (teamRow as { jam_id?: string | null }).jam_id
@@ -300,7 +295,8 @@ export function TeamPageClient() {
         const key =
           membershipRole ?? roleByUserId[row.user_id] ?? null
         const style = key ? ROLE_STYLES[key] : undefined
-        const roleLabel = style?.label ?? (key ?? "Member")
+        // Unknown keys never reach the UI raw.
+        const roleLabel = style?.label ?? "Member"
         squadMembers.push({
           userId: row.user_id,
           username:
@@ -350,9 +346,9 @@ export function TeamPageClient() {
     return (
       <div className="flex min-h-dvh flex-col bg-background">
         <Navbar />
-        <MainRegion className="mx-auto w-full max-w-4xl flex-1 px-4 pb-12 pt-24 lg:px-6">
+        <MainRegion className="mx-auto w-full max-w-4xl flex-1 px-4 pb-12 pt-24 lg:max-w-6xl lg:px-6">
           <Skeleton className="mb-6 h-9 w-32 rounded-xl" />
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
             <Skeleton className="h-80 rounded-2xl" />
             <Skeleton className="h-72 rounded-2xl" />
           </div>
@@ -385,158 +381,121 @@ export function TeamPageClient() {
         squad.jam_end_date &&
         new Date(squad.jam_end_date).getTime() < clockMs,
     )
+    const description = squad.description?.trim() ?? ""
 
     return (
       <div className="flex min-h-dvh flex-col">
         <Navbar />
-        <MainRegion className="flex-1">
-          <section className="relative overflow-hidden px-4 pb-8 pt-16 lg:px-6 lg:pt-24 lg:pb-12">
-<div className="relative mx-auto max-w-4xl">
+        <MainRegion className={cn("flex-1", SQUAD_FLAT_SURFACE)}>
+          <section className="px-4 pb-16 pt-16 lg:px-6 lg:pb-24 lg:pt-24">
+            <div className="mx-auto w-full max-w-4xl lg:max-w-6xl">
               <Button
                 asChild
                 variant="ghost"
-                className="mb-6 gap-2 text-muted-foreground hover:text-foreground"
+                className="mb-4 min-h-11 gap-2 text-base text-muted-foreground hover:text-foreground"
               >
                 <Link href="/dashboard">
                   <ArrowLeft className="size-4" />
-                  Back to Dashboard
+                  Back to dashboard
                 </Link>
               </Button>
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm font-medium text-primary">
-                <UsersRound className="size-4" />
-                Squad space
-              </div>
-              <h1 className="text-balance text-3xl font-extrabold tracking-tight text-foreground md:text-4xl">
-                {squad.team_name}
-              </h1>
-              <p className="mt-2 text-muted-foreground">{squad.game_name}</p>
-              <JamDatesChip
-                className="mt-3"
-                jamStartDate={squad.jam_start_date}
-                jamEndDate={squad.jam_end_date}
-                createdAt={squad.created_at}
-              />
-            </div>
-          </section>
 
-          <section className="px-4 pb-16 pt-4 lg:px-6 lg:pb-24">
-            <div className="mx-auto max-w-4xl">
-              {showOwnerIncompleteBanner && (
-                <Alert className="mb-4 border-primary/30 bg-primary/5">
-                  <Info className="text-primary" />
-                  <AlertTitle>Your squad profile is incomplete.</AlertTitle>
-                  <AlertDescription>
-                    Your squad profile is incomplete. Add a description and Discord link to attract more jammers!
-                    <div className="mt-2">
-                      <Button asChild size="sm" className="rounded-lg">
+              {/* DOM order = mobile order (header, banner, chat, members). Desktop puts the chat in a right column. */}
+              <div
+                className={cn(
+                  "grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start lg:gap-6",
+                  showOwnerIncompleteBanner ? "lg:grid-rows-[auto_auto_1fr]" : "lg:grid-rows-[auto_1fr]",
+                )}
+              >
+                <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+                  <SquadHeader
+                    squadName={squad.team_name}
+                    gameName={squad.game_name}
+                    team={teamCardData}
+                    engine={squad.engine}
+                    language={squad.language}
+                    jamStartDate={squad.jam_start_date}
+                    jamEndDate={squad.jam_end_date}
+                    createdAt={squad.created_at}
+                    nowMs={clockMs}
+                    claimSlot={
+                      isOwner && !xpClaimed && clockMs !== null ? (
+                        <ClaimJamXpButton
+                          teamId={squad.id}
+                          ownerId={squad.user_id}
+                          memberUserIds={members.map((member) => member.userId)}
+                          jamEndDate={squad.jam_end_date}
+                          nowMs={clockMs}
+                          onClaimed={() => setXpClaimed(true)}
+                        />
+                      ) : null
+                    }
+                    actions={
+                      <SquadActions
+                        teamId={squad.id}
+                        teamName={squad.team_name}
+                        isOwner={isOwner}
+                        discordLink={squad.discord_link}
+                      />
+                    }
+                  />
+                </div>
+
+                {showOwnerIncompleteBanner ? (
+                  <Alert className="min-w-0 border-primary/30 bg-primary/5 lg:col-start-1 lg:row-start-2">
+                    <Info className="text-primary" />
+                    <AlertTitle>Your squad profile is incomplete</AlertTitle>
+                    <AlertDescription>
+                      <p>Add a description and a Discord link to attract more jammers.</p>
+                      <Button asChild className="mt-2 min-h-11 rounded-xl">
                         <Link prefetch={false} href={`/teams/${squad.id}/manage`}>Set up squad</Link>
                       </Button>
-                    </div>
-                  </AlertDescription>
-                </Alert>
-              )}
-              <Tabs defaultValue="overview">
-                <TabsList className="mb-4">
-                  <TabsTrigger value="overview">Squad overview</TabsTrigger>
-                  <TabsTrigger value="chat">Squad chat</TabsTrigger>
-                </TabsList>
+                    </AlertDescription>
+                  </Alert>
+                ) : null}
 
-                <TabsContent value="overview" className="mt-0">
-                  <Card className="rounded-2xl border-border/50">
-                    <div className="p-6 space-y-4">
-                      <h2 className="text-lg font-bold text-foreground">
-                        Squad overview
-                      </h2>
-                      <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-                        {squad.engine ? (
-                          <TagLabel kind="engine" value={squad.engine} size="xs" />
-                        ) : null}
-                        <span className="inline-flex items-center gap-2">
-                          <Globe className="size-3.5 text-teal" />
-                          {languageOptionLabel(squad.language)}
-                        </span>
-                        {squad.discord_link ? (
-                          <JoinSquadDiscordButton href={squad.discord_link} />
-                        ) : null}
-                      </div>
-                      <p className="text-sm leading-relaxed text-muted-foreground whitespace-pre-wrap">
-                        {squad.description}
+                <div
+                  className={cn(
+                    "min-w-0 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1",
+                    showOwnerIncompleteBanner ? "lg:row-span-3" : "lg:row-span-2",
+                  )}
+                >
+                  <TeamChat
+                    teamId={squad.id}
+                    currentUserId={currentUserId}
+                    listClassName="h-80 lg:h-[min(60dvh,34rem)]"
+                  />
+                </div>
+
+                <Card
+                  className={cn(
+                    "min-w-0 gap-4 rounded-2xl border-border/50 p-4 sm:p-6 lg:col-start-1",
+                    showOwnerIncompleteBanner ? "lg:row-start-3" : "lg:row-start-2",
+                  )}
+                >
+                  {description ? (
+                    <div className="space-y-2">
+                      <h2 className="text-lg font-bold text-foreground">About</h2>
+                      <p className="whitespace-pre-wrap break-words text-base leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
+                        {description}
                       </p>
-                      <div className="space-y-3">
-                        <h3 className="text-sm font-semibold text-foreground">
-                          Squad members
-                        </h3>
-                        {isJamFinished ? (
-                          <div className="rounded-xl border border-lavender/35 bg-lavender/10 px-3 py-2 text-xs text-lavender">
-                            Jam ended: leave kudos to your teammates to help them build a stronger public profile.
-                          </div>
-                        ) : null}
-                        {members.length === 0 ? (
-                          <p className="text-sm text-muted-foreground">
-                            No other members have joined this squad yet.
-                          </p>
-                        ) : (
-                          <div className="flex flex-col gap-3">
-                            {members.map((member) => {
-                              const roleClasses = member.isLeader
-                                ? "bg-primary/10 text-primary"
-                                : member.roleKey && ROLE_STYLES[member.roleKey]
-                                  ? ROLE_STYLES[member.roleKey].color
-                                  : "bg-muted text-muted-foreground"
-                              return (
-                                <div
-                                  key={member.userId}
-                                  className="flex items-center justify-between gap-3 rounded-xl border border-border/60 bg-card/60 px-3 py-2"
-                                >
-                                  <div className="flex flex-1 items-center gap-3 min-w-0">
-                                    <UserAvatar
-                                      src={member.avatarUrl}
-                                      fallbackName={member.username}
-                                      size="xs"
-                                    />
-                                    <div className="min-w-0">
-                                      <div className="flex items-center gap-2">
-                                        <p className="truncate text-sm font-semibold text-foreground">
-                                          {member.username}
-                                        </p>
-                                        {member.userId !== currentUserId ? (
-                                          <Button
-                                            asChild
-                                            variant="outline"
-                                            size="sm"
-                                            className="h-6 rounded-lg border-lavender/40 bg-lavender/10 px-2 text-xs font-semibold text-lavender hover:bg-lavender/20"
-                                          >
-                                            <Link prefetch={false} href={`/jammer/${member.userId}`}>Give kudos</Link>
-                                          </Button>
-                                        ) : null}
-                                      </div>
-                                      {member.discordUsername && (
-                                        <p className="truncate text-xs text-muted-foreground">
-                                          Discord: {member.discordUsername}
-                                        </p>
-                                      )}
-                                    </div>
-                                  </div>
-                                  <Badge
-                                    variant="outline"
-                                    className={cn("shrink-0 rounded-full px-3 py-0.5 text-base font-semibold", roleClasses)}
-                                  >
-                                    {member.roleLabel}
-                                  </Badge>
-                                </div>
-                              )
-                            })}
-                          </div>
-                        )}
-                      </div>
                     </div>
-                  </Card>
-                </TabsContent>
-
-                <TabsContent value="chat" className="mt-0">
-                  <TeamChat teamId={squad.id} currentUserId={currentUserId} />
-                </TabsContent>
-              </Tabs>
+                  ) : null}
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="text-lg font-bold text-foreground">Members</h2>
+                    <span className="text-base text-muted-foreground">{members.length}</span>
+                  </div>
+                  {isJamFinished ? (
+                    <div className="rounded-xl border border-lavender/35 bg-lavender/10 px-3 py-2 text-base text-lavender-text">
+                      Jam ended: leave kudos to your teammates to help them build a stronger public profile.
+                    </div>
+                  ) : null}
+                  <SquadMembers members={members} currentUserId={currentUserId} />
+                  {members.length <= 1 ? (
+                    <p className="text-base text-muted-foreground">No other members have joined this squad yet.</p>
+                  ) : null}
+                </Card>
+              </div>
             </div>
           </section>
         </MainRegion>
