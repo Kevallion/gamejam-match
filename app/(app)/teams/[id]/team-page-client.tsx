@@ -1,7 +1,7 @@
 "use client"
 
 import { cn } from "@/lib/utils"
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { useParams } from "next/navigation"
 import Link from "next/link"
 import { Navbar } from "@/components/navbar"
@@ -23,11 +23,14 @@ import { toast } from "sonner"
 import { ROLE_STYLES } from "@/lib/constants"
 import { TeamNotFoundView } from "./team-not-found-view"
 import { MainRegion } from "@/components/main-region"
-import { SquadHeader } from "@/components/squad/squad-header"
+import { SquadHeader, SquadInfoRows } from "@/components/squad/squad-header"
 import { SquadActions } from "@/components/squad/squad-actions"
 import { SquadMembers, type SquadMemberView } from "@/components/squad/squad-members"
 import { ClaimJamXpButton } from "@/components/squad/claim-jam-xp-button"
 import { SQUAD_FLAT_SURFACE } from "@/lib/squad-surface"
+import { SquadTabs, isSquadTab, squadPanelId, squadTabId, type SquadTab } from "@/components/squad/squad-tabs"
+import { getUnreadCounts, markTeamChatRead } from "@/app/actions/team-chat-reads-actions"
+import { UNREAD_COUNT_CAP, isUuid } from "@/lib/team-chat-reads"
 
 type SquadViewData = {
   id: string
@@ -342,6 +345,112 @@ export function TeamPageClient() {
     }
   }, [teamId])
 
+  // Mobile tabs (below lg). Persisted in ?tab= with replaceState (no navigation, no refetch).
+  const [tab, setTab] = useState<SquadTab>("squad")
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      const fromUrl = new URLSearchParams(window.location.search).get("tab")
+      if (isSquadTab(fromUrl)) setTab(fromUrl)
+    }, 0)
+    return () => window.clearTimeout(id)
+  }, [])
+  const selectTab = useCallback((next: SquadTab) => {
+    setTab(next)
+    const url = new URL(window.location.href)
+    if (next === "squad") url.searchParams.delete("tab")
+    else url.searchParams.set("tab", next)
+    window.history.replaceState(window.history.state, "", url)
+  }, [])
+
+  // Unread badge (SQUAD-UNREAD actions, used as they are). Any failure hides the badge.
+  const [unread, setUnread] = useState<{ count: number; capped: boolean } | null>(null)
+  const chatVisibleRef = useRef(false)
+  const lastMessageIdRef = useRef<string | null>(null)
+  const markingRef = useRef(false)
+  const squadId = viewMode === "squad" && squad ? squad.id : null
+
+  const pendingMarkRef = useRef(false)
+  // Marks up to the last displayed message (Pixel's contract). Nothing to mark before a message is shown.
+  const markChatRead = useCallback(async () => {
+    if (!squadId) return
+    if (markingRef.current) {
+      pendingMarkRef.current = true
+      return
+    }
+    markingRef.current = true
+    try {
+      do {
+        pendingMarkRef.current = false
+        const last = lastMessageIdRef.current
+        if (!last || !isUuid(last)) break
+        const result = await markTeamChatRead(squadId, last)
+        if (result.success) setUnread(null)
+      } while (pendingMarkRef.current && chatVisibleRef.current)
+    } catch {
+      // Soft failure: the server keeps the previous marker.
+    } finally {
+      markingRef.current = false
+    }
+  }, [squadId])
+
+  useEffect(() => {
+    if (!squadId) return
+    let cancelled = false
+    getUnreadCounts([squadId])
+      .then((result) => {
+        if (cancelled) return
+        if (!result.success) {
+          setUnread(null)
+          return
+        }
+        const row = result.counts.find((entry) => entry.teamId === squadId.toLowerCase())
+        // Already looking at the chat: it is being marked read, keep the badge hidden.
+        if (!row || row.unread <= 0 || chatVisibleRef.current) {
+          setUnread(null)
+          return
+        }
+        setUnread({ count: row.unread, capped: row.capped })
+      })
+      .catch(() => {
+        if (!cancelled) setUnread(null)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [squadId])
+
+  // The chat counts as viewed when its panel is on screen: the Chat tab on mobile, the right column on desktop.
+  const [chatPanel, setChatPanel] = useState<HTMLDivElement | null>(null)
+  useEffect(() => {
+    if (!chatPanel || typeof IntersectionObserver === "undefined") return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const visible = Boolean(entry?.isIntersecting)
+        chatVisibleRef.current = visible
+        if (visible) void markChatRead()
+      },
+      { threshold: 0.2 },
+    )
+    observer.observe(chatPanel)
+    return () => observer.disconnect()
+  }, [chatPanel, markChatRead])
+
+  const onLatestMessageChange = useCallback(
+    (messageId: string | null) => {
+      const changed = messageId !== lastMessageIdRef.current
+      lastMessageIdRef.current = messageId
+      if (changed && messageId && chatVisibleRef.current) void markChatRead()
+    },
+    [markChatRead],
+  )
+  const onIncomingMessage = useCallback(() => {
+    if (chatVisibleRef.current) return // onLatestMessageChange marks it read
+    setUnread((prev) => {
+      const count = Math.min(UNREAD_COUNT_CAP, (prev?.count ?? 0) + 1)
+      return { count, capped: Boolean(prev?.capped) || count >= UNREAD_COUNT_CAP }
+    })
+  }, [])
+
   if (viewMode === "loading") {
     return (
       <div className="flex min-h-dvh flex-col bg-background">
@@ -383,16 +492,24 @@ export function TeamPageClient() {
     )
     const description = squad.description?.trim() ?? ""
 
+    const panelHidden = (panel: SquadTab) => (tab === panel ? undefined : "max-lg:hidden")
+    const panelProps = (panel: SquadTab) => ({
+      id: squadPanelId(panel),
+      role: "tabpanel" as const,
+      "aria-labelledby": squadTabId(panel),
+    })
+
     return (
       <div className="flex min-h-dvh flex-col">
         <Navbar />
         <MainRegion className={cn("flex-1", SQUAD_FLAT_SURFACE)}>
-          <section className="px-4 pb-16 pt-16 lg:px-6 lg:pb-24 lg:pt-24">
+          {/* Below lg: sticky hero + tabs, one view at a time, action bar above the app hotbar. */}
+          <section className="pb-24 pt-0 lg:px-6 lg:pb-24 lg:pt-24">
             <div className="mx-auto w-full max-w-4xl lg:max-w-6xl">
               <Button
                 asChild
                 variant="ghost"
-                className="mb-4 min-h-11 gap-2 text-base text-muted-foreground hover:text-foreground"
+                className="mb-4 min-h-11 gap-2 text-base text-muted-foreground hover:text-foreground max-lg:hidden"
               >
                 <Link href="/dashboard">
                   <ArrowLeft className="size-4" />
@@ -400,14 +517,19 @@ export function TeamPageClient() {
                 </Link>
               </Button>
 
-              {/* DOM order = mobile order (header, banner, chat, members). Desktop puts the chat in a right column. */}
+              {/* DOM order = mobile order (hero, banner, chat, about + members). Desktop puts the chat in a right column. */}
               <div
                 className={cn(
                   "grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start lg:gap-6",
                   showOwnerIncompleteBanner ? "lg:grid-rows-[auto_auto_1fr]" : "lg:grid-rows-[auto_1fr]",
                 )}
               >
-                <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+                <div
+                  className={cn(
+                    "min-w-0 lg:col-start-1 lg:row-start-1",
+                    "max-lg:sticky max-lg:top-[var(--squad-hero-top,3.5rem)] max-lg:z-10 max-lg:-mx-4 max-lg:border-b max-lg:border-border max-lg:bg-background max-lg:px-4 max-lg:pb-2",
+                  )}
+                >
                   <SquadHeader
                     squadName={squad.team_name}
                     gameName={squad.game_name}
@@ -438,11 +560,24 @@ export function TeamPageClient() {
                         discordLink={squad.discord_link}
                       />
                     }
+                    mobileTabs={
+                      <SquadTabs
+                        value={tab}
+                        onChange={selectTab}
+                        unreadCount={unread?.count ?? 0}
+                        unreadCapped={unread?.capped}
+                      />
+                    }
                   />
                 </div>
 
                 {showOwnerIncompleteBanner ? (
-                  <Alert className="min-w-0 border-primary/30 bg-primary/5 lg:col-start-1 lg:row-start-2">
+                  <Alert
+                    className={cn(
+                      "min-w-0 border-primary/30 bg-primary/5 lg:col-start-1 lg:row-start-2",
+                      panelHidden("squad"),
+                    )}
+                  >
                     <Info className="text-primary" />
                     <AlertTitle>Your squad profile is incomplete</AlertTitle>
                     <AlertDescription>
@@ -455,48 +590,81 @@ export function TeamPageClient() {
                 ) : null}
 
                 <div
+                  ref={setChatPanel}
+                  {...panelProps("chat")}
                   className={cn(
                     "min-w-0 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1",
                     showOwnerIncompleteBanner ? "lg:row-span-3" : "lg:row-span-2",
+                    panelHidden("chat"),
                   )}
                 >
                   <TeamChat
                     teamId={squad.id}
                     currentUserId={currentUserId}
-                    listClassName="h-80 lg:h-[min(60dvh,34rem)]"
+                    listClassName="h-[max(12rem,calc(100dvh-37rem))] lg:h-[min(60dvh,34rem)]"
+                    unreadCount={unread?.count}
+                    unreadCapped={unread?.capped}
+                    onLatestMessageChange={onLatestMessageChange}
+                    onIncomingMessage={onIncomingMessage}
                   />
                 </div>
 
                 <Card
                   className={cn(
                     "min-w-0 gap-4 rounded-2xl border-border/50 p-4 sm:p-6 lg:col-start-1",
+                    "max-lg:gap-0 max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:p-0",
                     showOwnerIncompleteBanner ? "lg:row-start-3" : "lg:row-start-2",
+                    tab === "chat" ? "max-lg:hidden" : undefined,
                   )}
                 >
-                  {description ? (
-                    <div className="space-y-2">
-                      <h2 className="text-lg font-bold text-foreground">About</h2>
-                      <p className="whitespace-pre-wrap break-words text-base leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
-                        {description}
-                      </p>
+                  <div {...panelProps("squad")} className={cn("flex flex-col gap-4", panelHidden("squad"))}>
+                    <div className="lg:hidden">
+                      <SquadInfoRows
+                        gameName={squad.game_name}
+                        team={teamCardData}
+                        engine={squad.engine}
+                        language={squad.language}
+                        jamStartDate={squad.jam_start_date}
+                        jamEndDate={squad.jam_end_date}
+                        createdAt={squad.created_at}
+                        nowMs={clockMs}
+                      />
                     </div>
-                  ) : null}
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-lg font-bold text-foreground">Members</h2>
-                    <span className="text-base text-muted-foreground">{members.length}</span>
+                    {description ? (
+                      <div className="space-y-2">
+                        <h2 className="text-lg font-bold text-foreground">About</h2>
+                        <p className="whitespace-pre-wrap break-words text-base leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
+                          {description}
+                        </p>
+                      </div>
+                    ) : null}
                   </div>
-                  {isJamFinished ? (
-                    <div className="rounded-xl border border-lavender/35 bg-lavender/10 px-3 py-2 text-base text-lavender-text">
-                      Jam ended: leave kudos to your teammates to help them build a stronger public profile.
+                  <div {...panelProps("members")} className={cn("flex flex-col gap-4", panelHidden("members"))}>
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="text-lg font-bold text-foreground">Members</h2>
+                      <span className="text-base text-muted-foreground">{members.length}</span>
                     </div>
-                  ) : null}
-                  <SquadMembers members={members} currentUserId={currentUserId} />
-                  {members.length <= 1 ? (
-                    <p className="text-base text-muted-foreground">No other members have joined this squad yet.</p>
-                  ) : null}
+                    {isJamFinished ? (
+                      <div className="rounded-xl border border-lavender/35 bg-lavender/10 px-3 py-2 text-base text-lavender-text">
+                        Jam ended: leave kudos to your teammates to help them build a stronger public profile.
+                      </div>
+                    ) : null}
+                    <SquadMembers members={members} currentUserId={currentUserId} />
+                    {members.length <= 1 ? (
+                      <p className="text-base text-muted-foreground">No other members have joined this squad yet.</p>
+                    ) : null}
+                  </div>
                 </Card>
               </div>
             </div>
+
+            <SquadActions
+              variant="bar"
+              teamId={squad.id}
+              teamName={squad.team_name}
+              isOwner={isOwner}
+              discordLink={squad.discord_link}
+            />
           </section>
         </MainRegion>
       </div>

@@ -26,17 +26,20 @@ type TeamChatProps = {
   demoMode?: boolean
   /** Message list height classes (defaults to the old fixed h-72). */
   listClassName?: string
-  /**
-   * Reserved for the unread badge ("X new"). Nothing passes it yet: the unread API
-   * (Pixel) is not ready, and the badge renders nothing while this is undefined.
-   */
+  /** Unread messages for the "X new" badge (from getUnreadCounts). Hidden when undefined or 0. */
   unreadCount?: number
+  /** True when the server count hit its cap: the badge shows "99+". */
+  unreadCapped?: boolean
+  /** Id of the last message currently displayed (null when the list is empty). */
+  onLatestMessageChange?: (messageId: string | null) => void
+  /** Realtime message from someone else (not the current user). */
+  onIncomingMessage?: (messageId: string) => void
 }
 
 /** "X new" pill for the chat header. Renders nothing until a count above zero is passed. */
-export function ChatUnreadBadge({ count }: { count?: number }) {
+export function ChatUnreadBadge({ count, capped }: { count?: number; capped?: boolean }) {
   if (typeof count !== "number" || !Number.isFinite(count) || count <= 0) return null
-  const shown = count > 99 ? "99+" : String(count)
+  const shown = capped || count > 99 ? "99+" : String(count)
   return (
     <span
       className="inline-flex min-h-6 shrink-0 items-center rounded-full bg-pink px-3 text-base font-bold text-pink-foreground"
@@ -86,8 +89,21 @@ export function TeamChat({
   demoMode = false,
   listClassName,
   unreadCount,
+  unreadCapped,
+  onLatestMessageChange,
+  onIncomingMessage,
 }: TeamChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>(demoMessages ?? [])
+  const onIncomingRef = useRef(onIncomingMessage)
+  const onLatestRef = useRef(onLatestMessageChange)
+  useEffect(() => {
+    onIncomingRef.current = onIncomingMessage
+    onLatestRef.current = onLatestMessageChange
+  }, [onIncomingMessage, onLatestMessageChange])
+  const latestMessageId = messages.length > 0 ? messages[messages.length - 1].id : null
+  useEffect(() => {
+    onLatestRef.current?.(latestMessageId)
+  }, [latestMessageId])
   const [loading, setLoading] = useState(!demoMode)
   const [sending, setSending] = useState(false)
   const [newMessage, setNewMessage] = useState("")
@@ -247,6 +263,7 @@ export function TeamChat({
           const msg = buildMessageFromRow(row)
           const isOwn = msg.sender_id === currentUserId
           const shouldStick = stickToBottomRef.current || isOwn
+          if (!isOwn) onIncomingRef.current?.(msg.id)
 
           setMessages((prev) => {
             if (prev.some((item) => item.id === msg.id)) return prev
@@ -354,10 +371,10 @@ export function TeamChat({
           <MessageCircle className="size-5 shrink-0 text-primary" aria-hidden />
           <div className="min-w-0">
             <h2 className="text-base font-semibold text-foreground">Squad chat</h2>
-            <p className="text-base text-muted-foreground">Chat with your squad directly here.</p>
+            <p className="text-base text-muted-foreground max-lg:hidden">Chat with your squad directly here.</p>
           </div>
         </div>
-        <ChatUnreadBadge count={unreadCount} />
+        <ChatUnreadBadge count={unreadCount} capped={unreadCapped} />
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <div

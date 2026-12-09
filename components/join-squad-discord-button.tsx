@@ -1,5 +1,7 @@
 "use client"
 
+import type { ReactNode } from "react"
+
 import { useState } from "react"
 import { DiscordIcon } from "@/components/brand-icons"
 import { Button } from "@/components/ui/button"
@@ -16,7 +18,7 @@ import {
 type JoinSquadDiscordButtonProps = {
   href: string
   /** Visible label. Without it the button stays the 44 px icon-only control. */
-  label?: string
+  label?: ReactNode
   className?: string
 }
 

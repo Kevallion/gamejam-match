@@ -19,10 +19,13 @@ export type SquadMemberView = {
   discordUsername?: string | null
 }
 
-/** Members: role under the name, kudos as a 44 px icon link, "You" marker, two columns on desktop. */
+/** Members: role under the name, kudos as a 44 px icon link, "You" marker. Divided list below lg, two columns of tiles on desktop. */
 export function SquadMembers({ members, currentUserId }: { members: SquadMemberView[]; currentUserId: string }) {
   return (
-    <ul className="grid grid-cols-[minmax(0,1fr)] gap-2 lg:grid-cols-2" aria-label="Squad members">
+    <ul
+      className="grid grid-cols-[minmax(0,1fr)] divide-y divide-border/60 border-y border-border/60 lg:grid-cols-2 lg:gap-2 lg:divide-y-0 lg:border-y-0"
+      aria-label="Squad members"
+    >
       {members.map((member) => {
         const isYou = member.userId === currentUserId
         const roleClasses = member.isLeader
@@ -33,7 +36,7 @@ export function SquadMembers({ members, currentUserId }: { members: SquadMemberV
         return (
           <li
             key={member.userId}
-            className="grid min-h-18 min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border/60 bg-card/60 p-2"
+            className="grid min-h-18 min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2 lg:rounded-xl lg:border lg:border-border/60 lg:bg-card/60 lg:p-2"
           >
             <UserAvatar src={member.avatarUrl} fallbackName={member.username} size="xs" />
             <div className="min-w-0">
