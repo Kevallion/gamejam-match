@@ -9,6 +9,7 @@ import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import { Navbar } from "@/components/navbar"
 import { ManageHeaderNav } from "./manage-header-nav"
+import { SQUAD_FLAT_SURFACE } from "@/lib/squad-surface"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { UserAvatar } from "@/components/user-avatar"
@@ -713,7 +714,7 @@ export default function TeamManageClient() {
     return (
       <div className="flex min-h-dvh flex-col bg-background">
         <Navbar />
-        <MainRegion className="flex-1 px-4 py-16 lg:px-6">
+        <MainRegion className={cn("flex-1 px-4 py-16 lg:px-6", SQUAD_FLAT_SURFACE)}>
           <div className="mx-auto max-w-2xl">
             <Card className="rounded-2xl border-destructive/50 bg-destructive/10">
               <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
@@ -722,10 +723,10 @@ export default function TeamManageClient() {
                 <p className="text-muted-foreground">
                   Only the squad owner can manage this squad.
                 </p>
-                <Button asChild variant="outline" className="gap-2 rounded-xl">
+                <Button asChild variant="outline" className="min-h-11 gap-2 rounded-xl">
                   <Link href="/dashboard">
                     <ArrowLeft className="size-4" />
-                    Back to Dashboard
+                    Back to dashboard
                   </Link>
                 </Button>
               </CardContent>
@@ -739,7 +740,7 @@ export default function TeamManageClient() {
   return (
     <div className="flex min-h-dvh flex-col">
       <Navbar />
-      <MainRegion className="flex-1">
+      <MainRegion className={cn("flex-1", SQUAD_FLAT_SURFACE)}>
         <section className="relative overflow-hidden px-4 pb-8 pt-16 lg:px-6 lg:pt-24 lg:pb-12">
 <div className="relative mx-auto max-w-4xl">
             <ManageHeaderNav teamId={team.id} />
@@ -747,10 +748,10 @@ export default function TeamManageClient() {
               <Settings className="size-4" />
               Squad management
             </div>
-            <h1 className="text-balance text-3xl font-extrabold tracking-tight text-foreground md:text-4xl">
+            <h1 className="text-balance break-words text-3xl font-extrabold tracking-tight text-foreground [overflow-wrap:anywhere] md:text-4xl">
               {team.team_name}
             </h1>
-            <p className="mt-2 text-muted-foreground">{team.game_name}</p>
+            <p className="mt-2 text-muted-foreground [overflow-wrap:anywhere]">{team.game_name}</p>
             <JamDatesChip
               className="mt-3"
               jamStartDate={team.jam_start_date}
@@ -781,7 +782,7 @@ export default function TeamManageClient() {
                 }}
               >
                 <DialogTrigger asChild>
-                  <Button className="gap-2 rounded-xl">
+                  <Button className="min-h-11 gap-2 rounded-xl">
                     <PenLine className="size-4" />
                     Edit squad
                   </Button>
@@ -806,7 +807,7 @@ export default function TeamManageClient() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="game_name">Game Jam Name</Label>
+                      <Label htmlFor="game_name">Game jam name</Label>
                       <Input
                         id="game_name" name="game_name" type="text" autoComplete="off"
                         value={editForm.game_name}
@@ -819,7 +820,7 @@ export default function TeamManageClient() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label>Itch.io Jam (optional)</Label>
+                      <Label>Itch.io jam (optional)</Label>
                       <JamSearchSelector
                         value={editForm.jam_id}
                         onValueChange={(jamId) =>
@@ -860,7 +861,7 @@ export default function TeamManageClient() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label>Jam Style</Label>
+                      <Label>Jam style</Label>
                       <Select
                         value={editForm.team_vibe || "any"}
                         onValueChange={(v) =>
@@ -887,7 +888,7 @@ export default function TeamManageClient() {
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label>Experience Required</Label>
+                      <Label>Experience required</Label>
                       <Select
                         value={editForm.experience_required || "any"}
                         onValueChange={(v) =>
@@ -915,7 +916,7 @@ export default function TeamManageClient() {
                     </div>
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <Label>Roles Needed</Label>
+                        <Label>Roles needed</Label>
                         <span className="text-xs text-muted-foreground">
                           {editForm.looking_for.length} role{editForm.looking_for.length > 1 ? "s" : ""}
                         </span>
@@ -1043,30 +1044,29 @@ export default function TeamManageClient() {
                       return (
                         <div
                           key={member.user_id}
-                          className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border/50 bg-card/50 px-4 py-3"
+                          className="flex min-w-0 flex-col gap-3 rounded-xl border border-border/50 bg-card/50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
                         >
-                          <div className="flex items-center gap-3">
+                          <div className="flex min-w-0 items-center gap-3">
                             <UserAvatar
                               src={member.avatar_url}
                               fallbackName={member.username ?? "?"}
                               size="xs"
                             />
-                            <div>
-                              <p className="font-semibold text-foreground">{member.username}</p>
+                            <div className="min-w-0">
+                              <p className="font-semibold text-foreground [overflow-wrap:anywhere]">{member.username}</p>
                               {member.discord_username ? (
-                                <p className="text-xs text-muted-foreground">Discord: {member.discord_username}</p>
+                                <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">Discord: {member.discord_username}</p>
                               ) : null}
                               {roleValue ? (
                                 <TagLabel kind="role" value={roleValue} size="xs" />
                               ) : null}
                             </div>
                           </div>
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                             {team.discord_link && (
                               <Button
                                 variant="outline"
-                                size="sm"
-                                className="gap-2 rounded-xl border-primary/50 text-primary hover:bg-primary/10 hover:text-primary"
+                                className="min-h-11 w-full gap-2 rounded-xl sm:w-auto border-primary/50 text-primary hover:bg-primary/10 hover:text-primary"
                                 onClick={() => handleSendDiscordLink(member.user_id)}
                                 disabled={sendingDiscordToUserId === member.user_id}
                               >
@@ -1080,8 +1080,7 @@ export default function TeamManageClient() {
                             )}
                             <Button
                               variant="outline"
-                              size="sm"
-                              className="gap-2 rounded-xl border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                              className="min-h-11 w-full gap-2 rounded-xl sm:w-auto border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
                               onClick={() => setRemoveMemberId(member.user_id)}
                               disabled={removingUserId === member.user_id}
                             >
@@ -1090,7 +1089,7 @@ export default function TeamManageClient() {
                               ) : (
                                 <UserRoundMinus className="size-4" />
                               )}
-                              Remove Member
+                              Remove member
                             </Button>
                           </div>
                         </div>
@@ -1123,7 +1122,7 @@ export default function TeamManageClient() {
                         <Button
                           type="button"
                           variant="secondary"
-                          className="gap-2 rounded-xl"
+                          className="h-auto min-h-11 w-full gap-2 whitespace-normal rounded-xl sm:w-auto"
                           disabled={jamXpClaimBusy || !canClaim}
                           onClick={() => setClaimXpDialogOpen(true)}
                         >
@@ -1161,29 +1160,31 @@ export default function TeamManageClient() {
                   permanently.
                 </p>
               </CardHeader>
-              <CardContent className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <CardContent className="flex flex-col gap-4">
                 <Button
                   ref={renewListingButtonRef}
                   type="button"
                   variant="outline"
-                  size="sm"
-                  className="gap-2 rounded-xl border-primary/30 text-primary hover:bg-primary/10 hover:text-primary sm:flex-1"
+                  className="min-h-11 w-full gap-2 rounded-xl border-primary/30 text-primary hover:bg-primary/10 hover:text-primary sm:w-auto sm:self-start"
                   disabled={renewListingBusy}
                   onClick={() => setRenewListingDialogOpen(true)}
                 >
                   <RefreshCw className={cn("size-3.5", renewListingBusy ? "animate-spin" : "")} />
                   {renewListingBusy ? "Renewing…" : "Renew listing"}
                 </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="gap-2 rounded-xl border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive sm:flex-1"
-                  onClick={() => setDeleteTeamDialogOpen(true)}
-                >
-                  <Trash2 className="size-3.5" />
-                  Delete squad
-                </Button>
+                {/* Kept apart from Renew: different row, divider and a short warning. */}
+                <div className="flex flex-col gap-2 border-t border-border/60 pt-4">
+                  <p className="text-base text-muted-foreground">Deleting removes the listing permanently.</p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="min-h-11 w-full gap-2 rounded-xl border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive sm:w-auto sm:self-start"
+                    onClick={() => setDeleteTeamDialogOpen(true)}
+                  >
+                    <Trash2 className="size-3.5" />
+                    Delete squad
+                  </Button>
+                </div>
               </CardContent>
             </Card>
 
@@ -1191,7 +1192,7 @@ export default function TeamManageClient() {
               <CardHeader>
                 <h3 className="flex items-center gap-2 text-lg font-bold text-foreground">
                   <Link2 className="size-5" />
-                  Discord Link
+                  Discord link
                 </h3>
                 <p className="text-sm text-muted-foreground">
                   Configure the Discord invite link that members can use to join your squad.
@@ -1208,7 +1209,7 @@ export default function TeamManageClient() {
                       value={discordInput}
                       onChange={(e) => setDiscordInput(e.target.value)}
                       aria-invalid={!!discordError}
-                      className="rounded-xl"
+                      className="min-h-11 rounded-xl"
                     />
                     {discordError && (
                       <p className="text-sm text-destructive">{discordError}</p>
@@ -1221,7 +1222,7 @@ export default function TeamManageClient() {
                     <Button
                       type="submit"
                       disabled={discordSaving}
-                      className="gap-2 rounded-xl"
+                      className="min-h-11 gap-2 rounded-xl"
                     >
                       {discordSaving ? (
                         <>

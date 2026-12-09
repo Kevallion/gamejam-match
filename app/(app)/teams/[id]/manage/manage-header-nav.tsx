@@ -15,7 +15,7 @@ export function ManageHeaderNav({ teamId }: { teamId: string }) {
       >
         <Link href="/dashboard">
           <ArrowLeft className="size-4" />
-          Back to Dashboard
+          Back to dashboard
         </Link>
       </Button>
       <Button
