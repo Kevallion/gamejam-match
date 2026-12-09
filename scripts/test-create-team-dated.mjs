@@ -15,7 +15,7 @@ const schemaSource = readFileSync(join(root, "lib/team-listing-schema.ts"), "utf
 const listingDates = readFileSync(join(root, "lib/jam-listing-dates.ts"), "utf8")
 const announcement = readFileSync(join(root, "components/team-announcement-public.tsx"), "utf8")
 const jammer = readFileSync(join(root, "app/(app)/jammer/[userId]/page.tsx"), "utf8")
-const manage = readFileSync(join(root, "app/(app)/teams/[id]/manage/page.tsx"), "utf8")
+const manage = readFileSync(join(root, "app/(app)/teams/[id]/manage/manage-client.tsx"), "utf8")
 
 const requiredSnippets = [
   [actionSource, "create-team-actions.ts", "function resolvedJamDates"],
@@ -37,10 +37,10 @@ const requiredSnippets = [
   [announcement, "team-announcement-public.tsx", "formatJamCalendarDate(team.jamEndDate)"],
   [jammer, "jammer/[userId]/page.tsx", "JamDatesChip"],
   [jammer, "jammer/[userId]/page.tsx", "fetchPublicProfileDisplays"],
-  [manage, "teams/[id]/manage/page.tsx", "computeRenewedJamEndIso"],
-  [manage, "teams/[id]/manage/page.tsx", "endOfUtcCalendarDayIso(newEnd)"],
-  [manage, "teams/[id]/manage/page.tsx", "expires_at: newExpiresAt"],
-  [manage, "teams/[id]/manage/page.tsx", "validateOptionalJamYmd"],
+  [manage, "teams/[id]/manage/manage-client.tsx", "computeRenewedJamEndIso"],
+  [manage, "teams/[id]/manage/manage-client.tsx", "endOfUtcCalendarDayIso(newEnd)"],
+  [manage, "teams/[id]/manage/manage-client.tsx", "expires_at: newExpiresAt"],
+  [manage, "teams/[id]/manage/manage-client.tsx", "validateOptionalJamYmd"],
 ]
 
 for (const [source, file, snippet] of requiredSnippets) {

@@ -129,7 +129,7 @@ function SquadCardCompact({
 
         <div className="flex flex-wrap items-center gap-2 pt-1">
           <Button asChild className="h-11 min-w-[92px] rounded-xl px-4 text-sm">
-            <Link href={team.isOwner ? `/teams/${team.id}/manage` : `/teams/${team.id}`}>
+            <Link prefetch={false} href={team.isOwner ? `/teams/${team.id}/manage` : `/teams/${team.id}`}>
               {team.isOwner ? "Manage" : "Open"}
             </Link>
           </Button>
@@ -148,7 +148,7 @@ function SquadCardCompact({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="rounded-xl">
               <DropdownMenuItem asChild>
-                <Link href={`/teams/${team.id}`}>View squad</Link>
+                <Link prefetch={false} href={`/teams/${team.id}`}>View squad</Link>
               </DropdownMenuItem>
               {team.discord_link ? (
                 <DropdownMenuItem asChild>

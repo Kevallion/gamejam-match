@@ -142,6 +142,7 @@ export function LandingHero({
                 <div className="grid gap-2 sm:grid-cols-2">
                   {featuredTeams.slice(0, 4).map((team) => (
                     <Link
+                      prefetch={false}
                       key={team.id}
                       href={`/teams/${team.id}`}
                       className="card-interactive rounded-xl border-2 border-border bg-card/80 px-3 py-2"

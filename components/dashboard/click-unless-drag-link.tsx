@@ -7,7 +7,7 @@ const THRESHOLD_PX = 8
 
 /**
  * A next/link that does not navigate if the pointer moved (e.g. a carousel swipe).
- * Keyboard activation is unchanged.
+ * Keyboard activation is unchanged. prefetch={false}: it links squad cards (USAGE-2).
  */
 export function ClickUnlessDragLink({
   href,
@@ -33,7 +33,7 @@ export function ClickUnlessDragLink({
     if (Math.hypot(dx, dy) > THRESHOLD_PX) event.preventDefault()
   }
   return (
-    <Link href={href} aria-label={ariaLabel} className={className} onPointerDown={onPointerDown} onClick={onClick}>
+    <Link prefetch={false} href={href} aria-label={ariaLabel} className={className} onPointerDown={onPointerDown} onClick={onClick}>
       {children}
     </Link>
   )

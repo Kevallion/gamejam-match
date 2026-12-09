@@ -49,7 +49,7 @@ function ProfileJamTeamRow({
   empty: "flexible" | "end"
 }) {
   return (
-    <Link
+    <Link prefetch={false}
       href={`/teams/${team.id}`}
       className="flex flex-col items-stretch gap-2 rounded-xl border border-border/50 bg-card/70 px-3 py-2 transition-colors hover:border-teal/40 sm:flex-row sm:items-center sm:justify-between"
     >

@@ -23,7 +23,7 @@ export function ManageHeaderNav({ teamId }: { teamId: string }) {
         variant="ghost"
         className="h-11 min-h-11 gap-2 text-base text-muted-foreground hover:text-foreground"
       >
-        <Link href={`/teams/${teamId}`}>
+        <Link prefetch={false} href={`/teams/${teamId}`}>
           <UsersRound className="size-4" />
           View squad space
         </Link>

@@ -85,7 +85,7 @@ export function DashboardRecommendedTeams({
                   </span>
                 ) : null}
               </div>
-              <Link
+              <Link prefetch={false}
                 href={`/teams/${team.id}`}
                 className="inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-teal px-4 text-sm font-bold text-teal-foreground shadow-[3px_3px_0_0_var(--neo-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >

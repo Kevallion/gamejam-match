@@ -162,6 +162,7 @@ export function InvitationRespondClient(props: {
                   Invited by
                 </p>
                 <Link
+                  prefetch={false}
                   href={`/jammer/${props.captainUserId}`}
                   className="text-lg font-bold text-foreground hover:text-teal"
                 >
@@ -169,7 +170,7 @@ export function InvitationRespondClient(props: {
                 </Link>
               </div>
               <Button variant="outline" size="sm" className="rounded-xl border-border/60" asChild>
-                <Link href={`/jammer/${props.captainUserId}`}>View profile</Link>
+                <Link prefetch={false} href={`/jammer/${props.captainUserId}`}>View profile</Link>
               </Button>
             </CardContent>
           </Card>
@@ -256,7 +257,7 @@ export function InvitationRespondClient(props: {
             {props.team.discord_link?.trim() ? (
               <p className="text-center text-xs text-muted-foreground">
                 After joining, grab the Discord link on the{" "}
-                <Link href={`/teams/${props.teamId}`} className="font-semibold text-primary hover:underline">
+                <Link prefetch={false} href={`/teams/${props.teamId}`} className="font-semibold text-primary hover:underline">
                   team page
                 </Link>
                 .

@@ -82,7 +82,7 @@ assert("action: no old .lte(jam_end_date, now)", !/\.lte\("jam_end_date"/.test(a
 assert("action: members read via admin client", /admin\s*\.from\("team_members"\)\s*\.select\("user_id"\)/.test(action))
 assert("action: codes returned", /code: decision\.code/.test(action))
 // ds20 keeps pages under the (app) route group; master keeps them at the app root.
-const managePagePaths = ["../app/(app)/teams/[id]/manage/page.tsx", "../app/teams/[id]/manage/page.tsx"]
+const managePagePaths = ["../app/(app)/teams/[id]/manage/manage-client.tsx", "../app/teams/[id]/manage/manage-client.tsx"]
 const managePagePath = managePagePaths.find((p) => existsSync(new URL(p, import.meta.url)))
 const page = readFileSync(new URL(managePagePath, import.meta.url), "utf8")
 assert("manage page: claim button disabled until both rules hold", /disabled=\{jamXpClaimBusy \|\| !canClaim\}/.test(page))

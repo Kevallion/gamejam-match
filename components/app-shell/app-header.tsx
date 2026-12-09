@@ -224,6 +224,7 @@ export function AppHeader({
 
           {avatarHref ? (
             <Link
+              prefetch={false}
               href={avatarHref}
               className="flex size-11 items-center justify-center"
               aria-label={meHubHref ? "Me" : "Public profile"}

@@ -311,7 +311,7 @@ export function TeamDetailClient({ teamId }: { teamId: string }) {
             </Button>
             {isLeader ? (
               <Button asChild variant="outline" className="rounded-xl">
-                <Link href={`/teams/${squad.id}/manage`}>Manage squad</Link>
+                <Link prefetch={false} href={`/teams/${squad.id}/manage`}>Manage squad</Link>
               </Button>
             ) : null}
           </div>
@@ -400,6 +400,7 @@ export function TeamDetailClient({ teamId }: { teamId: string }) {
                       />
                       <div className="min-w-0 flex-1">
                         <Link
+                          prefetch={false}
                           href={`/jammer/${member.userId}`}
                           className="truncate text-sm font-semibold text-foreground hover:underline"
                         >

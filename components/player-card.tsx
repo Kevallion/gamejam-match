@@ -338,6 +338,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                   <div className="flex min-w-0 flex-nowrap items-center gap-2">
                     <h3 className="min-w-0 flex-1 break-normal text-lg font-bold text-foreground">
                       <Link
+                        prefetch={false}
                         href={`/jammer/${player.id}`}
                         title={player.username}
                         className="block min-w-0 break-normal cursor-pointer transition-colors hover:text-teal"
@@ -482,6 +483,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                 <div className="flex flex-wrap items-center gap-2 gap-y-1">
                   <DialogTitle className="text-xl font-bold text-foreground">
                     <Link
+                      prefetch={false}
                       href={`/jammer/${player.id}`}
                       className="cursor-pointer transition-colors hover:text-teal"
                     >

@@ -210,7 +210,7 @@ export function AppSidebar({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" side="top" className="w-56 rounded-2xl p-2">
               <DropdownMenuItem asChild>
-                <Link href={`/jammer/${userId}`} className="rounded-xl">
+                <Link prefetch={false} href={`/jammer/${userId}`} className="rounded-xl">
                   Public profile
                 </Link>
               </DropdownMenuItem>

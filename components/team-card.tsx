@@ -145,7 +145,7 @@ export function TeamCard({
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 flex-nowrap items-center gap-2">
             <h3 className="min-w-0 flex-1 break-normal font-display text-xl font-extrabold text-foreground">
-              <Link
+              <Link prefetch={false}
                 href={`/teams/${team.id}`}
                 title={team.name}
                 className="block min-w-0 break-normal rounded-sm outline-none after:absolute after:inset-0 after:z-0 after:rounded-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
