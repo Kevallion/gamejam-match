@@ -552,7 +552,7 @@ export function PostActionOnboarding() {
 
                             <div className="mt-4">
                               <Button asChild variant="outline" className="w-full rounded-xl border-primary/40 text-primary hover:bg-primary/10">
-                                <Link href={`/teams/${team.id}`} onClick={cleanUrlAndClose}>
+                                <Link prefetch={false} href={`/teams/${team.id}`} onClick={cleanUrlAndClose}>
                                   Open squad
                                 </Link>
                               </Button>

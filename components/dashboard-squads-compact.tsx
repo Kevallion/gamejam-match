@@ -94,7 +94,7 @@ function SquadCardCompact({
 
         <div className="flex flex-wrap items-center gap-2">
           <Button asChild size="sm" className="h-7 cursor-pointer rounded-lg px-2.5 text-xs">
-            <Link href={`/teams/${team.id}`}>
+            <Link prefetch={false} href={`/teams/${team.id}`}>
               <MessageCircle className="size-3.5" />
               Open
             </Link>
@@ -119,7 +119,7 @@ function SquadCardCompact({
               variant="outline"
               className="h-7 cursor-pointer rounded-lg px-2.5 text-xs"
             >
-              <Link href={`/teams/${team.id}/manage`}>
+              <Link prefetch={false} href={`/teams/${team.id}/manage`}>
                 <Settings className="size-3.5" />
                 Manage
               </Link>

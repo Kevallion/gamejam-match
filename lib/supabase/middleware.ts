@@ -1,20 +1,6 @@
 import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
-
-/**
- * Authenticated pages that must never be stored by the browser (or bfcache),
- * so their content is not visible via Back after a logout.
- */
-const PRIVATE_NO_STORE_PATHS = [
-  /^\/dashboard(?:\/|$)/,
-  /^\/teams\/[^/]+\/manage(?:\/|$)/,
-  /^\/invitation(?:\/|$)/,
-  /^\/sync-jams(?:\/|$)/,
-]
-
-function isPrivateNoStorePath(pathname: string): boolean {
-  return PRIVATE_NO_STORE_PATHS.some((pattern) => pattern.test(pathname))
-}
+import { hasSupabaseAuthCookie, isPrivateNoStorePath } from "@/lib/supabase/proxy-rules"
 
 function applyPrivateNoStore(request: NextRequest, response: NextResponse): NextResponse {
   if (isPrivateNoStorePath(request.nextUrl.pathname)) {
@@ -28,6 +14,13 @@ function applyPrivateNoStore(request: NextRequest, response: NextResponse): Next
  * Ne redirige JAMAIS vers /login sur les routes d'auth pour éviter les boucles.
  */
 export async function updateSession(request: NextRequest) {
+  // USAGE-2: no Supabase session cookie (anonymous visitor, bot, crawler) = nothing to validate or refresh.
+  // Skip the getUser() network call. Private pages still get their no-store header; the / redirect only
+  // applies to signed-in users, so it is not needed here. Auth checks stay in pages, actions and routes.
+  if (!hasSupabaseAuthCookie(request.cookies.getAll().map((cookie) => cookie.name))) {
+    return applyPrivateNoStore(request, NextResponse.next({ request }))
+  }
+
   let supabaseResponse = NextResponse.next({
     request,
   })

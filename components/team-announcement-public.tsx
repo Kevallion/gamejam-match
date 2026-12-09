@@ -223,6 +223,7 @@ export function TeamAnnouncementPublic({
                       {roster.map((member) => (
                         <li key={member.userId}>
                           <Link
+                            prefetch={false}
                             href={`/jammer/${member.userId}`}
                             className="flex items-center gap-2 rounded-xl px-1 py-1 hover:bg-secondary/40"
                           >

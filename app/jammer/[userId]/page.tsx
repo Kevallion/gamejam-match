@@ -328,6 +328,7 @@ export default async function JammerPublicProfilePage({ params }: PageProps) {
                 <div className="mt-3 space-y-2">
                   {completedJamTeams.map((team) => (
                     <Link
+                      prefetch={false}
                       key={team.id}
                       href={`/teams/${team.id}`}
                       className="flex items-center justify-between gap-2 rounded-xl border border-border/50 bg-card/70 px-3 py-2 transition-colors hover:border-teal/40"

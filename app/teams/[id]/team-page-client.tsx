@@ -404,7 +404,7 @@ export function TeamPageClient() {
                     Your squad profile is incomplete. Add a description and Discord link to attract more jammers!
                     <div className="mt-2">
                       <Button asChild size="sm" className="rounded-lg">
-                        <Link href={`/teams/${squad.id}/manage`}>Set up squad</Link>
+                        <Link prefetch={false} href={`/teams/${squad.id}/manage`}>Set up squad</Link>
                       </Button>
                     </div>
                   </AlertDescription>
@@ -494,7 +494,7 @@ export function TeamPageClient() {
                                             size="sm"
                                             className="h-6 rounded-lg border-lavender/40 bg-lavender/10 px-2 text-xs font-semibold text-lavender hover:bg-lavender/20"
                                           >
-                                            <Link href={`/jammer/${member.userId}`}>Give kudos</Link>
+                                            <Link prefetch={false} href={`/jammer/${member.userId}`}>Give kudos</Link>
                                           </Button>
                                         ) : null}
                                       </div>

@@ -201,6 +201,7 @@ export function TeamCard({
             )}
             {team.user_id && team.ownerProfileExists !== false && (
               <Link
+                prefetch={false}
                 href={`/jammer/${team.user_id}`}
                 className="inline-flex max-w-[12rem] cursor-pointer items-center gap-2 rounded-lg border border-border/60 bg-card/70 px-2.5 py-1.5 transition-colors hover:bg-muted/50"
               >
