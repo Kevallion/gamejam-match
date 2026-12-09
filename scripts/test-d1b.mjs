@@ -81,7 +81,7 @@ assert("action: conditional update uses .lt(jam_end_date, start of today UTC)", 
 assert("action: no old .lte(jam_end_date, now)", !/\.lte\("jam_end_date"/.test(action))
 assert("action: members read via admin client", /admin\s*\.from\("team_members"\)\s*\.select\("user_id"\)/.test(action))
 assert("action: codes returned", /code: decision\.code/.test(action))
-const page = readFileSync(new URL("../app/teams/[id]/manage/page.tsx", import.meta.url), "utf8")
+const page = readFileSync(new URL("../app/teams/[id]/manage/manage-client.tsx", import.meta.url), "utf8")
 assert("manage page: claim button disabled until both rules hold", /disabled=\{jamXpClaimBusy \|\| !canClaim\}/.test(page))
 
 if (failed > 0) {
