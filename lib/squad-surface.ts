@@ -10,7 +10,8 @@
  * separate variables, so shadow-none does not remove them).
  *
  * Global DS-1 tokens, the shared Button and Card defaults, the app shell and
- * every other page keep the neo shadow. Portalled dialogs also keep it.
+ * every other page keep the neo shadow. Portalled dialogs sit outside the wrapper, so the squad
+ * dialogs (claim, leave, Discord) add this class to their own content.
  */
 export const SQUAD_FLAT_SURFACE =
   "[&_*]:shadow-none [&_[data-slot=card]]:border-border [&_[data-slot=button]]:border-input dark:[&_[data-slot=button]]:border-muted-foreground [&_[data-slot=button]:hover]:border-ring [&_[data-slot=button]:active]:translate-y-px"
@@ -23,5 +24,13 @@ export const SQUAD_FLAT_SURFACE =
  */
 export const SQUAD_MOBILE_SHELL_RESERVE_CSS = `@media (max-width: 1023px) {
   main#main-content:has([data-squad-action-dock]) { padding-bottom: 0; }
+  main#main-content:has([data-squad-action-dock]) > .app-shell-hotbar-spacer { display: none; }
+}`
+
+/**
+ * Squad space, lg and up: main#main-content's padding-bottom already clears the fixed hotbar / desktop
+ * dock, so the extra .app-shell-hotbar-spacer only added an empty scroll below the chat column.
+ */
+export const SQUAD_DESKTOP_SHELL_RESERVE_CSS = `@media (min-width: 1024px) {
   main#main-content:has([data-squad-action-dock]) > .app-shell-hotbar-spacer { display: none; }
 }`

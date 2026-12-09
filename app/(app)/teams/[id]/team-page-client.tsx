@@ -27,7 +27,11 @@ import { SquadHeader, SquadInfoRows } from "@/components/squad/squad-header"
 import { SquadActions } from "@/components/squad/squad-actions"
 import { SquadMembers, type SquadMemberView } from "@/components/squad/squad-members"
 import { ClaimJamXpButton } from "@/components/squad/claim-jam-xp-button"
-import { SQUAD_FLAT_SURFACE, SQUAD_MOBILE_SHELL_RESERVE_CSS } from "@/lib/squad-surface"
+import {
+  SQUAD_DESKTOP_SHELL_RESERVE_CSS,
+  SQUAD_FLAT_SURFACE,
+  SQUAD_MOBILE_SHELL_RESERVE_CSS,
+} from "@/lib/squad-surface"
 import { SquadTabs, isSquadTab, squadPanelId, squadTabId, type SquadTab } from "@/components/squad/squad-tabs"
 import { getUnreadCounts, markTeamChatRead } from "@/app/actions/team-chat-reads-actions"
 import { UNREAD_COUNT_CAP, isUuid } from "@/lib/team-chat-reads"
@@ -500,44 +504,31 @@ export function TeamPageClient() {
     })
 
     return (
-      <div className="flex min-h-dvh flex-col">
+      <div className="flex min-h-dvh flex-col lg:min-h-0">
         <Navbar />
         <MainRegion className={cn("flex-1", SQUAD_FLAT_SURFACE)}>
           {/* Below lg the app shell reserves the hotbar twice (main padding + spacer). On the squad
               space that pushed the end of the content under the sticky hero, so this page drops both
               reserves and the section's own padding-bottom clears the action bar + hotbar + safe area. */}
-          <style>{SQUAD_MOBILE_SHELL_RESERVE_CSS}</style>
+          <style>{SQUAD_MOBILE_SHELL_RESERVE_CSS + SQUAD_DESKTOP_SHELL_RESERVE_CSS}</style>
           {/* Below lg: sticky hero + tabs, one view at a time, action bar above the app hotbar. */}
           <section
             className={cn(
-              "pt-0 lg:px-6 lg:pb-24 lg:pt-24",
+              "pt-0 lg:pb-0 lg:pt-0",
               // Mobile: clear the action bar (60 px) + the app hotbar (68 px bar + 12 px Create overhang)
               // + the bottom inset / safe area, on top of the shell's own hotbar spacer.
               "max-lg:pb-[calc(3.75rem+4.25rem+0.75rem+max(var(--app-hotbar-inset),env(safe-area-inset-bottom,0px)))]",
             )}
           >
-            <div className="mx-auto w-full max-w-4xl lg:max-w-6xl">
-              <Button
-                asChild
-                variant="ghost"
-                className="mb-4 min-h-11 gap-2 text-base text-muted-foreground hover:text-foreground max-lg:hidden"
-              >
-                <Link href="/dashboard">
-                  <ArrowLeft className="size-4" />
-                  Back to dashboard
-                </Link>
-              </Button>
-
-              {/* DOM order = mobile order (hero, banner, chat, about + members). Desktop puts the chat in a right column. */}
-              <div
-                className={cn(
-                  "grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start lg:gap-6",
-                  showOwnerIncompleteBanner ? "lg:grid-rows-[auto_auto_1fr]" : "lg:grid-rows-[auto_1fr]",
-                )}
-              >
+            {/* lg+: the shell's main (max-w-6xl, px-6 / xl:px-10) sets one content width from 1024 to 1440 px. */}
+            <div className="mx-auto w-full max-w-4xl lg:max-w-none">
+              {/* DOM order: hero, chat, side panel (banner, squad, members). Below lg one tab shows at a
+                  time and the side wrapper is display: contents, so the mobile flow is unchanged.
+                  lg+: full-width hero band, then the chat as the main column and a sticky side panel. */}
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-x-8 lg:gap-y-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
                 <div
                   className={cn(
-                    "min-w-0 lg:col-start-1 lg:row-start-1",
+                    "min-w-0 lg:col-span-2",
                     "max-lg:sticky max-lg:top-[var(--squad-hero-top,3.5rem)] max-lg:z-[15] max-lg:-mx-4 max-lg:border-b max-lg:border-border max-lg:bg-background max-lg:px-4 max-lg:pb-2",
                   )}
                 >
@@ -551,6 +542,18 @@ export function TeamPageClient() {
                     jamEndDate={squad.jam_end_date}
                     createdAt={squad.created_at}
                     nowMs={clockMs}
+                    backSlot={
+                      <Button
+                        asChild
+                        variant="ghost"
+                        size="icon"
+                        className="-ml-2 size-11 rounded-xl text-muted-foreground hover:text-foreground"
+                      >
+                        <Link prefetch={false} href="/dashboard" aria-label="Back to dashboard" title="Back to dashboard">
+                          <ArrowLeft className="size-5" aria-hidden />
+                        </Link>
+                      </Button>
+                    }
                     claimSlot={
                       isOwner && !xpClaimed && clockMs !== null ? (
                         <ClaimJamXpButton
@@ -582,10 +585,32 @@ export function TeamPageClient() {
                   />
                 </div>
 
+                <div
+                  ref={setChatPanel}
+                  {...panelProps("chat")}
+                  className={cn(
+                    "min-w-0 lg:col-start-1 lg:row-start-2",
+                    panelHidden("chat"),
+                  )}
+                >
+                  <TeamChat
+                    teamId={squad.id}
+                    currentUserId={currentUserId}
+                    listClassName="h-[max(12rem,calc(100dvh-37rem))] lg:h-[max(16rem,calc(100dvh-35rem))] app-desktop:h-[max(16rem,calc(100dvh-37rem))]"
+                    unreadCount={unread?.count}
+                    unreadCapped={unread?.capped}
+                    onLatestMessageChange={onLatestMessageChange}
+                    onIncomingMessage={onIncomingMessage}
+                  />
+                </div>
+
+                {/* Side panel (members first, then squad facts and about): as tall as the chat column (same dvh
+                    budget), scrolls on its own when longer. */}
+                <div className="min-w-0 max-lg:contents lg:sticky lg:top-20 lg:col-start-2 lg:row-start-2 lg:flex lg:max-h-[max(28.25rem,calc(100dvh-22.75rem))] lg:flex-col lg:gap-6 lg:overflow-y-auto lg:overscroll-contain lg:pr-2 lg:[scrollbar-gutter:stable] app-desktop:top-22 app-desktop:max-h-[max(28.25rem,calc(100dvh-24.75rem))]">
                 {showOwnerIncompleteBanner ? (
                   <Alert
                     className={cn(
-                      "min-w-0 border-primary/30 bg-primary/5 lg:col-start-1 lg:row-start-2",
+                      "min-w-0 border-primary/30 bg-primary/5",
                       panelHidden("squad"),
                     )}
                   >
@@ -600,36 +625,21 @@ export function TeamPageClient() {
                   </Alert>
                 ) : null}
 
-                <div
-                  ref={setChatPanel}
-                  {...panelProps("chat")}
-                  className={cn(
-                    "min-w-0 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1",
-                    showOwnerIncompleteBanner ? "lg:row-span-3" : "lg:row-span-2",
-                    panelHidden("chat"),
-                  )}
-                >
-                  <TeamChat
-                    teamId={squad.id}
-                    currentUserId={currentUserId}
-                    listClassName="h-[max(12rem,calc(100dvh-37rem))] lg:h-[min(60dvh,34rem)]"
-                    unreadCount={unread?.count}
-                    unreadCapped={unread?.capped}
-                    onLatestMessageChange={onLatestMessageChange}
-                    onIncomingMessage={onIncomingMessage}
-                  />
-                </div>
-
                 <Card
                   className={cn(
-                    "min-w-0 gap-4 rounded-2xl border-border/50 p-4 sm:p-6 lg:col-start-1",
+                    "min-w-0 gap-4 rounded-2xl border-border/50 p-4 sm:p-6",
                     "max-lg:gap-0 max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:p-0",
-                    showOwnerIncompleteBanner ? "lg:row-start-3" : "lg:row-start-2",
+                    // lg+: no frame, sections split by a rule.
+                    "lg:gap-6 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0",
                     tab === "chat" ? "max-lg:hidden" : undefined,
                   )}
                 >
-                  <div {...panelProps("squad")} className={cn("flex flex-col gap-4", panelHidden("squad"))}>
-                    <div className="lg:hidden">
+                  <div
+                    {...panelProps("squad")}
+                    className={cn("flex flex-col gap-4 lg:order-2 lg:border-t lg:border-border lg:pt-6", panelHidden("squad"))}
+                  >
+                    <h2 className="text-lg font-bold text-foreground max-lg:hidden">Squad</h2>
+                    <div>
                       <SquadInfoRows
                         gameName={squad.game_name}
                         team={teamCardData}
@@ -639,6 +649,7 @@ export function TeamPageClient() {
                         jamEndDate={squad.jam_end_date}
                         createdAt={squad.created_at}
                         nowMs={clockMs}
+                        hideJamOnDesktop
                       />
                     </div>
                     {description ? (
@@ -650,7 +661,10 @@ export function TeamPageClient() {
                       </div>
                     ) : null}
                   </div>
-                  <div {...panelProps("members")} className={cn("flex flex-col gap-4", panelHidden("members"))}>
+                  <div
+                    {...panelProps("members")}
+                    className={cn("flex flex-col gap-4 lg:order-1", panelHidden("members"))}
+                  >
                     <div className="flex items-center justify-between gap-2">
                       <h2 className="text-lg font-bold text-foreground">Members</h2>
                       <span className="text-base text-muted-foreground">{members.length}</span>
@@ -666,6 +680,7 @@ export function TeamPageClient() {
                     ) : null}
                   </div>
                 </Card>
+                </div>
               </div>
             </div>
 

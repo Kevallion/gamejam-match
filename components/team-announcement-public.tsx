@@ -17,6 +17,8 @@ import { formatJamCalendarDate } from "@/lib/jam-date-utc"
 import { shareLink } from "@/lib/share-link"
 import { ArrowLeft, ArrowRight, Share2, CircleCheck } from "lucide-react"
 import { MainRegion } from "@/components/main-region"
+import { SQUAD_FLAT_SURFACE } from "@/lib/squad-surface"
+import { cn } from "@/lib/utils"
 
 type RoleOption = { key: string; label: string; color: string; filled?: boolean }
 
@@ -98,7 +100,7 @@ export function TeamAnnouncementPublic({
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <Navbar />
-      <MainRegion className="flex-1 px-4 pb-12 pt-8 lg:px-6 lg:pb-16 lg:pt-28">
+      <MainRegion className={cn("flex-1 px-4 pb-12 pt-8 lg:px-6 lg:pb-16 lg:pt-28", SQUAD_FLAT_SURFACE)}>
         <div className="mx-auto max-w-4xl">
           <div className="mb-6 flex items-center justify-between gap-3">
             <Button
@@ -124,7 +126,7 @@ export function TeamAnnouncementPublic({
           </div>
 
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-            <article className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]">
+            <article className="overflow-hidden rounded-2xl border border-border/60 bg-card">
               <div className="space-y-2 border-b border-border/60 px-6 pb-4 pt-6">
                 <h1 className="min-w-0 text-xl font-bold text-foreground [overflow-wrap:anywhere] sm:text-2xl">{team.name}</h1>
                 <JamTitleBlock team={team} className="text-sm font-medium text-primary" />

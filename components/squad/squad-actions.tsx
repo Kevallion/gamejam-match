@@ -26,6 +26,7 @@ import { JoinSquadDiscordButton } from "@/components/join-squad-discord-button"
 import { leaveTeam } from "@/app/actions/team-membership-actions"
 import { shareLink } from "@/lib/share-link"
 import { cn } from "@/lib/utils"
+import { SQUAD_FLAT_SURFACE } from "@/lib/squad-surface"
 
 type SquadActionsProps = {
   teamId: string
@@ -82,7 +83,7 @@ export function SquadActions({ teamId, teamName, isOwner, discordLink, variant =
   }
 
   const inlineActions = (
-    <div className="flex min-w-0 flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
+    <div className="flex min-w-0 flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center lg:justify-end">
       {discordLink ? (
         <JoinSquadDiscordButton href={discordLink} label="Open Discord" className="w-full lg:w-auto" />
       ) : null}
@@ -222,7 +223,7 @@ export function SquadActions({ teamId, teamName, isOwner, discordLink, variant =
               </DropdownMenuItem>
             )}
             <DropdownMenuItem asChild className="min-h-11 gap-2 rounded-lg px-3 text-base">
-              <Link href="/dashboard">Back to dashboard</Link>
+              <Link prefetch={false} href="/dashboard">Back to dashboard</Link>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -242,7 +243,7 @@ export function SquadActions({ teamId, teamName, isOwner, discordLink, variant =
             if (!leaving) setLeaveOpen(open)
           }}
         >
-          <AlertDialogContent className="rounded-2xl border border-border bg-card">
+          <AlertDialogContent className={cn("rounded-2xl border border-border bg-card shadow-none", SQUAD_FLAT_SURFACE)}>
             <AlertDialogHeader>
               <AlertDialogTitle className="text-left">Leave this squad?</AlertDialogTitle>
               <AlertDialogDescription className="text-left text-base">

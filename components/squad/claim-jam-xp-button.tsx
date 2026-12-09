@@ -18,6 +18,8 @@ import { claimTeamJamCompletedXp } from "@/app/actions/team-gamification-actions
 import { showGamificationRewards } from "@/components/gamification-reward-toasts"
 import { gamificationRewardHasToast } from "@/lib/gamification-reward-types"
 import { countOtherMembers, isJamUtcDayOver } from "@/lib/jam-completion-claim"
+import { SQUAD_FLAT_SURFACE } from "@/lib/squad-surface"
+import { cn } from "@/lib/utils"
 
 type ClaimJamXpButtonProps = {
   teamId: string
@@ -89,7 +91,7 @@ export function ClaimJamXpButton({ teamId, ownerId, memberUserIds, jamEndDate, n
         </p>
       ) : null}
       <AlertDialog open={open} onOpenChange={setOpen}>
-        <AlertDialogContent className="rounded-2xl border border-border bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]">
+        <AlertDialogContent className={cn("rounded-2xl border border-border bg-card shadow-none", SQUAD_FLAT_SURFACE)}>
           <AlertDialogHeader>
             <AlertDialogTitle className="text-left">Claim jam reward?</AlertDialogTitle>
             <AlertDialogDescription className="text-left">

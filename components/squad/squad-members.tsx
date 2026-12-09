@@ -23,7 +23,7 @@ export type SquadMemberView = {
 export function SquadMembers({ members, currentUserId }: { members: SquadMemberView[]; currentUserId: string }) {
   return (
     <ul
-      className="grid grid-cols-[minmax(0,1fr)] divide-y divide-border/60 border-y border-border/60 lg:grid-cols-2 lg:gap-2 lg:divide-y-0 lg:border-y-0"
+      className="grid grid-cols-[minmax(0,1fr)] divide-y divide-border/60 border-y border-border/60"
       aria-label="Squad members"
     >
       {members.map((member) => {
@@ -36,7 +36,7 @@ export function SquadMembers({ members, currentUserId }: { members: SquadMemberV
         return (
           <li
             key={member.userId}
-            className="grid min-h-18 min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2 lg:rounded-xl lg:border lg:border-border/60 lg:bg-card/60 lg:p-2"
+            className="grid min-h-18 min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2"
           >
             <UserAvatar src={member.avatarUrl} fallbackName={member.username} size="xs" />
             <div className="min-w-0">
