@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Ellipsis, LoaderCircle, LogOut, Settings, Share2, UserPlus } from "lucide-react"
@@ -120,17 +120,52 @@ export function SquadActions({ teamId, teamName, isOwner, discordLink, variant =
   const compact = Boolean(discordLink)
   const barLabel = compact ? "max-sm:sr-only" : undefined
   const BAR_BTN = "min-h-11 min-w-11 shrink-0 gap-2 rounded-xl px-3 text-base"
+  // Bottom offset of the action bar = top of the app's mobile hotbar, measured after layout
+  // (bar + Create button overhang + its bottom inset / safe area). The CSS value is the fallback
+  // before measuring: --app-hotbar-h already budgets bar + overhang + a content gap.
+  const [navTopOffset, setNavTopOffset] = useState<number | null>(null)
+  useEffect(() => {
+    if (variant !== "bar") return
+    const nav = document.querySelector<HTMLElement>("nav.app-hotbar-mobile")
+    if (!nav) return
+    const measure = () => {
+      const navTop = nav.getBoundingClientRect().top
+      let top = navTop
+      for (const child of Array.from(nav.children)) {
+        const r = child.getBoundingClientRect()
+        if (r.height > 0) top = Math.min(top, r.top)
+      }
+      setNavTopOffset(Math.max(0, Math.round(window.innerHeight - top)))
+    }
+    measure()
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null
+    observer?.observe(nav)
+    window.addEventListener("resize", measure)
+    window.visualViewport?.addEventListener("resize", measure)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener("resize", measure)
+      window.visualViewport?.removeEventListener("resize", measure)
+    }
+  }, [variant])
+  const dockBottom =
+    navTopOffset !== null
+      ? `${navTopOffset}px`
+      : "calc(5rem + max(var(--app-hotbar-inset), env(safe-area-inset-bottom, 0px)))"
+
   const barActions = (
+    // One opaque block with the hotbar below: full-width backdrop from the top of the action
+    // bar down to the bottom of the screen, behind the hotbar (z-30 < hotbar z-40).
     <div
-      className="fixed inset-x-3 z-30 lg:hidden"
-      style={{
-        bottom: "calc(var(--app-hotbar-h) + max(var(--app-hotbar-inset), env(safe-area-inset-bottom, 0px)) - 0.5rem)",
-      }}
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card lg:hidden"
+      style={{ paddingBottom: dockBottom }}
+      data-squad-action-dock=""
     >
+    <div className="pointer-events-auto px-3 pb-0 pt-2">
       <div
         role="toolbar"
         aria-label="Squad actions"
-        className="mx-auto flex max-w-2xl min-w-0 items-center gap-2 rounded-2xl border border-border bg-card p-2"
+        className="mx-auto flex max-w-2xl min-w-0 items-center gap-2 p-0"
       >
         {discordLink ? (
           <JoinSquadDiscordButton
@@ -192,6 +227,7 @@ export function SquadActions({ teamId, teamName, isOwner, discordLink, variant =
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+    </div>
     </div>
   )
 

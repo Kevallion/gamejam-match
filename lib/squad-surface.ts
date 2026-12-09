@@ -14,3 +14,14 @@
  */
 export const SQUAD_FLAT_SURFACE =
   "[&_*]:shadow-none [&_[data-slot=card]]:border-border [&_[data-slot=button]]:border-input dark:[&_[data-slot=button]]:border-muted-foreground [&_[data-slot=button]:hover]:border-ring [&_[data-slot=button]:active]:translate-y-px"
+
+/**
+ * Squad space, below lg only: the app shell already reserves room for the mobile hotbar twice
+ * (padding-bottom on main#main-content and the .app-shell-hotbar-spacer after it). With the squad
+ * action bar added, the end of the scroll pushed the last rows under the sticky hero at 320 px.
+ * Rendered only by the squad space (team-page-client), so other pages keep the shell spacing.
+ */
+export const SQUAD_MOBILE_SHELL_RESERVE_CSS = `@media (max-width: 1023px) {
+  main#main-content:has([data-squad-action-dock]) { padding-bottom: 0; }
+  main#main-content:has([data-squad-action-dock]) > .app-shell-hotbar-spacer { display: none; }
+}`

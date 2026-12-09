@@ -27,7 +27,7 @@ import { SquadHeader, SquadInfoRows } from "@/components/squad/squad-header"
 import { SquadActions } from "@/components/squad/squad-actions"
 import { SquadMembers, type SquadMemberView } from "@/components/squad/squad-members"
 import { ClaimJamXpButton } from "@/components/squad/claim-jam-xp-button"
-import { SQUAD_FLAT_SURFACE } from "@/lib/squad-surface"
+import { SQUAD_FLAT_SURFACE, SQUAD_MOBILE_SHELL_RESERVE_CSS } from "@/lib/squad-surface"
 import { SquadTabs, isSquadTab, squadPanelId, squadTabId, type SquadTab } from "@/components/squad/squad-tabs"
 import { getUnreadCounts, markTeamChatRead } from "@/app/actions/team-chat-reads-actions"
 import { UNREAD_COUNT_CAP, isUuid } from "@/lib/team-chat-reads"
@@ -503,8 +503,19 @@ export function TeamPageClient() {
       <div className="flex min-h-dvh flex-col">
         <Navbar />
         <MainRegion className={cn("flex-1", SQUAD_FLAT_SURFACE)}>
+          {/* Below lg the app shell reserves the hotbar twice (main padding + spacer). On the squad
+              space that pushed the end of the content under the sticky hero, so this page drops both
+              reserves and the section's own padding-bottom clears the action bar + hotbar + safe area. */}
+          <style>{SQUAD_MOBILE_SHELL_RESERVE_CSS}</style>
           {/* Below lg: sticky hero + tabs, one view at a time, action bar above the app hotbar. */}
-          <section className="pb-24 pt-0 lg:px-6 lg:pb-24 lg:pt-24">
+          <section
+            className={cn(
+              "pt-0 lg:px-6 lg:pb-24 lg:pt-24",
+              // Mobile: clear the action bar (60 px) + the app hotbar (68 px bar + 12 px Create overhang)
+              // + the bottom inset / safe area, on top of the shell's own hotbar spacer.
+              "max-lg:pb-[calc(3.75rem+4.25rem+0.75rem+max(var(--app-hotbar-inset),env(safe-area-inset-bottom,0px)))]",
+            )}
+          >
             <div className="mx-auto w-full max-w-4xl lg:max-w-6xl">
               <Button
                 asChild
@@ -527,7 +538,7 @@ export function TeamPageClient() {
                 <div
                   className={cn(
                     "min-w-0 lg:col-start-1 lg:row-start-1",
-                    "max-lg:sticky max-lg:top-[var(--squad-hero-top,3.5rem)] max-lg:z-10 max-lg:-mx-4 max-lg:border-b max-lg:border-border max-lg:bg-background max-lg:px-4 max-lg:pb-2",
+                    "max-lg:sticky max-lg:top-[var(--squad-hero-top,3.5rem)] max-lg:z-[15] max-lg:-mx-4 max-lg:border-b max-lg:border-border max-lg:bg-background max-lg:px-4 max-lg:pb-2",
                   )}
                 >
                   <SquadHeader
