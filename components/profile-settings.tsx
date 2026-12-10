@@ -733,12 +733,14 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
                 programmingLanguages={programmingLanguages}
                 maxVisibleProgrammingLanguages={3}
                 size="lg"
-                subtitle="Choose a gallery avatar or your Discord or Google photo"
-              />
-              <ProfileAvatarPicker
-                currentAvatarUrl={avatarUrl || null}
-                displayName={displayName}
-                onSaved={setAvatarUrl}
+                subtitle="Select your photo to change it"
+                avatarSlot={
+                  <ProfileAvatarPicker
+                    currentAvatarUrl={avatarUrl || null}
+                    displayName={displayName}
+                    onSaved={setAvatarUrl}
+                  />
+                }
               />
             </aside>
           </div>

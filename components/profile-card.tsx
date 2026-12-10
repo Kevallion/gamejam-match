@@ -60,6 +60,8 @@ export type ProfileCardProps = {
   maxVisibleProgrammingLanguages?: number
   /** DS-30: when set, the avatar morphs from/to the element with the same view-transition name (jammer card avatar) during a navigation. */
   avatarTransitionName?: string
+  /** Replaces the avatar image (e.g. a button that opens the avatar picker). Wins over `avatarTransitionName`. */
+  avatarSlot?: ReactNode
 }
 
 function defaultRoleLabel(value: string | null | undefined): string | null {
@@ -156,6 +158,7 @@ export function ProfileCard({
   badges,
   maxVisibleProgrammingLanguages,
   avatarTransitionName,
+  avatarSlot,
 }: ProfileCardProps) {
   const name = displayName?.trim() || fallbackName?.trim() || "Jammer"
   const fb = fallbackName?.trim() || name
@@ -172,7 +175,9 @@ export function ProfileCard({
   return (
     <div className={cn("flex items-start gap-3 sm:gap-5", className)}>
       <div className="shrink-0 rounded-2xl border border-border bg-card p-1">
-        {avatarTransitionName ? (
+        {avatarSlot ? (
+          avatarSlot
+        ) : avatarTransitionName ? (
           <ViewTransition name={avatarTransitionName} share="vt-morph" default="none">
             <UserAvatar
               src={avatarUrl}
