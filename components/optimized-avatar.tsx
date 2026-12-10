@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useCallback, useState } from "react"
 import Image from "next/image"
 import { cn } from "@/lib/utils"
 
@@ -20,6 +20,8 @@ export interface OptimizedAvatarProps {
   size?: "xs" | "sm" | "md" | "lg"
   className?: string
   fallback?: React.ReactNode
+  /** "eager" for small sets that are on screen as soon as they mount (avatar picker dialog). */
+  loading?: "eager" | "lazy"
 }
 
 /**
@@ -32,8 +34,14 @@ export function OptimizedAvatar({
   size = "md",
   className,
   fallback,
+  loading,
 }: OptimizedAvatarProps) {
   const [error, setError] = useState(false)
+  const [loaded, setLoaded] = useState(false)
+  // A cached image can be complete before React attaches onLoad, so check the element on mount too.
+  const checkComplete = useCallback((node: HTMLImageElement | null) => {
+    if (node?.complete && node.naturalWidth > 0) setLoaded(true)
+  }, [])
   const px = sizeMap[size]
   const optimizedSrc = toOptimizedAvatarUrl(src)
   const needsUnoptimized =
@@ -67,13 +75,23 @@ export function OptimizedAvatar({
         className
       )}
     >
+      {/* Placeholder under the image: initials stay visible until the image has loaded, so a slow
+          or lazy image never leaves an empty circle. */}
+      {!loaded ? (
+        <span aria-hidden className="absolute inset-0 flex items-center justify-center bg-secondary text-sm font-bold text-secondary-foreground">
+          {fallback ?? "?"}
+        </span>
+      ) : null}
       <Image
         src={optimizedSrc}
         alt={alt}
         fill
         sizes="96px"
-        className="object-cover object-center"
+        loading={loading}
+        ref={checkComplete}
+        className={cn("object-cover object-center", !loaded && "opacity-0")}
         unoptimized={needsUnoptimized}
+        onLoad={() => setLoaded(true)}
         onError={() => setError(true)}
       />
     </div>

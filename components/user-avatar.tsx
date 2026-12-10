@@ -15,6 +15,8 @@ export interface UserAvatarProps {
   size?: "xs" | "sm" | "md" | "lg"
   /** Empty alt when the name is already written next to the avatar. */
   decorative?: boolean
+  /** Passed to next/image: "eager" loads at once (small dialog grids), default is lazy. */
+  loading?: "eager" | "lazy"
 }
 
 /**
@@ -32,6 +34,7 @@ export function UserAvatar({
   className,
   size = "md",
   decorative = false,
+  loading,
 }: UserAvatarProps) {
   const name = fallbackName?.trim() || "?"
   const alt = decorative ? "" : name
@@ -54,6 +57,7 @@ export function UserAvatar({
         size={size}
         className={className}
         fallback={initials}
+        loading={loading}
       />
     )
   }
@@ -68,6 +72,7 @@ export function UserAvatar({
         size={size}
         className={className}
         fallback={initials}
+        loading={loading}
       />
     )
   }

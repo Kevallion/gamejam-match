@@ -278,7 +278,7 @@ export function ProfileAvatarPicker({
                     onClick={() => choose(option.url)}
                     className={tile(selected)}
                   >
-                    <UserAvatar src={option.url} fallbackName={fallbackName} size="md" className="size-full" />
+                    <UserAvatar src={option.url} fallbackName={fallbackName} size="md" className="size-full" loading="eager" />
                     {selected ? <SelectedBadge /> : null}
                   </button>
                 )
