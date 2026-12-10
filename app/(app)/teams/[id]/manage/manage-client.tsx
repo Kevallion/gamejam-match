@@ -45,7 +45,11 @@ import {
   X,
   CircleAlert,
   UsersRound,
-  ChevronRight,
+  UserRound,
+  Crown,
+  Ellipsis,
+  Pencil,
+  CalendarDays,
 } from "lucide-react"
 import { toast } from "sonner"
 import { IconTile } from "@/components/ui/app-icon"
@@ -87,6 +91,13 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { MainRegion } from "@/components/main-region"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 
 type PendingApplication = {
   id: string
@@ -97,15 +108,41 @@ type PendingApplication = {
   createdAt: string
 }
 
+// SQUAD-MANAGE-V3: three tabs below lg (Overview, People, Settings); at lg every tile is visible in an 8/4 grid.
 const MANAGE_SECTIONS = [
-  { id: "info", label: "Info" },
-  { id: "members", label: "Members" },
-  { id: "visibility", label: "Visibility" },
-  { id: "danger", label: "Danger", tone: "danger" },
+  { id: "overview", label: "Overview" },
+  { id: "people", label: "People" },
+  { id: "settings", label: "Settings" },
 ] as const
 type ManageSectionId = (typeof MANAGE_SECTIONS)[number]["id"]
 const isManageSection = (value: string | null): value is ManageSectionId =>
   MANAGE_SECTIONS.some((section) => section.id === value)
+/** Tile each tab scrolls to on desktop, where all tiles are visible. */
+const SECTION_ANCHOR: Record<ManageSectionId, string | null> = {
+  overview: null,
+  people: "manage-applications-title",
+  settings: "manage-profile-title",
+}
+/** V2 ?section= values keep working: they open the matching tab (and tile on desktop). */
+const LEGACY_SECTIONS: Record<string, { tab: ManageSectionId; anchor: string }> = {
+  info: { tab: "settings", anchor: "manage-profile-title" },
+  members: { tab: "people", anchor: "manage-members-title" },
+  applications: { tab: "people", anchor: "manage-applications-title" },
+  visibility: { tab: "overview", anchor: "manage-visibility-title" },
+  danger: { tab: "settings", anchor: "manage-danger-title" },
+}
+function resolveSection(value: string | null): { tab: ManageSectionId; anchor: string | null } | null {
+  if (isManageSection(value)) return { tab: value, anchor: SECTION_ANCHOR[value] }
+  if (value && Object.prototype.hasOwnProperty.call(LEGACY_SECTIONS, value)) return LEGACY_SECTIONS[value]
+  return null
+}
+const LG_QUERY = "(min-width: 1024px)"
+const TILE = "min-w-0 scroll-mt-28 rounded-3xl border border-border bg-card p-5"
+const TILE_TITLE = "flex min-w-0 items-center gap-2 text-xl font-bold text-foreground"
+const MENU_ITEM = "min-h-11 gap-3 rounded-lg px-3 text-base"
+const SUMMARY_PILL =
+  "inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-base font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+const roleLabel = (key: string) => ROLE_OPTIONS.find((option) => option.value === key)?.label ?? ""
 
 /** Manage form text stays at 16 px, including the shared label / helper classes used inside. */
 const MANAGE_TEXT = "[&_.text-xs]:text-base [&_.text-sm]:text-base [&_label]:text-base"
@@ -178,14 +215,23 @@ export default function TeamManageClient() {
   const teamId = params.id as string
 
   const [loading, setLoading] = useState(true)
-  // SQUAD-MANAGE-V2: one panel at a time, synced with ?section= (replaceState, so no navigation and no refetch).
-  const [section, setSection] = useState<ManageSectionId>("info")
+  // SQUAD-MANAGE-V3: active tab synced with ?section= (replaceState, so no navigation and no refetch).
+  const [section, setSection] = useState<ManageSectionId>("overview")
+  const pendingAnchorRef = useRef<string | null>(null)
   useEffect(() => {
-    const fromUrl = new URLSearchParams(window.location.search).get("section")
-    if (isManageSection(fromUrl)) setSection(fromUrl)
+    const resolved = resolveSection(new URLSearchParams(window.location.search).get("section"))
+    if (resolved) {
+      setSection(resolved.tab)
+      pendingAnchorRef.current = resolved.anchor
+      // Canonical value in the URL (members -> people, info -> settings, ...).
+      const url = new URL(window.location.href)
+      if (resolved.tab === "overview") url.searchParams.delete("section")
+      else url.searchParams.set("section", resolved.tab)
+      window.history.replaceState(window.history.state, "", url)
+    }
     const onPop = () => {
-      const next = new URLSearchParams(window.location.search).get("section")
-      setSection(isManageSection(next) ? next : "info")
+      const next = resolveSection(new URLSearchParams(window.location.search).get("section"))
+      setSection(next ? next.tab : "overview")
     }
     window.addEventListener("popstate", onPop)
     return () => window.removeEventListener("popstate", onPop)
@@ -194,7 +240,7 @@ export default function TeamManageClient() {
     if (!isManageSection(next)) return
     setSection(next)
     const url = new URL(window.location.href)
-    if (next === "info") url.searchParams.delete("section")
+    if (next === "overview") url.searchParams.delete("section")
     else url.searchParams.set("section", next)
     window.history.replaceState(window.history.state, "", url)
   }, [])
@@ -492,6 +538,16 @@ export default function TeamManageClient() {
   }, [loading, team, teamId, editSnapshot, editLoadedKey])
   const editDirty = editBaseline !== null && editSnapshot !== editBaseline
   useUnsavedChangesGuard(editDirty)
+
+  // Deep link on desktop (all tiles visible): scroll to the tile once the squad has loaded.
+  useEffect(() => {
+    if (loading || !team) return
+    const anchor = pendingAnchorRef.current
+    if (!anchor) return
+    pendingAnchorRef.current = null
+    if (!window.matchMedia(LG_QUERY).matches) return
+    requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView({ block: "start" }))
+  }, [loading, team])
 
 
   const handleRemoveMember = async (userId: string) => {
@@ -869,26 +925,50 @@ export default function TeamManageClient() {
     nowMs,
   })
   const renewedUntil = team.jam_end_date ? formatJamCalendarDate(team.jam_end_date) : null
-  // SQUAD-MANAGE-V2 control header: seats (owner + members over 1 + open roles) and pending applications.
+  // Seats: owner + members over owner + open roles (same rule as V2).
   const seatsTaken = 1 + team.members.length
   const seatsTotal = Math.max(seatsTaken, 1 + team.looking_for.length)
   const pendingCount = applicationsLoaded ? applications.length : 0
   // Same rule as the squad space banner: no real description or no Discord link.
   const profileIncomplete = (team.description ?? "").trim().length < 10 || !(team.discord_link ?? "").trim()
-  const needsYou: { id: string; label: string; action: string; target: "members" | "info" }[] = []
-  if (pendingCount > 0)
-    needsYou.push({
-      id: "applications",
-      label: pendingCount === 1 ? "1 application to review" : `${pendingCount} applications to review`,
-      action: "Review",
-      target: "members",
-    })
-  if (profileIncomplete)
-    needsYou.push({ id: "profile", label: "Squad profile incomplete: add a description and a Discord link", action: "Complete", target: "info" })
-  const openSection = (target: "members" | "info") => {
-    selectSection(target)
-    requestAnimationFrame(() => document.getElementById(manageTabId(target))?.focus())
+  // Open seats: looking_for roles not yet covered by a member with that role.
+  const filledByRole: Record<string, number> = {}
+  for (const member of team.members) {
+    const key = (member.target_role ?? "").trim().toLowerCase()
+    if (key) filledByRole[key] = (filledByRole[key] ?? 0) + 1
   }
+  const unfilledRoles: string[] = []
+  for (const entry of team.looking_for) {
+    const key = (entry.role ?? "").trim().toLowerCase()
+    if (key && (filledByRole[key] ?? 0) > 0) filledByRole[key] -= 1
+    else unfilledRoles.push(key)
+  }
+  const openSeatCount = seatsTotal - seatsTaken
+  const openSeatRoles = Array.from({ length: openSeatCount }, (_, index) => unfilledRoles[index] ?? "")
+  const openRoleNames = Array.from(new Set(openSeatRoles.map(roleLabel).filter(Boolean)))
+  const jamEndMs = team.jam_end_date ? Date.parse(team.jam_end_date) : Number.NaN
+  const jamStartMs = team.jam_start_date ? Date.parse(team.jam_start_date) : Number.NaN
+  const daysLeft = Number.isFinite(jamEndMs) && jamEndMs > nowMs ? Math.max(1, Math.ceil((jamEndMs - nowMs) / 86_400_000)) : null
+  const jamProgress =
+    Number.isFinite(jamStartMs) && Number.isFinite(jamEndMs) && jamEndMs > jamStartMs && nowMs >= jamStartMs && nowMs <= jamEndMs
+      ? Math.round(((nowMs - jamStartMs) / (jamEndMs - jamStartMs)) * 100)
+      : null
+  const manageSections = MANAGE_SECTIONS.map((item) =>
+    item.id === "people" && pendingCount > 0 ? { ...item, count: pendingCount } : item,
+  )
+  /** Summary pills: open the tab below lg (and focus it); on desktop scroll to the tile. */
+  const openSection = (target: ManageSectionId, anchor: string) => {
+    selectSection(target)
+    requestAnimationFrame(() => {
+      if (window.matchMedia(LG_QUERY).matches) document.getElementById(anchor)?.scrollIntoView({ behavior: "smooth", block: "start" })
+      else document.getElementById(manageTabId(target))?.focus()
+    })
+  }
+  const panelClass = (id: ManageSectionId) =>
+    cn(
+      "grid grid-cols-[minmax(0,1fr)] gap-4 rounded-3xl outline-none focus-visible:ring-2 focus-visible:ring-ring lg:contents",
+      section !== id && "max-lg:hidden",
+    )
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -908,441 +988,126 @@ export default function TeamManageClient() {
                   createdAt={team.created_at}
                   wrapLabel
                 />
-                <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border px-3 text-base font-semibold text-foreground">
-                  <UsersRound className="size-4 text-muted-foreground" aria-hidden />
-                  <span className="tabular-nums">{seatsTaken}/{seatsTotal}</span>
-                  <span>{seatsTotal === 1 ? "seat" : "seats"}</span>
-                </span>
-                {pendingCount > 0 ? (
-                  <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-pink px-3 text-base font-bold text-pink-foreground">
-                    <Inbox className="size-4" aria-hidden />
-                    <span className="tabular-nums">{pendingCount}</span>
-                    <span>pending</span>
-                  </span>
-                ) : null}
               </>
+            }
+            summary={
+              <ul aria-label="Squad summary" className="flex flex-wrap gap-2">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => openSection("overview", "manage-seats-title")}
+                    className={cn(SUMMARY_PILL, "bg-muted text-foreground hover:bg-muted/70")}
+                  >
+                    {seatsTaken}/{seatsTotal} {seatsTotal === 1 ? "seat" : "seats"}
+                  </button>
+                </li>
+                {pendingCount > 0 ? (
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => openSection("people", "manage-applications-title")}
+                      className={cn(SUMMARY_PILL, "bg-pink font-bold text-pink-foreground hover:bg-pink/85")}
+                    >
+                      {pendingCount} to review
+                    </button>
+                  </li>
+                ) : null}
+                {daysLeft !== null ? (
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => openSection("overview", "manage-visibility-title")}
+                      className={cn(SUMMARY_PILL, "bg-muted text-foreground hover:bg-muted/70")}
+                    >
+                      {daysLeft === 1 ? "1 day left" : `${daysLeft} days left`}
+                    </button>
+                  </li>
+                ) : null}
+              </ul>
             }
           />
 
-          {needsYou.length > 0 ? (
-            <section
-              aria-labelledby="manage-needs-you-title"
-              className="mt-6 rounded-2xl border border-primary/40 bg-primary/5 p-4 lg:mt-8"
-            >
-              <h2 id="manage-needs-you-title" className="text-base font-bold text-foreground">
-                Needs you
-              </h2>
-              <ul className="mt-2 flex flex-col gap-2">
-                {needsYou.map((item) => (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      onClick={() => openSection(item.target)}
-                      className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-border bg-card px-3 py-2 text-left text-base text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                    >
-                      {item.id === "applications" ? (
-                        <Inbox className="size-5 shrink-0 text-primary" aria-hidden />
-                      ) : (
-                        <CircleAlert className="size-5 shrink-0 text-primary" aria-hidden />
-                      )}
-                      <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{item.label}</span>
-                      <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-primary">
-                        {item.action}
-                        <ChevronRight className="size-4" aria-hidden />
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-
-          <div className="mt-6 lg:mt-8">
-            <ManageSectionTabs
-              sections={MANAGE_SECTIONS.map((item) =>
-                item.id === "members" && applicationsLoaded && applications.length > 0
-                  ? { ...item, count: applications.length }
-                  : item,
-              )}
-              value={section}
-              onChange={selectSection}
-            />
+          {/* Below lg: sticky segmented control, one tab at a time. At lg the tabs are hidden and every tile shows. */}
+          <div className="sticky top-14 z-20 -mx-4 bg-background/95 px-4 py-2 backdrop-blur lg:hidden">
+            <ManageSectionTabs sections={manageSections} value={section} onChange={selectSection} />
           </div>
 
-          <div className="mt-6 min-w-0 lg:mt-8">
-              <section
-                id={managePanelId("info")}
-                role="tabpanel"
-                aria-labelledby={manageTabId("info")}
-                hidden={section !== "info"}
-                tabIndex={0}
-                className="scroll-mt-24 space-y-8 outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                <div>
-                  <h2 id="manage-info-title" className="text-2xl font-bold text-foreground">Squad info</h2>
-                  <p className="mt-1 max-w-prose text-base text-muted-foreground">
-                    What jammers see on your listing and in the squad space.
-                  </p>
-                </div>
-                <form onSubmit={handleEditSubmit} className="space-y-6">
-                  <div className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-6 lg:grid-cols-2">
-                    <div className="min-w-0">
-                    <div className="space-y-2">
-                      <Label htmlFor="team_name">Squad name</Label>
-                      <Input
-                        id="team_name" name="team_name" type="text" autoComplete="off"
-                        value={editForm.team_name}
-                        onChange={(e) =>
-                          setEditForm((prev) => ({ ...prev, team_name: e.target.value }))
-                        }
-                        placeholder="e.g. The Pixel Knights…"
-                        className="min-h-11 rounded-xl text-base"
-                        required
-                      />
-                    </div>
-                    </div>
-                    <div className="min-w-0">
-                    <div className="space-y-2">
-                      <Label htmlFor="game_name">Game jam name</Label>
-                      <Input
-                        id="game_name" name="game_name" type="text" autoComplete="off"
-                        value={editForm.game_name}
-                        onChange={(e) =>
-                          setEditForm((prev) => ({ ...prev, game_name: e.target.value }))
-                        }
-                        placeholder="e.g. Ludum Dare 57…"
-                        className="min-h-11 rounded-xl text-base"
-                        required
-                      />
-                    </div>
-                    </div>
-                    <div className="min-w-0 lg:col-span-2">
-                    <div className="space-y-2">
-                      <Label>Itch.io jam (optional)</Label>
-                      <JamSearchSelector
-                        value={editForm.jam_id}
-                        onValueChange={(jamId) =>
-                          setEditForm((prev) => ({ ...prev, jam_id: jamId }))
-                        }
-                        activeOnly={true}
-                      />
-                    </div>
-                    </div>
-                    <div className="min-w-0 lg:col-span-2">
-                    <DateRangeField
-                      label="Jam date range"
-                      value={editJamRange}
-                      onChange={(r) => {
-                        setEditJamRange(r)
-                        setEditForm((p) => ({
-                          ...p,
-                          jam_start_date: r?.from ? format(r.from, "yyyy-MM-dd") : "",
-                          jam_end_date: r?.to ? format(r.to, "yyyy-MM-dd") : "",
-                        }))
-                      }}
-                      placeholder="Choose jam start and end dates"
-                      drawerTitle="When does your jam run?"
-                      dateFormat="long"
-                      numberOfMonthsDesktop={1}
-                      helperText={`Jam dates are optional. Leave them empty to show ${FLEXIBLE_DATES_LABEL} on your listing. If you set a range, the end date controls when the squad is archived.`}
-                    />
-                    </div>
-                    <div className="min-w-0 lg:col-span-2">
-                    <div className="space-y-2">
-                      <Label htmlFor="description">Description</Label>
-                      <Textarea
-                        id="description" name="description" autoComplete="off"
-                        value={editForm.description}
-                        onChange={(e) =>
-                          setEditForm((prev) => ({ ...prev, description: e.target.value }))
-                        }
-                        placeholder="Tell people about your project…"
-                        rows={4}
-                        className="min-h-11 rounded-xl text-base"
-                        required
-                      />
-                    </div>
-                    </div>
-                    <div className="min-w-0">
-                    <div className="space-y-2">
-                      <Label>Jam style</Label>
-                      <Select
-                        value={editForm.team_vibe || "any"}
-                        onValueChange={(v) =>
-                          setEditForm((prev) => ({
-                            ...prev,
-                            team_vibe: v === "any" ? "" : v,
-                          }))
-                        }
-                      >
-                        <SelectTrigger className="min-h-11 w-full rounded-xl text-base">
-                          <SelectValue placeholder="Select vibe" />
-                        </SelectTrigger>
-                        <SelectContent className="rounded-xl">
-                          <SelectItem value="any" className="text-base">Any</SelectItem>
-                          {JAM_STYLE_OPTIONS.map((opt) => (
-                            <SelectItem key={opt.value} value={opt.value} className="text-base">
-                              <span className="inline-flex min-w-0 items-center gap-2">
-                                <TagMark kind="style" value={opt.value} size="xs" />
-                                <span className="truncate">{opt.label}</span>
-                              </span>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    </div>
-                    <div className="min-w-0">
-                    <div className="space-y-2">
-                      <Label>Experience required</Label>
-                      <Select
-                        value={editForm.experience_required || "any"}
-                        onValueChange={(v) =>
-                          setEditForm((prev) => ({
-                            ...prev,
-                            experience_required: v === "any" ? "" : v,
-                          }))
-                        }
-                      >
-                        <SelectTrigger className="min-h-11 w-full rounded-xl text-base">
-                          <SelectValue placeholder="Select level" />
-                        </SelectTrigger>
-                        <SelectContent className="rounded-xl">
-                          <SelectItem value="any" className="text-base">Any level</SelectItem>
-                          {EXPERIENCE_OPTIONS.map((opt) => (
-                            <SelectItem key={opt.value} value={opt.value} className="text-base">
-                              <span className="inline-flex min-w-0 items-center gap-2">
-                                <TagMark kind="level" value={opt.value} size="xs" />
-                                <span className="truncate">{opt.label}</span>
-                              </span>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    </div>
-                    <div className="min-w-0 lg:col-span-2">
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between">
-                        <Label>Roles needed</Label>
-                        <span className="text-xs text-muted-foreground">
-                          {editForm.looking_for.length} role{editForm.looking_for.length > 1 ? "s" : ""}
-                        </span>
-                      </div>
-                      <div className="flex flex-col gap-3">
-                        {editForm.looking_for.map((entry) => (
-                          <div
-                            key={entry.id}
-                            className="flex flex-col gap-3 rounded-xl border border-border/50 bg-muted/20 p-3 sm:flex-row sm:items-center"
-                          >
-                            <Select
-                              value={entry.role}
-                              onValueChange={(value) => updateEditableRole(entry.id, "role", value)}
-                            >
-                              <SelectTrigger className="min-h-11 rounded-xl text-base sm:flex-1">
-                                <SelectValue placeholder="Select role" />
-                              </SelectTrigger>
-                              <SelectContent className="rounded-xl">
-                                {ROLE_OPTIONS.map((opt) => (
-                                  <SelectItem key={opt.value} value={opt.value} className="text-base">
-                                    <span className="inline-flex min-w-0 items-center gap-2">
-                                      <TagMark kind="role" value={opt.value} size="xs" />
-                                      <span className="truncate">{opt.label}</span>
-                                    </span>
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            <Select
-                              value={entry.level}
-                              onValueChange={(value) => updateEditableRole(entry.id, "level", value)}
-                            >
-                              <SelectTrigger className="min-h-11 rounded-xl text-base sm:flex-1">
-                                <SelectValue placeholder="Experience" />
-                              </SelectTrigger>
-                              <SelectContent className="rounded-xl">
-                                {EXPERIENCE_OPTIONS.map((opt) => (
-                                  <SelectItem key={opt.value} value={opt.value} className="text-base">
-                                    <span className="inline-flex min-w-0 items-center gap-2">
-                                      <TagMark kind="level" value={opt.value} size="xs" />
-                                      <span className="truncate">{opt.label}</span>
-                                    </span>
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            {editForm.looking_for.length > 1 && (
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className="size-11 self-end rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:self-auto"
-                                onClick={() => removeEditableRole(entry.id)}
-                                aria-label="Remove this role"
-                              >
-                                <X className="size-4" aria-hidden="true" />
-                              </Button>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="min-h-11 w-fit gap-2 rounded-xl"
-                        onClick={addEditableRole}
-                      >
-                        <Plus className="size-4" />
-                        Add role
-                      </Button>
-                      {editRolesError && (
-                        <div className="flex items-center gap-2 text-sm text-destructive">
-                          <CircleAlert className="size-4 shrink-0" />
-                          <span>{editRolesError}</span>
-                        </div>
-                      )}
-                    </div>
-
-                    </div>
-                  </div>
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-                    <Button type="submit" disabled={editSaving} className="min-h-11 w-full gap-2 rounded-xl sm:w-auto">
-                      {editSaving ? (
-                        <>
-                          <LoaderCircle className="size-4 animate-spin" />
-                          Saving…
-                        </>
-                      ) : (
-                        "Save changes"
-                      )}
-                    </Button>
-                    {editDirty ? (
-                      <p role="status" className="text-base text-muted-foreground">
-                        You have unsaved changes.
-                      </p>
-                    ) : null}
-                  </div>
-                </form>
-
-                <div className="space-y-4 border-t border-border pt-8">
-                  <div>
-                    <h3 className="flex items-center gap-2 text-lg font-bold text-foreground">
-                      <Link2 className="size-5" aria-hidden />
-                      Discord link
-                    </h3>
-                    <p className="mt-1 max-w-prose text-base text-muted-foreground">
-                      The invite members use to join your squad Discord.
-                    </p>
-                  </div>
-                <form onSubmit={handleDiscordSubmit} className="flex flex-col gap-3">
-                  <div className="space-y-2">
-                    <Label htmlFor="discord-link-manage">Discord invite link</Label>
-                    <Input
-                      id="discord-link-manage" name="discord_link" autoComplete="off" spellCheck={false}
-                      type="url"
-                      placeholder="https://discord.gg/…"
-                      value={discordInput}
-                      onChange={(e) => setDiscordInput(e.target.value)}
-                      aria-invalid={!!discordError}
-                      className="min-h-11 rounded-xl"
-                    />
-                    {discordError && (
-                      <p className="text-base text-destructive">{discordError}</p>
-                    )}
-                    <p className="text-base text-muted-foreground">
-                      Leave empty to remove the Discord link from this squad.
-                    </p>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button
-                      type="submit"
-                      disabled={discordSaving}
-                      className="min-h-11 gap-2 rounded-xl"
-                    >
-                      {discordSaving ? (
-                        <>
-                          <LoaderCircle className="size-4 animate-spin" />
-                          Saving…
-                        </>
-                      ) : (
-                        "Save Discord link"
-                      )}
-                    </Button>
-                  </div>
-                </form>
-
-                </div>
-              </section>
-
-              <section
-                id={managePanelId("members")}
-                role="tabpanel"
-                aria-labelledby={manageTabId("members")}
-                hidden={section !== "members"}
-                tabIndex={0}
-                className="scroll-mt-24 space-y-4 outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                <div>
-                  <h2 id="manage-members-title" className="flex items-center gap-2 text-2xl font-bold text-foreground">
-                    Members and applications
-                    <span className="text-lg font-normal text-muted-foreground">{team.members.length}</span>
+          <div className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-4 lg:mt-2 lg:grid-cols-12">
+            {/* People: applications (needs a decision) first, then members. */}
+            <div id={managePanelId("people")} role="tabpanel" aria-labelledby={manageTabId("people")} tabIndex={0} className={panelClass("people")}>
+              <section aria-labelledby="manage-applications-title" className={cn(TILE, "border-pink/40 bg-pink/10 lg:col-span-8 lg:row-start-1")}>
+                <div className="flex items-center justify-between gap-3">
+                  <h2 id="manage-applications-title" className={TILE_TITLE}>
+                    <Inbox className="size-5 shrink-0 text-pink-text" aria-hidden />
+                    Applications to review
                   </h2>
-                  <p className="mt-1 max-w-prose text-base text-muted-foreground">
-                    Jammers accepted into your squad. Removing a member frees their slot for new applicants.
-                  </p>
+                  {pendingCount > 0 ? (
+                    <span className="inline-flex min-h-8 min-w-8 shrink-0 items-center justify-center rounded-full bg-pink px-3 text-base font-bold tabular-nums text-pink-foreground">
+                      {pendingCount}
+                    </span>
+                  ) : null}
                 </div>
-                {team.members.length === 0 ? (
-                  <p className="border-y border-border/60 py-8 text-base text-muted-foreground">
-                    No members yet. Accept pending applications below to add members.
+                {!applicationsLoaded ? (
+                  <p className="mt-4 text-base text-muted-foreground" role="status">
+                    Loading applications…
                   </p>
+                ) : applications.length === 0 ? (
+                  <div className="mt-4 flex items-start gap-3 rounded-2xl border border-border bg-background/40 p-4">
+                    <Inbox className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
+                    <div className="min-w-0">
+                      <p className="text-base font-semibold text-foreground">No pending applications</p>
+                      <p className="text-base text-muted-foreground">New applications to your squad will show up here.</p>
+                    </div>
+                  </div>
                 ) : (
-                  <ul className="divide-y divide-border/60 border-y border-border/60">
-                    {team.members.map((member) => {
-                      const roleKey = (member.target_role ?? "").trim().toLowerCase()
+                  <ul
+                    aria-labelledby="manage-applications-title"
+                    className="scroll-styled -mx-5 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-3 lg:mx-0 lg:grid lg:grid-cols-2 lg:overflow-visible lg:px-0 lg:pb-0"
+                  >
+                    {applications.map((application) => {
+                      const roleKey = (application.role ?? "").trim().toLowerCase()
                       const roleValue = roleKey ? (ROLE_STYLES[roleKey] ? roleKey : "other") : ""
+                      const busy = applicationBusyId === application.id
                       return (
                         <li
-                          key={member.user_id}
-                          className="flex min-w-0 flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
+                          key={application.id}
+                          className={cn(
+                            "flex min-w-0 shrink-0 snap-center flex-col gap-3 rounded-2xl border border-border bg-background/60 p-4 lg:w-auto",
+                            applications.length > 1 ? "w-[84%] sm:w-[60%]" : "w-full",
+                          )}
                         >
                           <div className="flex min-w-0 items-center gap-3">
-                            <UserAvatar src={member.avatar_url} fallbackName={member.username ?? "?"} size="xs" />
-                            <div className="min-w-0">
-                              <p className="text-base font-semibold text-foreground [overflow-wrap:anywhere]">{member.username}</p>
-                              {member.discord_username ? (
-                                <p className="text-base text-muted-foreground [overflow-wrap:anywhere]">
-                                  Discord: {member.discord_username}
-                                </p>
-                              ) : null}
-                              {roleValue ? <TagLabel kind="role" value={roleValue} size="xs" wrap /> : null}
+                            <UserAvatar src={application.avatarUrl} fallbackName={application.username} size="md" decorative />
+                            <div className="min-w-0 space-y-1">
+                              <p className="line-clamp-2 text-base font-bold text-foreground [overflow-wrap:anywhere]">{application.username}</p>
+                              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-muted-foreground">
+                                {roleValue ? <TagLabel kind="role" value={roleValue} size="xs" wrap /> : <span>No role specified</span>}
+                                <time dateTime={application.createdAt}>{format(new Date(application.createdAt), "d MMM yyyy")}</time>
+                              </div>
                             </div>
                           </div>
-                          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                            {team.discord_link && (
-                              <Button
-                                variant="outline"
-                                className="min-h-11 w-full gap-2 rounded-xl border-control-border text-primary hover:bg-primary/10 hover:text-primary sm:w-auto"
-                                onClick={() => handleSendDiscordLink(member.user_id)}
-                                disabled={sendingDiscordToUserId === member.user_id}
-                              >
-                                {sendingDiscordToUserId === member.user_id ? (
-                                  <LoaderCircle className="size-4 animate-spin" />
-                                ) : (
-                                  <MessageCircle className="size-4" />
-                                )}
-                                Send Discord link
-                              </Button>
-                            )}
+                          {application.message ? (
+                            <p className="whitespace-pre-line text-base text-foreground [overflow-wrap:anywhere]">{application.message}</p>
+                          ) : (
+                            <p className="text-base text-muted-foreground">No message.</p>
+                          )}
+                          <div className="mt-auto grid grid-cols-2 gap-2">
+                            <Button
+                              className="min-h-11 gap-2 rounded-xl text-base font-bold"
+                              onClick={() => setApplicationAction({ id: application.id, kind: "accept", username: application.username })}
+                              disabled={busy}
+                            >
+                              {busy ? <LoaderCircle className="size-5 animate-spin" aria-hidden /> : <UserRoundCheck className="size-5" aria-hidden />}
+                              Accept
+                            </Button>
                             <Button
                               variant="outline"
-                              className="min-h-11 w-full gap-2 rounded-xl border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive sm:w-auto"
-                              onClick={() => setRemoveMemberId(member.user_id)}
-                              disabled={removingUserId === member.user_id}
+                              className="min-h-11 gap-2 rounded-xl border-control-border text-base font-bold"
+                              onClick={() => setApplicationAction({ id: application.id, kind: "decline", username: application.username })}
+                              disabled={busy}
                             >
-                              {removingUserId === member.user_id ? (
-                                <LoaderCircle className="size-4 animate-spin" />
-                              ) : (
-                                <UserRoundMinus className="size-4" />
-                              )}
-                              Remove member
+                              <UserRoundX className="size-5" aria-hidden />
+                              Decline
                             </Button>
                           </div>
                         </li>
@@ -1350,118 +1115,153 @@ export default function TeamManageClient() {
                     })}
                   </ul>
                 )}
-
-                <div className="space-y-4 pt-4">
-                  <div>
-                    <h3 id="manage-applications-title" className="flex items-center gap-2 text-xl font-bold text-foreground">
-                      Pending applications
-                      {applicationsLoaded ? (
-                        <span className="text-base font-normal text-muted-foreground">{applications.length}</span>
-                      ) : null}
-                    </h3>
-                    <p className="mt-1 max-w-prose text-base text-muted-foreground">
-                      Jammers asking to join your squad. Accepting adds them to your members.
-                    </p>
-                  </div>
-                  {!applicationsLoaded ? (
-                    <p className="border-y border-border/60 py-6 text-base text-muted-foreground" role="status">
-                      Loading applications…
-                    </p>
-                  ) : applications.length === 0 ? (
-                    <div className="flex flex-col items-center gap-2 border-y border-border/60 px-4 py-8 text-center">
-                      <Inbox className="size-6 text-muted-foreground" aria-hidden />
-                      <p className="text-base font-semibold text-foreground">No pending applications</p>
-                      <p className="max-w-prose text-base text-muted-foreground">
-                        New applications to your squad will show up here.
-                      </p>
-                    </div>
-                  ) : (
-                    <ul aria-labelledby="manage-applications-title" className="divide-y divide-border/60 border-y border-border/60">
-                      {applications.map((application) => {
-                        const roleKey = (application.role ?? "").trim().toLowerCase()
-                        const roleValue = roleKey ? (ROLE_STYLES[roleKey] ? roleKey : "other") : ""
-                        const busy = applicationBusyId === application.id
-                        return (
-                          <li key={application.id} className="flex min-w-0 flex-col gap-3 py-4 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
-                            <div className="flex min-w-0 items-start gap-3">
-                              <UserAvatar src={application.avatarUrl} fallbackName={application.username} size="xs" />
-                              <div className="min-w-0 space-y-1">
-                                <p className="text-base font-semibold text-foreground [overflow-wrap:anywhere]">{application.username}</p>
-                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-muted-foreground">
-                                  {roleValue ? <TagLabel kind="role" value={roleValue} size="xs" wrap /> : <span>No role specified</span>}
-                                  <time dateTime={application.createdAt}>{format(new Date(application.createdAt), "d MMM yyyy")}</time>
-                                </div>
-                                {application.message ? (
-                                  <p className="max-w-prose whitespace-pre-line text-base text-foreground [overflow-wrap:anywhere]">
-                                    {application.message}
-                                  </p>
-                                ) : (
-                                  <p className="text-base text-muted-foreground">No message.</p>
-                                )}
-                              </div>
-                            </div>
-                            <div className="flex flex-col gap-2 sm:flex-row sm:items-center lg:shrink-0">
-                              <Button
-                                variant="outline"
-                                className="min-h-11 w-full gap-2 rounded-xl border-control-border text-primary hover:bg-primary/10 hover:text-primary sm:w-auto"
-                                onClick={() => setApplicationAction({ id: application.id, kind: "accept", username: application.username })}
-                                disabled={busy}
-                              >
-                                {busy ? <LoaderCircle className="size-4 animate-spin" /> : <UserRoundCheck className="size-4" />}
-                                Accept
-                              </Button>
-                              <Button
-                                variant="outline"
-                                className="min-h-11 w-full gap-2 rounded-xl border-control-border sm:w-auto"
-                                onClick={() => setApplicationAction({ id: application.id, kind: "decline", username: application.username })}
-                                disabled={busy}
-                              >
-                                <UserRoundX className="size-4" />
-                                Decline
-                              </Button>
-                            </div>
-                          </li>
-                        )
-                      })}
-                    </ul>
-                  )}
-                </div>
               </section>
 
-              <section
-                id={managePanelId("visibility")}
-                role="tabpanel"
-                aria-labelledby={manageTabId("visibility")}
-                hidden={section !== "visibility"}
-                tabIndex={0}
-                className="scroll-mt-24 space-y-8 outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                <div className="space-y-4">
-                  <div>
-                    <h2 id="manage-visibility-title" className="text-2xl font-bold text-foreground">Visibility and renewal</h2>
-                    <p className="mt-1 max-w-prose text-base text-muted-foreground">
-                      Extend your jam end date to keep the squad discoverable.
-                    </p>
-                  </div>
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-                    <p className="min-w-0 text-base text-foreground [overflow-wrap:anywhere]">
-                      {renewedUntil ? `Listed until ${renewedUntil}.` : "No end date set: your listing shows flexible dates."}
-                    </p>
-                    <Button
-                      ref={renewListingButtonRef}
-                      type="button"
-                      variant="outline"
-                      className="min-h-11 w-full shrink-0 gap-2 rounded-xl border-control-border text-primary hover:bg-primary/10 hover:text-primary sm:w-auto"
-                      disabled={renewListingBusy}
-                      onClick={() => setRenewListingDialogOpen(true)}
-                    >
-                      <RefreshCw className={cn("size-4", renewListingBusy ? "animate-spin" : "")} />
-                      {renewListingBusy ? "Renewing…" : "Renew listing"}
-                    </Button>
-                  </div>
-                </div>
+              <section aria-labelledby="manage-members-title" className={cn(TILE, "lg:col-span-8 lg:row-start-2")}>
+                <h2 id="manage-members-title" className={TILE_TITLE}>
+                  <UsersRound className="size-5 shrink-0 text-primary" aria-hidden />
+                  Members
+                  <span className="text-base font-normal tabular-nums text-muted-foreground">{team.members.length}</span>
+                </h2>
+                {team.members.length === 0 ? (
+                  <p className="mt-4 text-base text-muted-foreground">No members yet. Accept an application to fill a seat.</p>
+                ) : (
+                  <ul className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-2 md:grid-cols-2">
+                    {team.members.map((member) => {
+                      const roleKey = (member.target_role ?? "").trim().toLowerCase()
+                      const busy = removingUserId === member.user_id || sendingDiscordToUserId === member.user_id
+                      const detail = [roleLabel(roleKey) || (roleKey ? "Other role" : ""), member.discord_username ? `Discord: ${member.discord_username}` : ""]
+                        .filter(Boolean)
+                        .join(" · ")
+                      return (
+                        <li key={member.user_id} className="flex min-h-16 min-w-0 items-center gap-3 rounded-2xl border border-border bg-background/40 py-2 pl-3 pr-1">
+                          <UserAvatar src={member.avatar_url} fallbackName={member.username ?? "?"} size="xs" decorative />
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-base font-bold text-foreground">{member.username}</p>
+                            {detail ? <p className="truncate text-base text-muted-foreground">{detail}</p> : null}
+                          </div>
+                          <DropdownMenu modal={false}>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                aria-label={`Actions for ${member.username}`}
+                                disabled={busy}
+                                className="size-11 shrink-0 rounded-xl text-muted-foreground hover:text-foreground"
+                              >
+                                {busy ? <LoaderCircle className="size-5 animate-spin" aria-hidden /> : <Ellipsis className="size-6" aria-hidden />}
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="min-w-56 rounded-xl p-1">
+                              <DropdownMenuItem asChild className={MENU_ITEM}>
+                                <Link prefetch={false} href={`/jammer/${member.user_id}`}>
+                                  <UserRound className="size-5" aria-hidden />
+                                  View profile
+                                </Link>
+                              </DropdownMenuItem>
+                              {team.discord_link ? (
+                                <DropdownMenuItem className={MENU_ITEM} onSelect={() => void handleSendDiscordLink(member.user_id)}>
+                                  <MessageCircle className="size-5" aria-hidden />
+                                  Send Discord link
+                                </DropdownMenuItem>
+                              ) : null}
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem variant="destructive" className={MENU_ITEM} onSelect={() => setRemoveMemberId(member.user_id)}>
+                                <UserRoundMinus className="size-5" aria-hidden />
+                                Remove from squad
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+              </section>
+            </div>
 
+            {/* Overview: seat map and listing (right rail at lg). */}
+            <div id={managePanelId("overview")} role="tabpanel" aria-labelledby={manageTabId("overview")} tabIndex={0} className={panelClass("overview")}>
+              <section aria-labelledby="manage-seats-title" className={cn(TILE, "border-primary/40 bg-primary/5 lg:col-span-4 lg:col-start-9 lg:row-start-1")}>
+                <div className="flex items-center justify-between gap-3">
+                  <h2 id="manage-seats-title" className={TILE_TITLE}>
+                    <UsersRound className="size-5 shrink-0 text-primary" aria-hidden />
+                    Seats
+                  </h2>
+                  <span className="inline-flex min-h-8 shrink-0 items-center rounded-full bg-muted px-3 text-base font-semibold tabular-nums text-foreground">
+                    {seatsTaken} of {seatsTotal}
+                  </span>
+                </div>
+                <ul className="mt-5 grid grid-cols-3 gap-x-2 gap-y-5">
+                  <li className="flex min-w-0 flex-col items-center gap-2 text-center">
+                    <span className="rounded-full p-0.5 ring-2 ring-primary">
+                      <span className="flex size-14 items-center justify-center rounded-full bg-primary/15 text-primary">
+                        <Crown className="size-6" aria-hidden />
+                      </span>
+                    </span>
+                    <span className="w-full truncate text-base font-semibold text-foreground">You</span>
+                  </li>
+                  {team.members.map((member) => {
+                    const label = roleLabel((member.target_role ?? "").trim().toLowerCase()) || member.username
+                    return (
+                      <li key={member.user_id} className="flex min-w-0 flex-col items-center gap-2 text-center">
+                        <span className="rounded-full p-0.5 ring-1 ring-border">
+                          <UserAvatar src={member.avatar_url} fallbackName={member.username ?? "?"} size="lg" />
+                        </span>
+                        <span className="w-full truncate text-base font-semibold text-foreground">{label}</span>
+                      </li>
+                    )
+                  })}
+                  {openSeatRoles.map((role, index) => (
+                    <li key={`open-${index}`} className="flex min-w-0 flex-col items-center gap-2 text-center">
+                      <span className="flex size-[60px] items-center justify-center rounded-full border-2 border-dashed border-pink-text/70 text-pink-text">
+                        <Plus className="size-6" aria-hidden />
+                      </span>
+                      <span className="w-full truncate text-base font-semibold text-pink-text">{roleLabel(role) || "Open seat"}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-5 rounded-2xl bg-muted px-4 py-3 text-base text-muted-foreground">
+                  {openSeatCount === 0
+                    ? "Every seat is filled."
+                    : `${openSeatCount === 1 ? "1 seat is" : `${openSeatCount} seats are`} open${openRoleNames.length > 0 ? `: ${openRoleNames.join(", ")}` : ""}.`}
+                </p>
+              </section>
+
+              <section aria-labelledby="manage-visibility-title" className={cn(TILE, "lg:col-span-4 lg:col-start-9 lg:row-start-2")}>
+                <h2 id="manage-visibility-title" className={TILE_TITLE}>
+                  <CalendarDays className="size-5 shrink-0 text-primary" aria-hidden />
+                  Visibility and renewal
+                </h2>
+                {jamProgress !== null ? (
+                  <div className="mt-4 flex items-center gap-3">
+                    <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-muted" role="img" aria-label={`Jam progress, ${jamProgress} percent`}>
+                      <div className="h-full rounded-full bg-primary" style={{ width: `${jamProgress}%` }} />
+                    </div>
+                    {daysLeft !== null ? (
+                      <span className="shrink-0 text-base text-muted-foreground">{daysLeft === 1 ? "1 day left" : `${daysLeft} days left`}</span>
+                    ) : null}
+                  </div>
+                ) : null}
+                <div className="mt-3 flex flex-col gap-3">
+                  <p className="min-w-0 text-base text-foreground [overflow-wrap:anywhere]">
+                    {renewedUntil ? `Listed until ${renewedUntil}.` : "No end date set: your listing shows flexible dates."}
+                  </p>
+                  <Button
+                    ref={renewListingButtonRef}
+                    type="button"
+                    variant="outline"
+                    className="min-h-11 w-full shrink-0 gap-2 rounded-xl border-control-border text-primary hover:bg-primary/10 hover:text-primary"
+                    disabled={renewListingBusy}
+                    onClick={() => setRenewListingDialogOpen(true)}
+                  >
+                    <RefreshCw className={cn("size-4", renewListingBusy ? "animate-spin" : "")} />
+                    {renewListingBusy ? "Renewing…" : "Renew listing"}
+                  </Button>
+                </div>
                 {isOwner && team && !team.jam_completion_xp_claimed ? (
-                  <div className="space-y-4 border-t border-border pt-8">
+                  <div className="mt-5 space-y-4 border-t border-border pt-5">
                     <div>
                       <h3 className="flex items-center gap-2 text-lg font-bold text-foreground">
                         <Trophy className="size-5 text-teal" aria-hidden />
@@ -1507,33 +1307,330 @@ export default function TeamManageClient() {
                   </div>
                 ) : null}
               </section>
+            </div>
 
-              <section
-                id={managePanelId("danger")}
-                role="tabpanel"
-                aria-labelledby={manageTabId("danger")}
-                hidden={section !== "danger"}
-                tabIndex={0}
-                className="scroll-mt-24 space-y-4 outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                <h2 id="manage-danger-title" className="text-2xl font-bold text-destructive">Danger zone</h2>
-                <div className="flex flex-col gap-4 rounded-xl border border-destructive p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-                  <div className="min-w-0">
-                    <p className="text-base font-semibold text-foreground">Delete this squad</p>
-                    <p className="text-base text-muted-foreground">
-                      Deleting removes the listing permanently. This cannot be undone.
-                    </p>
+            {/* Settings: squad profile form, Discord link and the danger zone. */}
+            <div id={managePanelId("settings")} role="tabpanel" aria-labelledby={manageTabId("settings")} tabIndex={0} className={panelClass("settings")}>
+              <section aria-labelledby="manage-profile-title" className={cn(TILE, "lg:col-span-8 lg:row-start-3")}>
+                <h2 id="manage-profile-title" className={TILE_TITLE}>
+                  <Pencil className="size-5 shrink-0 text-primary" aria-hidden />
+                  Squad profile
+                </h2>
+                <p className="mt-1 max-w-prose text-base text-muted-foreground">What jammers see on your listing and in the squad space.</p>
+                {profileIncomplete ? (
+                  <p className="mt-4 flex items-start gap-2 rounded-2xl border border-primary/40 bg-primary/5 px-4 py-3 text-base text-foreground">
+                    <CircleAlert className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                    Add a description and a Discord link so jammers know what you are building.
+                  </p>
+                ) : null}
+                <div className="mt-5">
+                  <form onSubmit={handleEditSubmit} className="space-y-6">
+                    <div className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-6 lg:grid-cols-2">
+                      <div className="min-w-0">
+                      <div className="space-y-2">
+                        <Label htmlFor="team_name">Squad name</Label>
+                        <Input
+                          id="team_name" name="team_name" type="text" autoComplete="off"
+                          value={editForm.team_name}
+                          onChange={(e) =>
+                            setEditForm((prev) => ({ ...prev, team_name: e.target.value }))
+                          }
+                          placeholder="e.g. The Pixel Knights…"
+                          className="min-h-11 rounded-xl text-base"
+                          required
+                        />
+                      </div>
+                      </div>
+                      <div className="min-w-0">
+                      <div className="space-y-2">
+                        <Label htmlFor="game_name">Game jam name</Label>
+                        <Input
+                          id="game_name" name="game_name" type="text" autoComplete="off"
+                          value={editForm.game_name}
+                          onChange={(e) =>
+                            setEditForm((prev) => ({ ...prev, game_name: e.target.value }))
+                          }
+                          placeholder="e.g. Ludum Dare 57…"
+                          className="min-h-11 rounded-xl text-base"
+                          required
+                        />
+                      </div>
+                      </div>
+                      <div className="min-w-0 lg:col-span-2">
+                      <div className="space-y-2">
+                        <Label>Itch.io jam (optional)</Label>
+                        <JamSearchSelector
+                          value={editForm.jam_id}
+                          onValueChange={(jamId) =>
+                            setEditForm((prev) => ({ ...prev, jam_id: jamId }))
+                          }
+                          activeOnly={true}
+                        />
+                      </div>
+                      </div>
+                      <div className="min-w-0 lg:col-span-2">
+                      <DateRangeField
+                        label="Jam date range"
+                        value={editJamRange}
+                        onChange={(r) => {
+                          setEditJamRange(r)
+                          setEditForm((p) => ({
+                            ...p,
+                            jam_start_date: r?.from ? format(r.from, "yyyy-MM-dd") : "",
+                            jam_end_date: r?.to ? format(r.to, "yyyy-MM-dd") : "",
+                          }))
+                        }}
+                        placeholder="Choose jam start and end dates"
+                        drawerTitle="When does your jam run?"
+                        dateFormat="long"
+                        numberOfMonthsDesktop={1}
+                        helperText={`Jam dates are optional. Leave them empty to show ${FLEXIBLE_DATES_LABEL} on your listing. If you set a range, the end date controls when the squad is archived.`}
+                      />
+                      </div>
+                      <div className="min-w-0 lg:col-span-2">
+                      <div className="space-y-2">
+                        <Label htmlFor="description">Description</Label>
+                        <Textarea
+                          id="description" name="description" autoComplete="off"
+                          value={editForm.description}
+                          onChange={(e) =>
+                            setEditForm((prev) => ({ ...prev, description: e.target.value }))
+                          }
+                          placeholder="Tell people about your project…"
+                          rows={4}
+                          className="min-h-11 rounded-xl text-base"
+                          required
+                        />
+                      </div>
+                      </div>
+                      <div className="min-w-0">
+                      <div className="space-y-2">
+                        <Label>Jam style</Label>
+                        <Select
+                          value={editForm.team_vibe || "any"}
+                          onValueChange={(v) =>
+                            setEditForm((prev) => ({
+                              ...prev,
+                              team_vibe: v === "any" ? "" : v,
+                            }))
+                          }
+                        >
+                          <SelectTrigger className="min-h-11 w-full rounded-xl text-base">
+                            <SelectValue placeholder="Select vibe" />
+                          </SelectTrigger>
+                          <SelectContent className="rounded-xl">
+                            <SelectItem value="any" className="text-base">Any</SelectItem>
+                            {JAM_STYLE_OPTIONS.map((opt) => (
+                              <SelectItem key={opt.value} value={opt.value} className="text-base">
+                                <span className="inline-flex min-w-0 items-center gap-2">
+                                  <TagMark kind="style" value={opt.value} size="xs" />
+                                  <span className="truncate">{opt.label}</span>
+                                </span>
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      </div>
+                      <div className="min-w-0">
+                      <div className="space-y-2">
+                        <Label>Experience required</Label>
+                        <Select
+                          value={editForm.experience_required || "any"}
+                          onValueChange={(v) =>
+                            setEditForm((prev) => ({
+                              ...prev,
+                              experience_required: v === "any" ? "" : v,
+                            }))
+                          }
+                        >
+                          <SelectTrigger className="min-h-11 w-full rounded-xl text-base">
+                            <SelectValue placeholder="Select level" />
+                          </SelectTrigger>
+                          <SelectContent className="rounded-xl">
+                            <SelectItem value="any" className="text-base">Any level</SelectItem>
+                            {EXPERIENCE_OPTIONS.map((opt) => (
+                              <SelectItem key={opt.value} value={opt.value} className="text-base">
+                                <span className="inline-flex min-w-0 items-center gap-2">
+                                  <TagMark kind="level" value={opt.value} size="xs" />
+                                  <span className="truncate">{opt.label}</span>
+                                </span>
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      </div>
+                      <div className="min-w-0 lg:col-span-2">
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <Label>Roles needed</Label>
+                          <span className="text-xs text-muted-foreground">
+                            {editForm.looking_for.length} role{editForm.looking_for.length > 1 ? "s" : ""}
+                          </span>
+                        </div>
+                        <div className="flex flex-col gap-3">
+                          {editForm.looking_for.map((entry) => (
+                            <div
+                              key={entry.id}
+                              className="flex flex-col gap-3 rounded-xl border border-border/50 bg-muted/20 p-3 sm:flex-row sm:items-center"
+                            >
+                              <Select
+                                value={entry.role}
+                                onValueChange={(value) => updateEditableRole(entry.id, "role", value)}
+                              >
+                                <SelectTrigger className="min-h-11 rounded-xl text-base sm:flex-1">
+                                  <SelectValue placeholder="Select role" />
+                                </SelectTrigger>
+                                <SelectContent className="rounded-xl">
+                                  {ROLE_OPTIONS.map((opt) => (
+                                    <SelectItem key={opt.value} value={opt.value} className="text-base">
+                                      <span className="inline-flex min-w-0 items-center gap-2">
+                                        <TagMark kind="role" value={opt.value} size="xs" />
+                                        <span className="truncate">{opt.label}</span>
+                                      </span>
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <Select
+                                value={entry.level}
+                                onValueChange={(value) => updateEditableRole(entry.id, "level", value)}
+                              >
+                                <SelectTrigger className="min-h-11 rounded-xl text-base sm:flex-1">
+                                  <SelectValue placeholder="Experience" />
+                                </SelectTrigger>
+                                <SelectContent className="rounded-xl">
+                                  {EXPERIENCE_OPTIONS.map((opt) => (
+                                    <SelectItem key={opt.value} value={opt.value} className="text-base">
+                                      <span className="inline-flex min-w-0 items-center gap-2">
+                                        <TagMark kind="level" value={opt.value} size="xs" />
+                                        <span className="truncate">{opt.label}</span>
+                                      </span>
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              {editForm.looking_for.length > 1 && (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  className="size-11 self-end rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:self-auto"
+                                  onClick={() => removeEditableRole(entry.id)}
+                                  aria-label="Remove this role"
+                                >
+                                  <X className="size-4" aria-hidden="true" />
+                                </Button>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="min-h-11 w-fit gap-2 rounded-xl"
+                          onClick={addEditableRole}
+                        >
+                          <Plus className="size-4" />
+                          Add role
+                        </Button>
+                        {editRolesError && (
+                          <div className="flex items-center gap-2 text-sm text-destructive">
+                            <CircleAlert className="size-4 shrink-0" />
+                            <span>{editRolesError}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      </div>
+                    </div>
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+                      <Button type="submit" disabled={editSaving} className="min-h-11 w-full gap-2 rounded-xl sm:w-auto">
+                        {editSaving ? (
+                          <>
+                            <LoaderCircle className="size-4 animate-spin" />
+                            Saving…
+                          </>
+                        ) : (
+                          "Save changes"
+                        )}
+                      </Button>
+                      {editDirty ? (
+                        <p role="status" className="text-base text-muted-foreground">
+                          You have unsaved changes.
+                        </p>
+                      ) : null}
+                    </div>
+                  </form>
+                </div>
+              </section>
+
+              <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4 lg:col-span-4 lg:col-start-9 lg:row-start-3">
+                <section aria-labelledby="manage-discord-title" className={TILE}>
+                  <h2 id="manage-discord-title" className={TILE_TITLE}>
+                    <Link2 className="size-5 shrink-0 text-primary" aria-hidden />
+                    Discord link
+                  </h2>
+                  <p className="mt-1 text-base text-muted-foreground">The invite members use to join your squad Discord.</p>
+                  <div className="mt-4">
+                    <form onSubmit={handleDiscordSubmit} className="flex flex-col gap-3">
+                      <div className="space-y-2">
+                        <Label htmlFor="discord-link-manage">Discord invite link</Label>
+                        <Input
+                          id="discord-link-manage" name="discord_link" autoComplete="off" spellCheck={false}
+                          type="url"
+                          placeholder="https://discord.gg/…"
+                          value={discordInput}
+                          onChange={(e) => setDiscordInput(e.target.value)}
+                          aria-invalid={!!discordError}
+                          className="min-h-11 rounded-xl"
+                        />
+                        {discordError && (
+                          <p className="text-base text-destructive">{discordError}</p>
+                        )}
+                        <p className="text-base text-muted-foreground">
+                          Leave empty to remove the Discord link from this squad.
+                        </p>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button
+                          type="submit"
+                          disabled={discordSaving}
+                          className="min-h-11 gap-2 rounded-xl"
+                        >
+                          {discordSaving ? (
+                            <>
+                              <LoaderCircle className="size-4 animate-spin" />
+                              Saving…
+                            </>
+                          ) : (
+                            "Save Discord link"
+                          )}
+                        </Button>
+                      </div>
+                    </form>
                   </div>
+                </section>
+
+                <section aria-labelledby="manage-danger-title" className="min-w-0 scroll-mt-28 rounded-3xl border border-destructive/60 bg-destructive/10 p-5">
+                  <h2 id="manage-danger-title" className="flex items-center gap-2 text-xl font-bold text-destructive">
+                    <TriangleAlert className="size-5 shrink-0" aria-hidden />
+                    Danger zone
+                  </h2>
+                  <p className="mt-3 text-base text-foreground">Deleting removes the listing permanently. This cannot be undone.</p>
                   <Button
                     type="button"
                     variant="outline"
-                    className="min-h-11 w-full shrink-0 gap-2 rounded-xl border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive sm:w-auto"
+                    className="mt-4 min-h-11 w-full gap-2 rounded-xl border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive"
                     onClick={() => setDeleteTeamDialogOpen(true)}
                   >
-                    <Trash2 className="size-4" />
+                    <Trash2 className="size-5" aria-hidden />
                     Delete squad
                   </Button>
-                </div>
-              </section>
+                </section>
+              </div>
+            </div>
           </div>
         </div>
       </MainRegion>

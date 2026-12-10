@@ -4,55 +4,66 @@ import { useRef, type KeyboardEvent, type ReactNode } from "react"
 import Link from "next/link"
 import { MessageCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { UnreadPill } from "@/components/squad/squad-tabs"
 import { useSquadUnread } from "@/hooks/use-squad-unread"
 import { squadChatHref } from "@/lib/squad-links"
 import { cn } from "@/lib/utils"
 
 /**
- * Manage page header, same shape as the squad space hero: back links, status, squad name, jam facts.
- * Flat, no card: a rule closes it.
+ * Manage page header (SQUAD-MANAGE-V3): back link, status, squad name, jam facts and summary pills.
+ * "Open squad chat" sits under the pills below lg (above the tabs) and at the right of the title at lg.
  */
 export function ManageHeader({
   teamId,
   name,
   status,
   meta,
+  summary,
 }: {
   teamId: string
   name: string
   status?: ReactNode
   meta?: ReactNode
+  /** Tappable summary pills (seats, to review, days left). */
+  summary?: ReactNode
 }) {
   // Unread badge on the primary button; no badge while loading or when the count fails.
   const unread = useSquadUnread([teamId])?.get(teamId.toLowerCase())
+  const unreadShown = unread && unread.unread > 0 ? (unread.capped || unread.unread > 99 ? "99+" : String(unread.unread)) : null
   return (
-    <header className="border-b border-border pb-6">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <Button
-          asChild
-          variant="ghost"
-          className="-ml-3 min-h-11 gap-2 text-base text-muted-foreground hover:text-foreground max-sm:order-2"
-        >
-          <Link href="/dashboard">Back to dashboard</Link>
-        </Button>
+    <header className="pb-2 lg:pb-6">
+      <Button
+        asChild
+        variant="ghost"
+        className="-ml-3 min-h-11 gap-2 text-base text-muted-foreground hover:text-foreground"
+      >
+        <Link href="/dashboard">Back to dashboard</Link>
+      </Button>
+      <div className="mt-1 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            {status}
+            <span className="text-base text-muted-foreground">Squad management</span>
+          </div>
+          <h1 className="mt-2 text-balance break-words text-3xl font-extrabold tracking-tight text-foreground [overflow-wrap:anywhere] max-lg:line-clamp-3 lg:line-clamp-2 lg:text-4xl">
+            {name}
+          </h1>
+          {meta ? <div className="mt-3 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">{meta}</div> : null}
+          {summary ? <div className="mt-3">{summary}</div> : null}
+        </div>
         {/* Primary way out of Manage: the squad space, chat first (it opens on the Chat tab below lg). */}
-        <Button asChild className="min-h-11 gap-2 rounded-xl px-5 text-base font-bold max-sm:order-1 max-sm:w-full">
+        <Button asChild className="min-h-12 w-full shrink-0 gap-2 rounded-xl px-5 text-base font-bold lg:w-auto lg:px-6">
           <Link prefetch={false} href={squadChatHref(teamId)}>
             <MessageCircle className="size-5" aria-hidden />
             Open squad chat
-            {unread ? <UnreadPill count={unread.unread} capped={unread.capped} /> : null}
+            {unreadShown ? (
+              <span className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-full bg-primary-foreground px-2 text-base font-bold leading-none tabular-nums text-[color:var(--primary)]">
+                <span aria-hidden>{unreadShown}</span>
+                <span className="sr-only">{`, ${unreadShown} unread messages`}</span>
+              </span>
+            ) : null}
           </Link>
         </Button>
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
-        {status}
-        <span className="text-base text-muted-foreground">Squad management</span>
-      </div>
-      <h1 className="mt-2 text-balance break-words text-3xl font-extrabold tracking-tight text-foreground [overflow-wrap:anywhere] max-lg:line-clamp-3 lg:line-clamp-2">
-        {name}
-      </h1>
-      {meta ? <div className="mt-3 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">{meta}</div> : null}
     </header>
   )
 }
@@ -63,10 +74,9 @@ export const manageTabId = (id: string) => `manage-tab-${id}`
 export const managePanelId = (id: string) => `manage-panel-${id}`
 
 /**
- * SQUAD-MANAGE-V2: real tabs (WAI-ARIA tabs pattern). One panel is visible at a time; the parent owns
- * the active section and syncs it with ?section=. Arrow keys, Home and End move between tabs.
- * Desktop (lg+): a horizontal tab bar with an underline on the active tab.
- * Below lg: a segmented control (each tab is a pill in a shared track).
+ * Real tabs (WAI-ARIA tabs pattern); the parent owns the active section and syncs it with ?section=.
+ * Arrow keys, Home and End move between tabs. Below lg: a segmented control (each tab is a pill in a
+ * shared track). SQUAD-MANAGE-V3 only renders it below lg; the lg underline styles stay for reuse.
  */
 export function ManageSectionTabs({
   sections,
