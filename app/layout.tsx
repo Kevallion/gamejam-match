@@ -65,7 +65,7 @@ export default function RootLayout({
     preconnect(process.env.NEXT_PUBLIC_SUPABASE_URL, { crossOrigin: 'anonymous' })
   }
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className="scroll-styled">
       <body
         className={cn(nunito.variable, "font-sans antialiased")}
       >

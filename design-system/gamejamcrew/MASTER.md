@@ -300,30 +300,28 @@ when `prefers-reduced-motion: reduce`.
 
 ---
 
-## Scrollbars (NO-SCROLLBAR, 10 Dec 2026)
+## Scrollbars (NO-SCROLLBAR-FIX, 10 Dec 2026)
 
-Rule (Wisllor): no grey native scrollbar with arrow buttons anywhere on ds20. Scrolling itself
-always keeps working with the wheel, touch and the keyboard; only the bar is hidden or restyled.
+Rule (Wisllor): no grey native scrollbar with arrow buttons anywhere on ds20, and
+"si necessaire, il doit y en avoir une": a page that scrolls always shows a visible, styled
+scrollbar on desktop. Scrolling itself always keeps working with the wheel, touch, the keyboard
+and by dragging the bar; only the bar is styled or hidden, overflow is never changed.
 
 Two cases:
 
-1. **Hidden (default).** Every scrollable area, the page included, hides its scrollbar:
-   `scrollbar-width: none` plus `::-webkit-scrollbar { display: none }` on `*`, set once in
-   `app/globals.css` (`@layer base`). The Radix `ScrollArea` bar is hidden the same way.
-   Utility: `scroll-hidden` (forces the hidden bar on a zone, for example below `lg`).
-2. **Styled (only where scrolling matters for usability).** A long chat or a long list on
-   desktop shows a thin DS-1 scrollbar:
+1. **Styled (default, page included).** Every scrollable area shows a thin DS-1 scrollbar:
    - 6 px wide (`::-webkit-scrollbar { width: 6px }`; Firefox `scrollbar-width: thin`);
    - thumb `--control-border` (light `#8F7D64`, dark = muted foreground), at least 3:1 against
      the page, card and chat surfaces in both themes;
    - rounded ends, transparent track, no buttons (`::-webkit-scrollbar-button { display: none }`);
    - Firefox: `scrollbar-color: var(--control-border) transparent`.
-   Utility: `scroll-styled`. Pattern for a zone that is styled on desktop only:
-   `scroll-hidden lg:scroll-styled`.
+   Set once on `*` in `app/globals.css` (`@layer base`); the document also carries
+   `scroll-styled` on `<html>`. Utility: `scroll-styled` for the chat and long lists.
+2. **Hidden (small horizontal or decorative strips only).** Carousels and tab strips may hide
+   their bar with `scroll-hidden`. Never use it on the page, the chat or long lists.
 
-Zones today: squad chat, notifications panel and the dashboard "my squads" dialog list use
-`scroll-hidden lg:scroll-styled`. Everything else (page, dialogs, sheets, menus, selects,
-sidebars, horizontal strips and carousels, mobile chat) stays hidden.
+There is no global "hide everything" default any more (it was removed after Wisllor saw no
+scrollbar and could not scroll the preview).
 
 ## Anti-patterns (do not use)
 
@@ -356,7 +354,7 @@ sidebars, horizontal strips and carousels, mobile chat) stays hidden.
 - [ ] Lucide via `AppIcon`; official engine marks tinted with charter colors
 - [ ] Contrast AA: 4.5:1 text, 3:1 UI, both themes
 - [ ] Focus visible; `prefers-reduced-motion` honored
-- [ ] No grey native scrollbar; default hidden, styled 6 px DS-1 bar only on long desktop chat/lists
+- [ ] No grey native scrollbar; page scroll always shows the styled 6 px DS-1 bar on desktop; `scroll-hidden` only on small horizontal or decorative strips
 - [ ] Primary breakpoints 390 and 1280, plus 768 and 1440
 - [ ] No content hidden behind the hotbar; no horizontal scroll on 390
 - [ ] LCP still in the 0.86s / 1.22s band (no extra font preload)

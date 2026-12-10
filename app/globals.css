@@ -434,32 +434,41 @@ a,
   letter-spacing: 0;
 }
 
-/* NO-SCROLLBAR (Wisllor, 10 Dec 2026).
-   Default: no visible scrollbar anywhere, page included. Scrolling still works with the
-   wheel, touch and the keyboard (only the bar is hidden; overflow is untouched).
-   Zones where scrolling matters (long chat, long list on desktop) opt in with
-   .scroll-styled: a 6px DS-1 thumb (--control-border, AA 3:1 on the surfaces), rounded,
-   transparent track, no arrow buttons. .scroll-hidden forces the hidden bar on a zone.
+/* SCROLLBARS (Wisllor, 10 Dec 2026; NO-SCROLLBAR-FIX).
+   Page scroll always has a visible, styled scrollbar on desktop ("si necessaire, il doit y en avoir une").
+   Default: every scrollable area, the page included, shows the thin DS-1 scrollbar: 6px thumb
+   (--control-border, AA 3:1 on the surfaces), rounded, transparent track, no arrow buttons.
+   .scroll-hidden hides the bar only on small horizontal or decorative strips (carousels, tab strips).
+   Chat and long lists use .scroll-styled. Only the bar is styled; overflow is never touched, so the
+   wheel, touch, keyboard and scrollbar drag keep scrolling.
 
    Engine split: since Chrome 121, setting the standard scrollbar-width / scrollbar-color on an
    element makes Chromium ignore ::-webkit-scrollbar and draw its native thin bar WITH arrows.
    So the standard properties are applied ONLY where ::-webkit-scrollbar is not supported
-   (Firefox); Chromium and Safari use the ::-webkit-scrollbar pseudo-elements alone.
-   @layer base so the utilities below (later layer) can override the default. */
+   (Firefox); Chromium and Safari use the ::-webkit-scrollbar pseudo-elements alone. */
 @layer base {
   @supports not selector(::-webkit-scrollbar) {
     * {
-      scrollbar-width: none;
+      scrollbar-width: thin;
+      scrollbar-color: var(--control-border) transparent;
     }
   }
   *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  *::-webkit-scrollbar-track,
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--control-border);
+    border-radius: 999px;
+  }
+  *::-webkit-scrollbar-button {
     display: none;
     width: 0;
     height: 0;
-  }
-  /* Radix ScrollArea draws its own bar (player card). */
-  [data-slot="scroll-area-scrollbar"] {
-    display: none;
   }
 }
 
@@ -479,7 +488,6 @@ a,
     scrollbar-width: thin;
     scrollbar-color: var(--control-border) transparent;
   }
-  /* Resets the hidden default (display: none) set on every element. */
   &::-webkit-scrollbar {
     display: block;
     width: 6px;

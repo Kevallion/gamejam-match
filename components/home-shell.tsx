@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { useIsInAppShell } from "@/components/app-shell/app-shell-context"
+import { MySquadsRow } from "@/components/teams/my-squads-row"
 import { ENGINE_OPTIONS, EXPERIENCE_OPTIONS, JAM_STYLE_OPTIONS, LANGUAGE_OPTIONS, ROLE_OPTIONS } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 
@@ -174,6 +175,9 @@ export function HomeShell() {
       <Main className="flex-1" {...(!inAppShell ? { id: "main-content", tabIndex: -1 } : {})}>
         {/* Marketing hero stays on the site layout only; the app header already titles this page. */}
         {!inAppShell ? <Hero /> : null}
+
+        {/* Signed-in users with squads: compact "My squads" chips, each opening its squad chat. */}
+        <MySquadsRow />
 
         {/* Search + filters (in document flow — avoids covering team cards while scrolling) */}
         <div>

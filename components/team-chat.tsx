@@ -382,7 +382,7 @@ export function TeamChat({
           onScroll={handleListScroll}
           tabIndex={0}
           className={cn(
-            "scroll-hidden lg:scroll-styled overflow-y-auto overflow-x-hidden rounded-xl border border-border/60 bg-background/40 p-3",
+            "scroll-styled overflow-y-auto overflow-x-hidden rounded-xl border border-border/60 bg-background/40 p-3",
             listClassName ?? "h-72",
           )}
         >

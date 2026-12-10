@@ -13,13 +13,7 @@ import {
   mobileHotbarActiveId,
   type HotbarSlotId,
 } from "@/components/app-shell/nav-config"
-import {
-  SquadDockBadge,
-  SquadDockMenu,
-  squadDockHref,
-  useSquadDock,
-  type SquadDockState,
-} from "@/components/app-shell/squad-dock"
+import { SquadDockBadge, useSquadDock, type SquadDockState } from "@/components/app-shell/squad-dock"
 import { AppIcon } from "@/components/ui/app-icon"
 import { ICON } from "@/lib/icons"
 import { cn } from "@/lib/utils"
@@ -27,7 +21,7 @@ import { cn } from "@/lib/utils"
 type BentoHotbarProps = {
   inboxCount?: number
   availabilityCount?: number
-  /** Signed-in user, for the Squad tab (one squad -> its space, several -> a list). */
+  /** Signed-in user, for the unread badge on the Squad tab (the tab itself always opens /teams). */
   userId?: string
 }
 
@@ -77,23 +71,12 @@ export function BentoHotbar({ inboxCount = 0, availabilityCount = 0, userId }: B
       const slot = HOTBAR_SLOTS.find((item) => item.key === key)
       if (!slot) return
       event.preventDefault()
-      if (slot.id === "squads") {
-        if (squadDock.squads.length >= 2) {
-          // Several squads: open the list on whichever Squad button is on screen (dock or tab bar).
-          const trigger = Array.from(document.querySelectorAll<HTMLElement>("[data-squad-dock-trigger]")).find(
-            (el) => el.offsetParent !== null,
-          )
-          trigger?.click()
-          return
-        }
-        router.push(squadDockHref(squadDock))
-        return
-      }
+      // Squad (key 2) always opens the squad listings page (/teams).
       router.push(slot.href)
     }
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
-  }, [router, squadDock])
+  }, [router])
 
   const leftDesktop = HOTBAR_SLOTS.filter((s) => s.key === "1" || s.key === "2" || s.key === "3")
   const rightDesktop = HOTBAR_SLOTS.filter((s) => s.key === "4" || s.key === "5")
@@ -255,8 +238,6 @@ function HotbarSlot({
   squadDock?: SquadDockState
 }) {
   const isSquad = item.id === "squads" && squadDock !== undefined
-  const multi = isSquad && squadDock.squads.length >= 2
-  const href = isSquad && !multi ? squadDockHref(squadDock) : item.href
   const className = cn(
     "relative flex h-[62px] min-w-[62px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1",
     "text-xs font-bold transition-transform motion-reduce:transition-none focus-visible:outline-none",
@@ -301,26 +282,9 @@ function HotbarSlot({
     </>
   )
 
-  if (multi) {
-    return (
-      <SquadDockMenu state={squadDock}>
-        <button
-          type="button"
-          data-squad-dock-trigger=""
-          aria-label="Squad: choose a squad"
-          aria-haspopup="dialog"
-          title={`${item.label} (${item.key})`}
-          className={className}
-        >
-          {content}
-        </button>
-      </SquadDockMenu>
-    )
-  }
-
   return (
     <Link
-      href={href}
+      href={item.href}
       aria-label={item.label}
       aria-current={active ? "page" : undefined}
       title={`${item.label} (${item.key})`}
@@ -344,8 +308,6 @@ function MobileHotbarLink({
 }) {
   if (!item.href) return null
   const isSquad = item.id === "squads" && squadDock !== undefined
-  const multi = isSquad && squadDock.squads.length >= 2
-  const href = isSquad && !multi ? squadDockHref(squadDock) : item.href
   const className = cn(
     "relative flex min-h-11 min-w-0 flex-1 flex-col items-center gap-0.5 px-0 text-center text-base font-bold leading-tight tracking-tight transition-colors",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
@@ -376,25 +338,9 @@ function MobileHotbarLink({
     </>
   )
 
-  if (multi) {
-    return (
-      <SquadDockMenu state={squadDock}>
-        <button
-          type="button"
-          data-squad-dock-trigger=""
-          aria-label="Squad: choose a squad"
-          aria-haspopup="dialog"
-          className={className}
-        >
-          {content}
-        </button>
-      </SquadDockMenu>
-    )
-  }
-
   return (
     <Link
-      href={href}
+      href={item.href}
       aria-label={item.label}
       aria-current={active ? "page" : undefined}
       className={className}
