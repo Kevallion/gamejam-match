@@ -36,6 +36,8 @@ export type BentoKpis = {
 }
 
 export type BentoLiveJam = {
+  /** Squad of the live jam; the card opens its chat. */
+  squadId?: string
   name: string
   theme: string | null
   endsIn: string

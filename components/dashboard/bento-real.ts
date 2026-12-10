@@ -216,6 +216,7 @@ export function buildBentoDashboardData(input: BentoRealInput): BentoDashboardDa
     if (Number.isFinite(endMs) && start.getTime() <= nowMs && nowMs <= endMs && !liveJam) {
       const span = Math.max(1, endMs - start.getTime())
       liveJam = {
+        squadId: sq.id,
         name: sq.jam || sq.name,
         theme: null,
         endsIn: remainingLabel(endMs - nowMs),

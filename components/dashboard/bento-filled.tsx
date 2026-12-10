@@ -27,6 +27,9 @@ import { ICON } from "@/lib/icons"
 import { cn } from "@/lib/utils"
 import { formatNumber } from "@/lib/format-number"
 import { ClickUnlessDragLink } from "@/components/dashboard/click-unless-drag-link"
+import { UnreadPill } from "@/components/squad/squad-tabs"
+import type { SquadUnreadMap } from "@/hooks/use-squad-unread"
+import { squadChatHref } from "@/lib/squad-links"
 
 /**
  * Filled Bento tiles (T7c v3). Pure presentational: data comes in via props
@@ -254,7 +257,39 @@ export function LiveJamEmpty() {
   )
 }
 
-export function LiveJamCard({ jam }: { jam: BentoLiveJam }) {
+/** Primary action of the live jam cards: straight to the squad chat, with its unread badge. */
+function OpenChatButton({
+  squadId,
+  squadName,
+  unread,
+  className,
+}: {
+  squadId: string
+  squadName: string
+  unread?: SquadUnreadMap | null
+  className?: string
+}) {
+  const entry = unread?.get(squadId.toLowerCase())
+  return (
+    <Link
+      prefetch={false}
+      href={squadChatHref(squadId)}
+      aria-label={`Open squad chat of ${squadName}`}
+      className={cn(
+        "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-pink-foreground/40 bg-pink-foreground px-3 text-base font-extrabold text-pink",
+        "transition-opacity duration-200 hover:opacity-90 motion-reduce:transition-none",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        className,
+      )}
+    >
+      <AppIcon icon={ICON.chat} size="sm" />
+      Open squad chat
+      {entry ? <UnreadPill count={entry.unread} capped={entry.capped} /> : null}
+    </Link>
+  )
+}
+
+export function LiveJamCard({ jam, unread }: { jam: BentoLiveJam; unread?: SquadUnreadMap | null }) {
   return (
     <BentoCard
       tone="live"
@@ -281,12 +316,15 @@ export function LiveJamCard({ jam }: { jam: BentoLiveJam }) {
             </p>
           </div>
         </div>
+        {jam.squadId ? (
+          <OpenChatButton squadId={jam.squadId} squadName={jam.squadName} unread={unread} className="mt-3" />
+        ) : null}
       </div>
     </BentoCard>
   )
 }
 
-export function LiveJamSlide({ jam }: { jam: BentoLiveJam }) {
+export function LiveJamSlide({ jam, unread }: { jam: BentoLiveJam; unread?: SquadUnreadMap | null }) {
   return (
     <BentoCard tone="live" className="min-h-[188px]">
       <div className="flex flex-1 flex-col">
@@ -299,6 +337,9 @@ export function LiveJamSlide({ jam }: { jam: BentoLiveJam }) {
         <p className="mt-auto break-normal text-base font-extrabold">
           {jam.squadName} · {jam.squadMembers}/{jam.squadMax} members
         </p>
+        {jam.squadId ? (
+          <OpenChatButton squadId={jam.squadId} squadName={jam.squadName} unread={unread} className="mt-3" />
+        ) : null}
       </div>
     </BentoCard>
   )
@@ -656,10 +697,13 @@ function initialsOf(name: string): string {
 function SquadBody({
   squad,
   onLeave,
+  unread,
 }: {
   squad: BentoSquad
   onLeave?: (id: string) => void
+  unread?: SquadUnreadMap | null
 }) {
+  const entry = unread?.get(squad.id.toLowerCase())
   return (
     <>
       <div className="flex min-w-0 items-center gap-3">
@@ -697,6 +741,22 @@ function SquadBody({
       >
         {squad.status}
       </span>
+      {/* The whole tile opens the squad chat: this row says so, and carries the unread badge. */}
+      <div className="mt-3 flex min-h-11 items-center gap-2 text-base font-extrabold text-teal">
+        <AppIcon icon={ICON.chat} size="sm" />
+        <span>Open chat</span>
+        {entry ? <UnreadPill count={entry.unread} capped={entry.capped} /> : null}
+      </div>
+      {squad.isOwner ? (
+        <Link
+          prefetch={false}
+          href={`/teams/${squad.id}/manage`}
+          className="pointer-events-auto relative z-10 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-card px-3 text-base font-bold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          <AppIcon icon={ICON.settings} size="sm" />
+          Manage squad
+        </Link>
+      ) : null}
       {!squad.isOwner && onLeave ? (
         <Button
           type="button"
@@ -719,9 +779,11 @@ function SquadBody({
 export function MySquadsCard({
   squads,
   onLeave,
+  unread,
 }: {
   squads: BentoSquad[]
   onLeave?: (id: string) => void
+  unread?: SquadUnreadMap | null
 }) {
   return (
     <BentoCard
@@ -737,6 +799,7 @@ export function MySquadsCard({
             key={squad.id}
             squad={squad}
             onLeave={onLeave}
+            unread={unread}
             className="rounded-xl border border-border bg-background/40 p-3"
           />
         ))}
@@ -748,13 +811,15 @@ export function MySquadsCard({
 export function SquadSlide({
   squad,
   onLeave,
+  unread,
 }: {
   squad: BentoSquad
   onLeave?: (id: string) => void
+  unread?: SquadUnreadMap | null
 }) {
       return (
     <BentoCard className="min-h-[160px]">
-      <SquadTile squad={squad} onLeave={onLeave} className="flex-1" cover />
+      <SquadTile squad={squad} onLeave={onLeave} unread={unread} className="flex-1" cover />
     </BentoCard>
   )
 }
@@ -773,11 +838,13 @@ export function SeeAllSquadsLink() {
 function SquadTile({
   squad,
   onLeave,
+  unread,
   className,
   cover = false,
 }: {
   squad: BentoSquad
   onLeave?: (id: string) => void
+  unread?: SquadUnreadMap | null
   className?: string
   /** When true, the open link covers the parent tile (the slide's BentoCard is already relative). */
   cover?: boolean
@@ -785,11 +852,11 @@ function SquadTile({
   return (
     <div className={cn("relative flex min-w-0 flex-col", className)}>
       <div className="pointer-events-none flex min-w-0 flex-1 flex-col">
-        <SquadBody squad={squad} onLeave={onLeave} />
+        <SquadBody squad={squad} onLeave={onLeave} unread={unread} />
       </div>
       <ClickUnlessDragLink
-        href={squad.isOwner ? `/teams/${squad.id}/manage` : `/teams/${squad.id}`}
-        aria-label={squad.isOwner ? `Manage ${squad.name}` : `Open ${squad.name}`}
+        href={squadChatHref(squad.id)}
+        aria-label={`Open squad chat of ${squad.name}`}
         className={cn(
                     "z-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
           cover ? "absolute -inset-4 rounded-2xl md:-inset-6" : "absolute inset-0 rounded-xl",

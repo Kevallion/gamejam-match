@@ -13,6 +13,13 @@ import {
   mobileHotbarActiveId,
   type HotbarSlotId,
 } from "@/components/app-shell/nav-config"
+import {
+  SquadDockBadge,
+  SquadDockMenu,
+  squadDockHref,
+  useSquadDock,
+  type SquadDockState,
+} from "@/components/app-shell/squad-dock"
 import { AppIcon } from "@/components/ui/app-icon"
 import { ICON } from "@/lib/icons"
 import { cn } from "@/lib/utils"
@@ -20,6 +27,8 @@ import { cn } from "@/lib/utils"
 type BentoHotbarProps = {
   inboxCount?: number
   availabilityCount?: number
+  /** Signed-in user, for the Squad tab (one squad -> its space, several -> a list). */
+  userId?: string
 }
 
 function isTypingTarget(target: EventTarget | null): boolean {
@@ -43,7 +52,7 @@ function SlotBadge({ count }: { count: number }) {
  * Nav 2 — floating game-style hotbar (desktop numbered dock + mobile FAB bar).
  * Keyboard 1–5 switches slots when not typing in a field.
  */
-export function BentoHotbar({ inboxCount = 0, availabilityCount = 0 }: BentoHotbarProps) {
+export function BentoHotbar({ inboxCount = 0, availabilityCount = 0, userId }: BentoHotbarProps) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const router = useRouter()
@@ -57,6 +66,7 @@ export function BentoHotbar({ inboxCount = 0, availabilityCount = 0 }: BentoHotb
   }
   const activeId = hotbarActiveId(pathname, searchParams.toString())
   const mobileActiveId = mobileHotbarActiveId(pathname, searchParams.toString())
+  const squadDock = useSquadDock(userId)
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -67,11 +77,23 @@ export function BentoHotbar({ inboxCount = 0, availabilityCount = 0 }: BentoHotb
       const slot = HOTBAR_SLOTS.find((item) => item.key === key)
       if (!slot) return
       event.preventDefault()
+      if (slot.id === "squads") {
+        if (squadDock.squads.length >= 2) {
+          // Several squads: open the list on whichever Squad button is on screen (dock or tab bar).
+          const trigger = Array.from(document.querySelectorAll<HTMLElement>("[data-squad-dock-trigger]")).find(
+            (el) => el.offsetParent !== null,
+          )
+          trigger?.click()
+          return
+        }
+        router.push(squadDockHref(squadDock))
+        return
+      }
       router.push(slot.href)
     }
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
-  }, [router])
+  }, [router, squadDock])
 
   const leftDesktop = HOTBAR_SLOTS.filter((s) => s.key === "1" || s.key === "2" || s.key === "3")
   const rightDesktop = HOTBAR_SLOTS.filter((s) => s.key === "4" || s.key === "5")
@@ -97,6 +119,7 @@ export function BentoHotbar({ inboxCount = 0, availabilityCount = 0 }: BentoHotb
               item={item}
               active={activeId === item.id}
               inboxCount={inboxCount}
+              squadDock={squadDock}
               showLabel
             />
           ))}
@@ -153,6 +176,7 @@ export function BentoHotbar({ inboxCount = 0, availabilityCount = 0 }: BentoHotb
             item={item}
             active={mobileActiveId === item.id}
             inboxCount={inboxCount}
+            squadDock={squadDock}
           />
         ))}
 
@@ -176,6 +200,7 @@ export function BentoHotbar({ inboxCount = 0, availabilityCount = 0 }: BentoHotb
             item={item}
             active={mobileActiveId === item.id}
             inboxCount={inboxCount}
+            squadDock={squadDock}
           />
         ))}
 
@@ -221,27 +246,27 @@ function HotbarSlot({
   active,
   inboxCount,
   showLabel,
+  squadDock,
 }: {
   item: (typeof HOTBAR_SLOTS)[number]
   active: boolean
   inboxCount: number
   showLabel?: boolean
+  squadDock?: SquadDockState
 }) {
-  return (
-    <Link
-      href={item.href}
-      aria-label={item.label}
-      aria-current={active ? "page" : undefined}
-      title={`${item.label} (${item.key})`}
-      className={cn(
-        "relative flex h-[62px] min-w-[62px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1",
-        "text-xs font-bold transition-transform motion-reduce:transition-none focus-visible:outline-none",
-        "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        active
-          ? "-translate-y-2 border-border bg-primary text-primary-foreground"
-          : "border-border bg-background text-muted-foreground hover:text-foreground",
-      )}
-    >
+  const isSquad = item.id === "squads" && squadDock !== undefined
+  const multi = isSquad && squadDock.squads.length >= 2
+  const href = isSquad && !multi ? squadDockHref(squadDock) : item.href
+  const className = cn(
+    "relative flex h-[62px] min-w-[62px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1",
+    "text-xs font-bold transition-transform motion-reduce:transition-none focus-visible:outline-none",
+    "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+    active
+      ? "-translate-y-2 border-border bg-primary text-primary-foreground"
+      : "border-border bg-background text-muted-foreground hover:text-foreground",
+  )
+  const content = (
+    <>
       <span
         className={cn(
           "absolute left-2 top-1 text-xs font-bold opacity-80",
@@ -270,8 +295,38 @@ function HotbarSlot({
           className={active ? "text-primary-foreground" : undefined}
         />
         {item.badge === "inbox" ? <SlotBadge count={inboxCount} /> : null}
+        {isSquad ? <SquadDockBadge state={squadDock} /> : null}
       </span>
       {!active ? <span className="leading-none">{item.label}</span> : null}
+    </>
+  )
+
+  if (multi) {
+    return (
+      <SquadDockMenu state={squadDock}>
+        <button
+          type="button"
+          data-squad-dock-trigger=""
+          aria-label="Squad: choose a squad"
+          aria-haspopup="dialog"
+          title={`${item.label} (${item.key})`}
+          className={className}
+        >
+          {content}
+        </button>
+      </SquadDockMenu>
+    )
+  }
+
+  return (
+    <Link
+      href={href}
+      aria-label={item.label}
+      aria-current={active ? "page" : undefined}
+      title={`${item.label} (${item.key})`}
+      className={className}
+    >
+      {content}
     </Link>
   )
 }
@@ -280,29 +335,36 @@ function MobileHotbarLink({
   item,
   active,
   inboxCount,
+  squadDock,
 }: {
   item: (typeof MOBILE_TABS)[number]
   active: boolean
   inboxCount: number
+  squadDock?: SquadDockState
 }) {
   if (!item.href) return null
-  return (
-    <Link
-      href={item.href}
-      aria-label={item.label}
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        "relative flex min-h-11 min-w-0 flex-1 flex-col items-center gap-0.5 px-0 text-center text-base font-bold leading-tight tracking-tight transition-colors",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        active ? "text-primary" : "text-muted-foreground",
-      )}
-    >
+  const isSquad = item.id === "squads" && squadDock !== undefined
+  const multi = isSquad && squadDock.squads.length >= 2
+  const href = isSquad && !multi ? squadDockHref(squadDock) : item.href
+  const className = cn(
+    "relative flex min-h-11 min-w-0 flex-1 flex-col items-center gap-0.5 px-0 text-center text-base font-bold leading-tight tracking-tight transition-colors",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+    active ? "text-primary" : "text-muted-foreground",
+  )
+  const content = (
+    <>
       <span className="relative inline-flex size-6 shrink-0 items-center justify-center">
         <AppIcon icon={item.icon} size="lg" tone={active ? "primary" : "muted"} />
         {item.badge === "inbox" ? (
           <span className="absolute -right-3 -top-2 flex min-h-[18px] min-w-[18px] items-center justify-center rounded-full border border-border bg-peach px-0.5 text-xs font-bold text-peach-foreground">
             {inboxCount > 9 ? "9+" : inboxCount}
           </span>
+        ) : null}
+        {isSquad ? (
+          <SquadDockBadge
+            state={squadDock}
+            className="absolute -right-3 -top-2 flex min-h-[18px] min-w-[18px] items-center justify-center rounded-full border border-border bg-pink px-0.5 text-xs font-bold text-pink-foreground"
+          />
         ) : null}
       </span>
       <span className="max-w-full text-center leading-tight tracking-tight">{item.label}</span>
@@ -311,10 +373,36 @@ function MobileHotbarLink({
       ) : (
         <span className="mt-0.5 h-1 w-[18px]" aria-hidden />
       )}
+    </>
+  )
+
+  if (multi) {
+    return (
+      <SquadDockMenu state={squadDock}>
+        <button
+          type="button"
+          data-squad-dock-trigger=""
+          aria-label="Squad: choose a squad"
+          aria-haspopup="dialog"
+          className={className}
+        >
+          {content}
+        </button>
+      </SquadDockMenu>
+    )
+  }
+
+  return (
+    <Link
+      href={href}
+      aria-label={item.label}
+      aria-current={active ? "page" : undefined}
+      className={className}
+    >
+      {content}
     </Link>
   )
 }
-
 /** Bottom padding so page content clears the floating hotbar (safe-area aware). */
 export const BENTO_HOTBAR_OFFSET_CLASS = "app-shell-main"
 

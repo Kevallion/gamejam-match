@@ -124,7 +124,7 @@ export function AppShell({
         <div className="app-shell-hotbar-spacer" aria-hidden />
       </main>
 
-      <BentoHotbar inboxCount={inboxCount} availabilityCount={availabilityCount} />
+      <BentoHotbar inboxCount={inboxCount} availabilityCount={availabilityCount} userId={account.userId} />
     </div>
   )
 }

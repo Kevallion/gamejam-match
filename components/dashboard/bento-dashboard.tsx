@@ -36,6 +36,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useSquadUnread } from "@/hooks/use-squad-unread"
 import { ICON } from "@/lib/icons"
 import { cn } from "@/lib/utils"
 
@@ -293,6 +294,8 @@ function MobileKpiStrip() {
 export function BentoDashboard({ displayName, data, onLeaveSquad, recommendedTeams = [], recommendedReady = false }: BentoDashboardProps) {
   const firstName = displayName.trim().split(/\s+/)[0] || "Jammer"
   const dateLabel = greetingDateLabel()
+  // Unread chat badges (getUnreadCounts); null while loading or on error, then no badge is shown.
+  const unread = useSquadUnread(data?.squads.map((squad) => squad.id) ?? [])
 
   // Keep 3px at the right and bottom so the neo shadow is not clipped by overflow-x-clip.
   return (
@@ -330,7 +333,7 @@ export function BentoDashboard({ displayName, data, onLeaveSquad, recommendedTea
 
         <BentoCell span={4}>
           {data?.liveJam ? (
-            <LiveJamCard jam={data.liveJam} />
+            <LiveJamCard jam={data.liveJam} unread={unread} />
           ) : data ? (
             <LiveJamEmpty />
           ) : (
@@ -419,7 +422,7 @@ export function BentoDashboard({ displayName, data, onLeaveSquad, recommendedTea
 
         <BentoCell span={8}>
           {data && data.squads.length > 0 ? (
-            <MySquadsCard squads={data.squads} onLeave={onLeaveSquad} />
+            <MySquadsCard squads={data.squads} onLeave={onLeaveSquad} unread={unread} />
           ) : (
             <BentoPlaceholder
               title="My squads"
@@ -462,7 +465,7 @@ export function BentoDashboard({ displayName, data, onLeaveSquad, recommendedTea
           <BentoCarousel label="Live and upcoming jams" itemClassName="w-[min(292px,85%)]">
             {data && (data.liveJam || data.upcoming.length > 0)
               ? [
-                  ...(data.liveJam ? [<LiveJamSlide key="live" jam={data.liveJam} />] : []),
+                  ...(data.liveJam ? [<LiveJamSlide key="live" jam={data.liveJam} unread={unread} />] : []),
                   ...data.upcoming.slice(0, 2).map((jam) => <UpcomingJamSlide key={jam.id} jam={jam} />),
                 ]
               : data
@@ -502,7 +505,7 @@ export function BentoDashboard({ displayName, data, onLeaveSquad, recommendedTea
           <BentoCarousel label="My squads" itemClassName="w-[min(226px,72%)]">
             {data && data.squads.length > 0
               ? data.squads.map((squad) => (
-                  <SquadSlide key={squad.id} squad={squad} onLeave={onLeaveSquad} />
+                  <SquadSlide key={squad.id} squad={squad} onLeave={onLeaveSquad} unread={unread} />
                 ))
               : [
                 <BentoPlaceholder key="placeholder-1" className="min-h-[160px]" emptyLabel="No squad yet" skeletonLines={data ? 0 : 3} />,

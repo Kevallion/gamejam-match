@@ -2,8 +2,11 @@
 
 import { useEffect, useState, type ReactNode } from "react"
 import Link from "next/link"
-import { ArrowLeft } from "lucide-react"
+import { MessageCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { UnreadPill } from "@/components/squad/squad-tabs"
+import { useSquadUnread } from "@/hooks/use-squad-unread"
+import { squadChatHref } from "@/lib/squad-links"
 import { cn } from "@/lib/utils"
 
 /**
@@ -21,25 +24,25 @@ export function ManageHeader({
   status?: ReactNode
   meta?: ReactNode
 }) {
+  // Unread badge on the primary button; no badge while loading or when the count fails.
+  const unread = useSquadUnread([teamId])?.get(teamId.toLowerCase())
   return (
     <header className="border-b border-border pb-6">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <Button
           asChild
           variant="ghost"
-          className="-ml-3 min-h-11 gap-2 text-base text-muted-foreground hover:text-foreground"
-        >
-          <Link prefetch={false} href={`/teams/${teamId}`}>
-            <ArrowLeft className="size-4" aria-hidden />
-            Back to squad
-          </Link>
-        </Button>
-        <Button
-          asChild
-          variant="ghost"
-          className="min-h-11 gap-2 text-base text-muted-foreground hover:text-foreground"
+          className="-ml-3 min-h-11 gap-2 text-base text-muted-foreground hover:text-foreground max-sm:order-2"
         >
           <Link href="/dashboard">Back to dashboard</Link>
+        </Button>
+        {/* Primary way out of Manage: the squad space, chat first (it opens on the Chat tab below lg). */}
+        <Button asChild className="min-h-11 gap-2 rounded-xl px-5 text-base font-bold max-sm:order-1 max-sm:w-full">
+          <Link prefetch={false} href={squadChatHref(teamId)}>
+            <MessageCircle className="size-5" aria-hidden />
+            Open squad chat
+            {unread ? <UnreadPill count={unread.unread} capped={unread.capped} /> : null}
+          </Link>
         </Button>
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
