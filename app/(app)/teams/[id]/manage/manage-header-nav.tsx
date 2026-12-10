@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, type ReactNode } from "react"
+import { useRef, type KeyboardEvent, type ReactNode } from "react"
 import Link from "next/link"
 import { MessageCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -57,54 +57,100 @@ export function ManageHeader({
   )
 }
 
-export type ManageSection = { id: string; label: string; tone?: "danger" }
+export type ManageSection = { id: string; label: string; tone?: "danger"; /** Small count shown after the label (pending applications). */ count?: number }
+
+export const manageTabId = (id: string) => `manage-tab-${id}`
+export const managePanelId = (id: string) => `manage-panel-${id}`
 
 /**
- * Section anchors: a vertical list beside the content on lg+ (sticky, no inner scroll), a wrapping
- * row of chips above the content below lg. The section in view is marked with aria-current.
+ * SQUAD-MANAGE-V2: real tabs (WAI-ARIA tabs pattern). One panel is visible at a time; the parent owns
+ * the active section and syncs it with ?section=. Arrow keys, Home and End move between tabs.
+ * Desktop (lg+): a horizontal tab bar with an underline on the active tab.
+ * Below lg: a segmented control (each tab is a pill in a shared track).
  */
-export function ManageSectionNav({ sections }: { sections: readonly ManageSection[] }) {
-  const [active, setActive] = useState(sections[0]?.id ?? "")
-  useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return
-    const els = sections
-      .map((section) => document.getElementById(section.id))
-      .filter((el): el is HTMLElement => el !== null)
-    if (els.length === 0) return
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
-        if (visible[0]) setActive(visible[0].target.id)
-      },
-      { rootMargin: "-96px 0px -60% 0px" },
-    )
-    els.forEach((el) => observer.observe(el))
-    return () => observer.disconnect()
-  }, [sections])
+export function ManageSectionTabs({
+  sections,
+  value,
+  onChange,
+}: {
+  sections: readonly ManageSection[]
+  value: string
+  onChange: (id: string) => void
+}) {
+  const refs = useRef<Record<string, HTMLButtonElement | null>>({})
+
+  const focusTab = (index: number) => {
+    const next = sections[(index + sections.length) % sections.length]
+    if (!next) return
+    onChange(next.id)
+    refs.current[next.id]?.focus()
+  }
+
+  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      event.preventDefault()
+      focusTab(index + 1)
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      event.preventDefault()
+      focusTab(index - 1)
+    } else if (event.key === "Home") {
+      event.preventDefault()
+      focusTab(0)
+    } else if (event.key === "End") {
+      event.preventDefault()
+      focusTab(sections.length - 1)
+    }
+  }
 
   return (
-    <nav aria-label="Manage sections">
-      <ul className="flex flex-wrap gap-2 lg:flex-col lg:gap-1">
-        {sections.map((section) => (
-          <li key={section.id} className="max-lg:min-w-0 lg:w-full">
-            <a
-              href={`#${section.id}`}
-              aria-current={active === section.id ? "location" : undefined}
-              onClick={() => setActive(section.id)}
-              className={cn(
-                "inline-flex min-h-11 w-full items-center rounded-full border border-border px-4 text-base font-medium text-muted-foreground transition-colors hover:text-foreground",
-                "lg:rounded-xl lg:border-0 lg:px-3",
-                "aria-[current=location]:bg-muted aria-[current=location]:text-foreground lg:aria-[current=location]:font-semibold",
-                section.tone === "danger" && "text-destructive hover:text-destructive",
-              )}
-            >
-              {section.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <div
+      role="tablist"
+      aria-label="Manage sections"
+      className={cn(
+        "relative flex min-w-0 gap-1",
+        // Mobile: segmented control.
+        "max-lg:scroll-hidden max-lg:overflow-x-auto max-lg:rounded-2xl max-lg:border max-lg:border-border max-lg:bg-card max-lg:p-1",
+        // Desktop: tab bar closed by a rule.
+        "lg:gap-2 lg:border-b lg:border-border",
+      )}
+    >
+      {sections.map((section, index) => {
+        const selected = section.id === value
+        return (
+          <button
+            key={section.id}
+            ref={(node) => {
+              refs.current[section.id] = node
+            }}
+            type="button"
+            role="tab"
+            id={manageTabId(section.id)}
+            aria-selected={selected}
+            aria-controls={managePanelId(section.id)}
+            tabIndex={selected ? 0 : -1}
+            onClick={() => onChange(section.id)}
+            onKeyDown={(event) => onKeyDown(event, index)}
+            className={cn(
+              "inline-flex min-h-11 flex-auto shrink-0 items-center justify-center gap-2 whitespace-nowrap px-3 text-base font-semibold transition-colors",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+              "max-lg:rounded-xl",
+              "lg:-mb-px lg:flex-none lg:border-b-2 lg:px-4",
+              selected
+                ? "max-lg:bg-muted max-lg:text-foreground lg:border-primary lg:text-foreground"
+                : "text-muted-foreground hover:text-foreground lg:border-transparent",
+              section.tone === "danger" && (selected ? "text-destructive" : "text-destructive/80 hover:text-destructive"),
+            )}
+          >
+            <span>{section.label}</span>
+            {section.count ? (
+              <span className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-full bg-pink px-2 text-base font-bold leading-none text-pink-foreground">
+                <span aria-hidden>{section.count > 99 ? "99+" : section.count}</span>
+                <span className="sr-only">{section.count === 1 ? "pending application" : "pending applications"}</span>
+              </span>
+            ) : null}
+          </button>
+        )
+      })}
+    </div>
   )
 }

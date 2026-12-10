@@ -8,7 +8,7 @@ import type { DateRange } from "react-day-picker"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import { Navbar } from "@/components/navbar"
-import { ManageHeader, ManageSectionNav } from "./manage-header-nav"
+import { ManageHeader, ManageSectionTabs, managePanelId, manageTabId } from "./manage-header-nav"
 import { JamStatusBadge } from "@/components/jam-status-badge"
 import { getJamListingStatus } from "@/lib/jam-calendar-status"
 import { squadStatus } from "@/components/squad/squad-header"
@@ -44,6 +44,8 @@ import {
   Plus,
   X,
   CircleAlert,
+  UsersRound,
+  ChevronRight,
 } from "lucide-react"
 import { toast } from "sonner"
 import { IconTile } from "@/components/ui/app-icon"
@@ -96,11 +98,14 @@ type PendingApplication = {
 }
 
 const MANAGE_SECTIONS = [
-  { id: "info", label: "Squad info" },
-  { id: "members", label: "Members and applications" },
-  { id: "visibility", label: "Visibility and renewal" },
-  { id: "danger", label: "Danger zone", tone: "danger" },
+  { id: "info", label: "Info" },
+  { id: "members", label: "Members" },
+  { id: "visibility", label: "Visibility" },
+  { id: "danger", label: "Danger", tone: "danger" },
 ] as const
+type ManageSectionId = (typeof MANAGE_SECTIONS)[number]["id"]
+const isManageSection = (value: string | null): value is ManageSectionId =>
+  MANAGE_SECTIONS.some((section) => section.id === value)
 
 /** Manage form text stays at 16 px, including the shared label / helper classes used inside. */
 const MANAGE_TEXT = "[&_.text-xs]:text-base [&_.text-sm]:text-base [&_label]:text-base"
@@ -173,6 +178,26 @@ export default function TeamManageClient() {
   const teamId = params.id as string
 
   const [loading, setLoading] = useState(true)
+  // SQUAD-MANAGE-V2: one panel at a time, synced with ?section= (replaceState, so no navigation and no refetch).
+  const [section, setSection] = useState<ManageSectionId>("info")
+  useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get("section")
+    if (isManageSection(fromUrl)) setSection(fromUrl)
+    const onPop = () => {
+      const next = new URLSearchParams(window.location.search).get("section")
+      setSection(isManageSection(next) ? next : "info")
+    }
+    window.addEventListener("popstate", onPop)
+    return () => window.removeEventListener("popstate", onPop)
+  }, [])
+  const selectSection = useCallback((next: string) => {
+    if (!isManageSection(next)) return
+    setSection(next)
+    const url = new URL(window.location.href)
+    if (next === "info") url.searchParams.delete("section")
+    else url.searchParams.set("section", next)
+    window.history.replaceState(window.history.state, "", url)
+  }, [])
   const [team, setTeam] = useState<TeamManageData | null>(null)
   const [isOwner, setIsOwner] = useState(false)
   const [removingUserId, setRemovingUserId] = useState<string | null>(null)
@@ -844,6 +869,26 @@ export default function TeamManageClient() {
     nowMs,
   })
   const renewedUntil = team.jam_end_date ? formatJamCalendarDate(team.jam_end_date) : null
+  // SQUAD-MANAGE-V2 control header: seats (owner + members over 1 + open roles) and pending applications.
+  const seatsTaken = 1 + team.members.length
+  const seatsTotal = Math.max(seatsTaken, 1 + team.looking_for.length)
+  const pendingCount = applicationsLoaded ? applications.length : 0
+  // Same rule as the squad space banner: no real description or no Discord link.
+  const profileIncomplete = (team.description ?? "").trim().length < 10 || !(team.discord_link ?? "").trim()
+  const needsYou: { id: string; label: string; action: string; target: "members" | "info" }[] = []
+  if (pendingCount > 0)
+    needsYou.push({
+      id: "applications",
+      label: pendingCount === 1 ? "1 application to review" : `${pendingCount} applications to review`,
+      action: "Review",
+      target: "members",
+    })
+  if (profileIncomplete)
+    needsYou.push({ id: "profile", label: "Squad profile incomplete: add a description and a Discord link", action: "Complete", target: "info" })
+  const openSection = (target: "members" | "info") => {
+    selectSection(target)
+    requestAnimationFrame(() => document.getElementById(manageTabId(target))?.focus())
+  }
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -863,17 +908,75 @@ export default function TeamManageClient() {
                   createdAt={team.created_at}
                   wrapLabel
                 />
+                <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border px-3 text-base font-semibold text-foreground">
+                  <UsersRound className="size-4 text-muted-foreground" aria-hidden />
+                  <span className="tabular-nums">{seatsTaken}/{seatsTotal}</span>
+                  <span>{seatsTotal === 1 ? "seat" : "seats"}</span>
+                </span>
+                {pendingCount > 0 ? (
+                  <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-pink px-3 text-base font-bold text-pink-foreground">
+                    <Inbox className="size-4" aria-hidden />
+                    <span className="tabular-nums">{pendingCount}</span>
+                    <span>pending</span>
+                  </span>
+                ) : null}
               </>
             }
           />
 
-          <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:mt-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
-            <div className="lg:sticky lg:top-24 lg:self-start">
-              <ManageSectionNav sections={MANAGE_SECTIONS} />
-            </div>
+          {needsYou.length > 0 ? (
+            <section
+              aria-labelledby="manage-needs-you-title"
+              className="mt-6 rounded-2xl border border-primary/40 bg-primary/5 p-4 lg:mt-8"
+            >
+              <h2 id="manage-needs-you-title" className="text-base font-bold text-foreground">
+                Needs you
+              </h2>
+              <ul className="mt-2 flex flex-col gap-2">
+                {needsYou.map((item) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => openSection(item.target)}
+                      className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-border bg-card px-3 py-2 text-left text-base text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    >
+                      {item.id === "applications" ? (
+                        <Inbox className="size-5 shrink-0 text-primary" aria-hidden />
+                      ) : (
+                        <CircleAlert className="size-5 shrink-0 text-primary" aria-hidden />
+                      )}
+                      <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{item.label}</span>
+                      <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-primary">
+                        {item.action}
+                        <ChevronRight className="size-4" aria-hidden />
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
-            <div className="min-w-0 space-y-12 lg:space-y-14">
-              <section id="info" aria-labelledby="manage-info-title" className="scroll-mt-24 space-y-8">
+          <div className="mt-6 lg:mt-8">
+            <ManageSectionTabs
+              sections={MANAGE_SECTIONS.map((item) =>
+                item.id === "members" && applicationsLoaded && applications.length > 0
+                  ? { ...item, count: applications.length }
+                  : item,
+              )}
+              value={section}
+              onChange={selectSection}
+            />
+          </div>
+
+          <div className="mt-6 min-w-0 lg:mt-8">
+              <section
+                id={managePanelId("info")}
+                role="tabpanel"
+                aria-labelledby={manageTabId("info")}
+                hidden={section !== "info"}
+                tabIndex={0}
+                className="scroll-mt-24 space-y-8 outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <div>
                   <h2 id="manage-info-title" className="text-2xl font-bold text-foreground">Squad info</h2>
                   <p className="mt-1 max-w-prose text-base text-muted-foreground">
@@ -1170,7 +1273,13 @@ export default function TeamManageClient() {
                 </div>
               </section>
 
-              <section id="members" aria-labelledby="manage-members-title" className="scroll-mt-24 space-y-4 border-t border-border pt-10">
+              <section
+                id={managePanelId("members")}
+                role="tabpanel"
+                aria-labelledby={manageTabId("members")}
+                hidden={section !== "members"}
+                tabIndex={0}
+                className="scroll-mt-24 space-y-4 outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <div>
                   <h2 id="manage-members-title" className="flex items-center gap-2 text-2xl font-bold text-foreground">
                     Members and applications
@@ -1319,7 +1428,13 @@ export default function TeamManageClient() {
                 </div>
               </section>
 
-              <section id="visibility" aria-labelledby="manage-visibility-title" className="scroll-mt-24 space-y-8 border-t border-border pt-10">
+              <section
+                id={managePanelId("visibility")}
+                role="tabpanel"
+                aria-labelledby={manageTabId("visibility")}
+                hidden={section !== "visibility"}
+                tabIndex={0}
+                className="scroll-mt-24 space-y-8 outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <div className="space-y-4">
                   <div>
                     <h2 id="manage-visibility-title" className="text-2xl font-bold text-foreground">Visibility and renewal</h2>
@@ -1393,7 +1508,13 @@ export default function TeamManageClient() {
                 ) : null}
               </section>
 
-              <section id="danger" aria-labelledby="manage-danger-title" className="scroll-mt-24 space-y-4 border-t border-border pt-10">
+              <section
+                id={managePanelId("danger")}
+                role="tabpanel"
+                aria-labelledby={manageTabId("danger")}
+                hidden={section !== "danger"}
+                tabIndex={0}
+                className="scroll-mt-24 space-y-4 outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <h2 id="manage-danger-title" className="text-2xl font-bold text-destructive">Danger zone</h2>
                 <div className="flex flex-col gap-4 rounded-xl border border-destructive p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
                   <div className="min-w-0">
@@ -1413,7 +1534,6 @@ export default function TeamManageClient() {
                   </Button>
                 </div>
               </section>
-            </div>
           </div>
         </div>
       </MainRegion>
