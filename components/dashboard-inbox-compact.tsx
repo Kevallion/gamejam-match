@@ -193,7 +193,7 @@ export function DashboardInboxCompact({
                   <Card
                     key={app.id}
                     id={`inbox-request-${app.id}`}
-                    className="min-w-0 border-border/50 bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]"
+                    className="min-w-0 border-border/50 bg-card"
                   >
                     <CardContent className="space-y-4 p-4">
                       <div className="flex items-start gap-3">
@@ -246,7 +246,7 @@ export function DashboardInboxCompact({
                   <Card
                     key={inv.id}
                     id={`inbox-request-${inv.id}`}
-                    className="min-w-0 border-border/50 bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]"
+                    className="min-w-0 border-border/50 bg-card"
                   >
                     <CardContent className="space-y-3 p-4">
                       <div className="flex items-start gap-3">
@@ -313,7 +313,7 @@ export function DashboardInboxCompact({
             return (
               <Card
                 key={request.id}
-                className="min-w-0 border-border/50 bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]"
+                className="min-w-0 border-border/50 bg-card"
               >
                 <CardContent className="space-y-3 p-4">
                   <div className="flex items-start gap-3">
@@ -353,7 +353,7 @@ export function DashboardInboxCompact({
             return (
               <Card
                 key={request.id}
-                className="min-w-0 border-border/50 bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]"
+                className="min-w-0 border-border/50 bg-card"
               >
                 <CardContent className="space-y-3 p-4">
                   <div className="flex items-start gap-3">

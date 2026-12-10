@@ -14,7 +14,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { SQUAD_FLAT_SURFACE } from "@/lib/squad-surface"
 
 type JoinSquadDiscordButtonProps = {
   href: string
@@ -58,7 +57,7 @@ export function JoinSquadDiscordButton({ href, label, className }: JoinSquadDisc
         </Button>
       )}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className={cn("max-w-md rounded-2xl border-border bg-card p-6 shadow-none", SQUAD_FLAT_SURFACE)}>
+        <DialogContent className="max-w-md rounded-2xl border-border bg-card p-6">
           <DialogHeader className="text-left">
             <DialogTitle className="text-left text-base font-bold tracking-tight text-foreground">
               Join the squad Discord?

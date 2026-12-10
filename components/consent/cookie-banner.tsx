@@ -59,7 +59,7 @@ export function CookieBanner({ onAcceptAll, onRejectAll, onCustomize }: CookieBa
       aria-describedby="cookie-banner-desc"
       className="pointer-events-none fixed inset-x-0 bottom-0 z-(--z-banner) p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-4 sm:pb-[max(1rem,env(safe-area-inset-bottom))]"
     >
-      <div className="pointer-events-auto mx-auto flex max-w-3xl flex-col gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-[3px_3px_0_0_var(--neo-shadow)] sm:flex-row sm:items-center sm:gap-4">
+      <div className="pointer-events-auto mx-auto flex max-w-3xl flex-col gap-3 rounded-2xl border border-border/60 bg-card p-4 sm:flex-row sm:items-center sm:gap-4">
         <div className="flex min-w-0 flex-1 items-start gap-3">
           <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_oklab,var(--peach)_14%,transparent)]">
             <AppIcon icon={ICON.cookies} tone="peach" />

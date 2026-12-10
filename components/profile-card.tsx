@@ -116,7 +116,7 @@ export function JammerLevelBadge({
     <span
       className={cn(
         "inline-flex shrink-0 items-center rounded-lg border border-teal/40 bg-teal/15 px-2 py-0.5 text-xs font-bold tabular-nums text-teal",
-        "shadow-[3px_3px_0_0_var(--neo-shadow)]",
+        "",
         className,
       )}
     >
@@ -171,7 +171,7 @@ export function ProfileCard({
 
   return (
     <div className={cn("flex items-start gap-3 sm:gap-5", className)}>
-      <div className="shrink-0 rounded-2xl border border-border bg-card p-1 shadow-[3px_3px_0_0_var(--neo-shadow)]">
+      <div className="shrink-0 rounded-2xl border border-border bg-card p-1">
         {avatarTransitionName ? (
           <ViewTransition name={avatarTransitionName} share="vt-morph" default="none">
             <UserAvatar

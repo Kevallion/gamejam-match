@@ -205,7 +205,7 @@ export function JamSearchSelector({
             <Button
               type="button"
               variant="outline"
-              className="h-12 w-full justify-center gap-2 rounded-xl border-border/60 bg-secondary/50 font-normal"
+              className="h-12 w-full justify-center gap-2 rounded-xl border-control-border bg-secondary/50 font-normal"
             >
               <Search className="size-4 shrink-0" />
               Browse jam list
@@ -277,7 +277,7 @@ export function JamSearchSelector({
         <Button
           type="button"
           variant="outline"
-          className="h-12 w-full justify-center gap-2 rounded-xl border-border/60 bg-secondary/50 font-normal"
+          className="h-12 w-full justify-center gap-2 rounded-xl border-control-border bg-secondary/50 font-normal"
           onClick={() => {
             setImportError(null)
             setImportDialogOpen(true)

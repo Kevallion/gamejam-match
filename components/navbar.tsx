@@ -82,7 +82,7 @@ function getDisplayName(user: User | null, profile: NavbarProfile | null): strin
 
 
 const GUEST_AUTH_BTN =
-  "h-10 rounded-xl px-3 text-base font-bold shadow-[3px_3px_0_0_var(--neo-shadow)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+  "h-10 rounded-xl px-3 text-base font-bold focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
 
 function GuestAuthButtons({
   onSignIn,
@@ -101,7 +101,7 @@ function GuestAuthButtons({
   const isSignUp = signUpCurrent ?? pathname === "/signup"
   return (
     <div className={className ?? "flex items-center gap-2"}>
-      <Button asChild variant="outline" size="sm" className={cn(GUEST_AUTH_BTN, "border-border bg-card text-foreground hover:bg-muted", signUpClassName ?? "")}>
+      <Button asChild variant="outline" size="sm" className={cn(GUEST_AUTH_BTN, "border-control-border bg-card text-foreground hover:bg-muted", signUpClassName ?? "")}>
         <Link href="/signup" aria-current={isSignUp ? "page" : undefined}>
           Sign up
         </Link>
@@ -205,7 +205,7 @@ function NavbarChrome() {
     <>
       {/* Floating Desktop Navbar - Hidden on mobile */}
       <header className="fixed top-4 left-1/2 z-50 hidden w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 px-2 lg:block">
-        <nav className="flex min-w-0 w-full items-center gap-2 overflow-x-auto overflow-y-hidden rounded-2xl border border-border bg-card px-4 py-2 shadow-[3px_3px_0_0_var(--neo-shadow)] scrollbar-none">
+        <nav className="flex min-w-0 w-full items-center gap-2 overflow-x-auto overflow-y-hidden rounded-2xl border border-border bg-card px-4 py-2 scrollbar-none">
           {/* Logo */}
           <Link href="/" aria-label="GameJamCrew home" className="relative flex shrink-0 items-center gap-2 px-2 after:absolute after:inset-x-0 after:-inset-y-1.5 text-foreground transition-colors hover:text-primary">
             <div className="flex size-8 items-center justify-center rounded-xl bg-primary/15">

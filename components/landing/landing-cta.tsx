@@ -28,7 +28,7 @@ export function LandingCTA() {
           <div className="relative rounded-2xl border-2 border-foreground bg-card p-8 text-left md:p-12 lg:p-16">
             {/* Floating badge */}
             <div className="absolute -top-4 left-8">
-              <div className="inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-2 text-base font-bold text-foreground shadow-[3px_3px_0px_0px_var(--neo-shadow)]">
+              <div className="inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-2 text-base font-bold text-foreground">
                 <Sword className="size-4 text-teal" />
                 Your next jam awaits
               </div>
@@ -57,7 +57,7 @@ export function LandingCTA() {
               <Button
                 asChild
                 size="lg"
-                className="h-14 min-w-[220px] rounded-lg border-2 border-foreground bg-teal px-8 text-base font-extrabold text-teal-foreground shadow-[3px_3px_0_0_var(--neo-shadow)] jam-motion transition-opacity duration-200 ease-(--motion-ease) motion-reduce:transition-none hover:opacity-90"
+                className="h-14 min-w-[220px] rounded-lg border-2 border-foreground bg-teal px-8 text-base font-extrabold text-teal-foreground jam-motion transition-opacity duration-200 ease-(--motion-ease) motion-reduce:transition-none hover:opacity-90"
               >
                 <Link
                   href="/teams"
@@ -71,7 +71,7 @@ export function LandingCTA() {
                 asChild
                 variant="outline"
                 size="lg"
-                className="h-14 min-w-[220px] rounded-lg border-2 border-foreground bg-card px-8 text-base font-extrabold text-foreground shadow-[3px_3px_0_0_var(--neo-shadow)] jam-motion transition-opacity duration-200 ease-(--motion-ease) motion-reduce:transition-none hover:opacity-90"
+                className="h-14 min-w-[220px] rounded-lg border-2 border-foreground bg-card px-8 text-base font-extrabold text-foreground jam-motion transition-opacity duration-200 ease-(--motion-ease) motion-reduce:transition-none hover:opacity-90"
               >
                 <Link
                   href="/create-team"

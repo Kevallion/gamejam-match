@@ -311,7 +311,7 @@ export function OnboardingModal({ open, onOpenChange, profile, dismissible = fal
       <DialogContent
         data-onboarding-version="2"
         aria-modal="true"
-        className="flex max-h-[min(90dvh,calc(100dvh-1.5rem))] min-h-0 flex-col gap-0 overflow-hidden rounded-2xl border border-border bg-background p-0 shadow-[3px_3px_0_0_var(--neo-shadow)] sm:max-w-xl"
+        className="flex max-h-[min(90dvh,calc(100dvh-1.5rem))] min-h-0 flex-col gap-0 overflow-hidden rounded-2xl border border-border bg-background p-0 sm:max-w-xl"
         showCloseButton={dismissible}
         onPointerDownOutside={(e) => {
           const target = e.target as EventTarget | null
@@ -397,8 +397,8 @@ export function OnboardingModal({ open, onOpenChange, profile, dismissible = fal
                     }}
                     className={cn(
                       "h-auto min-h-[5rem] flex-col items-start justify-between whitespace-normal rounded-2xl border-border/60 p-4 py-4 text-left transition-colors motion-reduce:transition-none",
-                      "hover:border-lavender/60 hover:bg-lavender/5 hover:shadow-[3px_3px_0_0_var(--neo-shadow)]",
-                      isActive && "border-lavender bg-lavender/10 shadow-[3px_3px_0_0_var(--neo-shadow)]"
+                      "hover:border-lavender/60 hover:bg-lavender/5",
+                      isActive && "border-lavender bg-lavender/10"
                     )}
                   >
                     <div className="flex size-12 items-center justify-center rounded-2xl bg-lavender/15 text-lavender">
@@ -589,7 +589,7 @@ export function OnboardingModal({ open, onOpenChange, profile, dismissible = fal
                 type="button"
                 onClick={step === TOTAL_STEPS ? handleFinish : handleNext}
                 disabled={isSubmitting}
-                className="gap-2 rounded-lg bg-lavender text-lavender-foreground shadow-[3px_3px_0_0_var(--neo-shadow)] hover:bg-lavender/90"
+                className="gap-2 rounded-lg bg-lavender text-lavender-foreground hover:bg-lavender/90"
               >
                 {isSubmitting ? (
                   <>

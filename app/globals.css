@@ -110,8 +110,10 @@ a,
   --sidebar-border: oklch(0.30 0.03 280);
   --sidebar-ring: oklch(0.72 0.12 185);
 
-  /* Neo-brutalist shadow */
+  /* DS-NOSHADOW: no hard offset shadow. Ink outline colour (hotbar create button) + control border. */
   --neo-shadow: oklch(0.12 0.01 280);
+  /* Thin border of outline buttons: >= 3:1 against the card surface (muted foreground on ink). */
+  --control-border: var(--muted-foreground);
 
   /* Custom pastel palette tokens */
   --pink: oklch(0.78 0.10 330);
@@ -249,8 +251,9 @@ a,
   --engine-gdevelop: #7A2E48;
   --engine-custom: #4A4C5A;
 
-  /* Neo-brutalist shadow color */
+  /* DS-NOSHADOW: ink outline colour; control border = input colour (3:1 on cream paper). */
   --neo-shadow: oklch(0.18 0.02 220);
+  --control-border: var(--input);
 }
 
 @theme inline {
@@ -286,6 +289,7 @@ a,
   --color-info-ink: var(--info-ink);
   --color-border: var(--border);
   --color-input: var(--input);
+  --color-control-border: var(--control-border);
   --color-ring: var(--ring);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -433,7 +437,7 @@ a,
 @layer components {
   /* Shared interactive card hover system — apply to any card that needs hover state */
   .card-interactive {
-    /* Hover must not move the card (flicker at the pointer edge) or animate the neo stamp. */
+    /* Hover must not move the card (flicker at the pointer edge) or animate the border. */
     transition: border-color var(--motion-base) var(--motion-ease), opacity var(--motion-base) var(--motion-ease);
   }
   .card-interactive:hover {

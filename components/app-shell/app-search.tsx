@@ -135,7 +135,7 @@ function AppSearchField({
       onSubmit={submit}
       className={cn(
         "flex h-12 min-w-0 max-w-[380px] flex-1 items-center gap-2 rounded-lg border border-border bg-card px-4",
-        "text-base shadow-[3px_3px_0_0_var(--neo-shadow)] focus-within:ring-2 focus-within:ring-ring",
+        "text-base focus-within:ring-2 focus-within:ring-ring",
         className,
       )}
       role="search"

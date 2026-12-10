@@ -18,7 +18,7 @@ export function DashboardEmptyState() {
       </Badge>
 
       <div className="grid w-full min-w-0 grid-cols-1 gap-6 md:grid-cols-2">
-        <Card className="card-interactive group relative min-w-0 overflow-hidden border border-border bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]">
+        <Card className="card-interactive group relative min-w-0 overflow-hidden border border-border bg-card">
           <CardContent className="relative flex flex-col items-stretch gap-6 p-8 text-left sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0 space-y-3">
               <IconTile
@@ -42,7 +42,7 @@ export function DashboardEmptyState() {
           </CardContent>
         </Card>
 
-        <Card className="card-interactive group relative min-w-0 overflow-hidden border border-border bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]">
+        <Card className="card-interactive group relative min-w-0 overflow-hidden border border-border bg-card">
           <CardContent className="relative flex flex-col items-stretch gap-6 p-8 text-left sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0 space-y-3">
               <IconTile

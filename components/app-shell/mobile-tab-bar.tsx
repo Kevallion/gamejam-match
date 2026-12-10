@@ -66,7 +66,7 @@ export function MobileTabBar({
                   className="flex min-h-11 flex-col items-center justify-center gap-0.5 px-1 text-xs font-bold text-muted-foreground transition-colors motion-reduce:transform-none active:scale-95"
                   aria-label="Create"
                 >
-                  <span className="flex size-9 items-center justify-center rounded-lg bg-teal text-teal-foreground shadow-[3px_3px_0_0_var(--neo-shadow)]">
+                  <span className="flex size-9 items-center justify-center rounded-lg bg-teal text-teal-foreground">
                     <AppIcon icon={item.icon} size="lg" className="text-teal-foreground" />
                   </span>
                   <span className="sr-only">{item.label}</span>

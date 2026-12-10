@@ -25,7 +25,7 @@ export function CreateProfileOnboarding() {
       <Button
         ref={triggerRef}
         type="button"
-        className="min-h-12 rounded-xl px-6 text-base font-bold shadow-[3px_3px_0_0_var(--neo-shadow)]"
+        className="min-h-12 rounded-xl px-6 text-base font-bold"
         onClick={() => setOpen(true)}
       >
         Set up your profile

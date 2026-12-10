@@ -294,7 +294,7 @@ export function PostActionOnboarding() {
       }}
     >
       <DialogContent
-        className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-md rounded-2xl border-border/60 bg-background p-0 shadow-[3px_3px_0_0_var(--neo-shadow)] sm:max-w-lg"
+        className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-md rounded-2xl border-border/60 bg-background p-0 sm:max-w-lg"
         showCloseButton={false}
         onInteractOutside={() => setCloseReason("outside")}
       >
@@ -367,7 +367,7 @@ export function PostActionOnboarding() {
                     {players.map((p) => (
                       <Card
                         key={p.id}
-                        className="rounded-2xl border-border/60 bg-card p-3 shadow-[3px_3px_0_0_var(--neo-shadow)]"
+                        className="rounded-2xl border-border/60 bg-card p-3"
                         onClick={(e) => {
                           e.stopPropagation()
                         }}
@@ -505,7 +505,7 @@ export function PostActionOnboarding() {
                       return (
                         <Card
                           key={team.id}
-                          className="rounded-2xl border-border/60 bg-card p-4 shadow-[3px_3px_0_0_var(--neo-shadow)]"
+                          className="rounded-2xl border-border/60 bg-card p-4"
                           onClick={(e) => {
                             // Avoid any dialog close heuristics triggered by clicks inside the card.
                             e.stopPropagation()

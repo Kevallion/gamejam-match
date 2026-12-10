@@ -79,7 +79,7 @@ export const BADGE_DICTIONARY: Record<string, BadgeCatalogMeta> = {
     rarity: "uncommon",
     blurb: "Created your first squad listing.",
     unlocked:
-      "border-lavender bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]",
+      "border-lavender bg-card",
     locked: "border-border/40 bg-muted/20",
   },
   captain: {
@@ -87,7 +87,7 @@ export const BADGE_DICTIONARY: Record<string, BadgeCatalogMeta> = {
     rarity: "rare",
     blurb: "Filled every open role on your squad listing.",
     unlocked:
-      "border-lavender bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]",
+      "border-lavender bg-card",
     locked: "border-border/40 bg-muted/20",
   },
   team_player: {
@@ -95,7 +95,7 @@ export const BADGE_DICTIONARY: Record<string, BadgeCatalogMeta> = {
     rarity: "common",
     blurb: "Joined a squad on GameJamCrew.",
     unlocked:
-      "border-teal bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]",
+      "border-teal bg-card",
     locked: "border-border/40 bg-muted/20",
   },
   early_bird: {
@@ -103,7 +103,7 @@ export const BADGE_DICTIONARY: Record<string, BadgeCatalogMeta> = {
     rarity: "common",
     blurb: "Completed your jammer onboarding.",
     unlocked:
-      "border-pink bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]",
+      "border-pink bg-card",
     locked: "border-border/40 bg-muted/20",
   },
   stalwart: {
@@ -111,7 +111,7 @@ export const BADGE_DICTIONARY: Record<string, BadgeCatalogMeta> = {
     rarity: "uncommon",
     blurb: "Logged in 5 days in a row.",
     unlocked:
-      "border-teal bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]",
+      "border-teal bg-card",
     locked: "border-border/40 bg-muted/20",
   },
   recruiter: {
@@ -119,7 +119,7 @@ export const BADGE_DICTIONARY: Record<string, BadgeCatalogMeta> = {
     rarity: "rare",
     blurb: "Sent 5 squad invitations to other jammers.",
     unlocked:
-      "border-pink bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]",
+      "border-pink bg-card",
     locked: "border-border/40 bg-muted/20",
   },
   multi_tool: {
@@ -127,7 +127,7 @@ export const BADGE_DICTIONARY: Record<string, BadgeCatalogMeta> = {
     rarity: "rare",
     blurb: "Joined squads in 3 different role slots.",
     unlocked:
-      "border-teal bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]",
+      "border-teal bg-card",
     locked: "border-border/40 bg-muted/20",
   },
   jam_champion: {
@@ -135,7 +135,7 @@ export const BADGE_DICTIONARY: Record<string, BadgeCatalogMeta> = {
     rarity: "epic",
     blurb: "Claimed jam completion rewards on a squad you own.",
     unlocked:
-      "border-foreground bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]",
+      "border-foreground bg-card",
     locked: "border-border/40 bg-muted/20",
   },
   supporter: {
@@ -144,7 +144,7 @@ export const BADGE_DICTIONARY: Record<string, BadgeCatalogMeta> = {
     blurb: "Awarded to our Buy Me a Coffee supporters.",
     lockedHint: "Unlock by supporting the project on Buy Me a Coffee (use the email on your account).",
     unlocked:
-      "border-foreground bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]",
+      "border-foreground bg-card",
     locked: "border-border/40 bg-muted/20",
   },
   golden_heart: {
@@ -152,7 +152,7 @@ export const BADGE_DICTIONARY: Record<string, BadgeCatalogMeta> = {
     rarity: "special",
     blurb: "Verified supporter — thank you for backing the community.",
     unlocked:
-      "border-pink bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]",
+      "border-pink bg-card",
     locked: "border-border/40 bg-muted/20",
   },
 }
@@ -770,7 +770,7 @@ export function AchievementBadges({ userId, className, progress }: AchievementBa
     return (
       <Card
         className={cn(
-          "overflow-hidden border-border/60 bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]",
+          "overflow-hidden border-border/60 bg-card",
           className,
         )}
       >

@@ -54,7 +54,7 @@ export function LandingMaker() {
           {/* ── Right: text ── */}
           <div className="flex-1 max-w-xl">
             {/* Section label chip */}
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-3 py-1 text-base font-bold text-foreground shadow-[2px_2px_0px_0px_var(--neo-shadow)]">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-3 py-1 text-base font-bold text-foreground">
               <AppIcon icon={ICON.recommended} size="sm" tone="teal" />
               Meet the Maker
             </div>
@@ -86,7 +86,7 @@ export function LandingMaker() {
             </div>
 
             {/* Signature */}
-            <div className="mt-6 inline-flex items-center gap-3 rounded-xl border-2 border-foreground bg-card px-5 py-3 shadow-[3px_3px_0px_0px_var(--neo-shadow)]">
+            <div className="mt-6 inline-flex items-center gap-3 rounded-xl border-2 border-foreground bg-card px-5 py-3">
               <AppIcon icon={STYLE_ICON.competitive} size="lg" />
               <p className="font-extrabold text-foreground">— Happy Jamming!</p>
             </div>

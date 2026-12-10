@@ -26,7 +26,6 @@ import { JoinSquadDiscordButton } from "@/components/join-squad-discord-button"
 import { leaveTeam } from "@/app/actions/team-membership-actions"
 import { shareLink } from "@/lib/share-link"
 import { cn } from "@/lib/utils"
-import { SQUAD_FLAT_SURFACE } from "@/lib/squad-surface"
 
 type SquadActionsProps = {
   teamId: string
@@ -243,7 +242,7 @@ export function SquadActions({ teamId, teamName, isOwner, discordLink, variant =
             if (!leaving) setLeaveOpen(open)
           }}
         >
-          <AlertDialogContent className={cn("rounded-2xl border border-border bg-card shadow-none", SQUAD_FLAT_SURFACE)}>
+          <AlertDialogContent className="rounded-2xl border border-border bg-card">
             <AlertDialogHeader>
               <AlertDialogTitle className="text-left">Leave this squad?</AlertDialogTitle>
               <AlertDialogDescription className="text-left text-base">

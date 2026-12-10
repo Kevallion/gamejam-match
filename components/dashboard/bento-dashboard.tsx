@@ -98,7 +98,7 @@ function QuestAccordionPlaceholder({ data }: { data?: BentoDashboardData }) {
         <div
           className={cn(
             "overflow-hidden rounded-2xl border border-border bg-card",
-            "shadow-[3px_3px_0_0_var(--neo-shadow)]",
+            "",
           )}
         >
           <CollapsibleTrigger
@@ -145,7 +145,7 @@ function QuestAccordionPlaceholder({ data }: { data?: BentoDashboardData }) {
         <div
           className={cn(
             "overflow-hidden rounded-2xl border border-border bg-card",
-            "shadow-[3px_3px_0_0_var(--neo-shadow)]",
+            "",
           )}
         >
           <CollapsibleTrigger
@@ -308,11 +308,11 @@ export function BentoDashboard({ displayName, data, onLeaveSquad, recommendedTea
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold shadow-[3px_3px_0_0_var(--neo-shadow)]">
+          <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold">
             <AppIcon icon={ICON.xp} size="sm" tone="peach" />
             {data ? `${data.level.streakDays}-day streak` : "Streak soon"}
           </span>
-          <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold shadow-[3px_3px_0_0_var(--neo-shadow)]">
+          <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold">
             <AppIcon icon={ICON.info} size="sm" tone="lavender" />
             Press 1–5 to switch
           </span>

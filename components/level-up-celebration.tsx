@@ -59,7 +59,7 @@ export function LevelUpCelebration() {
   return (
     <Dialog open={state.open} onOpenChange={(open) => { if (!open) dismiss() }}>
       <DialogContent
-        className="level-up-dialog max-w-sm overflow-hidden rounded-2xl border border-border/60 bg-card p-0 shadow-[3px_3px_0_0_var(--neo-shadow)]"
+        className="level-up-dialog max-w-sm overflow-hidden rounded-2xl border border-border/60 bg-card p-0"
       >
         <div className="pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden" aria-hidden>
           {CONFETTI.map((piece, index) => (

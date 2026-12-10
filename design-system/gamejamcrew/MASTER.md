@@ -23,8 +23,8 @@ The running app reads `app/globals.css`; keep that file and these tokens in sync
 
 ## UI style
 
-A jam-desk web app: solid paper surfaces, sharp ink, one 3px neo stamp sitting
-bottom-right of cards and primary controls, pastel Lagune / Violette / Affiche
+A jam-desk web app: solid paper surfaces, sharp ink, thin 1px borders on cards and
+outline controls (no hard offset shadow, DS-NOSHADOW, 9 Dec 2026), pastel Lagune / Violette / Affiche
 accents. Signed-in pages use the app shell (hotbar / dock). Signed-out pages keep
 the marketing site format.
 
@@ -32,8 +32,12 @@ the marketing site format.
 
 - Solid surfaces. High-contrast ink on paper. Distinct Lagune CTAs.
 - 8px radius on controls, 16px (`rounded-2xl`) on cards.
-- Neo shadow exactly `3px 3px 0 0` using `--neo-shadow`. Never clip it: keep a
-  3px gutter at the right and bottom of scrolling desks (`pr-[3px] pb-[3px]`).
+- Thin border instead of the former 3px neo shadow: cards use `border border-border`
+  (full strength), outline buttons use `border-control-border` (>= 3:1 on the surface:
+  `--input` in light, muted foreground in dark). Hover moves the border to `--ring`,
+  active presses the control down 1px (`translate-y-px`, on top of `scale-[0.98]`).
+  No box-shadow offset anywhere; `--neo-shadow` only remains as the ink outline colour
+  of the `+` create control.
 - Nunito for headings, body, tags, and numbers (DS-1 pair, frozen).
 - Lucide icons through `AppIcon` (engine marks in `TagIcon` may use the official
   SVG path, tinted with charter engine tokens).
@@ -43,7 +47,7 @@ the marketing site format.
 
 - Generic indigo / purple meshes, glassmorphism, metallic gradients, or “AI”
   hero glows.
-- Flat “no shadow” cards, or soft multi-layer drop shadows that replace the neo stamp.
+- A hard offset shadow (the former 3px neo shadow, retired by DS-NOSHADOW), or soft multi-layer drop shadows as a replacement for the border.
 - Any typeface other than the frozen DS-1 Nunito pair, including Inter.
 - White or muted text on a Lagune / Violette / Affiche *fill* in light mode.
 - Pure white (`#FFFFFF`) or cool off-white (`#F7FBFC`) as the light page or card surface.
@@ -62,7 +66,7 @@ Named Bureau de jam colors. Values are the computed sRGB of the tokens in
 | Papier | Background | `#F3ECDD` | Warm cream paper (was cool `#F7FBFC`; Wisllor, 24 Nov 2026) |
 | Card | Raised surface | `#FBF7EF` | Lighter cream than Papier, never pure white |
 | Muted / secondary / sidebar | Recessed surface | `#EDE4D3` | Slightly deeper cream |
-| Encre | Text / neo stamp | `#071418` | Body text, 15.91:1 on Papier, 17.51:1 on card |
+| Encre | Text / ink outline | `#071418` | Body text, 15.91:1 on Papier, 17.51:1 on card |
 | Muted text | Secondary copy | `#5A4A34` | Warm taupe, 7.25:1 on Papier, 7.98:1 on card |
 | Border | Hairline | `#C4B49A` | Warm tan, no cold grey |
 | Input chrome | Control border | `#8F7D64` | 3.38:1 on Papier, 3.72:1 on card, 3.15:1 on muted |
@@ -71,7 +75,7 @@ Named Bureau de jam colors. Values are the computed sRGB of the tokens in
 | Violette fill | Lavender wash | `#C9C2EE` | Text on fill: `#3F367A` (6.16:1) |
 | Violette text | Lavender-as-text | `#3F367A` | 9.73:1 on card |
 | Affiche | Pink accent | `#DCA0D6` | Ink (`#071418`) on light Affiche washes, never white |
-| Ombre | Alias of Encre here | `#071418` | Neo stamp in light, unchanged |
+| Ombre | Alias of Encre here | `#071418` | Ink outline colour only (neo shadow retired, DS-NOSHADOW) |
 
 ### Dark (`:root` / `.dark`)
 
@@ -84,7 +88,7 @@ Named Bureau de jam colors. Values are the computed sRGB of the tokens in
 | Violette | Lavender accent / text | `#9D94D9` | 6.52:1 on card |
 | Affiche | Pink accent / text | `#DCA0D6` | 8.54:1 on card |
 | Muted text | Secondary copy | `#8C8E9C` | 5.36:1 on card |
-| Ombre | Neo stamp | `#050509` | The 3px black offset the product keeps |
+| Ombre | Ink outline | `#050509` | Ink outline colour only (the 3px offset shadow is retired, DS-NOSHADOW) |
 
 Shared: destructive fill `#D60000`. On-destructive text must be `#FFFFFF` (5.44:1).
 Do not use a 60% wash (`bg-destructive/60`) or the previous `#E7000B` / `#FCF3F1` pairs (under 5:1).
@@ -92,7 +96,7 @@ Do not use a 60% wash (`bg-destructive/60`) or the previous `#E7000B` / `#FCF3F1
 ### Semantic mapping (CSS)
 
 `--background`, `--foreground`, `--card`, `--primary` (= Lagune), `--primary-foreground`,
-`--muted-foreground`, `--destructive`, `--ring`, `--teal`, `--lavender`, `--pink`, `--neo-shadow`.
+`--muted-foreground`, `--destructive`, `--ring`, `--teal`, `--lavender`, `--pink`, `--neo-shadow` (ink outline only), `--control-border`.
 
 Recruitment / “open role” badges use the role tokens below. Action buttons use Lagune
 (`bg-primary` / `bg-teal`) with the matching on-color, never light text on a light fill.
@@ -156,8 +160,8 @@ Apply `text-stat` on KPI values and badge counts so they stay on Nunito
 | `--space-2xl` | `48px` | Large section breaks |
 | `--space-3xl` | `64px` | Hero / page padding (signed-out) |
 
-Do not invent 5px / 7px / 13px gaps. The 3px neo stamp and its gutter are the
-only approved off-grid exception (the stamp would collapse if rounded to 8).
+Do not invent 5px / 7px / 13px gaps. There is no off-grid exception any more: the
+3px neo shadow and its gutter were retired by DS-NOSHADOW.
 
 
 ---
@@ -173,7 +177,7 @@ Sober, fast, and never in the way of reading or first paint.
 | `--motion-slow` | 250ms | Overlay open / close (maximum for chrome) |
 | `--motion-ease` | `cubic-bezier(0.16, 1, 0.3, 1)` | Arrivals; exits may use the same curve, slightly faster |
 
-- Animate **transform and opacity only**. Do not animate width, height, top, left, margin, padding, or box-shadow (the 3px neo stamp stays static).
+- Animate **transform and opacity only**. Do not animate width, height, top, left, margin, padding, or box-shadow (controls have no offset shadow; only the border colour may change).
 - Do not animate the LCP element, and do not play entrance motion on the first paint of above-the-fold content (Home greeting, landing H1, hero media).
 - Hover must not translate the hovered element itself (it slips out from under the pointer). Change a child, a border color, or opacity.
 - `prefers-reduced-motion: reduce` disables decorative animation and transform transitions. The resulting state remains visible, instantly.
@@ -184,16 +188,17 @@ Sober, fast, and never in the way of reading or first paint.
 
 - **Primary (action):** Lagune fill, on-Lagune ink, 8px radius, 12×16 padding,
   Nunito 700 for labels, including hero CTAs.
-  Hover: no layout-shifting scale. Keep the 3px neo stamp.
+  Hover: no layout-shifting scale. Active presses down 1px.
   `cursor: pointer`. Transition 150–200ms.
-- **Secondary:** card surface, 1px border, neo stamp, Encre label.
+- **Secondary / outline:** card surface, 1px `control-border` (>= 3:1), Encre label.
+  Hover: border goes to `--ring` and the surface tints. Active: 1px press.
 - **Ghost / tertiary:** no fill, Encre or Lagune text, visible hover background
   (`muted`), no opacity-only hover on text.
-- **Destructive:** destructive fill, white label, confirm in a neo `Dialog`.
-- Focus: 3px Lagune ring, never `outline: none` without a replacement.
-- Disabled: muted, `cursor: not-allowed`, no stamp lift.
+- **Destructive:** destructive fill, white label, confirm in a bordered `Dialog`.
+- Focus: 3px Lagune ring plus the global 2px focus outline, never `outline: none` without a replacement.
+- Disabled: muted, `cursor: not-allowed`.
 
-Create (the `+` control) opens a centered neo `Dialog` with `aria-modal`, Escape,
+Create (the `+` control) opens a centered bordered `Dialog` with `aria-modal`, Escape,
 overlay click, focus trap, and focus return to the trigger. On 390px it stays a
 centered card, not a bottom sheet.
 
@@ -201,9 +206,9 @@ centered card, not a bottom sheet.
 
 ## Cards
 
-Shared recipe: `rounded-2xl border bg-card` + `shadow-[3px_3px_0_0_var(--neo-shadow)]`.
+Shared recipe: `rounded-2xl border border-border bg-card` (no shadow).
 Interactive cards may use `.card-interactive` (hover changes the border colour only: the
-card does not move and the 3px stamp is never animated; no motion when `prefers-reduced-motion`).
+card does not move and the border colour is the only thing that animates; no motion when `prefers-reduced-motion`).
 
 ### Dev profile
 
@@ -222,7 +227,7 @@ on a card surface.
 ### Jam sheet
 
 Jam title in Nunito 800 (`font-display`), dates and team size as `text-stat`, short description,
-theme tags, one action (“Open jam” / “Link squad”). Same stamp, no marketing halo.
+theme tags, one action (“Open jam” / “Link squad”). Same thin border, no marketing halo.
 
 ---
 
@@ -299,11 +304,11 @@ when `prefers-reduced-motion: reduce`.
 
 - Any typeface other than the frozen DS-1 Nunito pair, including Inter.
 - Indigo `#6366F1`, generic purple meshes, “funnel landing” chrome on the app shell.
-- Flat Design with “no shadows” — the 3px neo stamp is product identity
-  (user request, 24 Nov 2026).
+- The 3px neo hard shadow: retired on 9 Dec 2026 (DS-NOSHADOW, approved by Wisllor), the
+  thin border replaces it. Do not bring it back, and do not add soft shadows instead.
 - Coral `#F87966` (dropped in DS-4).
 - White or low-contrast text on Lagune / pastel fills in light mode.
-- Pure white or cool off-white page/card surfaces in light mode (overexposed against the neo stamp). Use warm cream.
+- Pure white or cool off-white page/card surfaces in light mode (overexposed against the cream card borders). Use warm cream.
 - Semi-transparent backgrounds on `/teams` and `/find-members` filter triggers.
 - Emoji as icons; mixed icon libraries. Lucide goes through `AppIcon`.
 - Missing `cursor: pointer` on clickable elements.
@@ -320,7 +325,7 @@ when `prefers-reduced-motion: reduce`.
 ## Pre-delivery checklist
 
 - [ ] Palette and type match this Master (not `SCRIPT-SUGGESTION.md`)
-- [ ] Neo 3px stamp visible on cards; not clipped at the desk edge
+- [ ] Cards show the full-strength thin border; outline buttons show `control-border`; no hard offset shadow
 - [ ] `text-stat` / tabular-nums on counts, XP, team size, tags
 - [ ] Role and engine badges use the tokens above
 - [ ] Lucide via `AppIcon`; official engine marks tinted with charter colors

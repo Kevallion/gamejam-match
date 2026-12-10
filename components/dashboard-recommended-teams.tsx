@@ -52,7 +52,7 @@ export function DashboardRecommendedTeams({
           </p>
           <Link
             href="/teams"
-            className="mt-4 inline-flex min-h-12 w-fit items-center gap-2 rounded-lg border border-border bg-card px-4 text-base font-bold shadow-[3px_3px_0_0_var(--neo-shadow)] jam-motion transition-opacity duration-200 motion-reduce:transition-none hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="mt-4 inline-flex min-h-12 w-fit items-center gap-2 rounded-lg border border-border bg-card px-4 text-base font-bold jam-motion transition-opacity duration-200 motion-reduce:transition-none hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             Browse squads
             <AppIcon icon={ICON.navRight} size="sm" tone="muted" />
@@ -63,7 +63,7 @@ export function DashboardRecommendedTeams({
           {visible.map((team) => (
             <li
               key={team.id}
-              className="flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-background p-4 shadow-[3px_3px_0_0_var(--neo-shadow)]"
+              className="flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-background p-4"
             >
               <p className={cn("min-w-0 leading-relaxed [overflow-wrap:anywhere]", compact ? "text-sm font-bold" : "text-base")}>
                 The squad <span className="font-extrabold text-foreground">{team.team_name}</span> is
@@ -87,7 +87,7 @@ export function DashboardRecommendedTeams({
               </div>
               <Link prefetch={false}
                 href={`/teams/${team.id}`}
-                className="inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-teal px-4 text-sm font-bold text-teal-foreground shadow-[3px_3px_0_0_var(--neo-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-teal px-4 text-sm font-bold text-teal-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 View squad
               </Link>

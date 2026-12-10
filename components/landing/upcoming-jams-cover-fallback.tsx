@@ -76,7 +76,7 @@ export function JamCoverFallback({
         size="lg"
         className="absolute left-3 top-3 text-[#F3ECDD] opacity-80"
       />
-      <span className="font-display text-5xl font-extrabold tracking-tight text-[#F3ECDD] drop-shadow-[2px_2px_0_rgba(0,0,0,0.35)]">
+      <span className="font-display text-5xl font-extrabold tracking-tight text-[#F3ECDD]">
         {initials}
       </span>
     </div>

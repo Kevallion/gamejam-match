@@ -245,7 +245,7 @@ export function LiveJamEmpty() {
       <p className="text-sm font-semibold text-muted-foreground">No live jam right now</p>
       <Link
         href="/teams"
-        className="mt-3 inline-flex min-h-11 w-fit items-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-extrabold shadow-[3px_3px_0_0_var(--neo-shadow)] jam-motion transition-opacity duration-200 motion-reduce:transition-none hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="mt-3 inline-flex min-h-11 w-fit items-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-extrabold jam-motion transition-opacity duration-200 motion-reduce:transition-none hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         Browse squads
         <AppIcon icon={ICON.navRight} size="sm" tone="muted" />

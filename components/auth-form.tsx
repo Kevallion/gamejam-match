@@ -134,7 +134,7 @@ export function AuthForm({
         >
           <TabsList
             aria-label="Sign in or sign up"
-            className="h-[50px] w-full overflow-hidden rounded-xl border border-border bg-muted p-0.5 shadow-[3px_3px_0_0_var(--neo-shadow)] scrollbar-none snap-none [scrollbar-width:none] [-ms-overflow-style:none] md:w-full"
+            className="h-[50px] w-full overflow-hidden rounded-xl border border-border bg-muted p-0.5 scrollbar-none snap-none [scrollbar-width:none] [-ms-overflow-style:none] md:w-full"
           >
             <TabsTrigger
               value="signin"
@@ -156,7 +156,7 @@ export function AuthForm({
         <Button
           onClick={handleSignInDiscord}
           disabled={isLoading}
-          className="min-h-12 w-full gap-2 rounded-xl bg-[#5865F2] text-base font-bold text-white shadow-[3px_3px_0_0_var(--neo-shadow)] hover:bg-[#4752C4] focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+          className="min-h-12 w-full gap-2 rounded-xl bg-[#5865F2] text-base font-bold text-white hover:bg-[#4752C4] focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
         >
           {isLoading ? (
             <AppIcon icon={LoaderCircle} size="md" className="animate-spin" />
@@ -179,7 +179,7 @@ export function AuthForm({
           onClick={handleSignInGoogle}
           disabled={isLoading}
           variant="outline"
-          className="min-h-12 w-full gap-2 rounded-xl border-border bg-card text-base font-bold shadow-[3px_3px_0_0_var(--neo-shadow)] focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+          className="min-h-12 w-full gap-2 rounded-xl border-control-border bg-card text-base font-bold focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
         >
           {isLoading ? (
             <AppIcon icon={LoaderCircle} size="md" className="animate-spin" />
@@ -218,7 +218,7 @@ export function AuthForm({
           <Button
             type="submit"
             disabled={isMagicLoading || magicSent}
-            className="h-auto min-h-12 w-full gap-2 whitespace-normal rounded-xl py-2 text-center text-base font-bold leading-tight shadow-[3px_3px_0_0_var(--neo-shadow)] focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+            className="h-auto min-h-12 w-full gap-2 whitespace-normal rounded-xl py-2 text-center text-base font-bold leading-tight focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
             variant="secondary"
           >
             {isMagicLoading ? <AppIcon icon={LoaderCircle} size="md" className="animate-spin" /> : null}

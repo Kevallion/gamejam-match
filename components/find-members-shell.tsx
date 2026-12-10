@@ -170,7 +170,7 @@ export function FindMembersShell({
                   replaceUrlWithFilters({ view: next === "directory" ? "directory" : null })
                 }
               >
-                <TabsList className="h-12 rounded-lg border border-border bg-card p-1 shadow-[3px_3px_0_0_var(--neo-shadow)]">
+                <TabsList className="h-12 rounded-lg border border-border bg-card p-1">
                   <TabsTrigger
                     value="available"
                     aria-controls={undefined}
@@ -192,7 +192,7 @@ export function FindMembersShell({
             </div>
 
             <div className="relative mt-6 max-w-xl">
-              <div className="relative flex items-center overflow-hidden rounded-lg border border-border bg-card shadow-[3px_3px_0_0_var(--neo-shadow)] focus-within:ring-2 focus-within:ring-ring">
+              <div className="relative flex items-center overflow-hidden rounded-lg border border-border bg-card focus-within:ring-2 focus-within:ring-ring">
                 <Search className="ml-4 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <label htmlFor="find-members-search" className="sr-only">
                   Search by name

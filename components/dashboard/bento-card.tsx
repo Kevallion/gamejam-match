@@ -56,7 +56,7 @@ function BentoFrame({
     <article
       className={cn(
         "relative flex min-w-0 flex-col overflow-hidden rounded-2xl p-4 md:p-6",
-        "border border-border shadow-[3px_3px_0_0_var(--neo-shadow)]",
+        "border border-border",
         TONE_CLASS[tone],
         className,
       )}

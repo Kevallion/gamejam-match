@@ -23,13 +23,12 @@ import { toast } from "sonner"
 import { ROLE_STYLES } from "@/lib/constants"
 import { TeamNotFoundView } from "./team-not-found-view"
 import { MainRegion } from "@/components/main-region"
-import { SquadHeader, SquadInfoRows } from "@/components/squad/squad-header"
+import { SquadFactTiles, SquadHeader, SquadInfoRows } from "@/components/squad/squad-header"
 import { SquadActions } from "@/components/squad/squad-actions"
 import { SquadMembers, type SquadMemberView } from "@/components/squad/squad-members"
 import { ClaimJamXpButton } from "@/components/squad/claim-jam-xp-button"
 import {
   SQUAD_DESKTOP_SHELL_RESERVE_CSS,
-  SQUAD_FLAT_SURFACE,
   SQUAD_MOBILE_SHELL_RESERVE_CSS,
 } from "@/lib/squad-surface"
 import { SquadTabs, isSquadTab, squadPanelId, squadTabId, type SquadTab } from "@/components/squad/squad-tabs"
@@ -425,6 +424,32 @@ export function TeamPageClient() {
 
   // The chat counts as viewed when its panel is on screen: the Chat tab on mobile, the right column on desktop.
   const [chatPanel, setChatPanel] = useState<HTMLDivElement | null>(null)
+  // Desktop side panel: sticky only while it fits in the viewport (no inner scroll). Static until measured,
+  // so the first paint never jumps. The panel's own bottom padding clears the floating feedback button.
+  const [sidePanel, setSidePanel] = useState<HTMLDivElement | null>(null)
+  const [sideSticky, setSideSticky] = useState(false)
+  const [aboutOpen, setAboutOpen] = useState(false)
+  useEffect(() => {
+    if (!sidePanel) return
+    const main = document.getElementById("main-content")
+    const measure = () => {
+      if (!window.matchMedia("(min-width: 1024px)").matches) {
+        setSideSticky(false)
+        return
+      }
+      const top = parseFloat(getComputedStyle(sidePanel).top) || 80
+      const reserve = main ? parseFloat(getComputedStyle(main).paddingBottom) || 0 : 0
+      setSideSticky(sidePanel.offsetHeight + top + reserve <= window.innerHeight)
+    }
+    measure()
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null
+    observer?.observe(sidePanel)
+    window.addEventListener("resize", measure)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener("resize", measure)
+    }
+  }, [sidePanel])
   useEffect(() => {
     if (!chatPanel || typeof IntersectionObserver === "undefined") return
     const observer = new IntersectionObserver(
@@ -506,7 +531,7 @@ export function TeamPageClient() {
     return (
       <div className="flex min-h-dvh flex-col lg:min-h-0">
         <Navbar />
-        <MainRegion className={cn("flex-1", SQUAD_FLAT_SURFACE)}>
+        <MainRegion className="flex-1">
           {/* Below lg the app shell reserves the hotbar twice (main padding + spacer). On the squad
               space that pushed the end of the content under the sticky hero, so this page drops both
               reserves and the section's own padding-bottom clears the action bar + hotbar + safe area. */}
@@ -589,7 +614,7 @@ export function TeamPageClient() {
                   ref={setChatPanel}
                   {...panelProps("chat")}
                   className={cn(
-                    "min-w-0 lg:col-start-1 lg:row-start-2",
+                    "min-w-0 lg:sticky lg:top-20 lg:col-start-1 lg:row-start-2 app-desktop:top-22",
                     panelHidden("chat"),
                   )}
                 >
@@ -604,9 +629,14 @@ export function TeamPageClient() {
                   />
                 </div>
 
-                {/* Side panel (members first, then squad facts and about): as tall as the chat column (same dvh
-                    budget), scrolls on its own when longer. */}
-                <div className="min-w-0 max-lg:contents lg:sticky lg:top-20 lg:col-start-2 lg:row-start-2 lg:flex lg:max-h-[max(28.25rem,calc(100dvh-22.75rem))] lg:flex-col lg:gap-6 lg:overflow-y-auto lg:overscroll-contain lg:pr-2 lg:[scrollbar-gutter:stable] app-desktop:top-22 app-desktop:max-h-[max(28.25rem,calc(100dvh-24.75rem))]">
+                {/* Side panel: no inner scroll. Sticky only when it fits the viewport, otherwise it scrolls with the page. */}
+                <div
+                  ref={setSidePanel}
+                  className={cn(
+                    "min-w-0 max-lg:contents lg:top-20 lg:col-start-2 lg:row-start-2 lg:flex lg:flex-col lg:gap-6 lg:pb-16 app-desktop:top-22",
+                    sideSticky && "lg:sticky",
+                  )}
+                >
                 {showOwnerIncompleteBanner ? (
                   <Alert
                     className={cn(
@@ -636,10 +666,10 @@ export function TeamPageClient() {
                 >
                   <div
                     {...panelProps("squad")}
-                    className={cn("flex flex-col gap-4 lg:order-2 lg:border-t lg:border-border lg:pt-6", panelHidden("squad"))}
+                    className={cn("flex flex-col gap-4", panelHidden("squad"))}
                   >
-                    <h2 className="text-lg font-bold text-foreground max-lg:hidden">Squad</h2>
-                    <div>
+                    <h2 className="sr-only">Squad details</h2>
+                    <div className="lg:hidden">
                       <SquadInfoRows
                         gameName={squad.game_name}
                         team={teamCardData}
@@ -649,21 +679,45 @@ export function TeamPageClient() {
                         jamEndDate={squad.jam_end_date}
                         createdAt={squad.created_at}
                         nowMs={clockMs}
-                        hideJamOnDesktop
                       />
                     </div>
+                    <SquadFactTiles
+                      className="max-lg:hidden"
+                      team={teamCardData}
+                      engine={squad.engine}
+                      language={squad.language}
+                      jamStartDate={squad.jam_start_date}
+                      jamEndDate={squad.jam_end_date}
+                      createdAt={squad.created_at}
+                    />
                     {description ? (
                       <div className="space-y-2">
                         <h2 className="text-lg font-bold text-foreground">About</h2>
-                        <p className="whitespace-pre-wrap break-words text-base leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
+                        <p
+                          className={cn(
+                            "whitespace-pre-wrap break-words text-base leading-relaxed text-muted-foreground [overflow-wrap:anywhere] lg:text-foreground/90",
+                            !aboutOpen && "lg:line-clamp-6",
+                          )}
+                        >
                           {description}
                         </p>
+                        {description.length > 280 ? (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            className="-ml-3 min-h-11 text-base text-muted-foreground hover:text-foreground max-lg:hidden"
+                            aria-expanded={aboutOpen}
+                            onClick={() => setAboutOpen((open) => !open)}
+                          >
+                            {aboutOpen ? "Show less" : "Show more"}
+                          </Button>
+                        ) : null}
                       </div>
                     ) : null}
                   </div>
                   <div
                     {...panelProps("members")}
-                    className={cn("flex flex-col gap-4 lg:order-1", panelHidden("members"))}
+                    className={cn("flex flex-col gap-4 lg:border-t lg:border-border lg:pt-6", panelHidden("members"))}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <h2 className="text-lg font-bold text-foreground">Members</h2>

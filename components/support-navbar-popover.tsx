@@ -108,7 +108,7 @@ export function SupportNavbarPopover({ className }: { className?: string }) {
           if (!openedWithKeyboard.current) e.preventDefault()
         }}
         className={cn(
-          "w-[min(100vw-2rem,22rem)] max-w-[22rem] rounded-2xl border border-border bg-card p-4 shadow-[3px_3px_0_0_var(--neo-shadow)]",
+          "w-[min(100vw-2rem,22rem)] max-w-[22rem] rounded-2xl border border-border bg-card p-4",
         )}
       >
         <div className="relative space-y-3">
@@ -119,7 +119,7 @@ export function SupportNavbarPopover({ className }: { className?: string }) {
           </div>
           <Button
             asChild
-            className="h-10 w-full rounded-xl bg-[#FFDD00] font-semibold text-[#0d0d0d] shadow-[3px_3px_0_0_var(--neo-shadow)] hover:bg-[#ffea4d]"
+            className="h-10 w-full rounded-xl bg-[#FFDD00] font-semibold text-[#0d0d0d] hover:bg-[#ffea4d]"
           >
             <Link href={BUY_ME_A_COFFEE_URL} target="_blank" rel="noopener noreferrer">
               <Coffee className="size-4" aria-hidden />

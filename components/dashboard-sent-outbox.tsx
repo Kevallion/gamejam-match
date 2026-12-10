@@ -115,7 +115,7 @@ export function DashboardSentOutbox({
               return (
                 <Card
                   key={app.id}
-                  className="rounded-2xl shadow-[3px_3px_0_0_var(--neo-shadow)] border-border/50 bg-card transition-colors duration-200 motion-reduce:transition-none hover:border-teal/25"
+                  className="rounded-2xl border-border/50 bg-card transition-colors duration-200 motion-reduce:transition-none hover:border-teal/25"
                 >
                   <CardContent className="flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
@@ -206,7 +206,7 @@ export function DashboardSentOutbox({
               return (
                 <Card
                   key={inv.id}
-                  className="rounded-2xl shadow-[3px_3px_0_0_var(--neo-shadow)] border-border/50 bg-card transition-colors duration-200 motion-reduce:transition-none hover:border-lavender/25"
+                  className="rounded-2xl border-border/50 bg-card transition-colors duration-200 motion-reduce:transition-none hover:border-lavender/25"
                 >
                   <CardContent className="flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                     <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center">

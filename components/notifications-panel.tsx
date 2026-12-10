@@ -268,7 +268,7 @@ export function NotificationsPanel({
       <PopoverTrigger asChild>{children}</PopoverTrigger>
       <PopoverContent
         align="end"
-        className="w-[392px] rounded-2xl border-border/50 bg-card p-4 shadow-[3px_3px_0_0_var(--neo-shadow)]"
+        className="w-[392px] rounded-2xl border-border/50 bg-card p-4"
       >
         <div className="mb-2 flex items-center gap-2">
           <AppIcon icon={ICON.notifications} size="md" tone="primary" />

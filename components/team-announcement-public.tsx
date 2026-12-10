@@ -17,8 +17,6 @@ import { formatJamCalendarDate } from "@/lib/jam-date-utc"
 import { shareLink } from "@/lib/share-link"
 import { ArrowLeft, ArrowRight, Share2, CircleCheck } from "lucide-react"
 import { MainRegion } from "@/components/main-region"
-import { SQUAD_FLAT_SURFACE } from "@/lib/squad-surface"
-import { cn } from "@/lib/utils"
 
 type RoleOption = { key: string; label: string; color: string; filled?: boolean }
 
@@ -100,7 +98,7 @@ export function TeamAnnouncementPublic({
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <Navbar />
-      <MainRegion className={cn("flex-1 px-4 pb-12 pt-8 lg:px-6 lg:pb-16 lg:pt-28", SQUAD_FLAT_SURFACE)}>
+      <MainRegion className="flex-1 px-4 pb-12 pt-8 lg:px-6 lg:pb-16 lg:pt-28">
         <div className="mx-auto max-w-4xl">
           <div className="mb-6 flex items-center justify-between gap-3">
             <Button

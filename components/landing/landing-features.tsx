@@ -56,7 +56,7 @@ export function LandingFeatures() {
 
         {/* Section header */}
         <div className="mb-14 flex flex-col items-start text-left">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-2 text-base font-bold text-foreground shadow-[3px_3px_0px_0px_var(--neo-shadow)]">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-2 text-base font-bold text-foreground">
             <AppIcon icon={STYLE_ICON.competitive} size="sm" tone="pink" />
             Your Quest Toolkit
           </div>

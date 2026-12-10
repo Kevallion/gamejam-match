@@ -39,7 +39,7 @@ export function JamDatesChip({
   return (
     <span
       className={cn(
-        "inline-flex max-w-full min-w-0 items-center gap-2 rounded-xl border border-border bg-card px-3 py-1 text-base font-semibold text-foreground shadow-[3px_3px_0_0_var(--neo-shadow)]",
+        "inline-flex max-w-full min-w-0 items-center gap-2 rounded-xl border border-border bg-card px-3 py-1 text-base font-semibold text-foreground",
         className,
       )}
     >

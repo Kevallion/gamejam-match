@@ -36,7 +36,7 @@
   --space-xl: 32px;
   --space-2xl: 48px;
   --space-3xl: 64px;
-  --shadow-neo: 3px 3px 0 0 var(--color-neo-shadow);
+  --shadow-neo: none; /* DS-NOSHADOW: retired, thin border instead */
   --radius-control: 8px;
   --radius-card: 16px;
 }

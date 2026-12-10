@@ -72,7 +72,7 @@ const SECTION_ID_LIST = SECTIONS.map((s) => s.id)
 const LEGACY_ANCHORS = ["privacy"]
 
 const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-const CARD = "rounded-2xl border border-border bg-card text-card-foreground shadow-[3px_3px_0_0_var(--neo-shadow)]"
+const CARD = "rounded-2xl border border-border bg-card text-card-foreground"
 const FIELD = "h-10 w-full rounded-xl border-border bg-background"
 const TRIGGER = "w-full rounded-xl border-border bg-background data-[size=default]:h-10"
 const ROW = "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-border bg-background/40 p-3"
@@ -107,7 +107,7 @@ function SectionLink({
         onClick={onClick}
         className={cn(
           "flex min-w-0 shrink-0 flex-col items-center gap-0.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors max-sm:min-h-11 max-sm:flex-1 max-sm:justify-center",
-          active ? "bg-teal text-teal-foreground shadow-[2px_2px_0_0_var(--neo-shadow)]" : "text-muted-foreground hover:text-foreground",
+          active ? "bg-teal text-teal-foreground" : "text-muted-foreground hover:text-foreground",
           FOCUS,
         )}
       >
@@ -721,7 +721,7 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
 
             <aside
               aria-label="Your profile card"
-              className={cn(CARD, "flex min-w-0 flex-col gap-4 border border-border bg-card p-4 shadow-[3px_3px_0_0_var(--neo-shadow)]")}
+              className={cn(CARD, "flex min-w-0 flex-col gap-4 border border-border bg-card p-4")}
             >
               <h2 className="font-display text-xl font-extrabold text-foreground">Your profile card</h2>
               <ProfileCard
@@ -873,7 +873,7 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
                       className={cn(
                         "inline-flex min-h-9 max-w-full items-center gap-2 rounded-lg border px-3 text-xs font-bold transition-colors",
                         selected
-                          ? "border-lavender/60 bg-lavender/20 text-foreground shadow-[2px_2px_0_0_var(--neo-shadow)]"
+                          ? "border-lavender/60 bg-lavender/20 text-foreground"
                           : "border-border bg-background/50 text-muted-foreground hover:text-foreground",
                         FOCUS,
                       )}

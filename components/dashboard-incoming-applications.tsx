@@ -110,7 +110,7 @@ export function DashboardIncomingApplications({
             <Card
               key={app.id}
               id={`inbox-request-${app.id}`}
-              className="group relative overflow-hidden rounded-2xl shadow-[3px_3px_0_0_var(--neo-shadow)] border-border/50 bg-card transition-colors duration-200 motion-reduce:transition-none hover:border-mint/30 scroll-mt-24"
+              className="group relative overflow-hidden rounded-2xl border-border/50 bg-card transition-colors duration-200 motion-reduce:transition-none hover:border-mint/30 scroll-mt-24"
             >
               {/* Subtle top accent line */}
 
@@ -174,7 +174,7 @@ export function DashboardIncomingApplications({
                   <Button
                     onClick={() => onAccept(app.id)}
                     aria-label={`Accept application from ${app.username}`}
-                    className="gap-2 rounded-xl bg-success px-5 text-success-foreground shadow-[3px_3px_0_0_var(--neo-shadow)] transition-colors motion-reduce:transition-none hover:bg-success/90"
+                    className="gap-2 rounded-xl bg-success px-5 text-success-foreground transition-colors motion-reduce:transition-none hover:bg-success/90"
                   >
                     <Check className="size-4" />
                     Accept

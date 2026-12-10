@@ -25,7 +25,7 @@ export default function NotFound() {
         <div className="mt-8">
           <Link
             href="/"
-            className="inline-flex h-11 items-center rounded-xl border border-border bg-card px-4 text-base font-semibold text-foreground shadow-[3px_3px_0_0_var(--neo-shadow)] transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex h-11 items-center rounded-xl border border-border bg-card px-4 text-base font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Back to GameJamCrew
           </Link>

@@ -67,7 +67,7 @@ export function SquadMembers({ members, currentUserId }: { members: SquadMemberV
                 asChild
                 variant="outline"
                 size="icon"
-                className="size-11 rounded-xl border-lavender/40 bg-lavender/10 text-lavender-text hover:bg-lavender/20"
+                className="size-11 rounded-xl border-control-border bg-lavender/10 text-lavender-text hover:bg-lavender/20"
               >
                 <Link prefetch={false} href={`/jammer/${member.userId}`} aria-label={`Give kudos to ${member.username}`}>
                   <Heart className="size-4" aria-hidden />

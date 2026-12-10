@@ -166,7 +166,7 @@ export function ShowcaseShell() {
 
           <div className="relative mx-auto max-w-6xl">
             <div className="flex flex-col items-center text-center">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-1.5 text-base font-bold text-foreground shadow-[3px_3px_0px_0px_var(--neo-shadow)]">
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-1.5 text-base font-bold text-foreground">
                 <Gamepad2 className="size-4 text-teal" />
                 How it works
               </div>
@@ -214,7 +214,7 @@ export function ShowcaseShell() {
                   >
                     <div className="relative flex flex-col gap-4 lg:w-5/12">
                       <div className="flex items-start justify-between gap-4">
-                        <div className="inline-flex w-fit items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-1.5 text-base font-bold text-foreground shadow-[3px_3px_0px_0px_var(--neo-shadow)]">
+                        <div className="inline-flex w-fit items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-1.5 text-base font-bold text-foreground">
                           <Icon className={`size-4 shrink-0 ${section.iconColor}`} />
                           {section.badge}
                         </div>
@@ -268,7 +268,7 @@ export function ShowcaseShell() {
 
               <div className="relative rounded-2xl border-2 border-foreground bg-card p-8 text-center md:p-12 lg:p-16">
                 <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-                  <div className="inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-1.5 text-base font-bold text-foreground shadow-[3px_3px_0px_0px_var(--neo-shadow)]">
+                  <div className="inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-1.5 text-base font-bold text-foreground">
                     <Sword className="size-4 text-teal" />
                     Your next jam awaits
                   </div>
@@ -292,14 +292,14 @@ export function ShowcaseShell() {
                 <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
                   <Link
                     href="/create-team"
-                    className="inline-flex h-14 min-w-[200px] items-center justify-center gap-2 rounded-lg border-2 border-foreground bg-teal px-8 text-base font-extrabold text-teal-foreground shadow-[3px_3px_0_0_var(--neo-shadow)] jam-motion transition-opacity duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none hover:opacity-90"
+                    className="inline-flex h-14 min-w-[200px] items-center justify-center gap-2 rounded-lg border-2 border-foreground bg-teal px-8 text-base font-extrabold text-teal-foreground jam-motion transition-opacity duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none hover:opacity-90"
                   >
                     <UsersRound className="size-5" />
                     Create a Squad
                   </Link>
                   <Link
                     href="/teams"
-                    className="inline-flex h-14 min-w-[200px] items-center justify-center gap-2 rounded-lg border-2 border-foreground bg-card px-8 text-base font-extrabold text-foreground shadow-[3px_3px_0_0_var(--neo-shadow)] jam-motion transition-opacity duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none hover:opacity-90"
+                    className="inline-flex h-14 min-w-[200px] items-center justify-center gap-2 rounded-lg border-2 border-foreground bg-card px-8 text-base font-extrabold text-foreground jam-motion transition-opacity duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none hover:opacity-90"
                   >
                     <UsersRound className="size-5" />
                     Browse squads

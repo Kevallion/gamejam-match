@@ -83,7 +83,7 @@ function SectionChrome({
       <div className="relative mx-auto max-w-6xl">
         <div className="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0 max-w-lg">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-2 text-base font-bold text-foreground shadow-[3px_3px_0_0_var(--neo-shadow)]">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-2 text-base font-bold text-foreground">
               <AppIcon icon={ICON.jam} size="sm" tone="teal" />
               Upcoming jams
             </div>
@@ -133,7 +133,7 @@ function JamCard({ jam, active }: { jam: UpcomingJam; active: boolean }) {
       rel="noopener noreferrer"
       tabIndex={active ? 0 : -1}
       className={cn(
-        "flex h-full flex-col overflow-hidden rounded-xl border-2 border-foreground bg-card text-left shadow-[3px_3px_0_0_var(--neo-shadow)]",
+        "flex h-full flex-col overflow-hidden rounded-xl border-2 border-foreground bg-card text-left",
         "jam-motion transition-opacity duration-200 ease-(--motion-ease) motion-reduce:transition-none",
         "hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
       )}
@@ -187,7 +187,7 @@ function CarouselSkeleton() {
       {Array.from({ length: 3 }, (_, index) => (
         <div
           key={index}
-          className="overflow-hidden rounded-xl border-2 border-border bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]"
+          className="overflow-hidden rounded-xl border-2 border-border bg-card"
         >
           <div className="aspect-[16/9] animate-pulse bg-muted/60" />
           <div className="space-y-3 p-4">
@@ -212,7 +212,7 @@ function StatusPanel({
   body: string
 }) {
   return (
-    <div className="flex items-start gap-4 rounded-xl border-2 border-foreground bg-card p-5 shadow-[3px_3px_0_0_var(--neo-shadow)]">
+    <div className="flex items-start gap-4 rounded-xl border-2 border-foreground bg-card p-5">
       <IconTile icon={ICON.jam} tone={tone} />
       <div className="min-w-0">
         <p className="font-display text-xl font-extrabold text-foreground">
@@ -337,7 +337,7 @@ function UpcomingJamsCarouselInner({
         disabled={atStart}
         onClick={() => goBy(-1)}
         className={cn(
-          "inline-flex size-11 items-center justify-center rounded-xl border-2 border-foreground bg-card text-foreground shadow-[3px_3px_0_0_var(--neo-shadow)]",
+          "inline-flex size-11 items-center justify-center rounded-xl border-2 border-foreground bg-card text-foreground",
           "jam-motion transition-opacity duration-200 ease-(--motion-ease) motion-reduce:transition-none",
           "hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           "disabled:pointer-events-none disabled:opacity-50",
@@ -351,7 +351,7 @@ function UpcomingJamsCarouselInner({
         disabled={atEnd}
         onClick={() => goBy(1)}
         className={cn(
-          "inline-flex size-11 items-center justify-center rounded-xl border-2 border-foreground bg-card text-foreground shadow-[3px_3px_0_0_var(--neo-shadow)]",
+          "inline-flex size-11 items-center justify-center rounded-xl border-2 border-foreground bg-card text-foreground",
           "jam-motion transition-opacity duration-200 ease-(--motion-ease) motion-reduce:transition-none",
           "hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           "disabled:pointer-events-none disabled:opacity-50",
@@ -435,7 +435,7 @@ function UpcomingJamsCarouselInner({
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0 max-w-lg">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-2 text-base font-bold text-foreground shadow-[3px_3px_0_0_var(--neo-shadow)]">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-2 text-base font-bold text-foreground">
               <AppIcon icon={ICON.jam} size="sm" tone="teal" />
               Upcoming jams
             </div>

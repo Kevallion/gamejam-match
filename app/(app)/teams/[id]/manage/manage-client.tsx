@@ -8,19 +8,13 @@ import type { DateRange } from "react-day-picker"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import { Navbar } from "@/components/navbar"
-import { ManageHeaderNav } from "./manage-header-nav"
-import { SQUAD_FLAT_SURFACE } from "@/lib/squad-surface"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { ManageHeader, ManageSectionNav } from "./manage-header-nav"
+import { JamStatusBadge } from "@/components/jam-status-badge"
+import { getJamListingStatus } from "@/lib/jam-calendar-status"
+import { squadStatus } from "@/components/squad/squad-header"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { UserAvatar } from "@/components/user-avatar"
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-  DialogTrigger,
-} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -36,14 +30,10 @@ import { fetchProfilesMap } from "@/lib/profiles"
 import { fetchTeammateDiscordUsernames } from "@/lib/profile-discord"
 import {
   ArrowLeft,
-  CalendarClock,
   LoaderCircle,
-  Settings,
   UserRoundMinus,
-  PenLine,
   RefreshCw,
   Trash2,
-  UsersRound,
   TriangleAlert,
   MessageCircle,
   Link2,
@@ -90,6 +80,16 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { MainRegion } from "@/components/main-region"
+
+const MANAGE_SECTIONS = [
+  { id: "info", label: "Squad info" },
+  { id: "members", label: "Members" },
+  { id: "visibility", label: "Visibility and renewal" },
+  { id: "danger", label: "Danger zone", tone: "danger" },
+] as const
+
+/** Manage form text stays at 16 px, including the shared label / helper classes used inside. */
+const MANAGE_TEXT = "[&_.text-xs]:text-base [&_.text-sm]:text-base [&_label]:text-base"
 
 const DISCORD_LINK_REGEX = /^https:\/\/(discord\.gg\/|discord\.com\/invite\/)/i
 
@@ -163,7 +163,6 @@ export default function TeamManageClient() {
   const [isOwner, setIsOwner] = useState(false)
   const [removingUserId, setRemovingUserId] = useState<string | null>(null)
   const [sendingDiscordToUserId, setSendingDiscordToUserId] = useState<string | null>(null)
-  const [editOpen, setEditOpen] = useState(false)
   const [editSaving, setEditSaving] = useState(false)
   const [editForm, setEditForm] = useState({
     team_name: "",
@@ -325,6 +324,14 @@ export default function TeamManageClient() {
               }))
             : [{ id: nextEditableRoleId(), role: "", level: "" }],
       })
+      setEditJamRange(
+        td.jam_start_date && td.jam_end_date
+          ? {
+              from: ymdToLocalDate(isoTimestampToDateInput(td.jam_start_date)),
+              to: ymdToLocalDate(isoTimestampToDateInput(td.jam_end_date)),
+            }
+          : undefined,
+      )
       setEditRolesError("")
       setDiscordInput(discordLink ?? "")
       setDiscordError(null)
@@ -363,7 +370,8 @@ export default function TeamManageClient() {
       setEditBaseline(editSnapshot)
     }
   }, [loading, team, teamId, editSnapshot, editLoadedKey])
-  useUnsavedChangesGuard(editBaseline !== null && editSnapshot !== editBaseline)
+  const editDirty = editBaseline !== null && editSnapshot !== editBaseline
+  useUnsavedChangesGuard(editDirty)
 
 
   const handleRemoveMember = async (userId: string) => {
@@ -583,7 +591,6 @@ export default function TeamManageClient() {
           : null
       )
       setEditBaseline(editSnapshot)
-      setEditOpen(false)
       toast.success("Squad updated.", { description: "Your changes have been saved." })
     } catch (err) {
       toast.error("An error occurred.", {
@@ -714,9 +721,9 @@ export default function TeamManageClient() {
     return (
       <div className="flex min-h-dvh flex-col bg-background">
         <Navbar />
-        <MainRegion className={cn("flex-1 px-4 py-16 lg:px-6", SQUAD_FLAT_SURFACE)}>
+        <MainRegion className="flex-1 px-4 py-16 lg:px-6">
           <div className="mx-auto max-w-2xl">
-            <Card className="rounded-2xl border-destructive/50 bg-destructive/10">
+            <Card className="rounded-2xl border-destructive bg-destructive/10">
               <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
                 <IconTile icon={TriangleAlert} tone="destructive" />
                 <h1 className="text-xl font-bold text-foreground">Access denied</h1>
@@ -737,62 +744,50 @@ export default function TeamManageClient() {
     )
   }
 
+  const jamStatus = getJamListingStatus(team.jam_start_date, team.jam_end_date, {
+    createdAtIso: team.created_at,
+    nowMs,
+  })
+  const renewedUntil = team.jam_end_date ? formatJamCalendarDate(team.jam_end_date) : null
+
   return (
     <div className="flex min-h-dvh flex-col">
       <Navbar />
-      <MainRegion className={cn("flex-1", SQUAD_FLAT_SURFACE)}>
-        <section className="relative overflow-hidden px-4 pb-8 pt-16 lg:px-6 lg:pt-24 lg:pb-12">
-<div className="relative mx-auto max-w-4xl">
-            <ManageHeaderNav teamId={team.id} />
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm font-medium text-primary">
-              <Settings className="size-4" />
-              Squad management
-            </div>
-            <h1 className="text-balance break-words text-3xl font-extrabold tracking-tight text-foreground [overflow-wrap:anywhere] md:text-4xl">
-              {team.team_name}
-            </h1>
-            <p className="mt-2 text-muted-foreground [overflow-wrap:anywhere]">{team.game_name}</p>
-            <JamDatesChip
-              className="mt-3"
-              jamStartDate={team.jam_start_date}
-              jamEndDate={team.jam_end_date}
-              createdAt={team.created_at}
-            />
-          </div>
-        </section>
+      <MainRegion className={cn("flex-1", MANAGE_TEXT)}>
+        <div className="mx-auto w-full pb-8 lg:pb-12">
+          <ManageHeader
+            teamId={team.id}
+            name={team.team_name}
+            status={jamStatus ? <JamStatusBadge status={squadStatus(jamStatus)} /> : null}
+            meta={
+              <>
+                <span className="min-w-0 text-base font-semibold text-teal [overflow-wrap:anywhere]">{team.game_name}</span>
+                <JamDatesChip
+                  jamStartDate={team.jam_start_date}
+                  jamEndDate={team.jam_end_date}
+                  createdAt={team.created_at}
+                  wrapLabel
+                />
+              </>
+            }
+          />
 
-        <section className="px-4 pb-16 pt-4 lg:px-6 lg:pb-24">
-          <div className="mx-auto max-w-4xl space-y-8">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <h2 className="text-xl font-bold text-foreground">Edit squad</h2>
-              <Dialog
-                open={editOpen}
-                onOpenChange={(open) => {
-                  setEditOpen(open)
-                  if (open) {
-                    setEditJamRange(
-                      editForm.jam_start_date && editForm.jam_end_date
-                        ? {
-                            from: ymdToLocalDate(editForm.jam_start_date),
-                            to: ymdToLocalDate(editForm.jam_end_date),
-                          }
-                        : undefined,
-                    )
-                  }
-                }}
-              >
-                <DialogTrigger asChild>
-                  <Button className="min-h-11 gap-2 rounded-xl">
-                    <PenLine className="size-4" />
-                    Edit squad
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="flex h-[82dvh] w-[calc(100vw-1rem)] max-w-2xl flex-col rounded-2xl p-0 sm:w-full">
-                  <DialogHeader>
-                    <DialogTitle className="px-4 pt-5 sm:px-6">Edit squad</DialogTitle>
-                  </DialogHeader>
-                  <form onSubmit={handleEditSubmit} className="flex min-h-0 flex-1 flex-col">
-                    <div className="flex-1 space-y-4 overflow-y-auto px-4 pb-4 sm:px-6">
+          <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:mt-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
+            <div className="lg:sticky lg:top-24 lg:self-start">
+              <ManageSectionNav sections={MANAGE_SECTIONS} />
+            </div>
+
+            <div className="min-w-0 space-y-12 lg:space-y-14">
+              <section id="info" aria-labelledby="manage-info-title" className="scroll-mt-24 space-y-8">
+                <div>
+                  <h2 id="manage-info-title" className="text-2xl font-bold text-foreground">Squad info</h2>
+                  <p className="mt-1 max-w-prose text-base text-muted-foreground">
+                    What jammers see on your listing and in the squad space.
+                  </p>
+                </div>
+                <form onSubmit={handleEditSubmit} className="space-y-6">
+                  <div className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-6 lg:grid-cols-2">
+                    <div className="min-w-0">
                     <div className="space-y-2">
                       <Label htmlFor="team_name">Squad name</Label>
                       <Input
@@ -802,10 +797,12 @@ export default function TeamManageClient() {
                           setEditForm((prev) => ({ ...prev, team_name: e.target.value }))
                         }
                         placeholder="e.g. The Pixel Knights…"
-                        className="rounded-xl"
+                        className="min-h-11 rounded-xl text-base"
                         required
                       />
                     </div>
+                    </div>
+                    <div className="min-w-0">
                     <div className="space-y-2">
                       <Label htmlFor="game_name">Game jam name</Label>
                       <Input
@@ -815,10 +812,12 @@ export default function TeamManageClient() {
                           setEditForm((prev) => ({ ...prev, game_name: e.target.value }))
                         }
                         placeholder="e.g. Ludum Dare 57…"
-                        className="rounded-xl"
+                        className="min-h-11 rounded-xl text-base"
                         required
                       />
                     </div>
+                    </div>
+                    <div className="min-w-0 lg:col-span-2">
                     <div className="space-y-2">
                       <Label>Itch.io jam (optional)</Label>
                       <JamSearchSelector
@@ -829,6 +828,8 @@ export default function TeamManageClient() {
                         activeOnly={true}
                       />
                     </div>
+                    </div>
+                    <div className="min-w-0 lg:col-span-2">
                     <DateRangeField
                       label="Jam date range"
                       value={editJamRange}
@@ -846,6 +847,8 @@ export default function TeamManageClient() {
                       numberOfMonthsDesktop={1}
                       helperText={`Jam dates are optional. Leave them empty to show ${FLEXIBLE_DATES_LABEL} on your listing. If you set a range, the end date controls when the squad is archived.`}
                     />
+                    </div>
+                    <div className="min-w-0 lg:col-span-2">
                     <div className="space-y-2">
                       <Label htmlFor="description">Description</Label>
                       <Textarea
@@ -856,10 +859,12 @@ export default function TeamManageClient() {
                         }
                         placeholder="Tell people about your project…"
                         rows={4}
-                        className="rounded-xl"
+                        className="min-h-11 rounded-xl text-base"
                         required
                       />
                     </div>
+                    </div>
+                    <div className="min-w-0">
                     <div className="space-y-2">
                       <Label>Jam style</Label>
                       <Select
@@ -871,13 +876,13 @@ export default function TeamManageClient() {
                           }))
                         }
                       >
-                        <SelectTrigger className="rounded-xl">
+                        <SelectTrigger className="min-h-11 w-full rounded-xl text-base">
                           <SelectValue placeholder="Select vibe" />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl">
-                          <SelectItem value="any">Any</SelectItem>
+                          <SelectItem value="any" className="text-base">Any</SelectItem>
                           {JAM_STYLE_OPTIONS.map((opt) => (
-                            <SelectItem key={opt.value} value={opt.value}>
+                            <SelectItem key={opt.value} value={opt.value} className="text-base">
                               <span className="inline-flex min-w-0 items-center gap-2">
                                 <TagMark kind="style" value={opt.value} size="xs" />
                                 <span className="truncate">{opt.label}</span>
@@ -887,6 +892,8 @@ export default function TeamManageClient() {
                         </SelectContent>
                       </Select>
                     </div>
+                    </div>
+                    <div className="min-w-0">
                     <div className="space-y-2">
                       <Label>Experience required</Label>
                       <Select
@@ -898,13 +905,13 @@ export default function TeamManageClient() {
                           }))
                         }
                       >
-                        <SelectTrigger className="rounded-xl">
+                        <SelectTrigger className="min-h-11 w-full rounded-xl text-base">
                           <SelectValue placeholder="Select level" />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl">
-                          <SelectItem value="any">Any level</SelectItem>
+                          <SelectItem value="any" className="text-base">Any level</SelectItem>
                           {EXPERIENCE_OPTIONS.map((opt) => (
-                            <SelectItem key={opt.value} value={opt.value}>
+                            <SelectItem key={opt.value} value={opt.value} className="text-base">
                               <span className="inline-flex min-w-0 items-center gap-2">
                                 <TagMark kind="level" value={opt.value} size="xs" />
                                 <span className="truncate">{opt.label}</span>
@@ -914,6 +921,8 @@ export default function TeamManageClient() {
                         </SelectContent>
                       </Select>
                     </div>
+                    </div>
+                    <div className="min-w-0 lg:col-span-2">
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
                         <Label>Roles needed</Label>
@@ -931,12 +940,12 @@ export default function TeamManageClient() {
                               value={entry.role}
                               onValueChange={(value) => updateEditableRole(entry.id, "role", value)}
                             >
-                              <SelectTrigger className="rounded-xl sm:flex-1">
+                              <SelectTrigger className="min-h-11 rounded-xl text-base sm:flex-1">
                                 <SelectValue placeholder="Select role" />
                               </SelectTrigger>
                               <SelectContent className="rounded-xl">
                                 {ROLE_OPTIONS.map((opt) => (
-                                  <SelectItem key={opt.value} value={opt.value}>
+                                  <SelectItem key={opt.value} value={opt.value} className="text-base">
                                     <span className="inline-flex min-w-0 items-center gap-2">
                                       <TagMark kind="role" value={opt.value} size="xs" />
                                       <span className="truncate">{opt.label}</span>
@@ -949,12 +958,12 @@ export default function TeamManageClient() {
                               value={entry.level}
                               onValueChange={(value) => updateEditableRole(entry.id, "level", value)}
                             >
-                              <SelectTrigger className="rounded-xl sm:flex-1">
+                              <SelectTrigger className="min-h-11 rounded-xl text-base sm:flex-1">
                                 <SelectValue placeholder="Experience" />
                               </SelectTrigger>
                               <SelectContent className="rounded-xl">
                                 {EXPERIENCE_OPTIONS.map((opt) => (
-                                  <SelectItem key={opt.value} value={opt.value}>
+                                  <SelectItem key={opt.value} value={opt.value} className="text-base">
                                     <span className="inline-flex min-w-0 items-center gap-2">
                                       <TagMark kind="level" value={opt.value} size="xs" />
                                       <span className="truncate">{opt.label}</span>
@@ -981,7 +990,7 @@ export default function TeamManageClient() {
                       <Button
                         type="button"
                         variant="outline"
-                        className="w-fit gap-2 rounded-xl"
+                        className="min-h-11 w-fit gap-2 rounded-xl"
                         onClick={addEditableRole}
                       >
                         <Plus className="size-4" />
@@ -994,211 +1003,38 @@ export default function TeamManageClient() {
                         </div>
                       )}
                     </div>
+
                     </div>
-                    <DialogFooter className="mt-auto flex-col gap-2 border-t border-border/60 bg-background px-4 py-3 sm:flex-row sm:justify-end sm:px-6">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => setEditOpen(false)}
-                        className="w-full rounded-xl sm:w-auto"
-                      >
-                        Cancel
-                      </Button>
-                      <Button type="submit" disabled={editSaving} className="w-full rounded-xl sm:w-auto">
-                        {editSaving ? (
-                          <>
-                            <LoaderCircle className="size-4 animate-spin" />
-                            Saving…
-                          </>
-                        ) : (
-                          "Save"
-                        )}
-                      </Button>
-                    </DialogFooter>
-                  </form>
-                </DialogContent>
-              </Dialog>
-            </div>
-
-            <Card className="rounded-2xl border-border/50">
-              <CardHeader>
-                <h3 className="flex items-center gap-2 text-lg font-bold text-foreground">
-                  <UsersRound className="size-5" />
-                  Members ({team.members.length} accepted)
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  Jammers who have been accepted into your squad. Removing a member frees their slot
-                  for new applicants.
-                </p>
-              </CardHeader>
-              <CardContent>
-                {team.members.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-border/60 bg-muted/30 px-6 py-10 text-center text-sm text-muted-foreground">
-                    No members yet. Accept applications from your dashboard to add members.
                   </div>
-                ) : (
-                  <div className="flex flex-col gap-3">
-                    {team.members.map((member) => {
-                      const roleKey = (member.target_role ?? "").trim().toLowerCase()
-                      const roleValue = roleKey ? (ROLE_STYLES[roleKey] ? roleKey : "other") : ""
-                      return (
-                        <div
-                          key={member.user_id}
-                          className="flex min-w-0 flex-col gap-3 rounded-xl border border-border/50 bg-card/50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
-                        >
-                          <div className="flex min-w-0 items-center gap-3">
-                            <UserAvatar
-                              src={member.avatar_url}
-                              fallbackName={member.username ?? "?"}
-                              size="xs"
-                            />
-                            <div className="min-w-0">
-                              <p className="font-semibold text-foreground [overflow-wrap:anywhere]">{member.username}</p>
-                              {member.discord_username ? (
-                                <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">Discord: {member.discord_username}</p>
-                              ) : null}
-                              {roleValue ? (
-                                <TagLabel kind="role" value={roleValue} size="xs" />
-                              ) : null}
-                            </div>
-                          </div>
-                          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                            {team.discord_link && (
-                              <Button
-                                variant="outline"
-                                className="min-h-11 w-full gap-2 rounded-xl sm:w-auto border-primary/50 text-primary hover:bg-primary/10 hover:text-primary"
-                                onClick={() => handleSendDiscordLink(member.user_id)}
-                                disabled={sendingDiscordToUserId === member.user_id}
-                              >
-                                {sendingDiscordToUserId === member.user_id ? (
-                                  <LoaderCircle className="size-4 animate-spin" />
-                                ) : (
-                                  <MessageCircle className="size-4" />
-                                )}
-                                Send Discord link
-                              </Button>
-                            )}
-                            <Button
-                              variant="outline"
-                              className="min-h-11 w-full gap-2 rounded-xl sm:w-auto border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
-                              onClick={() => setRemoveMemberId(member.user_id)}
-                              disabled={removingUserId === member.user_id}
-                            >
-                              {removingUserId === member.user_id ? (
-                                <LoaderCircle className="size-4 animate-spin" />
-                              ) : (
-                                <UserRoundMinus className="size-4" />
-                              )}
-                              Remove member
-                            </Button>
-                          </div>
-                        </div>
-                      )
-                    })}
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+                    <Button type="submit" disabled={editSaving} className="min-h-11 w-full gap-2 rounded-xl sm:w-auto">
+                      {editSaving ? (
+                        <>
+                          <LoaderCircle className="size-4 animate-spin" />
+                          Saving…
+                        </>
+                      ) : (
+                        "Save changes"
+                      )}
+                    </Button>
+                    {editDirty ? (
+                      <p role="status" className="text-base text-muted-foreground">
+                        You have unsaved changes.
+                      </p>
+                    ) : null}
                   </div>
-                )}
-              </CardContent>
-            </Card>
+                </form>
 
-            {isOwner && team && !team.jam_completion_xp_claimed ? (
-              <Card className="rounded-2xl border-teal/50 bg-card">
-                <CardHeader>
-                  <h3 className="flex items-center gap-2 text-lg font-bold text-foreground">
-                    <Trophy className="size-5 text-teal" />
-                    Jam complete
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    Finished a game jam with this squad? Claim a one-time XP bonus and the &ldquo;Jam Champion&rdquo;
-                    title. This can only be done once per squad listing.
-                  </p>
-                </CardHeader>
-                <CardContent>
-                  {(() => {
-                    const jamDayOver = isJamUtcDayOver(team.jam_end_date, nowMs)
-                    const hasOtherMember = countOtherMembers(team.members, team.user_id) >= 1
-                    const canClaim = jamDayOver && hasOtherMember
-                    return (
-                      <>
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          className="h-auto min-h-11 w-full gap-2 whitespace-normal rounded-xl sm:w-auto"
-                          disabled={jamXpClaimBusy || !canClaim}
-                          onClick={() => setClaimXpDialogOpen(true)}
-                        >
-                          {jamXpClaimBusy ? (
-                            <LoaderCircle className="size-4 animate-spin" />
-                          ) : (
-                            <Trophy className="size-4" />
-                          )}
-                          Claim jam rewards (+150 XP)
-                        </Button>
-                        {!canClaim ? (
-                          <p className="mt-2 text-xs text-muted-foreground">
-                            {!jamDayOver
-                              ? team.jam_end_date
-                                ? "Available once the jam end date's day is over (00:00 UTC the next day)."
-                                : "Add a jam end date to your squad to unlock this reward."
-                              : "Available once at least one member besides you has joined the squad."}
-                          </p>
-                        ) : null}
-                      </>
-                    )
-                  })()}
-                </CardContent>
-              </Card>
-            ) : null}
-
-            <Card className="rounded-2xl border-border/50">
-              <CardHeader>
-                <h3 className="flex items-center gap-2 text-lg font-bold text-foreground">
-                  <CalendarClock className="size-5 text-primary" />
-                  Listing visibility
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  Extend your jam end date to keep the squad discoverable, or delete the listing
-                  permanently.
-                </p>
-              </CardHeader>
-              <CardContent className="flex flex-col gap-4">
-                <Button
-                  ref={renewListingButtonRef}
-                  type="button"
-                  variant="outline"
-                  className="min-h-11 w-full gap-2 rounded-xl border-primary/30 text-primary hover:bg-primary/10 hover:text-primary sm:w-auto sm:self-start"
-                  disabled={renewListingBusy}
-                  onClick={() => setRenewListingDialogOpen(true)}
-                >
-                  <RefreshCw className={cn("size-3.5", renewListingBusy ? "animate-spin" : "")} />
-                  {renewListingBusy ? "Renewing…" : "Renew listing"}
-                </Button>
-                {/* Kept apart from Renew: different row, divider and a short warning. */}
-                <div className="flex flex-col gap-2 border-t border-border/60 pt-4">
-                  <p className="text-base text-muted-foreground">Deleting removes the listing permanently.</p>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="min-h-11 w-full gap-2 rounded-xl border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive sm:w-auto sm:self-start"
-                    onClick={() => setDeleteTeamDialogOpen(true)}
-                  >
-                    <Trash2 className="size-3.5" />
-                    Delete squad
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="rounded-2xl border-border/50">
-              <CardHeader>
-                <h3 className="flex items-center gap-2 text-lg font-bold text-foreground">
-                  <Link2 className="size-5" />
-                  Discord link
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  Configure the Discord invite link that members can use to join your squad.
-                </p>
-              </CardHeader>
-              <CardContent>
+                <div className="space-y-4 border-t border-border pt-8">
+                  <div>
+                    <h3 className="flex items-center gap-2 text-lg font-bold text-foreground">
+                      <Link2 className="size-5" aria-hidden />
+                      Discord link
+                    </h3>
+                    <p className="mt-1 max-w-prose text-base text-muted-foreground">
+                      The invite members use to join your squad Discord.
+                    </p>
+                  </div>
                 <form onSubmit={handleDiscordSubmit} className="flex flex-col gap-3">
                   <div className="space-y-2">
                     <Label htmlFor="discord-link-manage">Discord invite link</Label>
@@ -1212,9 +1048,9 @@ export default function TeamManageClient() {
                       className="min-h-11 rounded-xl"
                     />
                     {discordError && (
-                      <p className="text-sm text-destructive">{discordError}</p>
+                      <p className="text-base text-destructive">{discordError}</p>
                     )}
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-base text-muted-foreground">
                       Leave empty to remove the Discord link from this squad.
                     </p>
                   </div>
@@ -1235,10 +1071,187 @@ export default function TeamManageClient() {
                     </Button>
                   </div>
                 </form>
-              </CardContent>
-            </Card>
+
+                </div>
+              </section>
+
+              <section id="members" aria-labelledby="manage-members-title" className="scroll-mt-24 space-y-4 border-t border-border pt-10">
+                <div>
+                  <h2 id="manage-members-title" className="flex items-center gap-2 text-2xl font-bold text-foreground">
+                    Members
+                    <span className="text-lg font-normal text-muted-foreground">{team.members.length}</span>
+                  </h2>
+                  <p className="mt-1 max-w-prose text-base text-muted-foreground">
+                    Jammers accepted into your squad. Removing a member frees their slot for new applicants.
+                  </p>
+                  <Link
+                    prefetch={false}
+                    href="/dashboard"
+                    className="mt-1 inline-flex min-h-11 items-center text-base font-medium text-foreground underline underline-offset-4"
+                  >
+                    Review applications in your dashboard
+                  </Link>
+                </div>
+                {team.members.length === 0 ? (
+                  <p className="border-y border-border/60 py-8 text-base text-muted-foreground">
+                    No members yet. Accept applications from your dashboard to add members.
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-border/60 border-y border-border/60">
+                    {team.members.map((member) => {
+                      const roleKey = (member.target_role ?? "").trim().toLowerCase()
+                      const roleValue = roleKey ? (ROLE_STYLES[roleKey] ? roleKey : "other") : ""
+                      return (
+                        <li
+                          key={member.user_id}
+                          className="flex min-w-0 flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
+                        >
+                          <div className="flex min-w-0 items-center gap-3">
+                            <UserAvatar src={member.avatar_url} fallbackName={member.username ?? "?"} size="xs" />
+                            <div className="min-w-0">
+                              <p className="text-base font-semibold text-foreground [overflow-wrap:anywhere]">{member.username}</p>
+                              {member.discord_username ? (
+                                <p className="text-base text-muted-foreground [overflow-wrap:anywhere]">
+                                  Discord: {member.discord_username}
+                                </p>
+                              ) : null}
+                              {roleValue ? <TagLabel kind="role" value={roleValue} size="xs" wrap /> : null}
+                            </div>
+                          </div>
+                          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                            {team.discord_link && (
+                              <Button
+                                variant="outline"
+                                className="min-h-11 w-full gap-2 rounded-xl border-control-border text-primary hover:bg-primary/10 hover:text-primary sm:w-auto"
+                                onClick={() => handleSendDiscordLink(member.user_id)}
+                                disabled={sendingDiscordToUserId === member.user_id}
+                              >
+                                {sendingDiscordToUserId === member.user_id ? (
+                                  <LoaderCircle className="size-4 animate-spin" />
+                                ) : (
+                                  <MessageCircle className="size-4" />
+                                )}
+                                Send Discord link
+                              </Button>
+                            )}
+                            <Button
+                              variant="outline"
+                              className="min-h-11 w-full gap-2 rounded-xl border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive sm:w-auto"
+                              onClick={() => setRemoveMemberId(member.user_id)}
+                              disabled={removingUserId === member.user_id}
+                            >
+                              {removingUserId === member.user_id ? (
+                                <LoaderCircle className="size-4 animate-spin" />
+                              ) : (
+                                <UserRoundMinus className="size-4" />
+                              )}
+                              Remove member
+                            </Button>
+                          </div>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+              </section>
+
+              <section id="visibility" aria-labelledby="manage-visibility-title" className="scroll-mt-24 space-y-8 border-t border-border pt-10">
+                <div className="space-y-4">
+                  <div>
+                    <h2 id="manage-visibility-title" className="text-2xl font-bold text-foreground">Visibility and renewal</h2>
+                    <p className="mt-1 max-w-prose text-base text-muted-foreground">
+                      Extend your jam end date to keep the squad discoverable.
+                    </p>
+                  </div>
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+                    <p className="min-w-0 text-base text-foreground [overflow-wrap:anywhere]">
+                      {renewedUntil ? `Listed until ${renewedUntil}.` : "No end date set: your listing shows flexible dates."}
+                    </p>
+                    <Button
+                      ref={renewListingButtonRef}
+                      type="button"
+                      variant="outline"
+                      className="min-h-11 w-full shrink-0 gap-2 rounded-xl border-control-border text-primary hover:bg-primary/10 hover:text-primary sm:w-auto"
+                      disabled={renewListingBusy}
+                      onClick={() => setRenewListingDialogOpen(true)}
+                    >
+                      <RefreshCw className={cn("size-4", renewListingBusy ? "animate-spin" : "")} />
+                      {renewListingBusy ? "Renewing…" : "Renew listing"}
+                    </Button>
+                  </div>
+                </div>
+
+                {isOwner && team && !team.jam_completion_xp_claimed ? (
+                  <div className="space-y-4 border-t border-border pt-8">
+                    <div>
+                      <h3 className="flex items-center gap-2 text-lg font-bold text-foreground">
+                        <Trophy className="size-5 text-teal" aria-hidden />
+                        Jam complete
+                      </h3>
+                      <p className="mt-1 max-w-prose text-base text-muted-foreground">
+                        Finished a game jam with this squad? Claim a one-time XP bonus and the &ldquo;Jam Champion&rdquo;
+                        title. This can only be done once per squad listing.
+                      </p>
+                    </div>
+                    {(() => {
+                      const jamDayOver = isJamUtcDayOver(team.jam_end_date, nowMs)
+                      const hasOtherMember = countOtherMembers(team.members, team.user_id) >= 1
+                      const canClaim = jamDayOver && hasOtherMember
+                      return (
+                        <>
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            className="h-auto min-h-11 w-full gap-2 whitespace-normal rounded-xl sm:w-auto"
+                            disabled={jamXpClaimBusy || !canClaim}
+                            onClick={() => setClaimXpDialogOpen(true)}
+                          >
+                            {jamXpClaimBusy ? (
+                              <LoaderCircle className="size-4 animate-spin" />
+                            ) : (
+                              <Trophy className="size-4" />
+                            )}
+                            Claim jam rewards (+150 XP)
+                          </Button>
+                          {!canClaim ? (
+                            <p className="text-base text-muted-foreground">
+                              {!jamDayOver
+                                ? team.jam_end_date
+                                  ? "Available once the jam end date's day is over (00:00 UTC the next day)."
+                                  : "Add a jam end date to your squad to unlock this reward."
+                                : "Available once at least one member besides you has joined the squad."}
+                            </p>
+                          ) : null}
+                        </>
+                      )
+                    })()}
+                  </div>
+                ) : null}
+              </section>
+
+              <section id="danger" aria-labelledby="manage-danger-title" className="scroll-mt-24 space-y-4 border-t border-border pt-10">
+                <h2 id="manage-danger-title" className="text-2xl font-bold text-destructive">Danger zone</h2>
+                <div className="flex flex-col gap-4 rounded-xl border border-destructive p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+                  <div className="min-w-0">
+                    <p className="text-base font-semibold text-foreground">Delete this squad</p>
+                    <p className="text-base text-muted-foreground">
+                      Deleting removes the listing permanently. This cannot be undone.
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="min-h-11 w-full shrink-0 gap-2 rounded-xl border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive sm:w-auto"
+                    onClick={() => setDeleteTeamDialogOpen(true)}
+                  >
+                    <Trash2 className="size-4" />
+                    Delete squad
+                  </Button>
+                </div>
+              </section>
+            </div>
           </div>
-        </section>
+        </div>
       </MainRegion>
 
       <AlertDialog
@@ -1250,7 +1263,7 @@ export default function TeamManageClient() {
       >
         <AlertDialogContent
           id="renew-listing-dialog"
-          className="glass-card max-w-[calc(100%-2rem)] rounded-2xl border-border/40 sm:max-w-lg"
+          className="max-w-[calc(100%-2rem)] rounded-2xl border border-border bg-card sm:max-w-lg"
           onCloseAutoFocus={(event) => {
             event.preventDefault()
             renewListingButtonRef.current?.focus()
@@ -1270,11 +1283,11 @@ export default function TeamManageClient() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-row flex-wrap gap-2 sm:justify-end">
-            <AlertDialogCancel className="rounded-xl" disabled={renewListingBusy}>
+            <AlertDialogCancel className="min-h-11 rounded-xl" disabled={renewListingBusy}>
               Cancel
             </AlertDialogCancel>
             <AlertDialogAction
-              className="inline-flex gap-2 rounded-xl"
+              className="inline-flex min-h-11 gap-2 rounded-xl"
               disabled={renewListingBusy}
               onClick={(event) => {
                 event.preventDefault()
@@ -1295,7 +1308,7 @@ export default function TeamManageClient() {
       </AlertDialog>
 
       <AlertDialog open={removeMemberId !== null} onOpenChange={(open) => { if (!open) setRemoveMemberId(null) }}>
-        <AlertDialogContent className="rounded-2xl border border-border bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]">
+        <AlertDialogContent className="rounded-2xl border border-border bg-card">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-left">Remove this member?</AlertDialogTitle>
             <AlertDialogDescription className="text-left">
@@ -1303,9 +1316,9 @@ export default function TeamManageClient() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-row gap-2 sm:justify-end">
-            <AlertDialogCancel className="rounded-xl">Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="min-h-11 rounded-xl">Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="min-h-11 rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={() => {
                 const userId = removeMemberId
                 setRemoveMemberId(null)
@@ -1319,7 +1332,7 @@ export default function TeamManageClient() {
       </AlertDialog>
 
       <AlertDialog open={claimXpDialogOpen} onOpenChange={setClaimXpDialogOpen}>
-        <AlertDialogContent className="rounded-2xl border border-border bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]">
+        <AlertDialogContent className="rounded-2xl border border-border bg-card">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-left">Claim jam reward?</AlertDialogTitle>
             <AlertDialogDescription className="text-left">
@@ -1327,9 +1340,9 @@ export default function TeamManageClient() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-row gap-2 sm:justify-end">
-            <AlertDialogCancel className="rounded-xl">Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="min-h-11 rounded-xl">Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="rounded-xl"
+              className="min-h-11 rounded-xl"
               onClick={() => {
                 setClaimXpDialogOpen(false)
                 void handleClaimJamCompletionXp()
@@ -1342,7 +1355,7 @@ export default function TeamManageClient() {
       </AlertDialog>
 
       <AlertDialog open={deleteTeamDialogOpen} onOpenChange={setDeleteTeamDialogOpen}>
-        <AlertDialogContent className="glass-card rounded-2xl border-border/40">
+        <AlertDialogContent className="rounded-2xl border border-border bg-card">
           <AlertDialogHeader>
             <div className="flex items-center gap-3">
               <div className="flex size-10 items-center justify-center rounded-xl bg-destructive/15">
@@ -1355,11 +1368,11 @@ export default function TeamManageClient() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-row gap-2 sm:justify-end">
-            <AlertDialogCancel className="rounded-xl" disabled={deleteTeamBusy}>
+            <AlertDialogCancel className="min-h-11 rounded-xl" disabled={deleteTeamBusy}>
               Cancel
             </AlertDialogCancel>
             <AlertDialogAction
-              className="inline-flex gap-2 rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="inline-flex min-h-11 gap-2 rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90"
               disabled={deleteTeamBusy}
               onClick={(e) => {
                 e.preventDefault()

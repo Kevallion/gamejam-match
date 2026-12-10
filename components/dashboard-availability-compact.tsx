@@ -150,7 +150,7 @@ export function DashboardAvailabilityCompact({
             const days = daysUntil(post.expires_at)
             const expiresSoon = days <= 3
             return (
-              <Card key={post.id} className="card-interactive min-w-0 border-border/50 bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]">
+              <Card key={post.id} className="card-interactive min-w-0 border-border/50 bg-card">
                 <CardHeader className="pb-2">
                   <div className="flex flex-wrap items-center gap-2">
                     {post.role ? (

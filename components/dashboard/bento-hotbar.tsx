@@ -88,7 +88,7 @@ export function BentoHotbar({ inboxCount = 0, availabilityCount = 0 }: BentoHotb
         <div
           className={cn(
             "pointer-events-auto flex items-end gap-2 rounded-2xl border border-border bg-card px-3 py-3",
-            "shadow-[3px_3px_0_0_var(--neo-shadow)]",
+            "",
           )}
         >
           {leftDesktop.map((item) => (
@@ -107,7 +107,7 @@ export function BentoHotbar({ inboxCount = 0, availabilityCount = 0 }: BentoHotb
             aria-label="Create"
             className={cn(
               "mx-2 mb-0.5 grid size-[74px] place-items-center rounded-[22px] border-2 border-[var(--neo-shadow)]",
-              "bg-pink text-pink-foreground shadow-[3px_3px_0_0_var(--neo-shadow)]",
+              "bg-pink text-pink-foreground",
               "-translate-y-4 -rotate-[4deg] jam-motion transition-opacity duration-200 motion-reduce:transition-none hover:opacity-90 focus-visible:outline-none",
               "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
             )}
@@ -139,7 +139,7 @@ export function BentoHotbar({ inboxCount = 0, availabilityCount = 0 }: BentoHotb
         className={cn(
           "app-hotbar-mobile fixed z-40 flex items-center justify-between app-desktop:hidden",
           "left-3 right-3 rounded-2xl border border-border bg-card",
-          "shadow-[3px_3px_0_0_var(--neo-shadow)]",
+          "",
           "h-[68px] px-2",
         )}
         style={{
@@ -162,7 +162,7 @@ export function BentoHotbar({ inboxCount = 0, availabilityCount = 0 }: BentoHotb
           aria-label="Create"
           className={cn(
             "mb-7 grid size-[60px] place-items-center rounded-[20px] border-2 border-[var(--neo-shadow)]",
-            "bg-pink text-pink-foreground shadow-[3px_3px_0_0_var(--neo-shadow)]",
+            "bg-pink text-pink-foreground",
             "-rotate-[4deg] transition-transform active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none",
             "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           )}
@@ -238,7 +238,7 @@ function HotbarSlot({
         "text-xs font-bold transition-transform motion-reduce:transition-none focus-visible:outline-none",
         "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         active
-          ? "-translate-y-2 border-border bg-primary text-primary-foreground shadow-[3px_3px_0_0_var(--neo-shadow)]"
+          ? "-translate-y-2 border-border bg-primary text-primary-foreground"
           : "border-border bg-background text-muted-foreground hover:text-foreground",
       )}
     >

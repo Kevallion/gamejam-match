@@ -136,7 +136,7 @@ export function TeamCard({
   return (
     <article
       className={cn(
-        "card-interactive group @container relative flex h-full min-w-0 flex-col rounded-2xl border border-border bg-card p-6 shadow-[3px_3px_0_0_var(--neo-shadow)] motion-reduce:transition-none",
+        "card-interactive group @container relative flex h-full min-w-0 flex-col rounded-2xl border border-border bg-card p-6 motion-reduce:transition-none",
         "has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-ring has-[h3_a:focus-visible]:ring-offset-2 has-[h3_a:focus-visible]:ring-offset-background",
         isRecommended && "border-teal",
       )}
@@ -208,7 +208,7 @@ export function TeamCard({
         <span
           aria-hidden
           className={cn(
-            "pointer-events-none absolute right-0 top-1/2 inline-flex -translate-y-1/2 items-center rounded-full border border-border bg-secondary px-3 py-0.5 text-xs font-semibold text-foreground opacity-0 shadow-[3px_3px_0_0_var(--neo-shadow)] transition-opacity duration-200 motion-reduce:transition-none group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:hidden",
+            "pointer-events-none absolute right-0 top-1/2 inline-flex -translate-y-1/2 items-center rounded-full border border-border bg-secondary px-3 py-0.5 text-xs font-semibold text-foreground opacity-0 transition-opacity duration-200 motion-reduce:transition-none group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:hidden",
             // Hidden only when the roles row leaves no room: 5 icons + "+N" need 19.5rem of content, 5 icons 17rem, fewer 15rem.
             openRoles.length > 5 ? "@max-[19.5rem]:hidden" : openRoles.length === 5 ? "@max-[17rem]:hidden" : "@max-[15rem]:hidden",
           )}

@@ -95,7 +95,7 @@ export function GamificationDashboardCompact({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-2xl border border-border bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]",
+        "overflow-hidden rounded-2xl border border-border bg-card",
         className,
       )}
     >
@@ -117,7 +117,7 @@ export function GamificationDashboardCompact({
             </span>
             <JammerLevelBadge
               level={level}
-              className="border-border bg-card px-2 py-0.5 text-base font-extrabold text-foreground shadow-[3px_3px_0_0_var(--neo-shadow)]"
+              className="border-border bg-card px-2 py-0.5 text-base font-extrabold text-foreground"
             />
           </div>
         </div>
@@ -139,7 +139,7 @@ export type GamificationDashboardProps = {
 
 function GamificationDashboardFullSkeleton({ className }: { className?: string }) {
   return (
-    <Card className={cn("border-border bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]", className)}>
+    <Card className={cn("border-border bg-card", className)}>
       <CardContent className="p-6">
         <div className="animate-pulse space-y-4">
           <div className="h-10 w-40 rounded-lg bg-muted" />
@@ -204,7 +204,7 @@ export function GamificationDashboardFull({
 
   return (
     <div className={cn("flex min-w-0 max-w-full flex-col gap-3", className)}>
-      <Card className="relative min-h-[92px] min-w-0 max-w-full overflow-hidden border-border bg-card shadow-[3px_3px_0_0_var(--neo-shadow)]">
+      <Card className="relative min-h-[92px] min-w-0 max-w-full overflow-hidden border-border bg-card">
         <CardContent className="relative flex min-h-[72px] min-w-0 items-center gap-3 px-4 py-3">
           <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-peach/15 ring-1 ring-peach/25">
             <AppIcon icon={ICON.achievement} size="md" tone="peach" />
@@ -286,7 +286,7 @@ function AchievementsHeaderCard({
   const remaining = progress.xpToNextLevel
 
   return (
-    <Card className="h-auto !gap-0 overflow-hidden border-border/50 bg-card !py-0 shadow-[3px_3px_0_0_var(--neo-shadow)]">
+    <Card className="h-auto !gap-0 overflow-hidden border-border/50 bg-card !py-0">
       <CardContent className="space-y-3 p-4 pb-4">
         <div className="flex min-w-0 items-start gap-3">
           <div className="flex size-14 shrink-0 flex-col items-center justify-center rounded-xl border border-amber/40 bg-amber/10 text-amber-ink">

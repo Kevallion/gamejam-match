@@ -53,7 +53,7 @@ export function NavRail({
             type="button"
             ref={createTriggerRef}
             onClick={() => setCreateOpen(true)}
-            className="mt-3 flex size-14 flex-col items-center justify-center rounded-2xl bg-teal text-teal-foreground shadow-[3px_3px_0_0_var(--neo-shadow)] transition-transform motion-reduce:transform-none active:scale-95"
+            className="mt-3 flex size-14 flex-col items-center justify-center rounded-2xl bg-teal text-teal-foreground transition-transform motion-reduce:transform-none active:scale-95"
             aria-label="Create"
           >
             <AppIcon icon={ICON.create} size="xl" className="text-teal-foreground" />

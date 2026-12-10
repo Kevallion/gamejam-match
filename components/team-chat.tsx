@@ -447,7 +447,7 @@ export function TeamChat({
                       ) : null}
                       <div
                         className={cn(
-                          "font-emoji min-w-0 max-w-full rounded-2xl px-3 py-2 shadow-[3px_3px_0_0_var(--neo-shadow)]",
+                          "font-emoji min-w-0 max-w-full rounded-2xl px-3 py-2",
                           isOwn
                             ? "rounded-br-md bg-primary text-primary-foreground"
                             : "rounded-bl-md border border-border/50 bg-card text-foreground",

@@ -16,7 +16,7 @@ export function DirectoryCard({ player, mySquads, className }: DirectoryCardProp
       player={player}
       mySquads={mySquads}
       cardClassName={cn(
-        "rounded-2xl border border-border bg-card text-card-foreground shadow-[3px_3px_0_0_var(--neo-shadow)]",
+        "rounded-2xl border border-border bg-card text-card-foreground",
         className,
       )}
     />

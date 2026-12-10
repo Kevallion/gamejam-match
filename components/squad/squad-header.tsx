@@ -1,7 +1,11 @@
 "use client"
 
 import type { ReactNode } from "react"
+import { Globe, UsersRound } from "lucide-react"
 import { Card } from "@/components/ui/card"
+import { AppIcon } from "@/components/ui/app-icon"
+import { ICON } from "@/lib/icons"
+import { FLEXIBLE_DATES_LABEL, formatListingDatesLabel, listingHasRealJamDates } from "@/lib/listing-dates"
 import { JamTitleBlock, type TeamCardData } from "@/components/team-card"
 import { JamStatusBadge } from "@/components/jam-status-badge"
 import { JamDatesChip } from "@/components/jam-dates-chip"
@@ -32,7 +36,7 @@ export function computeJamProgress(
 }
 
 /** Squad space copy is sentence case; the shared card labels stay as they are. */
-function squadStatus(status: JamListingStatus): JamListingStatus {
+export function squadStatus(status: JamListingStatus): JamListingStatus {
   if (status.phase === "live") return { ...status, label: "Live now" }
   if (status.phase === "ended") return { ...status, label: "Jam ended" }
   return status
@@ -149,10 +153,7 @@ export function SquadHeader({
 type SquadInfoRowsProps = Pick<
   SquadHeaderProps,
   "gameName" | "team" | "engine" | "language" | "jamStartDate" | "jamEndDate" | "createdAt" | "nowMs"
-> & {
-  /** lg+: the hero band already shows the jam and its progress, so the side panel skips those rows. */
-  hideJamOnDesktop?: boolean
-}
+>
 
 /** Mobile "Squad" tab: the jam facts as divided rows instead of chips in a card. */
 export function SquadInfoRows({
@@ -164,7 +165,6 @@ export function SquadInfoRows({
   jamEndDate,
   createdAt,
   nowMs,
-  hideJamOnDesktop = false,
 }: SquadInfoRowsProps) {
   const status =
     nowMs !== null ? getJamListingStatus(jamStartDate, jamEndDate, { createdAtIso: createdAt, nowMs }) : null
@@ -177,10 +177,9 @@ export function SquadInfoRows({
         ? String(team.members)
         : null
 
-  const rows: { label: string; value: ReactNode; className?: string }[] = [
+  const rows: { label: string; value: ReactNode }[] = [
     {
       label: "Jam",
-      className: hideJamOnDesktop ? "lg:hidden" : undefined,
       value: team ? (
         <JamTitleBlock
           team={team}
@@ -198,25 +197,93 @@ export function SquadInfoRows({
   if (progress) {
     rows.push({
       label: "Progress",
-      className: hideJamOnDesktop ? "lg:hidden" : undefined,
       value: `Day ${progress.day} of ${progress.totalDays}${endLabel ? ` \u00b7 ends ${endLabel}` : ""}`,
     })
   }
-  if (engine) rows.push({ label: "Engine", value: <TagLabel kind="engine" value={engine} size="xs" /> })
+  if (engine) rows.push({ label: "Engine", value: <TagLabel kind="engine" value={engine} size="xs" wrap /> })
   if (language) rows.push({ label: "Language", value: languageOptionLabel(language) })
   if (membersLabel) rows.push({ label: "Members", value: membersLabel })
 
   return (
     <dl className="divide-y divide-border/60 border-b border-border/60">
       {rows.map((row) => (
-        <div
-          key={row.label}
-          className={cn("grid min-h-12 grid-cols-[6rem_minmax(0,1fr)] items-center gap-4 py-2", row.className)}
-        >
+        <div key={row.label} className="grid min-h-12 grid-cols-[6rem_minmax(0,1fr)] items-center gap-4 py-2">
           <dt className="text-base text-muted-foreground">{row.label}</dt>
           <dd className="min-w-0 text-base text-foreground [overflow-wrap:anywhere]">{row.value}</dd>
         </div>
       ))}
     </dl>
+  )
+}
+
+type SquadFactTilesProps = Pick<
+  SquadHeaderProps,
+  "team" | "engine" | "language" | "jamStartDate" | "jamEndDate" | "createdAt"
+> & { className?: string }
+
+const FACT_TILE = "flex min-h-12 min-w-0 items-center gap-3 rounded-xl bg-muted/50 px-3 py-2"
+
+/**
+ * Desktop side panel: the jam facts as small tiles read at a glance (dates, engine with its logo,
+ * language, seats with a gauge) instead of label / value rows. Long values wrap inside their tile.
+ */
+export function SquadFactTiles({ team, engine, language, jamStartDate, jamEndDate, createdAt, className }: SquadFactTilesProps) {
+  const datesLabel = listingHasRealJamDates(jamStartDate, jamEndDate, createdAt)
+    ? formatListingDatesLabel(jamStartDate, jamEndDate, createdAt)
+    : FLEXIBLE_DATES_LABEL
+  const seatsTotal = team && team.maxMembers >= team.members ? team.maxMembers : null
+  const filled = team?.members ?? 0
+  const open = seatsTotal !== null ? Math.max(0, seatsTotal - filled) : 0
+  const pair = Boolean(engine) && Boolean(language)
+
+  return (
+    <div className={cn("grid grid-cols-2 gap-2", className)}>
+      <div className={cn(FACT_TILE, "col-span-2")}>
+        <AppIcon icon={ICON.dates} size="md" tone="teal" />
+        <p className="min-w-0 text-base font-semibold text-foreground [overflow-wrap:anywhere]">
+          <span className="sr-only">Dates: </span>
+          {datesLabel}
+        </p>
+      </div>
+      {engine ? (
+        <div className={cn(FACT_TILE, !pair && "col-span-2")}>
+          <span className="sr-only">Engine: </span>
+          <TagLabel kind="engine" value={engine} size="xs" wrap />
+        </div>
+      ) : null}
+      {language ? (
+        <div className={cn(FACT_TILE, !pair && "col-span-2")}>
+          <Globe className="sr-only" aria-hidden />
+          <span className="sr-only">Language: </span>
+          <TagLabel kind="language" value={language} size="xs" wrap />
+        </div>
+      ) : null}
+      {team ? (
+        <div className={cn(FACT_TILE, "col-span-2 items-start")}>
+          <UsersRound className="mt-0.5 size-5 shrink-0 text-teal" aria-hidden />
+          <div className="min-w-0 flex-1">
+            <p className="text-base font-semibold text-foreground">
+              {seatsTotal !== null ? `${filled}/${seatsTotal}` : filled} {filled === 1 ? "member" : "members"}
+              {seatsTotal !== null && open > 0 ? (
+                <span className="font-normal text-muted-foreground">
+                  {" \u00b7 "}
+                  {open} open {open === 1 ? "seat" : "seats"}
+                </span>
+              ) : null}
+            </p>
+            {seatsTotal !== null && seatsTotal <= 12 ? (
+              <div role="img" aria-label={`${filled} of ${seatsTotal} seats filled`} className="mt-2 flex gap-1">
+                {Array.from({ length: seatsTotal }, (_, i) => (
+                  <span
+                    key={i}
+                    className={cn("h-2 min-w-0 flex-1 rounded-full", i < filled ? "bg-primary" : "border border-border bg-transparent")}
+                  />
+                ))}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+    </div>
   )
 }

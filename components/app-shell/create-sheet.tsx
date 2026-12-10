@@ -47,7 +47,7 @@ export function CreateSheet({
           triggerRef?.current?.focus()
         }}
         className={cn(
-          "top-[50%] left-[50%] z-50 w-[min(24rem,calc(100%-2rem))] max-w-[min(24rem,calc(100%-2rem))] translate-x-[-50%] translate-y-[-50%] gap-0 rounded-2xl border border-border bg-card p-6 shadow-[3px_3px_0_0_var(--neo-shadow)] sm:max-w-[min(24rem,calc(100%-2rem))]",
+          "top-[50%] left-[50%] z-50 w-[min(24rem,calc(100%-2rem))] max-w-[min(24rem,calc(100%-2rem))] translate-x-[-50%] translate-y-[-50%] gap-0 rounded-2xl border border-border bg-card p-6 sm:max-w-[min(24rem,calc(100%-2rem))]",
           "motion-reduce:animate-none motion-reduce:transition-none motion-reduce:data-[state=open]:animate-none motion-reduce:data-[state=closed]:animate-none",
         )}
       >
@@ -69,7 +69,7 @@ export function CreateSheet({
           <Link
             href="/create-team"
             onClick={close}
-            className="flex min-h-12 items-center gap-3 rounded-xl border border-pink/30 bg-pink/10 px-4 py-3 shadow-[3px_3px_0_0_var(--neo-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-12 items-center gap-3 rounded-xl border border-pink/30 bg-pink/10 px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-pink/15 text-pink">
               <AppIcon icon={ICON.edit} size="lg" />
@@ -85,7 +85,7 @@ export function CreateSheet({
             href={atQuota ? dashboardHref("availability") : COMPOSE_AVAILABILITY_HREF}
             onClick={close}
             className={cn(
-              "flex min-h-12 items-center gap-3 rounded-xl border border-lavender/30 bg-lavender/10 px-4 py-3 shadow-[3px_3px_0_0_var(--neo-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "flex min-h-12 items-center gap-3 rounded-xl border border-lavender/30 bg-lavender/10 px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               atQuota && "opacity-80",
             )}
           >
@@ -105,7 +105,7 @@ export function CreateSheet({
           <Link
             href="/find-members"
             onClick={close}
-            className="flex min-h-12 items-center gap-3 rounded-xl border border-teal/30 bg-teal/10 px-4 py-3 shadow-[3px_3px_0_0_var(--neo-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-12 items-center gap-3 rounded-xl border border-teal/30 bg-teal/10 px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-teal/15 text-teal">
               <AppIcon icon={ICON.findJammers} size="lg" />

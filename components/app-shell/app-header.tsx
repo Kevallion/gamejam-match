@@ -129,7 +129,7 @@ export function AppHeader({
       src={avatarUrl ?? null}
       fallbackName={avatarFallback}
       size="md"
-      className="size-9 rounded-[14px] border-2 border-[var(--neo-shadow)] shadow-[3px_3px_0_0_var(--neo-shadow)]"
+      className="size-9 rounded-[14px] border-2 border-[var(--neo-shadow)]"
     />
   )
 
@@ -147,7 +147,7 @@ export function AppHeader({
           className="flex size-11 shrink-0 items-center justify-center rounded-xl app-desktop:w-auto app-desktop:gap-2 app-desktop:justify-start"
           aria-label="GameJamCrew home"
         >
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-primary text-primary-foreground shadow-[3px_3px_0_0_var(--neo-shadow)]">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-primary text-primary-foreground">
             <AppIcon icon={ICON.jam} size="md" className="text-primary-foreground" />
           </span>
           <span className="hidden truncate font-display text-base font-extrabold tracking-tight app-desktop:inline" translate="no">

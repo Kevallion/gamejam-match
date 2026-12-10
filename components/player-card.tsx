@@ -469,7 +469,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
         </DialogTrigger>
 
         {/* Profile Details Modal */}
-        <DialogContent className="max-w-lg overflow-hidden rounded-2xl border-border bg-card p-0 shadow-[3px_3px_0_0_var(--neo-shadow)]">
+        <DialogContent className="max-w-lg overflow-hidden rounded-2xl border-border bg-card p-0">
           <DialogHeader className="space-y-1 border-b border-border/60 py-0 pb-4 pl-6 pr-14 pt-6 text-left">
             <div className="flex items-center gap-4">
               <ViewTransition name={avatarTransitionName} share="vt-morph" default="none">
@@ -658,7 +658,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
 
       {/* Invite Dialog */}
       <Dialog open={dialogOpen} onOpenChange={handleDialogClose}>
-        <DialogContent className="w-[calc(100%-2rem)] max-w-md rounded-2xl border-border bg-card p-0 shadow-[3px_3px_0_0_var(--neo-shadow)]">
+        <DialogContent className="w-[calc(100%-2rem)] max-w-md rounded-2xl border-border bg-card p-0">
 
           {/* Header */}
           <div className="relative overflow-hidden rounded-t-2xl px-6 pt-6 pb-4">
@@ -851,7 +851,7 @@ export function JammerCardPreview({ player, className }: { player: JammerCardDat
   return (
     <Card
       className={cn(
-        "relative flex w-full flex-col overflow-hidden rounded-2xl border-border/50 bg-card py-4 shadow-[3px_3px_0_0_var(--neo-shadow)]",
+        "relative flex w-full flex-col overflow-hidden rounded-2xl border-border/50 bg-card py-4",
         className,
       )}
     >
