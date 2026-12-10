@@ -434,6 +434,72 @@ a,
   letter-spacing: 0;
 }
 
+/* NO-SCROLLBAR (Wisllor, 10 Dec 2026).
+   Default: no visible scrollbar anywhere, page included. Scrolling still works with the
+   wheel, touch and the keyboard (only the bar is hidden; overflow is untouched).
+   Zones where scrolling matters (long chat, long list on desktop) opt in with
+   .scroll-styled: a 6px DS-1 thumb (--control-border, AA 3:1 on the surfaces), rounded,
+   transparent track, no arrow buttons. .scroll-hidden forces the hidden bar on a zone.
+
+   Engine split: since Chrome 121, setting the standard scrollbar-width / scrollbar-color on an
+   element makes Chromium ignore ::-webkit-scrollbar and draw its native thin bar WITH arrows.
+   So the standard properties are applied ONLY where ::-webkit-scrollbar is not supported
+   (Firefox); Chromium and Safari use the ::-webkit-scrollbar pseudo-elements alone.
+   @layer base so the utilities below (later layer) can override the default. */
+@layer base {
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: none;
+    }
+  }
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  /* Radix ScrollArea draws its own bar (player card). */
+  [data-slot="scroll-area-scrollbar"] {
+    display: none;
+  }
+}
+
+@utility scroll-hidden {
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: none;
+  }
+  &::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
+@utility scroll-styled {
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--control-border) transparent;
+  }
+  /* Resets the hidden default (display: none) set on every element. */
+  &::-webkit-scrollbar {
+    display: block;
+    width: 6px;
+    height: 6px;
+  }
+  &::-webkit-scrollbar-track,
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--control-border);
+    border-radius: 999px;
+  }
+  &::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
 @layer components {
   /* Shared interactive card hover system — apply to any card that needs hover state */
   .card-interactive {
@@ -726,6 +792,14 @@ html:has(#cookie-banner) .feedback-fab {
 /* Hide it on the announcement wizard so it cannot cover Back / Next. */
 html:has(.app-wizard-actions) .feedback-fab {
   display: none;
+}
+
+/* Squad space: from md to 1247 px the content column reaches under the floating button (chat send button,
+ * side panel About text), so it is hidden there. Feedback stays in the Me hub; wider screens leave a margin. */
+@media (min-width: 768px) and (max-width: 1247px) {
+  html:has([data-squad-space]) .feedback-fab {
+    display: none;
+  }
 }
 
 /* Long card lists: skip painting offscreen items without a virtualizer (DS-11).

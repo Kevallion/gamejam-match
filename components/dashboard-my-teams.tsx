@@ -484,7 +484,7 @@ export function DashboardMyTeams({
               </div>
             </div>
           </DialogHeader>
-          <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
+          <div className="scroll-hidden lg:scroll-styled min-h-0 flex-1 overflow-y-auto px-6 py-4">
             {dialogPlayers.length === 0 ? (
               <div className="flex flex-col items-center justify-center gap-3 px-2 py-12 text-center">
                 <IconTile icon={Sparkles} tone="muted" />

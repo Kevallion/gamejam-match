@@ -23,7 +23,7 @@ import { toast } from "sonner"
 import { ROLE_STYLES } from "@/lib/constants"
 import { TeamNotFoundView } from "./team-not-found-view"
 import { MainRegion } from "@/components/main-region"
-import { SquadFactTiles, SquadHeader, SquadInfoRows } from "@/components/squad/squad-header"
+import { SquadHeader, SquadInfoRows } from "@/components/squad/squad-header"
 import { SquadActions } from "@/components/squad/squad-actions"
 import { SquadMembers, type SquadMemberView } from "@/components/squad/squad-members"
 import { ClaimJamXpButton } from "@/components/squad/claim-jam-xp-button"
@@ -538,6 +538,7 @@ export function TeamPageClient() {
           <style>{SQUAD_MOBILE_SHELL_RESERVE_CSS + SQUAD_DESKTOP_SHELL_RESERVE_CSS}</style>
           {/* Below lg: sticky hero + tabs, one view at a time, action bar above the app hotbar. */}
           <section
+            data-squad-space=""
             className={cn(
               "pt-0 lg:pb-0 lg:pt-0",
               // Mobile: clear the action bar (60 px) + the app hotbar (68 px bar + 12 px Create overhang)
@@ -633,7 +634,7 @@ export function TeamPageClient() {
                 <div
                   ref={setSidePanel}
                   className={cn(
-                    "min-w-0 max-lg:contents lg:top-20 lg:col-start-2 lg:row-start-2 lg:flex lg:flex-col lg:gap-6 lg:pb-16 app-desktop:top-22",
+                    "min-w-0 max-lg:contents lg:top-20 lg:col-start-2 lg:row-start-2 lg:flex lg:flex-col lg:gap-6 app-desktop:top-22",
                     sideSticky && "lg:sticky",
                   )}
                 >
@@ -673,23 +674,12 @@ export function TeamPageClient() {
                       <SquadInfoRows
                         gameName={squad.game_name}
                         team={teamCardData}
-                        engine={squad.engine}
-                        language={squad.language}
                         jamStartDate={squad.jam_start_date}
                         jamEndDate={squad.jam_end_date}
                         createdAt={squad.created_at}
                         nowMs={clockMs}
                       />
                     </div>
-                    <SquadFactTiles
-                      className="max-lg:hidden"
-                      team={teamCardData}
-                      engine={squad.engine}
-                      language={squad.language}
-                      jamStartDate={squad.jam_start_date}
-                      jamEndDate={squad.jam_end_date}
-                      createdAt={squad.created_at}
-                    />
                     {description ? (
                       <div className="space-y-2">
                         <h2 className="text-lg font-bold text-foreground">About</h2>

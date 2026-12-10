@@ -399,7 +399,7 @@ function UpcomingJamsCarouselInner({
           ref={trackRef}
           data-jam-track
           tabIndex={0}
-          className="relative flex min-w-0 snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain p-[3px] pb-2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [scrollbar-width:thin]"
+          className="relative flex min-w-0 snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain p-[3px] pb-2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 scroll-hidden"
         >
           {jams.map((jam, index) => {
             const active = index === activeIndex

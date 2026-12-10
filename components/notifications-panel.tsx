@@ -136,7 +136,7 @@ function NotificationsBody({
         </button>
       </div>
 
-      <div className={cn("min-h-0 flex-1 overflow-y-auto pr-0.5", compact ? "max-h-80" : "max-h-[70vh]")}>
+      <div className={cn("scroll-hidden lg:scroll-styled min-h-0 flex-1 overflow-y-auto pr-0.5", compact ? "max-h-80" : "max-h-[70vh]")}>
         {showInitialSkeleton ? (
           <div className="space-y-2 py-2">
             <Skeleton className="h-14 w-full rounded-xl" />

@@ -1,7 +1,7 @@
 "use client"
 
 import type { CSSProperties, ReactNode } from "react"
-import { CircleDashed, Coffee } from "lucide-react"
+import { Coffee, Cpu } from "lucide-react"
 import { siConstruct3, siGamemaker, siGodotengine, siUnity, siUnrealengine } from "simple-icons"
 import { DEFOLD_MARK_PATH, GDEVELOP_MARK_PATH } from "@/lib/official-engine-marks"
 import {
@@ -106,6 +106,12 @@ function styleLabel(value: string): string {
 function levelLabel(value: string): string {
   const key = value.trim().toLowerCase()
   return EXPERIENCE_STYLES[key]?.label ?? value
+}
+
+/** True when the engine has an official logo mark (SQUAD-INFOBAR: otherwise show initials). */
+export function engineHasMark(value: string | null | undefined): boolean {
+  const engine = ENGINE_MARK[engineOptionKey(value)]
+  return Boolean(engine?.verified && engine.path)
 }
 
 function languageKey(value: string): string {
@@ -321,7 +327,7 @@ function resolveTag(kind: TagKind, raw: string): ResolvedTag | null {
     label,
     tone: toneToken ?? "--engine-custom",
     forceLabel: true,
-    node: (iconClass) => <CircleDashed className={iconClass} strokeWidth={2} aria-hidden />,
+    node: (iconClass) => <Cpu className={iconClass} strokeWidth={2} aria-hidden />,
   }
 }
 
