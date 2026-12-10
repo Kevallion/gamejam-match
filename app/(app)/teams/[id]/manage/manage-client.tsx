@@ -1032,10 +1032,14 @@ export default function TeamManageClient() {
             <ManageSectionTabs sections={manageSections} value={section} onChange={selectSection} />
           </div>
 
-          <div className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-4 lg:mt-2 lg:grid-cols-12">
-            {/* People: applications (needs a decision) first, then members. */}
+          {/* MANAGE-V3-FIT: two independent column stacks at lg (left 8: applications, members, profile;
+              right 4: seats, visibility, Discord + danger). Below lg the column wrappers are display:contents,
+              so the tiles are items of this one-column grid, in DOM order, and each tab hides the others. */}
+          <div className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-4 lg:mt-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
+            {/* Left column at lg. */}
+            <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4">
             <div id={managePanelId("people")} role="tabpanel" aria-labelledby={manageTabId("people")} tabIndex={0} className={panelClass("people")}>
-              <section aria-labelledby="manage-applications-title" className={cn(TILE, "border-pink/40 bg-pink/10 lg:col-span-8 lg:row-start-1")}>
+              <section aria-labelledby="manage-applications-title" className={cn(TILE, "border-pink/40 bg-pink/10")}>
                 <div className="flex items-center justify-between gap-3">
                   <h2 id="manage-applications-title" className={TILE_TITLE}>
                     <Inbox className="size-5 shrink-0 text-pink-text" aria-hidden />
@@ -1052,13 +1056,10 @@ export default function TeamManageClient() {
                     Loading applications…
                   </p>
                 ) : applications.length === 0 ? (
-                  <div className="mt-4 flex items-start gap-3 rounded-2xl border border-border bg-background/40 p-4">
-                    <Inbox className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
-                    <div className="min-w-0">
-                      <p className="text-base font-semibold text-foreground">No pending applications</p>
-                      <p className="text-base text-muted-foreground">New applications to your squad will show up here.</p>
-                    </div>
-                  </div>
+                  <p className="mt-3 flex items-start gap-2 text-base text-muted-foreground">
+                    <Inbox className="mt-0.5 size-5 shrink-0" aria-hidden />
+                    <span>No pending applications yet.</span>
+                  </p>
                 ) : (
                   <ul
                     aria-labelledby="manage-applications-title"
@@ -1117,16 +1118,19 @@ export default function TeamManageClient() {
                 )}
               </section>
 
-              <section aria-labelledby="manage-members-title" className={cn(TILE, "lg:col-span-8 lg:row-start-2")}>
+              <section aria-labelledby="manage-members-title" className={TILE}>
                 <h2 id="manage-members-title" className={TILE_TITLE}>
                   <UsersRound className="size-5 shrink-0 text-primary" aria-hidden />
                   Members
                   <span className="text-base font-normal tabular-nums text-muted-foreground">{team.members.length}</span>
                 </h2>
-                {team.members.length === 0 ? (
+                {team.members.length === 0 && openSeatCount === 0 ? (
                   <p className="mt-4 text-base text-muted-foreground">No members yet. Accept an application to fill a seat.</p>
                 ) : (
                   <ul className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-2 md:grid-cols-2">
+                    {team.members.length === 0 ? (
+                      <li className="text-base text-muted-foreground md:col-span-2">No members yet. Accept an application to fill a seat.</li>
+                    ) : null}
                     {team.members.map((member) => {
                       const roleKey = (member.target_role ?? "").trim().toLowerCase()
                       const busy = removingUserId === member.user_id || sendingDiscordToUserId === member.user_id
@@ -1176,143 +1180,36 @@ export default function TeamManageClient() {
                         </li>
                       )
                     })}
+                    {/* MANAGE-V3-FIT: discreet open-seat rows (same count as the Seats tile). */}
+                    {openSeatRoles.map((role, index) => (
+                      <li
+                        key={`member-open-${index}`}
+                        className="flex min-h-16 min-w-0 items-center gap-3 rounded-2xl border border-dashed border-border py-2 pl-3 pr-3 text-muted-foreground"
+                      >
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-dashed border-border">
+                          <Plus className="size-4" aria-hidden />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-base font-semibold">Open seat</p>
+                          {roleLabel(role) ? <p className="truncate text-base">{roleLabel(role)}</p> : null}
+                        </div>
+                      </li>
+                    ))}
                   </ul>
                 )}
               </section>
             </div>
 
-            {/* Overview: seat map and listing (right rail at lg). */}
-            <div id={managePanelId("overview")} role="tabpanel" aria-labelledby={manageTabId("overview")} tabIndex={0} className={panelClass("overview")}>
-              <section aria-labelledby="manage-seats-title" className={cn(TILE, "border-primary/40 bg-primary/5 lg:col-span-4 lg:col-start-9 lg:row-start-1")}>
-                <div className="flex items-center justify-between gap-3">
-                  <h2 id="manage-seats-title" className={TILE_TITLE}>
-                    <UsersRound className="size-5 shrink-0 text-primary" aria-hidden />
-                    Seats
-                  </h2>
-                  <span className="inline-flex min-h-8 shrink-0 items-center rounded-full bg-muted px-3 text-base font-semibold tabular-nums text-foreground">
-                    {seatsTaken} of {seatsTotal}
-                  </span>
-                </div>
-                <ul className="mt-5 grid grid-cols-3 gap-x-2 gap-y-5">
-                  <li className="flex min-w-0 flex-col items-center gap-2 text-center">
-                    <span className="rounded-full p-0.5 ring-2 ring-primary">
-                      <span className="flex size-14 items-center justify-center rounded-full bg-primary/15 text-primary">
-                        <Crown className="size-6" aria-hidden />
-                      </span>
-                    </span>
-                    <span className="w-full truncate text-base font-semibold text-foreground">You</span>
-                  </li>
-                  {team.members.map((member) => {
-                    const label = roleLabel((member.target_role ?? "").trim().toLowerCase()) || member.username
-                    return (
-                      <li key={member.user_id} className="flex min-w-0 flex-col items-center gap-2 text-center">
-                        <span className="rounded-full p-0.5 ring-1 ring-border">
-                          <UserAvatar src={member.avatar_url} fallbackName={member.username ?? "?"} size="lg" />
-                        </span>
-                        <span className="w-full truncate text-base font-semibold text-foreground">{label}</span>
-                      </li>
-                    )
-                  })}
-                  {openSeatRoles.map((role, index) => (
-                    <li key={`open-${index}`} className="flex min-w-0 flex-col items-center gap-2 text-center">
-                      <span className="flex size-[60px] items-center justify-center rounded-full border-2 border-dashed border-pink-text/70 text-pink-text">
-                        <Plus className="size-6" aria-hidden />
-                      </span>
-                      <span className="w-full truncate text-base font-semibold text-pink-text">{roleLabel(role) || "Open seat"}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-5 rounded-2xl bg-muted px-4 py-3 text-base text-muted-foreground">
-                  {openSeatCount === 0
-                    ? "Every seat is filled."
-                    : `${openSeatCount === 1 ? "1 seat is" : `${openSeatCount} seats are`} open${openRoleNames.length > 0 ? `: ${openRoleNames.join(", ")}` : ""}.`}
-                </p>
-              </section>
-
-              <section aria-labelledby="manage-visibility-title" className={cn(TILE, "lg:col-span-4 lg:col-start-9 lg:row-start-2")}>
-                <h2 id="manage-visibility-title" className={TILE_TITLE}>
-                  <CalendarDays className="size-5 shrink-0 text-primary" aria-hidden />
-                  Visibility and renewal
-                </h2>
-                {jamProgress !== null ? (
-                  <div className="mt-4 flex items-center gap-3">
-                    <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-muted" role="img" aria-label={`Jam progress, ${jamProgress} percent`}>
-                      <div className="h-full rounded-full bg-primary" style={{ width: `${jamProgress}%` }} />
-                    </div>
-                    {daysLeft !== null ? (
-                      <span className="shrink-0 text-base text-muted-foreground">{daysLeft === 1 ? "1 day left" : `${daysLeft} days left`}</span>
-                    ) : null}
-                  </div>
-                ) : null}
-                <div className="mt-3 flex flex-col gap-3">
-                  <p className="min-w-0 text-base text-foreground [overflow-wrap:anywhere]">
-                    {renewedUntil ? `Listed until ${renewedUntil}.` : "No end date set: your listing shows flexible dates."}
-                  </p>
-                  <Button
-                    ref={renewListingButtonRef}
-                    type="button"
-                    variant="outline"
-                    className="min-h-11 w-full shrink-0 gap-2 rounded-xl border-control-border text-primary hover:bg-primary/10 hover:text-primary"
-                    disabled={renewListingBusy}
-                    onClick={() => setRenewListingDialogOpen(true)}
-                  >
-                    <RefreshCw className={cn("size-4", renewListingBusy ? "animate-spin" : "")} />
-                    {renewListingBusy ? "Renewing…" : "Renew listing"}
-                  </Button>
-                </div>
-                {isOwner && team && !team.jam_completion_xp_claimed ? (
-                  <div className="mt-5 space-y-4 border-t border-border pt-5">
-                    <div>
-                      <h3 className="flex items-center gap-2 text-lg font-bold text-foreground">
-                        <Trophy className="size-5 text-teal" aria-hidden />
-                        Jam complete
-                      </h3>
-                      <p className="mt-1 max-w-prose text-base text-muted-foreground">
-                        Finished a game jam with this squad? Claim a one-time XP bonus and the &ldquo;Jam Champion&rdquo;
-                        title. This can only be done once per squad listing.
-                      </p>
-                    </div>
-                    {(() => {
-                      const jamDayOver = isJamUtcDayOver(team.jam_end_date, nowMs)
-                      const hasOtherMember = countOtherMembers(team.members, team.user_id) >= 1
-                      const canClaim = jamDayOver && hasOtherMember
-                      return (
-                        <>
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            className="h-auto min-h-11 w-full gap-2 whitespace-normal rounded-xl sm:w-auto"
-                            disabled={jamXpClaimBusy || !canClaim}
-                            onClick={() => setClaimXpDialogOpen(true)}
-                          >
-                            {jamXpClaimBusy ? (
-                              <LoaderCircle className="size-4 animate-spin" />
-                            ) : (
-                              <Trophy className="size-4" />
-                            )}
-                            Claim jam rewards (+150 XP)
-                          </Button>
-                          {!canClaim ? (
-                            <p className="text-base text-muted-foreground">
-                              {!jamDayOver
-                                ? team.jam_end_date
-                                  ? "Available once the jam end date's day is over (00:00 UTC the next day)."
-                                  : "Add a jam end date to your squad to unlock this reward."
-                                : "Available once at least one member besides you has joined the squad."}
-                            </p>
-                          ) : null}
-                        </>
-                      )
-                    })()}
-                  </div>
-                ) : null}
-              </section>
-            </div>
-
-            {/* Settings: squad profile form, Discord link and the danger zone. */}
-            <div id={managePanelId("settings")} role="tabpanel" aria-labelledby={manageTabId("settings")} tabIndex={0} className={panelClass("settings")}>
-              <section aria-labelledby="manage-profile-title" className={cn(TILE, "lg:col-span-8 lg:row-start-3")}>
-                <h2 id="manage-profile-title" className={TILE_TITLE}>
+            {/* Squad profile (Settings tab): last tile of the left column at lg.
+                It is the Settings tabpanel on its own (the Discord + danger rail is in the right column). */}
+            <section
+              id={managePanelId("settings")}
+              role="tabpanel"
+              aria-labelledby={manageTabId("settings")}
+              tabIndex={0}
+              className={cn(TILE, "outline-none focus-visible:ring-2 focus-visible:ring-ring", section !== "settings" && "max-lg:hidden")}
+            >
+              <h2 id="manage-profile-title" className={TILE_TITLE}>
                   <Pencil className="size-5 shrink-0 text-primary" aria-hidden />
                   Squad profile
                 </h2>
@@ -1565,8 +1462,138 @@ export default function TeamManageClient() {
                   </form>
                 </div>
               </section>
+            </div>
 
-              <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4 lg:col-span-4 lg:col-start-9 lg:row-start-3">
+            {/* Right column at lg. */}
+            <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4">
+            <div id={managePanelId("overview")} role="tabpanel" aria-labelledby={manageTabId("overview")} tabIndex={0} className={panelClass("overview")}>
+              <section aria-labelledby="manage-seats-title" className={cn(TILE, "border-primary/40 bg-primary/5")}>
+                <div className="flex items-center justify-between gap-3">
+                  <h2 id="manage-seats-title" className={TILE_TITLE}>
+                    <UsersRound className="size-5 shrink-0 text-primary" aria-hidden />
+                    Seats
+                  </h2>
+                  <span className="inline-flex min-h-8 shrink-0 items-center rounded-full bg-muted px-3 text-base font-semibold tabular-nums text-foreground">
+                    {seatsTaken} of {seatsTotal}
+                  </span>
+                </div>
+                <ul className="mt-5 grid grid-cols-3 gap-x-2 gap-y-5">
+                  <li className="flex min-w-0 flex-col items-center gap-2 text-center">
+                    <span className="rounded-full p-0.5 ring-2 ring-primary">
+                      <span className="flex size-14 items-center justify-center rounded-full bg-primary/15 text-primary">
+                        <Crown className="size-6" aria-hidden />
+                      </span>
+                    </span>
+                    <span className="w-full truncate text-base font-semibold text-foreground">You</span>
+                  </li>
+                  {team.members.map((member) => {
+                    const label = roleLabel((member.target_role ?? "").trim().toLowerCase()) || member.username
+                    return (
+                      <li key={member.user_id} className="flex min-w-0 flex-col items-center gap-2 text-center">
+                        <span className="rounded-full p-0.5 ring-1 ring-border">
+                          <UserAvatar src={member.avatar_url} fallbackName={member.username ?? "?"} size="lg" />
+                        </span>
+                        <span className="w-full truncate text-base font-semibold text-foreground">{label}</span>
+                      </li>
+                    )
+                  })}
+                  {openSeatRoles.map((role, index) => (
+                    <li key={`open-${index}`} className="flex min-w-0 flex-col items-center gap-2 text-center">
+                      <span className="flex size-[60px] items-center justify-center rounded-full border-2 border-dashed border-pink-text/70 text-pink-text">
+                        <Plus className="size-6" aria-hidden />
+                      </span>
+                      <span className="w-full truncate text-base font-semibold text-pink-text">{roleLabel(role) || "Open seat"}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-5 rounded-2xl bg-muted px-4 py-3 text-base text-muted-foreground">
+                  {openSeatCount === 0
+                    ? "Every seat is filled."
+                    : `${openSeatCount === 1 ? "1 seat is" : `${openSeatCount} seats are`} open${openRoleNames.length > 0 ? `: ${openRoleNames.join(", ")}` : ""}.`}
+                </p>
+              </section>
+
+              <section aria-labelledby="manage-visibility-title" className={TILE}>
+                <h2 id="manage-visibility-title" className={TILE_TITLE}>
+                  <CalendarDays className="size-5 shrink-0 text-primary" aria-hidden />
+                  Visibility and renewal
+                </h2>
+                {jamProgress !== null ? (
+                  <div className="mt-4 flex items-center gap-3">
+                    <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-muted" role="img" aria-label={`Jam progress, ${jamProgress} percent`}>
+                      <div className="h-full rounded-full bg-primary" style={{ width: `${jamProgress}%` }} />
+                    </div>
+                    {daysLeft !== null ? (
+                      <span className="shrink-0 text-base text-muted-foreground">{daysLeft === 1 ? "1 day left" : `${daysLeft} days left`}</span>
+                    ) : null}
+                  </div>
+                ) : null}
+                <div className="mt-3 flex flex-col gap-3">
+                  <p className="min-w-0 text-base text-foreground [overflow-wrap:anywhere]">
+                    {renewedUntil ? `Listed until ${renewedUntil}.` : "No end date set: your listing shows flexible dates."}
+                  </p>
+                  <Button
+                    ref={renewListingButtonRef}
+                    type="button"
+                    variant="outline"
+                    className="min-h-11 w-full shrink-0 gap-2 rounded-xl border-control-border text-primary hover:bg-primary/10 hover:text-primary"
+                    disabled={renewListingBusy}
+                    onClick={() => setRenewListingDialogOpen(true)}
+                  >
+                    <RefreshCw className={cn("size-4", renewListingBusy ? "animate-spin" : "")} />
+                    {renewListingBusy ? "Renewing…" : "Renew listing"}
+                  </Button>
+                </div>
+                {isOwner && team && !team.jam_completion_xp_claimed ? (
+                  <div className="mt-5 space-y-4 border-t border-border pt-5">
+                    <div>
+                      <h3 className="flex items-center gap-2 text-lg font-bold text-foreground">
+                        <Trophy className="size-5 text-teal" aria-hidden />
+                        Jam complete
+                      </h3>
+                      <p className="mt-1 max-w-prose text-base text-muted-foreground">
+                        Finished a game jam with this squad? Claim a one-time XP bonus and the &ldquo;Jam Champion&rdquo;
+                        title. This can only be done once per squad listing.
+                      </p>
+                    </div>
+                    {(() => {
+                      const jamDayOver = isJamUtcDayOver(team.jam_end_date, nowMs)
+                      const hasOtherMember = countOtherMembers(team.members, team.user_id) >= 1
+                      const canClaim = jamDayOver && hasOtherMember
+                      return (
+                        <>
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            className="h-auto min-h-11 w-full gap-2 whitespace-normal rounded-xl sm:w-auto"
+                            disabled={jamXpClaimBusy || !canClaim}
+                            onClick={() => setClaimXpDialogOpen(true)}
+                          >
+                            {jamXpClaimBusy ? (
+                              <LoaderCircle className="size-4 animate-spin" />
+                            ) : (
+                              <Trophy className="size-4" />
+                            )}
+                            Claim jam rewards (+150 XP)
+                          </Button>
+                          {!canClaim ? (
+                            <p className="text-base text-muted-foreground">
+                              {!jamDayOver
+                                ? team.jam_end_date
+                                  ? "Available once the jam end date's day is over (00:00 UTC the next day)."
+                                  : "Add a jam end date to your squad to unlock this reward."
+                                : "Available once at least one member besides you has joined the squad."}
+                            </p>
+                          ) : null}
+                        </>
+                      )
+                    })()}
+                  </div>
+                ) : null}
+              </section>
+            </div>
+
+              <div className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4", section !== "settings" && "max-lg:hidden")}>
                 <section aria-labelledby="manage-discord-title" className={TILE}>
                   <h2 id="manage-discord-title" className={TILE_TITLE}>
                     <Link2 className="size-5 shrink-0 text-primary" aria-hidden />
