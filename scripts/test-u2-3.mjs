@@ -82,6 +82,10 @@ const audited = {
   "team-gamification-actions:claimTeamJamCompletedXp": ["auth.getUser()", "decideJamCompletionClaim(", '.eq("user_id", sessionUserId)'],
   "create-team-actions:updateTeamJamListing": ["auth.getUser()", "existing.user_id !== user.id", "Only the squad owner"],
   "team-discord-actions:updateTeamDiscordLink": ["auth.getUser()", "team.user_id !== user.id", "Only the squad owner"], // ds20 only (U2-3 port)
+  // SQUAD-MANAGE-APPS: applications reused from the dashboard inbox (accept action + decline notification helpers).
+  "team-membership-actions:acceptJoinApplication": ["auth.getUser()", "teamMeta.user_id !== user.id", "You are not allowed to accept this application."],
+  "team-actions:markNotificationsReadForJoinRequest": ["authorizeMarkNotificationsRead({", "teamOwnerId"],
+  "team-actions:notifyApplicantDeclined": ["authorizeApplicantDeclinedNotification({", "teamOwnerId"],
 }
 assert(
   "actions: the manage page imports exactly the audited actions (a new one must be audited here)",

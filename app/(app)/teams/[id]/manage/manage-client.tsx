@@ -32,6 +32,9 @@ import {
   ArrowLeft,
   LoaderCircle,
   UserRoundMinus,
+  UserRoundCheck,
+  Inbox,
+  UserRoundX,
   RefreshCw,
   Trash2,
   TriangleAlert,
@@ -51,6 +54,8 @@ import {
   notifyTeamDiscordUpdated,
 } from "@/app/actions/team-actions"
 import { updateTeamDiscordLink } from "@/app/actions/team-discord-actions"
+import { acceptJoinApplication } from "@/app/actions/team-membership-actions"
+import { markNotificationsReadForJoinRequest, notifyApplicantDeclined } from "@/app/actions/team-actions"
 import { claimTeamJamCompletedXp } from "@/app/actions/team-gamification-actions"
 import { updateTeamJamListing } from "@/app/actions/create-team-actions"
 import {
@@ -81,9 +86,18 @@ import {
 } from "@/components/ui/alert-dialog"
 import { MainRegion } from "@/components/main-region"
 
+type PendingApplication = {
+  id: string
+  username: string
+  avatarUrl: string | null
+  role: string | null
+  message: string | null
+  createdAt: string
+}
+
 const MANAGE_SECTIONS = [
   { id: "info", label: "Squad info" },
-  { id: "members", label: "Members" },
+  { id: "members", label: "Members and applications" },
   { id: "visibility", label: "Visibility and renewal" },
   { id: "danger", label: "Danger zone", tone: "danger" },
 ] as const
@@ -192,6 +206,11 @@ export default function TeamManageClient() {
   const [deleteTeamDialogOpen, setDeleteTeamDialogOpen] = useState(false)
   const [deleteTeamBusy, setDeleteTeamBusy] = useState(false)
   const [removeMemberId, setRemoveMemberId] = useState<string | null>(null)
+  // SQUAD-MANAGE-APPS: pending applications for this squad (same client query as the dashboard inbox).
+  const [applications, setApplications] = useState<PendingApplication[]>([])
+  const [applicationsLoaded, setApplicationsLoaded] = useState(false)
+  const [applicationAction, setApplicationAction] = useState<{ id: string; kind: "accept" | "decline"; username: string } | null>(null)
+  const [applicationBusyId, setApplicationBusyId] = useState<string | null>(null)
   const [claimXpDialogOpen, setClaimXpDialogOpen] = useState(false)
 
   useEffect(() => {
@@ -348,6 +367,82 @@ export default function TeamManageClient() {
   useEffect(() => {
     void loadTeam()
   }, [loadTeam])
+
+  const loadApplications = useCallback(async () => {
+    if (!teamId) return
+    const { data, error } = await supabase
+      .from("join_requests")
+      .select("id, sender_id, sender_name, target_role, message, created_at")
+      .eq("team_id", teamId)
+      .eq("status", "pending")
+      .eq("type", "application")
+      .order("created_at", { ascending: false })
+    if (error) {
+      setApplicationsLoaded(true)
+      return
+    }
+    const rows = (data ?? []) as {
+      id: string
+      sender_id: string | null
+      sender_name: string | null
+      target_role: string | null
+      message: string | null
+      created_at: string
+    }[]
+    const profiles = await fetchProfilesMap(rows.map((r) => r.sender_id).filter((id): id is string => Boolean(id)))
+    setApplications(
+      rows.map((r) => {
+        const profile = r.sender_id ? profiles[r.sender_id] : undefined
+        return {
+          id: r.id,
+          username: profile?.username || r.sender_name?.trim() || "A jammer",
+          avatarUrl: profile?.avatar_url ?? null,
+          role: r.target_role,
+          message: r.message?.trim() || null,
+          createdAt: r.created_at,
+        }
+      }),
+    )
+    setApplicationsLoaded(true)
+  }, [teamId])
+
+  useEffect(() => {
+    void loadApplications()
+  }, [loadApplications])
+
+  const handleConfirmApplicationAction = async () => {
+    const action = applicationAction
+    setApplicationAction(null)
+    if (!action) return
+    setApplicationBusyId(action.id)
+    try {
+      if (action.kind === "accept") {
+        const result = await acceptJoinApplication(action.id)
+        if (!result.success) {
+          toast.error("Could not accept the application.", { description: result.error })
+          return
+        }
+        if (result.ownerGamification && gamificationRewardHasToast(result.ownerGamification)) {
+          showGamificationRewards("TEAM_ROSTER_COMPLETE", result.ownerGamification)
+        }
+        toast.success("Application accepted!", { description: `${action.username} joined your squad.` })
+        await loadTeam()
+      } else {
+        // Same steps as the dashboard inbox: reject the row, then read-state and applicant notification.
+        const { error } = await supabase.from("join_requests").update({ status: "rejected" }).eq("id", action.id)
+        if (error) {
+          toast.error("Could not decline the application.", { description: error.message })
+          return
+        }
+        void markNotificationsReadForJoinRequest(action.id)
+        void notifyApplicantDeclined(action.id)
+        toast.success("Application declined.")
+      }
+      await loadApplications()
+    } finally {
+      setApplicationBusyId(null)
+    }
+  }
 
   const editSnapshot = unsavedChangesSnapshot({
     team_name: editForm.team_name,
@@ -1078,23 +1173,16 @@ export default function TeamManageClient() {
               <section id="members" aria-labelledby="manage-members-title" className="scroll-mt-24 space-y-4 border-t border-border pt-10">
                 <div>
                   <h2 id="manage-members-title" className="flex items-center gap-2 text-2xl font-bold text-foreground">
-                    Members
+                    Members and applications
                     <span className="text-lg font-normal text-muted-foreground">{team.members.length}</span>
                   </h2>
                   <p className="mt-1 max-w-prose text-base text-muted-foreground">
                     Jammers accepted into your squad. Removing a member frees their slot for new applicants.
                   </p>
-                  <Link
-                    prefetch={false}
-                    href="/dashboard"
-                    className="mt-1 inline-flex min-h-11 items-center text-base font-medium text-foreground underline underline-offset-4"
-                  >
-                    Review applications in your dashboard
-                  </Link>
                 </div>
                 {team.members.length === 0 ? (
                   <p className="border-y border-border/60 py-8 text-base text-muted-foreground">
-                    No members yet. Accept applications from your dashboard to add members.
+                    No members yet. Accept pending applications below to add members.
                   </p>
                 ) : (
                   <ul className="divide-y divide-border/60 border-y border-border/60">
@@ -1153,6 +1241,82 @@ export default function TeamManageClient() {
                     })}
                   </ul>
                 )}
+
+                <div className="space-y-4 pt-4">
+                  <div>
+                    <h3 id="manage-applications-title" className="flex items-center gap-2 text-xl font-bold text-foreground">
+                      Pending applications
+                      {applicationsLoaded ? (
+                        <span className="text-base font-normal text-muted-foreground">{applications.length}</span>
+                      ) : null}
+                    </h3>
+                    <p className="mt-1 max-w-prose text-base text-muted-foreground">
+                      Jammers asking to join your squad. Accepting adds them to your members.
+                    </p>
+                  </div>
+                  {!applicationsLoaded ? (
+                    <p className="border-y border-border/60 py-6 text-base text-muted-foreground" role="status">
+                      Loading applications…
+                    </p>
+                  ) : applications.length === 0 ? (
+                    <div className="flex flex-col items-center gap-2 border-y border-border/60 px-4 py-8 text-center">
+                      <Inbox className="size-6 text-muted-foreground" aria-hidden />
+                      <p className="text-base font-semibold text-foreground">No pending applications</p>
+                      <p className="max-w-prose text-base text-muted-foreground">
+                        New applications to your squad will show up here.
+                      </p>
+                    </div>
+                  ) : (
+                    <ul aria-labelledby="manage-applications-title" className="divide-y divide-border/60 border-y border-border/60">
+                      {applications.map((application) => {
+                        const roleKey = (application.role ?? "").trim().toLowerCase()
+                        const roleValue = roleKey ? (ROLE_STYLES[roleKey] ? roleKey : "other") : ""
+                        const busy = applicationBusyId === application.id
+                        return (
+                          <li key={application.id} className="flex min-w-0 flex-col gap-3 py-4 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
+                            <div className="flex min-w-0 items-start gap-3">
+                              <UserAvatar src={application.avatarUrl} fallbackName={application.username} size="xs" />
+                              <div className="min-w-0 space-y-1">
+                                <p className="text-base font-semibold text-foreground [overflow-wrap:anywhere]">{application.username}</p>
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-muted-foreground">
+                                  {roleValue ? <TagLabel kind="role" value={roleValue} size="xs" wrap /> : <span>No role specified</span>}
+                                  <time dateTime={application.createdAt}>{format(new Date(application.createdAt), "d MMM yyyy")}</time>
+                                </div>
+                                {application.message ? (
+                                  <p className="max-w-prose whitespace-pre-line text-base text-foreground [overflow-wrap:anywhere]">
+                                    {application.message}
+                                  </p>
+                                ) : (
+                                  <p className="text-base text-muted-foreground">No message.</p>
+                                )}
+                              </div>
+                            </div>
+                            <div className="flex flex-col gap-2 sm:flex-row sm:items-center lg:shrink-0">
+                              <Button
+                                variant="outline"
+                                className="min-h-11 w-full gap-2 rounded-xl border-control-border text-primary hover:bg-primary/10 hover:text-primary sm:w-auto"
+                                onClick={() => setApplicationAction({ id: application.id, kind: "accept", username: application.username })}
+                                disabled={busy}
+                              >
+                                {busy ? <LoaderCircle className="size-4 animate-spin" /> : <UserRoundCheck className="size-4" />}
+                                Accept
+                              </Button>
+                              <Button
+                                variant="outline"
+                                className="min-h-11 w-full gap-2 rounded-xl border-control-border sm:w-auto"
+                                onClick={() => setApplicationAction({ id: application.id, kind: "decline", username: application.username })}
+                                disabled={busy}
+                              >
+                                <UserRoundX className="size-4" />
+                                Decline
+                              </Button>
+                            </div>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  )}
+                </div>
               </section>
 
               <section id="visibility" aria-labelledby="manage-visibility-title" className="scroll-mt-24 space-y-8 border-t border-border pt-10">
@@ -1326,6 +1490,34 @@ export default function TeamManageClient() {
               }}
             >
               Remove member
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={applicationAction !== null} onOpenChange={(open) => { if (!open) setApplicationAction(null) }}>
+        <AlertDialogContent className="rounded-2xl border border-border bg-card">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-left">
+              {applicationAction?.kind === "decline" ? "Decline this application?" : "Accept this application?"}
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-left">
+              {applicationAction?.kind === "decline"
+                ? `${applicationAction?.username ?? "This jammer"} will be told the application was declined.`
+                : `${applicationAction?.username ?? "This jammer"} will join your squad.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-row gap-2 sm:justify-end">
+            <AlertDialogCancel className="min-h-11 rounded-xl">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className={
+                applicationAction?.kind === "decline"
+                  ? "min-h-11 rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  : "min-h-11 rounded-xl"
+              }
+              onClick={() => void handleConfirmApplicationAction()}
+            >
+              {applicationAction?.kind === "decline" ? "Decline" : "Accept"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

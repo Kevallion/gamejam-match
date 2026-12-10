@@ -218,13 +218,13 @@ export function TeamCard({
       </div>
 
       <div className="mt-auto flex min-h-[2.4375rem] flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-border/40 pt-3.5">
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
           {team.level.key ? <TagIcon kind="level" value={team.level.key} size="compact" /> : null}
           {engineLabel ? <TagIcon kind="engine" value={team.engine} size="mini" /> : null}
           {languageLabel ? <TagIcon kind="language" value={team.language} size="mini" /> : null}
         </div>
 
-        <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="ml-auto flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
           {!isSquadFull && remainingSpots === 1 && (
             <span className="inline-flex items-center gap-1 text-status-scarce">
               <Flame className="size-3.5 @max-[18.25rem]:hidden" aria-hidden />

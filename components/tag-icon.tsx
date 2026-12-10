@@ -201,7 +201,7 @@ function TagView({
         <span
           className={cn(
             "text-xs font-semibold tabular-nums text-foreground",
-            wrap ? "min-w-0 [overflow-wrap:anywhere]" : "truncate",
+            wrap ? "min-w-0 [overflow-wrap:anywhere]" : "min-w-0 truncate",
           )}
         >
           {resolved.label}
@@ -225,7 +225,7 @@ function TagView({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span className="inline-flex cursor-default" tabIndex={0} aria-label={resolved.label}>
+        <span className="inline-flex min-w-0 max-w-full cursor-default" tabIndex={0} aria-label={resolved.label}>
           {mark}
         </span>
       </TooltipTrigger>
