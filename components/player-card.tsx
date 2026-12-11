@@ -1,8 +1,7 @@
 "use client"
 
-import { useEffect, useRef, useState, ViewTransition } from "react"
+import { useEffect, useRef, useState, ViewTransition, type ReactNode } from "react"
 import { UserAvatar } from "@/components/user-avatar"
-import { JammerLevelBadge, JammerTitleBadge } from "@/components/profile-card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter } from "@/components/ui/card"
@@ -47,7 +46,7 @@ import {
 import Link from "next/link"
 import { parseISO, isPast, addDays, isBefore } from "date-fns"
 import { FLEXIBLE_DATES_LABEL, isUnspecifiedAvailability } from "@/lib/listing-dates"
-import { TagLabel, TagIconRow } from "@/components/tag-icon"
+import { TagLabel } from "@/components/tag-icon"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { toast } from "sonner"
 import { shareLink } from "@/lib/share-link"
@@ -59,7 +58,7 @@ import { useIdleLoad } from "@/hooks/use-idle-component"
 import { AppIcon } from "@/components/ui/app-icon"
 import { ICON } from "@/lib/icons"
 import type { KudosCounts } from "@/lib/kudos"
-import { engineOptionLabel, languageOptionLabel } from "@/lib/constants"
+import { engineOptionLabel, languageOptionLabel, programmingLanguageOption } from "@/lib/constants"
 import { fetchPendingInvitationTeamIdsForInvitee } from "@/lib/queries"
 
 const MONTH_DAY = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" })
@@ -158,6 +157,47 @@ const loadCreateTeamForm = () =>
     LoadedCreateTeamForm = m.CreateTeamForm
   })
 const isCreateTeamFormLoaded = () => LoadedCreateTeamForm !== null
+
+const CODE_LABELS_SHOWN = 4
+
+/** JAMMER-CARD-OVERLAP: programming languages as short readable text chips, then "+N". */
+function CodeLanguageChips({ values }: { values: string[] | undefined }) {
+  const labels = (values ?? [])
+    .map((value) => programmingLanguageOption(value.trim().toLowerCase())?.short ?? "")
+    .filter(Boolean)
+  if (labels.length === 0) return null
+  const shown = labels.slice(0, CODE_LABELS_SHOWN)
+  const hidden = labels.slice(CODE_LABELS_SHOWN)
+  return (
+    <div className="flex min-w-0 flex-wrap items-center gap-2" aria-label={`Programming languages: ${labels.join(", ")}`}>
+      {shown.map((label, index) => (
+        <span
+          key={`${label}-${index}`}
+          className="inline-flex min-h-7 items-center rounded-lg border border-lavender/30 bg-lavender/10 px-2 text-base font-semibold text-foreground"
+          aria-hidden
+        >
+          {label}
+        </span>
+      ))}
+      {hidden.length > 0 ? (
+        <span className="inline-flex min-h-7 items-center rounded-lg bg-muted px-2 text-base font-semibold text-muted-foreground" title={hidden.join(", ")} aria-hidden>
+          +{hidden.length}
+        </span>
+      ) : null}
+    </div>
+  )
+}
+
+/** JAMMER-CARD-OVERLAP: labelled rows (icon + text), like the How it works example card. */
+function JammerFactRows({ player, showRoleChip, showLevelChip, engineLabel }: { player: JammerCardData; showRoleChip: boolean; showLevelChip: boolean; engineLabel: string }) {
+  const rows: ReactNode[] = []
+  if (showRoleChip && player.role.key) rows.push(<TagLabel key="role" kind="role" value={player.role.key} size="xs" wrap />)
+  if (showLevelChip && player.level.key) rows.push(<TagLabel key="level" kind="level" value={player.level.key} size="xs" wrap />)
+  if (player.jamStyle?.key) rows.push(<TagLabel key="style" kind="style" value={player.jamStyle.key} size="xs" wrap />)
+  if (engineLabel) rows.push(<TagLabel key="engine" kind="engine" value={player.engine} size="xs" wrap />)
+  if (rows.length === 0) return null
+  return <div className="flex min-w-0 flex-col items-start gap-2">{rows}</div>
+}
 
 export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps) {
   const [selectedSquad, setSelectedSquad] = useState<SquadOption | null>(null)
@@ -336,24 +376,18 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                 </ViewTransition>
                 <div className="min-w-0 flex-1">
                   <div className="flex min-w-0 flex-nowrap items-center gap-2">
-                    <h3 className="min-w-0 flex-1 break-normal text-lg font-bold text-foreground">
+                    <h3 className="min-w-0 flex-1 text-lg font-bold text-foreground">
                       <Link
                         prefetch={false}
                         href={`/jammer/${player.id}`}
                         title={player.username}
-                        className="block min-w-0 break-normal cursor-pointer transition-colors hover:text-teal"
+                        className="block min-w-0 truncate cursor-pointer transition-colors hover:text-teal"
                         onClick={(e) => e.stopPropagation()}
                       >
                         {player.username}
                       </Link>
                     </h3>
-                    {typeof player.jammerLevel === "number" ? (
-                      <JammerLevelBadge level={player.jammerLevel} className="shrink-0 text-xs" />
-                    ) : null}
                   </div>
-                  {player.jammerTitle?.trim() ? (
-                    <JammerTitleBadge title={player.jammerTitle.trim()} className="text-xs" />
-                  ) : null}
                   {languageLabel ? (
                     <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
                       <Globe className="size-3.5 shrink-0 text-teal" />
@@ -372,25 +406,9 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                 </Button>
               </div>
 
-              <TagIconRow
-                size="compact"
-                max={5}
-                items={[
-                  ...(showRoleChip && player.role.key ? [{ kind: "role" as const, value: player.role.key }] : []),
-                  ...(showLevelChip && player.level.key ? [{ kind: "level" as const, value: player.level.key }] : []),
-                  ...(player.jamStyle?.key ? [{ kind: "style" as const, value: player.jamStyle.key }] : []),
-                  ...(engineLabel ? [{ kind: "engine" as const, value: player.engine }] : []),
-                  ...(languageLabel ? [{ kind: "language" as const, value: player.language }] : []),
-                ]}
-              />
+              <JammerFactRows player={player} showRoleChip={showRoleChip} showLevelChip={showLevelChip} engineLabel={engineLabel} />
 
-              {player.programmingLanguages && player.programmingLanguages.length > 0 ? (
-                <TagIconRow
-                  items={player.programmingLanguages.map((value) => ({ kind: "code" as const, value }))}
-                  max={6}
-                  size="mini"
-                />
-              ) : null}
+              <CodeLanguageChips values={player.programmingLanguages} />
 
               <KudosBadgeRow counts={player.kudosCounts} className="gap-2" size="xs" />
 
@@ -481,7 +499,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
               </ViewTransition>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2 gap-y-1">
-                  <DialogTitle className="text-xl font-bold text-foreground">
+                  <DialogTitle className="min-w-0 text-xl font-bold text-foreground [overflow-wrap:anywhere]">
                     <Link
                       prefetch={false}
                       href={`/jammer/${player.id}`}
@@ -490,16 +508,10 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                       {player.username}
                     </Link>
                   </DialogTitle>
-                  {typeof player.jammerLevel === "number" ? (
-                    <JammerLevelBadge level={player.jammerLevel} />
-                  ) : null}
                 </div>
                 <DialogDescription className="sr-only">
                   Jammer profile details and invite actions.
                 </DialogDescription>
-                {player.jammerTitle?.trim() ? (
-                  <JammerTitleBadge title={player.jammerTitle.trim()} className="mt-1 text-sm" />
-                ) : null}
                 {languageLabel ? (
                   <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
                     <Globe className="size-3.5 text-teal" />
@@ -859,15 +871,7 @@ export function JammerCardPreview({ player, className }: { player: JammerCardDat
         <div className="flex min-w-0 items-center gap-4">
           <UserAvatar src={player.avatar_url} fallbackName={player.username} size="md" />
           <div className="min-w-0 flex-1">
-            <div className="flex min-w-0 flex-wrap items-center gap-2 gap-y-1">
-              <h3 className="truncate text-lg font-bold text-foreground">{player.username}</h3>
-              {typeof player.jammerLevel === "number" ? (
-                <JammerLevelBadge level={player.jammerLevel} className="text-xs" />
-              ) : null}
-            </div>
-            {player.jammerTitle?.trim() ? (
-              <JammerTitleBadge title={player.jammerTitle.trim()} className="text-xs" />
-            ) : null}
+            <h3 className="min-w-0 truncate text-lg font-bold text-foreground" title={player.username}>{player.username}</h3>
             {languageLabel ? (
               <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
                 <Globe className="size-3.5 shrink-0 text-teal" />
@@ -877,23 +881,9 @@ export function JammerCardPreview({ player, className }: { player: JammerCardDat
           </div>
         </div>
 
-        <TagIconRow
-          items={[
-            ...(showRoleChip && player.role.key ? [{ kind: "role" as const, value: player.role.key }] : []),
-            ...(showLevelChip && player.level.key ? [{ kind: "level" as const, value: player.level.key }] : []),
-            ...(player.jamStyle?.key ? [{ kind: "style" as const, value: player.jamStyle.key }] : []),
-            ...(engineLabel ? [{ kind: "engine" as const, value: player.engine }] : []),
-            ...(languageLabel ? [{ kind: "language" as const, value: player.language }] : []),
-          ]}
-        />
+        <JammerFactRows player={player} showRoleChip={showRoleChip} showLevelChip={showLevelChip} engineLabel={engineLabel} />
 
-        {player.programmingLanguages && player.programmingLanguages.length > 0 ? (
-          <TagIconRow
-            items={player.programmingLanguages.map((value) => ({ kind: "code" as const, value }))}
-            max={3}
-            size="xs"
-          />
-        ) : null}
+        <CodeLanguageChips values={player.programmingLanguages} />
 
         {player.bio?.trim() ? (
           <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{player.bio}</p>
