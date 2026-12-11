@@ -136,15 +136,19 @@ export function TeamCard({
   return (
     <article
       className={cn(
-        "card-interactive group @container relative flex h-full min-w-0 flex-col rounded-2xl border border-border bg-card p-6 motion-reduce:transition-none",
+        "card-interactive group @container relative flex h-full min-w-0 flex-col rounded-2xl border border-border bg-card p-4 sm:p-6 motion-reduce:transition-none",
         "has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-ring has-[h3_a:focus-visible]:ring-offset-2 has-[h3_a:focus-visible]:ring-offset-background",
         isRecommended && "border-teal",
       )}
     >
-      <div className="mb-3 flex min-w-0 items-start justify-between gap-2">
+      <div className="mb-4 flex min-w-0 items-center gap-4">
+        {/* JAMMER-CARD family: round icon tile, same 48px as the jammer avatar. Decorative. */}
+        <span aria-hidden className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-teal/10 text-teal ring-1 ring-border/60">
+          <UsersRound className="size-5" />
+        </span>
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 flex-nowrap items-center gap-2">
-            <h3 className="min-w-0 flex-1 break-normal font-display text-xl font-extrabold text-foreground">
+            <h3 className="min-w-0 flex-1 break-normal text-lg font-bold text-foreground">
               <Link prefetch={false}
                 href={`/teams/${team.id}`}
                 title={team.name}
@@ -170,7 +174,7 @@ export function TeamCard({
           />
         </div>
 
-        <div className="relative z-10 flex shrink-0 items-center gap-1">
+        <div className="relative z-10 -my-1.5 -mr-1.5 flex shrink-0 items-center gap-1">
           <Button
             variant="ghost"
             size="icon"
@@ -184,11 +188,11 @@ export function TeamCard({
       </div>
 
       {/* Reserved slot (DS-19): keeps cards equal in a single column when there is no pill. Dates live on the detail page only. */}
-      <div className="mb-3 min-h-8">
+      <div className="mb-4 min-h-8">
         {showStatusBadge ? <JamStatusBadge status={jamStatus} /> : null}
       </div>
 
-      <div className="relative mb-3 flex min-h-6 flex-wrap items-center gap-2">
+      <div className="relative mb-4 flex min-h-6 flex-wrap items-center gap-2">
         <TagIconRow
           size="compact"
           max={5}
@@ -217,7 +221,7 @@ export function TeamCard({
         </span>
       </div>
 
-      <div className="mt-auto flex min-h-[2.4375rem] flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-border/40 pt-3.5">
+      <div className="mt-auto flex min-h-[2.4375rem] flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-border/40 pt-4">
         <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
           {team.level.key ? <TagIcon kind="level" value={team.level.key} size="compact" /> : null}
           {engineLabel ? <TagIcon kind="engine" value={team.engine} size="mini" /> : null}

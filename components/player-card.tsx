@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState, ViewTransition, type ReactNode } from "react"
+import { useEffect, useRef, useState, ViewTransition } from "react"
 import { UserAvatar } from "@/components/user-avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -46,7 +46,7 @@ import {
 import Link from "next/link"
 import { parseISO, isPast, addDays, isBefore } from "date-fns"
 import { FLEXIBLE_DATES_LABEL, isUnspecifiedAvailability } from "@/lib/listing-dates"
-import { TagLabel } from "@/components/tag-icon"
+import { TagIconRow, TagLabel } from "@/components/tag-icon"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { toast } from "sonner"
 import { shareLink } from "@/lib/share-link"
@@ -58,7 +58,7 @@ import { useIdleLoad } from "@/hooks/use-idle-component"
 import { AppIcon } from "@/components/ui/app-icon"
 import { ICON } from "@/lib/icons"
 import type { KudosCounts } from "@/lib/kudos"
-import { engineOptionLabel, languageOptionLabel, programmingLanguageOption } from "@/lib/constants"
+import { engineOptionLabel, languageOptionLabel } from "@/lib/constants"
 import { fetchPendingInvitationTeamIdsForInvitee } from "@/lib/queries"
 
 const MONTH_DAY = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" })
@@ -158,45 +158,34 @@ const loadCreateTeamForm = () =>
   })
 const isCreateTeamFormLoaded = () => LoadedCreateTeamForm !== null
 
-const CODE_LABELS_SHOWN = 4
-
-/** JAMMER-CARD-OVERLAP: programming languages as short readable text chips, then "+N". */
-function CodeLanguageChips({ values }: { values: string[] | undefined }) {
-  const labels = (values ?? [])
-    .map((value) => programmingLanguageOption(value.trim().toLowerCase())?.short ?? "")
-    .filter(Boolean)
-  if (labels.length === 0) return null
-  const shown = labels.slice(0, CODE_LABELS_SHOWN)
-  const hidden = labels.slice(CODE_LABELS_SHOWN)
+/**
+ * JAMMER-CARD (prod parity): the same two icon rows as the production card, in the same order.
+ * Row 1 = role, experience gauge, jam style, engine, spoken language. Row 2 = programming languages.
+ * Each row only renders when it has content. DS-1: 24px / 20px marks with 16px text.
+ */
+function JammerChipRows({ player, showRoleChip, showLevelChip, engineLabel, languageLabel }: { player: JammerCardData; showRoleChip: boolean; showLevelChip: boolean; engineLabel: string; languageLabel: string }) {
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-2" aria-label={`Programming languages: ${labels.join(", ")}`}>
-      {shown.map((label, index) => (
-        <span
-          key={`${label}-${index}`}
-          className="inline-flex min-h-7 items-center rounded-lg border border-lavender/30 bg-lavender/10 px-2 text-base font-semibold text-foreground"
-          aria-hidden
-        >
-          {label}
-        </span>
-      ))}
-      {hidden.length > 0 ? (
-        <span className="inline-flex min-h-7 items-center rounded-lg bg-muted px-2 text-base font-semibold text-muted-foreground" title={hidden.join(", ")} aria-hidden>
-          +{hidden.length}
-        </span>
+    <>
+      <TagIconRow
+        size="compact"
+        max={5}
+        items={[
+          ...(showRoleChip && player.role.key ? [{ kind: "role" as const, value: player.role.key }] : []),
+          ...(showLevelChip && player.level.key ? [{ kind: "level" as const, value: player.level.key }] : []),
+          ...(player.jamStyle?.key ? [{ kind: "style" as const, value: player.jamStyle.key }] : []),
+          ...(engineLabel ? [{ kind: "engine" as const, value: player.engine }] : []),
+          ...(languageLabel ? [{ kind: "language" as const, value: player.language }] : []),
+        ]}
+      />
+      {player.programmingLanguages && player.programmingLanguages.length > 0 ? (
+        <TagIconRow
+          items={player.programmingLanguages.map((value) => ({ kind: "code" as const, value }))}
+          max={6}
+          size="mini"
+        />
       ) : null}
-    </div>
+    </>
   )
-}
-
-/** JAMMER-CARD-OVERLAP: labelled rows (icon + text), like the How it works example card. */
-function JammerFactRows({ player, showRoleChip, showLevelChip, engineLabel }: { player: JammerCardData; showRoleChip: boolean; showLevelChip: boolean; engineLabel: string }) {
-  const rows: ReactNode[] = []
-  if (showRoleChip && player.role.key) rows.push(<TagLabel key="role" kind="role" value={player.role.key} size="xs" wrap />)
-  if (showLevelChip && player.level.key) rows.push(<TagLabel key="level" kind="level" value={player.level.key} size="xs" wrap />)
-  if (player.jamStyle?.key) rows.push(<TagLabel key="style" kind="style" value={player.jamStyle.key} size="xs" wrap />)
-  if (engineLabel) rows.push(<TagLabel key="engine" kind="engine" value={player.engine} size="xs" wrap />)
-  if (rows.length === 0) return null
-  return <div className="flex min-w-0 flex-col items-start gap-2">{rows}</div>
 }
 
 export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps) {
@@ -363,10 +352,10 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
     <>
       <Dialog onOpenChange={setDetailsOpen}>
         <DialogTrigger asChild>
-          <Card className={cn("card-interactive group relative flex h-full min-w-0 w-full cursor-pointer flex-col overflow-hidden py-4 transition-colors motion-reduce:transition-none hover:ring-2 hover:ring-primary/50 sm:py-6", cardClassName)}>
+          <Card className={cn("card-interactive group relative flex h-full min-w-0 w-full cursor-pointer flex-col gap-4 overflow-hidden py-4 transition-colors motion-reduce:transition-none hover:ring-2 hover:ring-primary/50 sm:py-6", cardClassName)}>
             <CardContent className="flex flex-1 flex-col gap-4 px-4 pt-0 sm:px-6 sm:pt-0">
               {/* Avatar + Username + Share */}
-              <div className="flex min-w-0 items-start gap-4">
+              <div className="flex min-w-0 items-center gap-4">
                 <ViewTransition name={detailsOpen ? undefined : avatarTransitionName} share="vt-morph" default="none">
                   <UserAvatar
                     src={player.avatar_url}
@@ -375,13 +364,13 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                   />
                 </ViewTransition>
                 <div className="min-w-0 flex-1">
-                  <div className="flex min-w-0 flex-nowrap items-center gap-2">
-                    <h3 className="min-w-0 flex-1 text-lg font-bold text-foreground">
+                  <div className="flex min-w-0 flex-wrap items-center gap-2 gap-y-1">
+                    <h3 className="min-w-0 max-w-full truncate text-lg font-bold text-foreground">
                       <Link
                         prefetch={false}
                         href={`/jammer/${player.id}`}
                         title={player.username}
-                        className="block min-w-0 truncate cursor-pointer transition-colors hover:text-teal"
+                        className="cursor-pointer transition-colors hover:text-teal"
                         onClick={(e) => e.stopPropagation()}
                       >
                         {player.username}
@@ -398,7 +387,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-8 shrink-0 rounded-full"
+                  className="-my-1.5 -mr-1.5 size-11 shrink-0 rounded-full"
                   onClick={handleShare}
                   aria-label="Share profile"
                 >
@@ -406,15 +395,13 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                 </Button>
               </div>
 
-              <JammerFactRows player={player} showRoleChip={showRoleChip} showLevelChip={showLevelChip} engineLabel={engineLabel} />
-
-              <CodeLanguageChips values={player.programmingLanguages} />
+              <JammerChipRows player={player} showRoleChip={showRoleChip} showLevelChip={showLevelChip} engineLabel={engineLabel} languageLabel={languageLabel} />
 
               <KudosBadgeRow counts={player.kudosCounts} className="gap-2" size="xs" />
 
               {/* Linked game jam */}
               {player.jam?.title ? (
-                <div className="inline-flex min-w-0 max-w-full items-center gap-2 rounded-lg border border-border/60 bg-muted/30 px-3 py-1 text-xs font-medium text-muted-foreground">
+                <div className="inline-flex min-w-0 max-w-full items-center gap-2 rounded-full border border-border/60 bg-muted/30 px-3 py-0.5 text-xs font-semibold text-muted-foreground">
                   <Target className="size-3.5 shrink-0 text-lavender" />
                   {player.jam.url ? (
                     <a
@@ -439,49 +426,51 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
               ) : null}
             </CardContent>
 
-            <CardFooter className="mt-auto flex flex-row items-center justify-between gap-2 px-4 sm:px-6">
-              <div
-                className={cn(
-                  "inline-flex min-w-0 items-center gap-2 rounded-lg border px-3 py-1 text-xs font-medium",
-                  availabilityInfo.isWarning
-                    ? "border-amber/40 bg-amber/10 text-amber-ink"
-                    : "border-border/60 bg-muted/50 text-muted-foreground",
+            <CardFooter className="mt-auto px-4 sm:px-6">
+              <div className="flex min-h-[2.4375rem] w-full min-w-0 items-center justify-between gap-2 border-t border-border/40 pt-4">
+                <div
+                  className={cn(
+                    "inline-flex min-w-0 items-center gap-2 rounded-full border px-3 py-0.5 text-xs font-semibold",
+                    availabilityInfo.isWarning
+                      ? "border-amber/40 bg-amber/10 text-amber-ink"
+                      : "border-border/60 bg-muted/50 text-muted-foreground",
+                  )}
+                >
+                  <CalendarDays className="size-3.5 shrink-0" />
+                  <span className="min-w-0 truncate">{availabilityInfo.label}</span>
+                </div>
+                {mySquads.length === 0 ? (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        type="button"
+                        size="icon"
+                        onClick={openCreateSquadDialog}
+                        className="shrink-0 rounded-xl"
+                        aria-label="Create a squad and invite this jammer"
+                      >
+                        <UserRoundPlus className="size-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Create a squad and invite this jammer</TooltipContent>
+                  </Tooltip>
+                ) : (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="outline"
+                        className="shrink-0 rounded-xl"
+                        aria-label="Invite from my squads"
+                      >
+                        <Mail className="size-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Invite from my squads</TooltipContent>
+                  </Tooltip>
                 )}
-              >
-                <CalendarDays className="size-3.5 shrink-0" />
-                <span className="min-w-0 truncate">{availabilityInfo.label}</span>
-              </div>
-              {mySquads.length === 0 ? (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      type="button"
-                      size="icon"
-                      onClick={openCreateSquadDialog}
-                      className="shrink-0 rounded-xl"
-                      aria-label="Create a squad and invite this jammer"
-                    >
-                      <UserRoundPlus className="size-4" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>Create a squad and invite this jammer</TooltipContent>
-                </Tooltip>
-              ) : (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      type="button"
-                      size="icon"
-                      variant="outline"
-                      className="shrink-0 rounded-xl"
-                      aria-label="Invite from my squads"
-                    >
-                      <Mail className="size-4" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>Invite from my squads</TooltipContent>
-                </Tooltip>
-              )}
+</div>
             </CardFooter>
           </Card>
         </DialogTrigger>
@@ -881,9 +870,7 @@ export function JammerCardPreview({ player, className }: { player: JammerCardDat
           </div>
         </div>
 
-        <JammerFactRows player={player} showRoleChip={showRoleChip} showLevelChip={showLevelChip} engineLabel={engineLabel} />
-
-        <CodeLanguageChips values={player.programmingLanguages} />
+        <JammerChipRows player={player} showRoleChip={showRoleChip} showLevelChip={showLevelChip} engineLabel={engineLabel} languageLabel={languageLabel} />
 
         {player.bio?.trim() ? (
           <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{player.bio}</p>
