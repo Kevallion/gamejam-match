@@ -141,7 +141,7 @@ export function AppHeader({
         className,
       )}
     >
-      <div className="relative mx-auto flex min-h-14 w-full max-w-6xl items-center gap-2 px-3 py-1 app-desktop:h-16 app-desktop:gap-3 app-desktop:px-6 app-desktop:py-0 xl:px-10">
+      <div className="relative mx-auto flex min-h-14 w-full max-w-7xl items-center gap-2 px-3 py-1 app-desktop:h-16 app-desktop:gap-3 app-desktop:px-6 app-desktop:py-0 xl:px-10">
         <Link
           href="/dashboard"
           className="flex size-11 shrink-0 items-center justify-center rounded-xl app-desktop:w-auto app-desktop:gap-2 app-desktop:justify-start"
