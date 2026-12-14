@@ -8,6 +8,7 @@ import { awardXP } from "@/lib/gamification"
 import type { GamificationRewardSummary } from "@/lib/gamification-reward-types"
 import { gamificationRewardHasToast } from "@/lib/gamification-reward-types"
 import { readOwnDiscordUsername, upsertOwnDiscordUsername } from "@/lib/profile-discord"
+import { USERNAME_LIMITS, checkNameLength } from "@/lib/name-limits"
 
 export type OnboardingGamificationStep = {
   action: string
@@ -50,13 +51,15 @@ export async function completeOnboarding(
     return { success: false, error: "User not authenticated" }
   }
 
-  const chosenUsername = input.username?.trim() ?? ""
-  if (!chosenUsername) {
-    return { success: false, error: "Username is required." }
+  // NOM-1: username 3-20 characters after trim (same rule as profile settings).
+  const usernameCheck = checkNameLength(input.username, USERNAME_LIMITS)
+  if (!usernameCheck.ok) {
+    return {
+      success: false,
+      error: usernameCheck.length === 0 ? "Username is required." : usernameCheck.error,
+    }
   }
-  if (chosenUsername.length < 3) {
-    return { success: false, error: "Username must be at least 3 characters." }
-  }
+  const chosenUsername = usernameCheck.value
 
   const pickedDefaultRole = input.defaultRole?.trim() || null
   const pickedDefaultEngine = input.defaultEngine?.trim() || null
