@@ -90,11 +90,11 @@ export function LevelHero({ level, compact }: { level: BentoLevel; compact?: boo
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap gap-2">
-          <span className="inline-flex h-6 items-center rounded-full border border-border bg-background/60 px-3 text-xs font-extrabold text-foreground">
+          <span className="inline-flex h-6 items-center rounded-full border border-border bg-background/60 px-3 text-base font-extrabold text-foreground">
             {level.title}
           </span>
           {!compact && level.seasonRank != null ? (
-            <span className="inline-flex h-6 items-center rounded-full border border-border bg-background/60 px-3 text-xs font-extrabold text-foreground">
+            <span className="inline-flex h-6 items-center rounded-full border border-border bg-background/60 px-3 text-base font-extrabold text-foreground">
               Season rank #{level.seasonRank}
             </span>
           ) : null}
@@ -130,7 +130,7 @@ export function LevelHero({ level, compact }: { level: BentoLevel; compact?: boo
           ) : null}
         </div>
         {level.nextTitle && level.nextTitleLevel != null ? (
-          <p className="mt-3 text-xs font-semibold text-lavender-foreground">
+          <p className="mt-3 text-base font-semibold text-lavender-foreground">
             Next title: {level.nextTitle} at Level {level.nextTitleLevel}
           </p>
         ) : null}
@@ -206,7 +206,7 @@ export function MobileKpiStrip({ kpis, xpThisWeek }: { kpis: BentoKpis; xpThisWe
           className={cn("flex flex-col items-center rounded-xl px-1 py-2", item.tone)}
         >
           <span className="mb-0.5 text-base font-black leading-4">{item.value ?? "—"}</span>
-          <span className="text-xs font-bold">{item.label}</span>
+          <span className="text-base font-bold">{item.label}</span>
         </div>
       ))}
     </div>
@@ -217,7 +217,7 @@ export function MobileKpiStrip({ kpis, xpThisWeek }: { kpis: BentoKpis; xpThisWe
 
 function LivePill() {
   return (
-    <span className="inline-flex h-6 w-fit items-center gap-1 rounded-full bg-pink px-2 text-xs font-bold text-pink-foreground">
+    <span className="inline-flex h-6 w-fit items-center gap-1 rounded-full bg-pink px-2 text-base font-bold text-pink-foreground">
       <span className="size-1.5 rounded-full bg-pink" aria-hidden />
       LIVE
     </span>
@@ -227,7 +227,7 @@ function LivePill() {
 function JamTimeBar({ jam }: { jam: BentoLiveJam }) {
   return (
     <div>
-      <div className="mb-2 flex items-center justify-between text-xs font-extrabold">
+      <div className="mb-2 flex items-center justify-between text-base font-extrabold">
         <span className="inline-flex items-center gap-1">
           <AppIcon icon={ICON.time} size="xs" />
           Ends in {jam.endsIn}
@@ -245,10 +245,10 @@ function JamTimeBar({ jam }: { jam: BentoLiveJam }) {
 export function LiveJamEmpty() {
   return (
     <BentoCard tone="default" title="Live jam" icon={ICON.jam} iconTone="pink">
-      <p className="text-sm font-semibold text-muted-foreground">No live jam right now</p>
+      <p className="text-base font-semibold text-muted-foreground">No live jam right now</p>
       <Link
         href="/teams"
-        className="mt-3 inline-flex min-h-11 w-fit items-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-extrabold jam-motion transition-opacity duration-200 motion-reduce:transition-none hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="mt-3 inline-flex min-h-11 w-fit items-center gap-2 rounded-xl border border-border bg-card px-3 text-base font-extrabold jam-motion transition-opacity duration-200 motion-reduce:transition-none hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         Browse squads
         <AppIcon icon={ICON.navRight} size="sm" tone="muted" />
@@ -300,12 +300,12 @@ export function LiveJamCard({ jam, unread }: { jam: BentoLiveJam; unread?: Squad
     >
       <div className="flex flex-1 flex-col">
         <p className="text-xl font-extrabold leading-tight">{jam.name}</p>
-        {jam.theme ? <p className="mt-1 text-sm font-bold opacity-80">Theme: {jam.theme}</p> : null}
+        {jam.theme ? <p className="mt-1 text-base font-bold opacity-80">Theme: {jam.theme}</p> : null}
         <div className="mt-4">
           <JamTimeBar jam={jam} />
         </div>
         <div className="mt-auto flex items-center gap-3 pt-4">
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-background/20 text-xs font-extrabold">
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-background/20 text-base font-extrabold">
             {initialsOf(jam.squadName)}
           </span>
           <div className="min-w-0">
@@ -414,7 +414,7 @@ export function QuestsCard({ quests }: { quests: BentoQuest[] }) {
       icon={ICON.roleWanted}
       iconTone="peach"
       action={
-        <span className="text-xs font-extrabold text-peach">+{questXpLeft(quests)} XP left</span>
+        <span className="text-base font-extrabold text-peach">+{questXpLeft(quests)} XP left</span>
       }
       className="min-h-[280px]"
     >
@@ -476,7 +476,7 @@ function ShelfGrid({ items, dense }: { items: BadgeShelfItem[]; dense?: boolean 
           <span
             className={cn(
               "w-full font-extrabold",
-              dense ? "text-balance break-normal text-base leading-tight" : "truncate text-xs",
+              "text-balance break-normal text-base leading-tight",
               !item.earned && "text-muted-foreground",
             )}
           >
@@ -541,7 +541,7 @@ export function BadgeShelfCard({
       icon={ICON.achievement}
       iconTone="lavender"
       action={
-        <span className="text-xs font-extrabold tabular-nums text-muted-foreground">
+        <span className="text-base font-extrabold tabular-nums text-muted-foreground">
           {shelf.earned} / {shelf.total}
         </span>
       }
@@ -606,7 +606,7 @@ export function XpWeekCard({ weeks }: { weeks: BentoXpWeek[] }) {
               <div key={week.label} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
                 <span
                   className={cn(
-                    "text-xs font-bold",
+                    "text-base font-bold",
                     isCurrent ? "text-teal" : "text-muted-foreground",
                   )}
                 >
@@ -622,7 +622,7 @@ export function XpWeekCard({ weeks }: { weeks: BentoXpWeek[] }) {
         </div>
         <div className="mt-2 flex gap-2 border-t border-border pt-2" aria-hidden>
           {weeks.map((week) => (
-            <span key={week.label} className="min-w-0 flex-1 text-center text-xs font-bold text-muted-foreground">
+            <span key={week.label} className="min-w-0 flex-1 text-center text-base font-bold text-muted-foreground">
               {week.label}
             </span>
           ))}
@@ -709,7 +709,7 @@ function SquadBody({
       <div className="flex min-w-0 items-center gap-3">
         <span
           className={cn(
-            "grid size-9 shrink-0 place-items-center rounded-xl text-xs font-extrabold",
+            "grid size-9 shrink-0 place-items-center rounded-xl text-base font-extrabold",
             SOLID[squad.tone],
           )}
           aria-hidden
@@ -892,14 +892,14 @@ export function SquadMatchCard({ match }: { match: BentoSquadMatch }) {
             {match.memberInitials.map((initials) => (
               <span
                 key={initials}
-                className="grid size-8 place-items-center rounded-full border-2 border-teal bg-teal-foreground text-xs font-bold text-teal"
+                className="grid size-8 place-items-center rounded-full border-2 border-teal bg-teal-foreground text-base font-bold text-teal"
                 aria-hidden
               >
                 {initials}
               </span>
             ))}
           </div>
-          <span className="text-xs font-extrabold">1 seat open</span>
+          <span className="text-base font-extrabold">1 seat open</span>
         </div>
       </div>
     </BentoCard>

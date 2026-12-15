@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, ViewTransition, type ReactNode } from "react"
 import dynamic from "next/dynamic"
 import { usePathname, useSearchParams } from "next/navigation"
-import { BentoDashboard } from "@/components/dashboard/bento-dashboard"
+import { DashboardV4 } from "@/components/dashboard/dashboard-v4"
+import { AccountSubnav, type AccountTab } from "@/components/dashboard/account-subnav"
 // DS-3a: Bento home cards are built from real data only (bento-real.ts).
 import { buildBentoDashboardData } from "@/components/dashboard/bento-real"
 import type { GamificationSnapshot } from "@/lib/gamification-snapshot"
@@ -536,6 +537,7 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
     ? fixtureNotifications
     : (sharedNotifications?.notifications ?? EMPTY_ACTIVITY_NOTIFICATIONS)
   const [loading, setLoading] = useState(!fixture)
+  const [loadError, setLoadError] = useState(false)
   const [showAvailabilityModal, setShowAvailabilityModal] = useState(false)
   const [availabilityModalContext, setAvailabilityModalContext] = useState<string | null>(null)
   const [hasShownAvailabilityPrompt, setHasShownAvailabilityPrompt] = useState(false)
@@ -666,6 +668,7 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
   }
 
   const loadData = useCallback(async () => {
+    setLoadError(false)
     try {
       const { data: { session: authSession } } = await supabase.auth.getSession()
       if (!authSession?.user) {
@@ -706,7 +709,11 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
         emailPrefsResult,
         ownDiscord,
       ] = await Promise.all([
-        supabase.from("team_members").select("team_id").eq("user_id", uid),
+        supabase.from("team_members").select("team_id").eq("user_id", uid).then((r) => {
+          // INT-3: a failed squad load shows the dashboard error state instead of an empty dashboard.
+          if (r.error && mountedRef.current) setLoadError(true)
+          return r
+        }),
         skipCoreFetch && bootstrap
           ? Promise.resolve({
               data: {
@@ -789,6 +796,7 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
           .eq("id", uid)
           .maybeSingle()
 
+        if (fallbackProfileError && mountedRef.current) setLoadError(true)
         if (!fallbackProfileError) {
           profileData = fallbackProfileData
             ? { ...fallbackProfileData, profile_roles: [] }
@@ -1048,6 +1056,8 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
         description: err instanceof Error ? err.message : "Please refresh the page.",
       })
       setRecommendedReady(true)
+      // INT-3: show the dashboard error state with "Try again".
+      setLoadError(true)
     } finally {
       setLoading(false)
     }
@@ -1568,11 +1578,30 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
     <div className="min-w-0 overflow-x-clip">
       <div className="min-w-0">
         <section className="min-w-0 pb-4 md:pb-8">
+          {/* INT-3: account sub-nav shared by the dashboard tabs (v4 mockup). */}
+          <AccountSubnav active={activeTab as AccountTab} inboxCount={applications.length + invitations.length} />
           <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full min-w-0 max-w-full">
             {/* DS-30: switching tabs fades the old tab out and the new one in (navigation only; keyed so only a tab change animates). */}
             <ViewTransition key={activeTab} enter="vt-tab-in" exit="vt-tab-out" default="none">
             <TabsContent value="squads" className="mt-0 min-w-0 max-w-full">
-              <BentoDashboard displayName={displayName} data={bentoData} onLeaveSquad={handleLeaveTeam} recommendedTeams={recommendedTeams} recommendedReady={recommendedReady} />
+              <DashboardV4
+                displayName={displayName}
+                data={bentoData}
+                onLeaveSquad={handleLeaveTeam}
+                recommendedTeams={recommendedTeams}
+                recommendedReady={recommendedReady}
+                applications={applications}
+                invitations={invitations}
+                sentApplications={sentApplications}
+                availabilityPosts={availabilityPosts}
+                onAcceptApplication={handleAcceptApplication}
+                onDeclineApplication={handleDeclineApplication}
+                onAcceptInvitation={handleAcceptInvitation}
+                onDeclineInvitation={handleDeclineInvitation}
+                busyRequestId={busyInboxRequestId}
+                loadError={loadError && !loading}
+                onRetry={() => void loadData()}
+              />
             </TabsContent>
 
             <TabsContent value="inbox" className="mt-0 flex min-w-0 max-w-full flex-col gap-4 md:gap-6">

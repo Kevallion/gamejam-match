@@ -21,7 +21,8 @@ export function ShellTabBar({ userId }: { userId?: string }) {
   return (
     <nav
       className={cn(
-        "app-hotbar-mobile fixed left-4 right-4 z-40 flex h-[72px] items-center justify-between rounded-2xl border border-border bg-card px-2 min-[901px]:hidden",
+        // INT-3: tighter side margins and padding below 380 px so every 16 px label ("Dashboard") fits.
+        "app-hotbar-mobile fixed left-4 right-4 z-40 flex h-[72px] items-center justify-between rounded-2xl border border-border bg-card px-2 max-[379px]:left-2 max-[379px]:right-2 max-[379px]:px-1 min-[901px]:hidden",
       )}
       style={{ bottom: "max(1rem, env(safe-area-inset-bottom, 0px))" }}
       aria-label="Main"
@@ -35,6 +36,8 @@ export function ShellTabBar({ userId }: { userId?: string }) {
             aria-current={active ? "page" : undefined}
             className={cn(
               "relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-base font-bold leading-tight transition-colors motion-reduce:transition-none",
+              // INT-3: "Dashboard" is the longest label; give it a slightly larger share below 380 px.
+              item.label === "Dashboard" ? "max-[379px]:flex-[1.3]" : "",
               active ? "text-teal" : "text-muted-foreground hover:text-foreground",
             )}
           >

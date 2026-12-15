@@ -109,7 +109,7 @@ export function BentoPlaceholder({
             )}
           />
         ))}
-        <p className="mt-auto pt-2 text-sm font-bold opacity-70">{emptyLabel}</p>
+        <p className="mt-auto pt-2 text-base font-bold opacity-70">{emptyLabel}</p>
       </div>
     </BentoFrame>
   )
