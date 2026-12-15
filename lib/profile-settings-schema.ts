@@ -5,7 +5,6 @@ import {
   PROGRAMMING_LANGUAGE_OPTIONS,
   ROLE_OPTIONS,
 } from "@/lib/constants"
-import { USERNAME_LIMITS, checkNameLength } from "@/lib/name-limits"
 
 const ROLE_VALUES = ROLE_OPTIONS.map((option) => option.value)
 const EXPERIENCE_VALUES = EXPERIENCE_OPTIONS.map((option) => option.value)
@@ -20,14 +19,9 @@ const profileRoleSchema = z.object({
 
 export const saveProfileSettingsSchema = z
   .object({
-    username: z
-      .string()
-      .trim()
-      .superRefine((value, ctx) => {
-        // NOM-1: 3-20 characters after trim, counted in code points.
-        const check = checkNameLength(value, USERNAME_LIMITS)
-        if (!check.ok) ctx.addIssue({ code: "custom", message: check.error })
-      }),
+    // NOM-1: trimmed here; the 3-20 limit is enforced in saveProfileSettings, only when the
+    // username differs from the one stored in the database (existing usernames are tolerated).
+    username: z.string().trim(),
     discordUsername: z.string().trim().max(100).nullable().optional(),
     defaultEngine: z.string().trim().max(100).nullable().optional(),
     defaultLanguage: z.string().trim().max(100).nullable().optional(),

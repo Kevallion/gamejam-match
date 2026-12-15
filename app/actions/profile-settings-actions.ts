@@ -6,6 +6,7 @@ import { parseProgrammingLanguages } from "@/lib/constants"
 import { isMissingColumnError } from "@/lib/optional-column"
 import { upsertOwnDiscordUsername } from "@/lib/profile-discord"
 import { normalizePortfolioUrl } from "@/lib/portfolio-url"
+import { resolveUsernameSubmission } from "@/lib/name-limits"
 import {
   saveProfileSettingsSchema,
   type SaveProfileSettingsInput,
@@ -124,6 +125,31 @@ export async function saveProfileSettings(
   }
 
   const payload = parsed.data
+
+  // NOM-1: 3-20 characters only when the username changes. The current username is read here,
+  // server-side, from the user's own row; an unchanged username (compared after trim) is kept as is,
+  // even if it is outside the limits.
+  const { data: currentProfile, error: currentProfileError } = await supabase
+    .from("profiles")
+    .select("username")
+    .eq("id", user.id)
+    .maybeSingle()
+  if (currentProfileError) {
+    return { success: false, error: "Could not check your username.", code: "UNKNOWN" }
+  }
+  const usernameDecision = resolveUsernameSubmission(
+    payload.username,
+    (currentProfile?.username as string | null | undefined) ?? null,
+  )
+  if (!usernameDecision.ok) {
+    return {
+      success: false,
+      error: "Please check your profile settings.",
+      code: "INVALID_INPUT",
+      fieldErrors: { username: usernameDecision.error },
+    }
+  }
+
   const profileRoles = normalizeRolePayload(payload.roles)
   const primaryRole = profileRoles.find((role) => role.is_primary)?.role ?? null
   const primaryExperienceLevel =
@@ -151,7 +177,7 @@ export async function saveProfileSettings(
   const programmingLanguages = parseProgrammingLanguages(payload.programmingLanguages ?? [])
 
   const profilePatch = {
-    username: payload.username.trim(),
+    username: usernameDecision.value,
     discord_username: normalizeText(payload.discordUsername),
     default_role: primaryRole,
     main_role: primaryRole,

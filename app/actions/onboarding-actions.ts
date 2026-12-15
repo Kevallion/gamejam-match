@@ -8,7 +8,7 @@ import { awardXP } from "@/lib/gamification"
 import type { GamificationRewardSummary } from "@/lib/gamification-reward-types"
 import { gamificationRewardHasToast } from "@/lib/gamification-reward-types"
 import { readOwnDiscordUsername, upsertOwnDiscordUsername } from "@/lib/profile-discord"
-import { USERNAME_LIMITS, checkNameLength } from "@/lib/name-limits"
+import { resolveUsernameSubmission } from "@/lib/name-limits"
 
 export type OnboardingGamificationStep = {
   action: string
@@ -51,15 +51,6 @@ export async function completeOnboarding(
     return { success: false, error: "User not authenticated" }
   }
 
-  // NOM-1: username 3-20 characters after trim (same rule as profile settings).
-  const usernameCheck = checkNameLength(input.username, USERNAME_LIMITS)
-  if (!usernameCheck.ok) {
-    return {
-      success: false,
-      error: usernameCheck.length === 0 ? "Username is required." : usernameCheck.error,
-    }
-  }
-  const chosenUsername = usernameCheck.value
 
   const pickedDefaultRole = input.defaultRole?.trim() || null
   const pickedDefaultEngine = input.defaultEngine?.trim() || null
@@ -69,13 +60,32 @@ export async function completeOnboarding(
   // Only insert when the client explicitly sends true (avoids accidental defaults).
   const publishImmediately = input.publishImmediately === true
 
-  const { data: existingProfile } = await supabase
+  const { data: existingProfile, error: existingProfileError } = await supabase
     .from("profiles")
     .select(
-      "has_completed_onboarding, role, engine, language, default_role, default_engine, default_language, main_role, experience, experience_level, jam_style, bio, portfolio_link, portfolio_url",
+      "username, has_completed_onboarding, role, engine, language, default_role, default_engine, default_language, main_role, experience, experience_level, jam_style, bio, portfolio_link, portfolio_url",
     )
     .eq("id", user.id)
     .maybeSingle()
+
+  if (existingProfileError) {
+    return { success: false, error: "Could not check your username. Please try again." }
+  }
+
+  // NOM-1: username 3-20 characters after trim, only when it changes (same rule as profile settings).
+  // The stored username is read above from the user's own row; an unchanged one is kept as is,
+  // even if it is outside the limits.
+  const usernameDecision = resolveUsernameSubmission(
+    input.username,
+    (existingProfile?.username as string | null | undefined) ?? null,
+  )
+  if (!usernameDecision.ok) {
+    return {
+      success: false,
+      error: usernameDecision.empty ? "Username is required." : usernameDecision.error,
+    }
+  }
+  const chosenUsername = usernameDecision.value
 
   const firstTimeCompletingOnboarding = existingProfile?.has_completed_onboarding !== true
 
@@ -135,7 +145,8 @@ export async function completeOnboarding(
   }
 
   const savedUsername = write.data?.username?.trim() ?? ""
-  if (!savedUsername || savedUsername !== chosenUsername) {
+  // Compare trimmed: an unchanged stored username is kept exactly as stored (may have outer spaces).
+  if (!savedUsername || savedUsername !== chosenUsername.trim()) {
     return {
       success: false,
       error: "Your username could not be saved. Please try another name, or try again.",

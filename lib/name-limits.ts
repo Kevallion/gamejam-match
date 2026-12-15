@@ -56,3 +56,24 @@ export function checkNameLength(input: unknown, limit: NameLimit): NameCheck {
   if (length > limit.max) return { ok: false, value, length, error: nameTooLongMessage(limit) }
   return { ok: true, value, length }
 }
+/**
+ * NOM-1 tolerance (Wisllor, 2026-12-15): existing usernames outside 3-20 are kept as they are.
+ * The limit applies only when the user changes their username.
+ * `stored` is the username currently saved in the database (read server-side), never a client value.
+ * Both sides are compared after trim. An unchanged username is returned exactly as stored.
+ */
+export function resolveUsernameSubmission(
+  submitted: unknown,
+  stored: unknown,
+):
+  | { ok: true; value: string; unchanged: boolean }
+  | { ok: false; error: string; empty: boolean } {
+  const value = typeof submitted === "string" ? submitted.trim() : ""
+  const current = typeof stored === "string" ? stored.trim() : ""
+  if (typeof stored === "string" && value === current) {
+    return { ok: true, value: stored, unchanged: true }
+  }
+  const check = checkNameLength(value, USERNAME_LIMITS)
+  if (!check.ok) return { ok: false, error: check.error, empty: check.length === 0 }
+  return { ok: true, value: check.value, unchanged: false }
+}

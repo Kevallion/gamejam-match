@@ -29,6 +29,7 @@ register(`data:text/javascript,${encodeURIComponent(loaderSource)}`, pathToFileU
 
 const limits = await import("../lib/name-limits.ts")
 const { saveProfileSettingsSchema } = await import("../lib/profile-settings-schema.ts")
+const { resolveUsernameSubmission } = limits
 const { createTeamFormSchema, updateTeamJamListingSchema } = await import("../lib/team-listing-schema.ts")
 const {
   USERNAME_LIMITS,
@@ -75,19 +76,35 @@ for (const [kind, limit] of Object.entries(NAME_LIMITS)) {
 assert("count: emoji = 1 code point", countNameCharacters("\u{1F600}") === 1 && "\u{1F600}".length === 2)
 
 // ---------- 3. profile settings schema (username) ----------
+// The schema only trims: the 3-20 limit is applied by the actions, and only when the username changes.
 const profile = (username) => ({ username, roles: [] })
-const perr = (username) => {
-  const r = saveProfileSettingsSchema.safeParse(profile(username))
-  return r.success ? null : r.error.issues.find((i) => i.path[0] === "username")?.message ?? "(other)"
-}
-assert("settings: username 2 refused", perr("ab") === "Username must be at least 3 characters.")
-assert("settings: username 3 accepted", perr("abc") === null)
-assert("settings: username 20 accepted", perr(rep(20)) === null)
-assert("settings: username 21 refused", perr(rep(21)) === "Username must be 20 characters or fewer.")
-assert("settings: '  ab  ' refused after trim", perr("  ab  ") === "Username must be at least 3 characters.")
-assert("settings: '  ' + 20 chars + '  ' accepted and trimmed", (() => { const r = saveProfileSettingsSchema.safeParse(profile(`  ${rep(20)}  `)); return r.success && r.data.username === rep(20) })())
-assert("settings: empty refused", perr("") !== null && perr("   ") !== null)
-assert("settings: 21 refused even with padding", perr(` ${rep(21)} `) === "Username must be 20 characters or fewer.")
+assert("settings schema: trims the username", (() => { const r = saveProfileSettingsSchema.safeParse(profile(`  ${rep(20)}  `)); return r.success && r.data.username === rep(20) })())
+assert("settings schema: accepts an out-of-limit username (checked later against the stored one)", saveProfileSettingsSchema.safeParse(profile(rep(25))).success && saveProfileSettingsSchema.safeParse(profile("ab")).success)
+assert("settings schema: non-string username refused", !saveProfileSettingsSchema.safeParse(profile(42)).success && !saveProfileSettingsSchema.safeParse({ roles: [] }).success)
+
+// ---------- 3b. username tolerance: limit only when the username changes ----------
+const LONG = "ExistingVeryLongUsername" // 24
+const SHORT = "ab"
+const tooLong = "Username must be 20 characters or fewer."
+const tooShort = "Username must be at least 3 characters."
+const accepted = (r) => r.ok === true
+// settings
+assert("settings: unchanged long username (24) passes as is", (() => { const r = resolveUsernameSubmission(LONG, LONG); return accepted(r) && r.value === LONG && r.unchanged === true })())
+assert("settings: unchanged short username (2) passes as is", (() => { const r = resolveUsernameSubmission(SHORT, SHORT); return accepted(r) && r.value === SHORT })())
+assert("settings: unchanged long username passes despite surrounding spaces (trim before compare)", (() => { const r = resolveUsernameSubmission(`  ${LONG} `, LONG); return accepted(r) && r.value === LONG })())
+assert("settings: unchanged username keeps the stored value exactly", (() => { const r = resolveUsernameSubmission(LONG, ` ${LONG} `); return accepted(r) && r.value === ` ${LONG} ` })())
+assert("settings: changed to a long username (21) is refused", (() => { const r = resolveUsernameSubmission(rep(21), LONG); return !r.ok && r.error === tooLong })())
+assert("settings: changed to a short username (2) is refused", (() => { const r = resolveUsernameSubmission(SHORT, "Pixel"); return !r.ok && r.error === tooShort })())
+assert("settings: changed to a valid username (3 and 20) passes", accepted(resolveUsernameSubmission("abc", LONG)) && accepted(resolveUsernameSubmission(rep(20), LONG)))
+assert("settings: changed to empty is refused", (() => { const r = resolveUsernameSubmission("   ", LONG); return !r.ok && r.empty === true })())
+assert("settings: no stored username -> limits apply", !resolveUsernameSubmission(rep(21), null).ok && accepted(resolveUsernameSubmission("Pixel", null)))
+// onboarding (same rule, same helper)
+assert("onboarding: unchanged long username (24) passes as is", (() => { const r = resolveUsernameSubmission(LONG, LONG); return accepted(r) && r.value === LONG && r.unchanged === true })())
+assert("onboarding: unchanged short username (2) passes as is", accepted(resolveUsernameSubmission(SHORT, SHORT)))
+assert("onboarding: changed to a long username (25) is refused", (() => { const r = resolveUsernameSubmission(rep(25), LONG); return !r.ok && r.error === tooLong })())
+assert("onboarding: changed to a short username (1) is refused", (() => { const r = resolveUsernameSubmission("a", SHORT); return !r.ok && r.error === tooShort })())
+assert("onboarding: new user (no stored username) with 21 chars is refused", !resolveUsernameSubmission(rep(21), null).ok)
+assert("onboarding: missing submitted username with a stored one is refused", !resolveUsernameSubmission(undefined, "Pixel").ok)
 
 // ---------- 4. team schemas ----------
 const createBase = {
@@ -129,11 +146,16 @@ assert("update: game name padded to 60 accepted", updateErr("Crew", ` ${rep(60)}
 
 // ---------- 5. server entry points ----------
 const onboarding = read("app/actions/onboarding-actions.ts")
-assert("onboarding: uses checkNameLength with USERNAME_LIMITS", onboarding.includes("checkNameLength(input.username, USERNAME_LIMITS)"))
-assert("onboarding: limit checked before any profile write", onboarding.indexOf("checkNameLength(input.username") < onboarding.indexOf('? await supabase.from("profiles").update(profilePatch)'))
+assert("onboarding: uses resolveUsernameSubmission with the stored username", onboarding.includes("resolveUsernameSubmission(") && onboarding.includes("(existingProfile?.username as string | null | undefined) ?? null"))
+assert("onboarding: stored username read server-side from the user's own row", onboarding.includes('"username, has_completed_onboarding') && onboarding.includes('.eq("id", user.id)'))
+assert("onboarding: decision happens before any profile write", onboarding.indexOf("resolveUsernameSubmission(") < onboarding.indexOf('? await supabase.from("profiles").update(profilePatch)'))
+assert("onboarding: username decision uses the value it returned", onboarding.includes("const chosenUsername = usernameDecision.value"))
 assert("onboarding: old min-only check removed", !onboarding.includes("chosenUsername.length < 3"))
 const settings = read("app/actions/profile-settings-actions.ts")
 assert("settings action: parses saveProfileSettingsSchema before writing", settings.includes("saveProfileSettingsSchema.safeParse(input)") && settings.indexOf("saveProfileSettingsSchema.safeParse(input)") < settings.indexOf(".update("))
+assert("settings action: reads the stored username server-side from the user's own row", settings.includes('.select("username")') && settings.includes("resolveUsernameSubmission(") && settings.indexOf('.select("username")') < settings.indexOf("resolveUsernameSubmission("))
+assert("settings action: tolerance check before the profile write, writes the decided value", settings.indexOf("resolveUsernameSubmission(") < settings.indexOf(".update(") && settings.includes("username: usernameDecision.value,"))
+assert("settings action: stored username comes from the session user, not the client", (() => { const i = settings.indexOf('.select("username")'); return settings.slice(i, i + 120).includes('.eq("id", user.id)') })())
 const teams = read("app/actions/create-team-actions.ts")
 assert("createTeam: parses createTeamFormSchema before insert", teams.includes("createTeamFormSchema.safeParse(input)") && teams.indexOf("createTeamFormSchema.safeParse(input)") < teams.indexOf(".insert("))
 assert("updateTeamJamListing: parses updateTeamJamListingSchema before update", teams.includes("updateTeamJamListingSchema.safeParse(input)") && teams.indexOf("updateTeamJamListingSchema.safeParse(input)") < teams.indexOf(".update("))
