@@ -18,6 +18,10 @@ import {
 } from "@/components/ui/select"
 import { useIsInAppShell } from "@/components/app-shell/app-shell-context"
 import { MySquadsRow } from "@/components/teams/my-squads-row"
+import { ExploreHeader, type ExploreTabId } from "@/components/explore/explore-tabs"
+import { JammersPanel } from "@/components/explore/jammers-panel"
+import { JamsPanel } from "@/components/explore/jams-panel"
+import { TeamGridPreview } from "@/components/explore/team-grid-preview"
 import { ENGINE_OPTIONS, EXPERIENCE_OPTIONS, JAM_STYLE_OPTIONS, LANGUAGE_OPTIONS, ROLE_OPTIONS } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 
@@ -29,6 +33,8 @@ function parseTeamSort(raw: string | null): TeamSort {
 
 export function HomeShell() {
   const searchParams = useSearchParams()
+  const tabParam = searchParams.get("tab")
+  const tab: ExploreTabId = tabParam === "jammers" || tabParam === "jams" ? tabParam : "squads"
 
   const [searchQuery, setSearchQuery] = useState("")
   const [engineFilter, setEngineFilter] = useState("all")
@@ -174,7 +180,14 @@ export function HomeShell() {
     <div className={cn("flex flex-col", inAppShell ? "min-h-0" : "min-h-dvh")}>
       <Main className="flex-1" {...(!inAppShell ? { id: "main-content", tabIndex: -1 } : {})}>
         {/* Marketing hero stays on the site layout only; the app header already titles this page. */}
+        {/* INT-2: signed-out visitors keep the marketing hero; signed-in Explore gets the v4 heading and tabs. */}
         {!inAppShell ? <Hero /> : null}
+        <ExploreHeader value={tab} />
+
+        {tab === "jammers" ? <JammersPanel /> : null}
+        {tab === "jams" ? <JamsPanel /> : null}
+        {tab === "squads" ? (
+        <div role="tabpanel" id="explore-panel-squads" aria-labelledby="explore-tab-squads">
 
         {/* Signed-in users with squads: compact "My squads" chips, each opening its squad chat. */}
         <MySquadsRow />
@@ -238,6 +251,9 @@ export function HomeShell() {
             onResultsCountChange={setResultsCount}
           />
         </div>
+        </div>
+        ) : null}
+        {tab === "squads" ? <TeamGridPreview /> : null}
       </Main>
     </div>
   )

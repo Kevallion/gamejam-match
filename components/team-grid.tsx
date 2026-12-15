@@ -2,7 +2,7 @@
 
 /* eslint-disable react-hooks/set-state-in-effect */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { useListScrollRestoration } from "@/hooks/use-list-scroll-restoration"
 import Link from "next/link"
 import { TeamCard, type TeamCardData } from "@/components/team-card"
@@ -21,7 +21,9 @@ import { supabase } from "@/lib/supabase"
 import { fetchPublicProfileDisplays } from "@/lib/public-profile-displays"
 import { TEAMS_READABLE_COLUMNS } from "@/lib/team-discord"
 import { anonymousMemberRows, fetchTeamMemberCounts } from "@/lib/team-member-counts"
-import { LoaderCircle, UsersRound } from "lucide-react"
+import { UsersRound } from "lucide-react"
+import { PagerA } from "@/components/ui/pager-a"
+import { usePaged } from "@/components/explore/use-paged"
 import { toast } from "sonner"
 import { EXPERIENCE_STYLES, JAM_STYLE_STYLES, ROLE_STYLES } from "@/lib/constants"
 
@@ -205,10 +207,8 @@ export function TeamGrid({
 }: TeamGridProps) {
   const [teams, setTeams] = useState<TeamWithMeta[]>([])
   const [recommendedTeams, setRecommendedTeams] = useState<TeamWithMeta[]>([])
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [hasMore, setHasMore] = useState(true)
   const [loadError, setLoadError] = useState(false)
-  const offsetRef = useRef(0)
+  const [loaded, setLoaded] = useState(false)
 
   // Debounced search query — updates 250ms after last keystroke
   const [debouncedSearch, setDebouncedSearch] = useState(searchQuery)
@@ -217,60 +217,66 @@ export function TeamGrid({
     return () => clearTimeout(timer)
   }, [searchQuery])
 
-  const fetchPage = useCallback(async (from: number, append: boolean) => {
+  // INT-2: load every recruiting squad (pages of PAGE_SIZE) so the pager A can page through the full list.
+  const fetchAll = useCallback(async () => {
     const nowIso = new Date().toISOString()
     const {
       data: { session },
     } = await supabase.auth.getSession()
-    let data: TeamRowDb[] | null = null
+    const all: TeamRowDb[] = []
     let error: { message: string } | null = null
-    if (session?.user) {
-      const withMembers = await supabase
-        .from("teams")
-        .select(`${TEAMS_READABLE_COLUMNS}, team_members(id, role, user_id)`)
-        .gt("expires_at", nowIso)
-        .order("created_at", { ascending: false })
-        .range(from, from + PAGE_SIZE - 1)
-      data = withMembers.data
-      error = withMembers.error
-    } else {
-      // Signed-out visitors cannot read team_members (S7): never embed it
-      // (avoids a 42501), and take counts from get_team_member_counts.
-      const listingOnly = await supabase
-        .from("teams")
-        .select(TEAMS_READABLE_COLUMNS)
-        .gt("expires_at", nowIso)
-        .order("created_at", { ascending: false })
-        .range(from, from + PAGE_SIZE - 1)
-      if (!listingOnly.error) {
+    for (let from = 0; from < 2000; from += PAGE_SIZE) {
+      if (session?.user) {
+        const withMembers = await supabase
+          .from("teams")
+          .select(`${TEAMS_READABLE_COLUMNS}, team_members(id, role, user_id)`)
+          .gt("expires_at", nowIso)
+          .order("created_at", { ascending: false })
+          .range(from, from + PAGE_SIZE - 1)
+        if (withMembers.error) {
+          error = withMembers.error
+          break
+        }
+        const rows = (withMembers.data ?? []) as TeamRowDb[]
+        all.push(...rows)
+        if (rows.length < PAGE_SIZE) break
+      } else {
+        // Signed-out visitors cannot read team_members (S7): never embed it
+        // (avoids a 42501), and take counts from get_team_member_counts.
+        const listingOnly = await supabase
+          .from("teams")
+          .select(TEAMS_READABLE_COLUMNS)
+          .gt("expires_at", nowIso)
+          .order("created_at", { ascending: false })
+          .range(from, from + PAGE_SIZE - 1)
+        if (listingOnly.error) {
+          error = listingOnly.error
+          break
+        }
         const rows = listingOnly.data ?? []
         const counts = await fetchTeamMemberCounts(supabase, rows.map((row) => row.id as string))
-        data = rows.map((row) => ({
-          ...row,
-          team_members: anonymousMemberRows(row.id as string, counts[row.id as string] ?? 0),
-        })) as TeamRowDb[]
-        error = null
-      } else {
-        data = listingOnly.data
-        error = listingOnly.error
+        all.push(
+          ...(rows.map((row) => ({
+            ...row,
+            team_members: anonymousMemberRows(row.id as string, counts[row.id as string] ?? 0),
+          })) as TeamRowDb[]),
+        )
+        if (rows.length < PAGE_SIZE) break
       }
     }
 
-    if (!error && data) {
-      const formatted = data.map(formatTeam)
+    if (!error) {
+      const formatted = all.map(formatTeam)
       const withJams = await enrichTeamsWithItchJam(formatted)
       const formattedWithOwners = await attachOwnerProfiles(withJams)
-      setTeams((prev) => (append ? [...prev, ...formattedWithOwners] : formattedWithOwners))
-      setHasMore(data.length === PAGE_SIZE)
-      offsetRef.current = from + data.length
+      setTeams(formattedWithOwners)
       setLoadError(false)
-    } else if (error) {
+    } else {
       setTeams([])
-      setHasMore(false)
-      offsetRef.current = 0
       setLoadError(true)
       toast.error("Couldn't load squads. Check your connection and retry.")
     }
+    setLoaded(true)
   }, [])
 
   const loadRecommended = useCallback(async () => {
@@ -338,16 +344,9 @@ export function TeamGrid({
   }, [])
 
   useEffect(() => {
-    offsetRef.current = 0
-    void fetchPage(0, false)
+    void fetchAll()
     void loadRecommended()
-  }, [fetchPage, loadRecommended])
-
-  const handleLoadMore = async () => {
-    setLoadingMore(true)
-    await fetchPage(offsetRef.current, true)
-    setLoadingMore(false)
-  }
+  }, [fetchAll, loadRecommended])
 
   const filterOpts: GridFilterOpts = useMemo(
     () => ({
@@ -367,9 +366,8 @@ export function TeamGrid({
 
   const handleRetry = () => {
     setLoadError(false)
-    setHasMore(true)
-    offsetRef.current = 0
-    void fetchPage(0, false)
+    setLoaded(false)
+    void fetchAll()
   }
 
   const displayedTeams = useMemo(() => {
@@ -399,7 +397,10 @@ export function TeamGrid({
 
   useListScrollRestoration("teams", displayedTeams.length > 0)
 
-  if (!teams.length && hasMore) {
+  // INT-2: pager A, 8 squads per page on desktop, 4 on mobile.
+  const paged = usePaged(displayedTeams, 8, 4, `${JSON.stringify(filterOpts)}|${sort}`)
+
+  if (!loaded) {
     return (
       <section className="px-4 pb-16 pt-4 lg:px-6" aria-busy="true" aria-label="Loading squads">
         <div className="mx-auto grid max-w-6xl gap-5 md:grid-cols-2 min-[70rem]:grid-cols-3">
@@ -415,7 +416,7 @@ export function TeamGrid({
     <section className="px-4 pb-16 pt-4 lg:px-6 lg:pb-24">
       <div className="mx-auto max-w-6xl">
         <div className="mb-6 flex items-center justify-between">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-base text-muted-foreground">
             Showing{" "}
             <span className="font-semibold text-foreground">{displayedTeams.length}</span>{" "}
             squads
@@ -472,7 +473,7 @@ export function TeamGrid({
           </Empty>
         ) : (
           <ul className="app-card-grid grid list-none items-stretch gap-5 p-0 [--app-card-intrinsic-height:14.8125rem] md:grid-cols-2 min-[70rem]:grid-cols-3">
-            {displayedTeams.map((team) => (
+            {paged.slice.map((team) => (
               <li key={team.id} className="min-h-0 h-full min-w-0">
                 <TeamCard team={team} isRecommended={!!team.isRecommended} />
               </li>
@@ -480,25 +481,9 @@ export function TeamGrid({
           </ul>
         )}
 
-        {hasMore && (
-          <div className="mt-10 flex justify-center">
-            <Button
-              variant="outline"
-              onClick={handleLoadMore}
-              disabled={loadingMore}
-              className="gap-2 rounded-xl"
-            >
-              {loadingMore ? (
-                <>
-                  <LoaderCircle className="size-4 animate-spin" />
-                  Loading…
-                </>
-              ) : (
-                "Load more squads"
-              )}
-            </Button>
-          </div>
-        )}
+        {displayedTeams.length > 0 ? (
+          <PagerA page={paged.page} pageCount={paged.pageCount} onPageChange={paged.setPage} label="Squads" />
+        ) : null}
       </div>
     </section>
   )

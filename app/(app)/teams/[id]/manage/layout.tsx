@@ -19,5 +19,6 @@ export const metadata: Metadata = {
 }
 
 export default function ManageTeamLayout({ children }: { children: React.ReactNode }) {
-  return children
+  // INT-2: bottom scroll room for the legacy ?section=danger deep link (desktop only, see globals.css).
+  return <div className="manage-scroll-room flex min-h-0 flex-1 flex-col">{children}</div>
 }

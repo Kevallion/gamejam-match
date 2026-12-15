@@ -711,13 +711,12 @@ a,
   }
 }
 
-/* INT-1: from 1280 px keep the former desktop bottom clearance (dock 7.75rem + 1.25rem inset).
- * The dock is gone, but the legacy deep link ?section=danger on Manage scrolls the last section up
- * only if the page can scroll that far (mv3 check "1440 legacy ?section=danger scroll"). */
+/* INT-2: no desktop bottom clearance on signed-in pages (the dock is gone). Only the Manage page keeps
+ * the former clearance, so the legacy deep link ?section=danger can scroll the last section up
+ * (mv3 check "1440 legacy ?section=danger scroll"). See app/(app)/teams/[id]/manage/layout.tsx. */
 @media (min-width: 1280px) {
-  :root {
-    --app-hotbar-h: 7.75rem;
-    --app-hotbar-inset: 1.25rem;
+  .manage-scroll-room {
+    padding-bottom: calc(7.75rem + 1.25rem + 7.75rem + 1.25rem);
   }
 }
 
