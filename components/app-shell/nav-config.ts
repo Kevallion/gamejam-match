@@ -250,3 +250,44 @@ export function mobileHotbarActiveId(pathname: string, search: string): MobileHo
   if (tab === "inbox") return "inbox"
   return "home"
 }
+
+/**
+ * INT-1: v4 top bar and mobile floating tab bar.
+ * Home is the landing page, Dashboard the signed-in dashboard, Explore the squad listings
+ * (/teams, labelled "Explore" on the site navbar), Squad the squad pages (/teams/[id], manage).
+ * The Squad entry opens /teams, like the former dock Squad tab: "My squads" is listed there.
+ */
+export type ShellNavId = "home" | "dashboard" | "explore" | "squad"
+
+export const SHELL_NAV: {
+  id: ShellNavId
+  label: string
+  href: string
+  icon: LucideIcon
+  badge?: "squad"
+}[] = [
+  { id: "home", label: "Home", href: "/", icon: ICON.home },
+  { id: "dashboard", label: "Dashboard", href: dashboardHref("squads"), icon: ICON.dashboard },
+  { id: "explore", label: "Explore", href: "/teams", icon: ICON.findJammers },
+  { id: "squad", label: "Squad", href: "/teams", icon: ICON.squad, badge: "squad" },
+]
+
+/** Which v4 nav entry is current for the route. */
+export function shellNavActiveId(pathname: string): ShellNavId | null {
+  if (pathname === "/") return "home"
+  if (isDashboardPath(pathname) || pathname.startsWith("/jammer")) {
+    // A jammer profile belongs to Explore in the mockup; the signed-in jammer pages are reached from Explore.
+    return pathname.startsWith("/jammer") ? "explore" : "dashboard"
+  }
+  if (/^\/teams\/[^/]+/.test(pathname) || pathname.startsWith("/create-team")) return "squad"
+  if (
+    pathname.startsWith("/teams") ||
+    pathname.startsWith("/find-members") ||
+    pathname.startsWith("/directory") ||
+    pathname.startsWith("/showcase")
+  ) {
+    return "explore"
+  }
+  if (pathname.startsWith("/invitation")) return "dashboard"
+  return null
+}

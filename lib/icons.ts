@@ -1,4 +1,5 @@
 import {
+  House,
   Bell,
   BookOpen,
   Box,
@@ -93,6 +94,8 @@ export const ICON = {
   roleWanted: Target,
   publish: Rocket,
   dashboard: LayoutDashboard,
+  /** INT-1: Home entry of the v4 top bar. */
+  home: House,
 
   // Communication
   notifications: Bell,

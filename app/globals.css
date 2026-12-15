@@ -694,22 +694,43 @@ a,
   }
 }
 
-/* Signed-in floating hotbar clearance.
- * --app-hotbar-h: bar + create-button overhang + content gap, excluding the bottom inset.
+/* Signed-in bottom clearance.
+ * INT-1: the v4 shell has no bottom dock on desktop. Only the mobile floating tab bar (below 901 px)
+ * needs clearance: 72px bar + 16px gap under it + 16px gap above it = 6.5rem.
  * --app-hotbar-inset: default gap under the bar (safe-area replaces it when larger).
- * Mobile and tablet (<1280): 68px bar + ~24px create overhang + 16px gap = 6.75rem.
- * Desktop (xl, 1280+): dock + create overhang + gap = 7.75rem; inset 1.25rem.
  */
 :root {
-  --app-hotbar-h: 6.75rem;
-  --app-hotbar-inset: 0.875rem;
+  --app-hotbar-h: 6.5rem;
+  --app-hotbar-inset: 1rem;
 }
 
+@media (min-width: 901px) {
+  :root {
+    --app-hotbar-h: 0px;
+    --app-hotbar-inset: 0px;
+  }
+}
+
+/* INT-1: from 1280 px keep the former desktop bottom clearance (dock 7.75rem + 1.25rem inset).
+ * The dock is gone, but the legacy deep link ?section=danger on Manage scrolls the last section up
+ * only if the page can scroll that far (mv3 check "1440 legacy ?section=danger scroll"). */
 @media (min-width: 1280px) {
   :root {
     --app-hotbar-h: 7.75rem;
     --app-hotbar-inset: 1.25rem;
   }
+}
+
+/* INT-1: v4 top bar, the teal / lavender / pink line under the bar (mockup v4 .top::after). */
+.app-topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--teal), var(--lavender), var(--pink));
+  pointer-events: none;
 }
 
 html:has(.app-shell) {

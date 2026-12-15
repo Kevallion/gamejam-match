@@ -9,10 +9,8 @@ import {
   sectionTitleForPath,
   tabFromPathname,
 } from "@/components/app-shell/nav-config"
-import {
-  BentoHotbar,
-  BENTO_HOTBAR_OFFSET_CLASS,
-} from "@/components/dashboard/bento-hotbar"
+import { ShellTabBar } from "@/components/app-shell/shell-tab-bar"
+import { BENTO_HOTBAR_OFFSET_CLASS } from "@/components/dashboard/bento-hotbar"
 import type { NormalizedNotificationRow } from "@/hooks/use-notifications"
 import { levelFromTotalXp } from "@/lib/gamification-level"
 import { cn } from "@/lib/utils"
@@ -42,13 +40,13 @@ type AppShellProps = {
 }
 
 /**
- * Dashboard chrome — Bento Nav 2 hotbar (replaces sidebar / rail / mobile tabs).
- * Legacy AppSidebar / NavRail / MobileTabBar remain in the codebase unused by this shell.
+ * INT-1: v4 shell. Top bar with Home / Dashboard / Explore / Squad on desktop (901+),
+ * mobile floating tab bar below 901. The Bento hotbar dock is no longer rendered.
+ * Legacy AppSidebar / NavRail / MobileTabBar / BentoHotbar remain in the codebase unused by this shell.
  */
 export function AppShell({
   account,
   children,
-  inboxCount = 0,
   availabilityCount = 0,
   notifications,
   unreadCount,
@@ -86,6 +84,8 @@ export function AppShell({
         hideGreetingDesktop={isHomeGreeting}
         pageOwnsHeading={pageOwnsHeading}
         levelLabel={isHomeGreeting ? levelLabel : null}
+        accountLevelLabel={`${account.currentTitle?.trim() || "Rookie Jammer"} · Level ${level}`}
+        availabilityCount={availabilityCount}
         avatarUrl={account.avatarUrl}
         displayName={account.displayName}
         userId={account.userId}
@@ -96,7 +96,6 @@ export function AppShell({
         onMarkRead={onMarkRead}
         onMarkAllRead={onMarkAllRead}
         onRefetch={onRefetchNotifications}
-        className={cn(isHomeGreeting && "app-desktop:border-0 app-desktop:bg-transparent")}
       />
 
       <main
@@ -124,7 +123,7 @@ export function AppShell({
         <div className="app-shell-hotbar-spacer" aria-hidden />
       </main>
 
-      <BentoHotbar inboxCount={inboxCount} availabilityCount={availabilityCount} userId={account.userId} />
+      <ShellTabBar userId={account.userId} />
     </div>
   )
 }
