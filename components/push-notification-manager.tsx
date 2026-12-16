@@ -12,10 +12,9 @@ export function PushNotificationManager() {
     <div className="flex flex-col gap-2">
       <Button
         variant="outline"
-        size="sm"
         onClick={activate}
         disabled={isActivating || permission === 'granted'}
-        className="gap-2"
+        className="min-h-11 gap-2 text-base"
       >
         <AppIcon icon={ICON.notifications} size="md" />
         {isActivating

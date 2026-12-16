@@ -11,7 +11,7 @@ export function PushNotificationBanner() {
   if (permission !== 'default') return null
 
   return (
-    <div className="mb-8 overflow-hidden rounded-2xl border-2 border-teal/30 bg-teal/5">
+    <div className="mb-6 overflow-hidden rounded-2xl border-2 border-teal/30 bg-teal/5">
       <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-4">
           <IconTile icon={Bell} tone="teal" />
@@ -19,7 +19,7 @@ export function PushNotificationBanner() {
             <p className="font-medium text-foreground">
               Don&apos;t miss any Jam opportunity!
             </p>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-1 text-base text-muted-foreground">
               Enable notifications to be alerted immediately about your applications and messages.
             </p>
           </div>
@@ -27,7 +27,7 @@ export function PushNotificationBanner() {
         <Button
           onClick={activate}
           disabled={isActivating}
-          className="shrink-0 gap-2 bg-teal text-teal-foreground hover:bg-teal/90"
+          className="min-h-11 shrink-0 gap-2 text-base bg-teal text-teal-foreground hover:bg-teal/90"
         >
           <Bell className="size-4" />
           {isActivating ? 'Activating…' : 'Enable notifications'}

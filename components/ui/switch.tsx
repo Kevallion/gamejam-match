@@ -1,5 +1,7 @@
 'use client'
 
+// INT-5 (DS-1): the visual track stays small; an invisible ::before gives a 44 x 56 px hit area.
+
 import * as React from 'react'
 import * as SwitchPrimitive from '@radix-ui/react-switch'
 
@@ -13,7 +15,8 @@ function Switch({
     <SwitchPrimitive.Root
       data-slot="switch"
       className={cn(
-        'peer data-[state=checked]:bg-primary data-[state=unchecked]:bg-input focus-visible:border-ring focus-visible:ring-ring/50 dark:data-[state=unchecked]:bg-input/80 inline-flex h-[1.15rem] w-8 shrink-0 items-center rounded-full border border-transparent shadow-xs transition-[color,background-color,border-color,box-shadow] outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50',
+        'peer data-[state=checked]:bg-primary data-[state=unchecked]:bg-input focus-visible:border-ring focus-visible:ring-ring/50 dark:data-[state=unchecked]:bg-input/80 relative inline-flex h-[1.15rem] w-8 shrink-0 before:absolute before:left-1/2 before:top-1/2 before:h-11 before:w-14 before:-translate-x-1/2 before:-translate-y-1/2 items-center rounded-full border border-transparent shadow-xs transition-[color,background-color,border-color,box-shadow] outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50',
+        "before:content-['']",
         className,
       )}
       {...props}

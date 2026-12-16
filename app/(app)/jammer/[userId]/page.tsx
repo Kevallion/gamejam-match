@@ -1,24 +1,24 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, ExternalLink } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { createAnonClient } from "@/lib/supabase/anon"
 import { fetchPublicProfileDisplays } from "@/lib/public-profile-displays"
 import { Navbar } from "@/components/navbar"
 import { PublicProfileBadges } from "@/components/profile-gamification"
 import { normalizePortfolioUrl } from "@/lib/portfolio-url"
-import { ProfileCard, VerifiedJammerBadge } from "@/components/profile-card"
+import { VerifiedJammerBadge } from "@/components/profile-card"
 import { jammerAvatarTransitionName } from "@/lib/view-transition-names"
 import { GiveKudosControl } from "@/components/give-kudos-control"
 import { InviteToSquadControl, type OwnedSquadOption } from "@/components/invite-to-squad-control"
-import { Button } from "@/components/ui/button"
 import { SignedOutNotice } from "@/components/signed-out-notice"
 import { parseProgrammingLanguages } from "@/lib/constants"
 import { levelFromTotalXp } from "@/lib/gamification-level"
 import { usersShareATeam } from "@/lib/kudos-collaboration"
 import { isMissingColumnError } from "@/lib/optional-column"
 import { MainRegion } from "@/components/main-region"
+import { SquadMain } from "@/components/squad/squad-v4"
+import { JammerProfileV4 } from "@/components/account/jammer-profile-v4"
 import { JamDatesChip } from "@/components/jam-dates-chip"
 
 const UUID_RE =
@@ -51,13 +51,13 @@ function ProfileJamTeamRow({
   return (
     <Link prefetch={false}
       href={`/teams/${team.id}`}
-      className="flex flex-col items-stretch gap-2 rounded-xl border border-border/50 bg-card/70 px-3 py-2 transition-colors hover:border-teal/40 sm:flex-row sm:items-center sm:justify-between"
+      className="flex min-h-11 flex-col items-stretch gap-2 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-teal/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="min-w-0">
-        <p className="truncate text-sm font-semibold text-foreground">
+        <p className="truncate text-base font-extrabold text-foreground">
           {team.team_name?.trim() || "Untitled squad"}
         </p>
-        <p className="truncate text-xs text-muted-foreground">
+        <p className="truncate text-base text-muted-foreground">
           {team.game_name?.trim() || "Game jam project"}
         </p>
       </div>
@@ -259,120 +259,73 @@ export default async function JammerPublicProfilePage({ params }: PageProps) {
     }
   }
 
+  const isOwn = viewerId === userId
+  const emptyOwn =
+    isOwn && !publicBio && !roleSlots && !primaryRole && !profile.default_engine && allJamTeams.length === 0
+
   return (
     <div className="flex min-h-dvh flex-col">
       <Navbar />
-      <MainRegion className="flex-1">
-        <section className="relative overflow-hidden border-b border-border/40 bg-card/30 px-3 pb-8 pt-8 sm:px-4 sm:pb-10 sm:pt-10 lg:px-6 lg:pb-14 lg:pt-28">
-<div className="relative mx-auto max-w-3xl">
-            <Button variant="ghost" size="sm" className="-ml-2 mb-5 gap-2 text-muted-foreground sm:mb-7" asChild>
-              <Link href="/find-members">
-                <ArrowLeft className="size-4" />
-                Find teammates
-              </Link>
-            </Button>
-            <div className="space-y-4 sm:space-y-5">
-              <p className="text-left text-xs font-semibold text-muted-foreground">
-                Public profile
-              </p>
-              <div className="w-full">
-                <h1 className="sr-only">{displayName}</h1>
-                <ProfileCard
-                  avatarUrl={profile.avatar_url ?? null}
-                  displayName={displayName}
-                  fallbackName={displayName}
-                  currentTitle={publicTitle}
-                  level={publicLevel}
-                  defaultRole={roleSlots ? undefined : primaryRole}
-                  secondaryRole={roleSlots ? undefined : secondaryRole}
-                  jamStyle={profile.jam_style ?? null}
-                  defaultLanguage={profile.default_language ?? null}
-                  programmingLanguages={programmingLanguages}
-                  roleSlots={roleSlots}
-                  defaultEngine={profile.default_engine ?? null}
-                  size="lg"
-                  avatarTransitionName={jammerAvatarTransitionName(userId)}
-                  badges={isVerifiedJammer ? <VerifiedJammerBadge /> : null}
-                  subtitle={
-                    isVerifiedJammer
-                      ? `Verified jammer with ${completedJamsCount} completed jam${completedJamsCount > 1 ? "s" : ""}.`
-                      : null
-                  }
-                  className="w-full justify-start"
-                />
-                {publicBio ? (
-                  <section className="pt-4" aria-labelledby="jammer-about-heading">
-                    <h2 id="jammer-about-heading" className="text-sm font-semibold text-foreground">
-                      About
-                    </h2>
-                    <p className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-muted-foreground">
-                      {publicBio}
-                    </p>
-                  </section>
-                ) : null}
-                <PublicProfileBadges userId={userId} className="pt-3" />
-                <div className="flex flex-col gap-3 pt-4 sm:flex-row sm:flex-wrap sm:items-center">
-                  {publicPortfolioUrl ? (
-                    <Button asChild variant="outline" className="w-full gap-2 rounded-xl sm:w-auto">
-                      <a href={publicPortfolioUrl} target="_blank" rel="noopener noreferrer">
-                        Portfolio
-                        <ExternalLink className="size-4" />
-                      <span className="sr-only"> (opens in a new tab)</span></a>
-                    </Button>
-                  ) : null}
-
-                  <div className="w-full sm:w-auto">
-                    <GiveKudosControl
-                      receiverId={userId}
-                      viewerUserId={viewerId}
-                      viewerSharesTeamWithReceiver={viewerSharesTeamWithReceiver}
-                      profileDisplayName={displayName}
-                    />
-                  </div>
-
-                  <div className="w-full sm:w-auto">
-                    <InviteToSquadControl
-                      inviteeId={userId}
-                      inviteeDisplayName={displayName}
-                      viewerUserId={viewerId}
-                      squads={ownedSquads}
-                      alreadyInvitedTeamIds={alreadyInvitedTeamIds}
-                      memberTeamIds={memberTeamIdsForInvitee}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="px-3 py-6 sm:px-4 sm:py-8 lg:px-6 lg:py-10">
-          <div className="mx-auto max-w-3xl space-y-6">
-            {currentJamTeams.length > 0 ? (
-              <div className="rounded-2xl border border-border/50 bg-card/60 p-4 sm:p-5">
-                <h2 className="text-base font-bold text-foreground sm:text-lg">Current squads</h2>
-                <div className="mt-3 space-y-2">
-                  {currentJamTeams.map((team) => (
-                    <ProfileJamTeamRow key={team.id} team={team} empty="flexible" />
-                  ))}
-                </div>
-              </div>
-            ) : null}
-            <div className="rounded-2xl border border-border/50 bg-card/60 p-4 sm:p-5">
-              <h2 className="text-base font-bold text-foreground sm:text-lg">Jam History</h2>
-              {completedJamTeams.length === 0 ? (
-                <p className="mt-2 text-sm text-muted-foreground">No completed jams shared yet.</p>
-              ) : (
-                <div className="mt-3 space-y-2">
-                  {completedJamTeams.map((team) => (
-                    <ProfileJamTeamRow key={team.id} team={team} empty="end" />
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-      </MainRegion>
+      <SquadMain>
+        <JammerProfileV4
+          isOwn={isOwn}
+          displayName={displayName}
+          bio={publicBio}
+          portfolioUrl={publicPortfolioUrl}
+          level={publicLevel}
+          currentTitle={publicTitle}
+          completedJamsCount={completedJamsCount}
+          emptyOwn={emptyOwn}
+          card={{
+            avatarUrl: profile.avatar_url ?? null,
+            displayName,
+            fallbackName: displayName,
+            currentTitle: publicTitle,
+            level: publicLevel,
+            defaultRole: roleSlots ? undefined : primaryRole,
+            secondaryRole: roleSlots ? undefined : secondaryRole,
+            jamStyle: profile.jam_style ?? null,
+            defaultLanguage: profile.default_language ?? null,
+            programmingLanguages,
+            roleSlots,
+            defaultEngine: profile.default_engine ?? null,
+            avatarTransitionName: jammerAvatarTransitionName(userId),
+            badges: isVerifiedJammer ? <VerifiedJammerBadge /> : null,
+            subtitle: isVerifiedJammer
+              ? `Verified jammer with ${completedJamsCount} completed jam${completedJamsCount > 1 ? "s" : ""}.`
+              : null,
+          }}
+          currentRows={currentJamTeams.map((team) => (
+            <ProfileJamTeamRow key={team.id} team={team} empty="flexible" />
+          ))}
+          historyRows={completedJamTeams.map((team) => (
+            <ProfileJamTeamRow key={team.id} team={team} empty="end" />
+          ))}
+          badges={<PublicProfileBadges userId={userId} />}
+          kudosControl={
+            isOwn ? null : (
+              <GiveKudosControl
+                receiverId={userId}
+                viewerUserId={viewerId}
+                viewerSharesTeamWithReceiver={viewerSharesTeamWithReceiver}
+                profileDisplayName={displayName}
+              />
+            )
+          }
+          inviteControl={
+            isOwn ? null : (
+              <InviteToSquadControl
+                inviteeId={userId}
+                inviteeDisplayName={displayName}
+                viewerUserId={viewerId}
+                squads={ownedSquads}
+                alreadyInvitedTeamIds={alreadyInvitedTeamIds}
+                memberTeamIds={memberTeamIdsForInvitee}
+              />
+            )
+          }
+        />
+      </SquadMain>
     </div>
   )
 }

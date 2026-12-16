@@ -98,7 +98,7 @@ export function JammerTitleBadge({
   return (
     <p
       className={cn(
-        "max-w-full truncate font-display text-sm font-bold text-amber-ink",
+        "max-w-full truncate font-display text-base font-bold text-amber-ink",
         className,
       )}
     >
@@ -117,7 +117,7 @@ export function JammerLevelBadge({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center rounded-lg border border-teal/40 bg-teal/15 px-2 py-0.5 text-xs font-bold tabular-nums text-teal",
+        "inline-flex shrink-0 items-center rounded-lg border border-teal/40 bg-teal/15 px-2 py-0.5 text-base font-bold tabular-nums text-teal",
         "",
         className,
       )}
@@ -130,7 +130,7 @@ export function JammerLevelBadge({
 /** Earned after at least one completed jam (public profile). */
 export function VerifiedJammerBadge() {
   return (
-    <Badge className="rounded-full border border-teal/35 bg-teal/15 px-2 py-0.5 text-xs font-bold text-teal">
+    <Badge className="rounded-full border border-teal/35 bg-teal/15 px-2 py-0.5 text-base font-bold text-teal">
       Verified Jammer
     </Badge>
   )
@@ -202,7 +202,7 @@ export function ProfileCard({
           {badges}
         </div>
         {currentTitle?.trim() ? (
-          <JammerTitleBadge title={currentTitle} className="text-sm sm:text-base" />
+          <JammerTitleBadge title={currentTitle} className="text-base" />
         ) : null}
 
         <div className="flex flex-wrap items-center gap-2">
@@ -225,7 +225,7 @@ export function ProfileCard({
 
         {showRoleSlots ? (
           <div className="space-y-2">
-            <p className="text-sm font-bold text-muted-foreground">Roles and experience</p>
+            <p className="text-base font-bold text-muted-foreground">Roles and experience</p>
             <ul className="space-y-2">
               {slots.map((slot, idx) => {
                 const rKey = slot.role.trim().toLowerCase()
@@ -237,9 +237,9 @@ export function ProfileCard({
                     className="flex flex-wrap items-center gap-2 rounded-xl border border-border/50 bg-muted/20 px-3 py-2"
                   >
                     {isPrimarySlot ? (
-                      <span className="text-xs font-bold text-teal">Primary</span>
+                      <span className="text-base font-bold text-teal">Primary</span>
                     ) : (
-                      <span className="text-xs font-bold text-muted-foreground">
+                      <span className="text-base font-bold text-muted-foreground">
                         Secondary
                       </span>
                     )}
@@ -256,12 +256,12 @@ export function ProfileCard({
             {secondaryRole ? (
               <span className="inline-flex min-w-0 max-w-full items-center gap-2">
                 <TagLabel kind="role" value={secondaryRole} size="md" wrap />
-                <span className="text-xs font-bold text-muted-foreground">Secondary</span>
+                <span className="text-base font-bold text-muted-foreground">Secondary</span>
               </span>
             ) : null}
           </div>
         ) : null}
-        {subtitle ? <p className="text-sm text-muted-foreground">{subtitle}</p> : null}
+        {subtitle ? <p className="text-base text-muted-foreground">{subtitle}</p> : null}
       </div>
     </div>
   )

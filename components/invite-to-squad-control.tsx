@@ -76,7 +76,7 @@ export function InviteToSquadControl({
       <DialogTrigger asChild>
         <Button
           variant="outline"
-          className="w-full gap-2 rounded-xl border-teal/30 bg-teal/5 hover:bg-teal/10 sm:w-auto"
+          className="min-h-11 w-full gap-2 rounded-xl border-teal/30 bg-teal/5 text-base hover:bg-teal/10 sm:w-auto"
           disabled={isPending}
         >
           {isPending ? <LoaderCircle className="size-4 animate-spin" /> : <UserRoundPlus className="size-4 text-teal" />}

@@ -40,7 +40,6 @@ import {
 } from "@/lib/constants"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
-import { scrollBehavior } from "@/lib/motion"
 import { TagMark } from "@/components/tag-icon"
 import { AppIcon, IconTile, type AppIconTone } from "@/components/ui/app-icon"
 import { ICON } from "@/lib/icons"
@@ -49,133 +48,143 @@ import { readEmailPreferences } from "@/lib/email-preferences"
 import { openCookieSettings } from "@/lib/consent"
 import { useSignOut } from "@/hooks/use-sign-out"
 import { unsavedChangesSnapshot, useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard"
-import { useSectionScrollSpy } from "@/hooks/use-section-scroll-spy"
+import { NameLengthHint, nameDescribedBy, nameLengthError } from "@/components/name-length-hint"
+import { USERNAME_LIMITS, checkNameLength } from "@/lib/name-limits"
+import { ACC_BTN, ACC_BTN_PRIMARY, AccountPageHead, AccountState } from "@/components/account/account-v4"
 
-/** Anchors of the Settings sections: `/dashboard?tab=settings#settings-notifications`. */
+/** Anchors of the Settings panels: `/dashboard?tab=settings#settings-notifications`. */
 export const SETTINGS_SECTION_IDS = {
   profile: "settings-profile",
+  public: "settings-public",
   preferences: "settings-preferences",
   notifications: "settings-notifications",
   account: "settings-account",
 } as const
 
 type SectionIcon = (typeof ICON)[keyof typeof ICON]
+type SettingsPanel = keyof typeof SETTINGS_SECTION_IDS
 
-const SECTIONS: { id: string; label: string; hint: string; icon: SectionIcon }[] = [
-  { id: SETTINGS_SECTION_IDS.profile, label: "Profile", hint: "Public profile", icon: ICON.jammer },
-  { id: SETTINGS_SECTION_IDS.preferences, label: "Preferences", hint: "Post defaults", icon: ICON.filters },
-  { id: SETTINGS_SECTION_IDS.notifications, label: "Notifications", hint: "Push and email", icon: ICON.notifications },
-  { id: SETTINGS_SECTION_IDS.account, label: "Account", hint: "Sessions, delete", icon: ICON.locked },
+const PANELS: { id: SettingsPanel; label: string; hint: string }[] = [
+  { id: "profile", label: "Profile", hint: "Name and links" },
+  { id: "public", label: "Public profile", hint: "Card and directory" },
+  { id: "preferences", label: "Preferences", hint: "Post defaults" },
+  { id: "notifications", label: "Notifications", hint: "Push and email" },
+  { id: "account", label: "Account", hint: "Sessions, delete" },
 ]
-const SECTION_ID_LIST = SECTIONS.map((s) => s.id)
-/** Legacy anchor kept working (`#privacy` scrolls to the sessions block). */
-const LEGACY_ANCHORS = ["privacy"]
+/** Legacy anchors kept working (`#privacy` opens the account panel). */
+const LEGACY_ANCHORS: Record<string, SettingsPanel> = { privacy: "account" }
+
+function panelFromHash(hash: string): SettingsPanel | null {
+  const target = hash.replace(/^#/, "")
+  if (!target) return null
+  const hit = PANELS.find((p) => SETTINGS_SECTION_IDS[p.id] === target)
+  return hit?.id ?? LEGACY_ANCHORS[target] ?? null
+}
+
+const settingsTabId = (id: SettingsPanel) => `settings-tab-${id}`
 
 const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
 const CARD = "rounded-2xl border border-border bg-card text-card-foreground"
-const FIELD = "h-10 w-full rounded-xl border-border bg-background"
-const TRIGGER = "w-full rounded-xl border-border bg-background data-[size=default]:h-10"
-const ROW = "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-border bg-background/40 p-3"
+const FIELD = "h-11 w-full rounded-xl border-border bg-background text-base"
+const TRIGGER = "w-full rounded-xl border-border bg-background text-base data-[size=default]:h-11"
+const ROW = "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-border bg-background/40 p-4"
 
-function scrollToSection(id: string, behavior: ScrollBehavior = scrollBehavior()) {
-  const el = document.getElementById(id)
-  if (!el) return
-  el.scrollIntoView({ behavior, block: "start" })
-}
-
-function SectionLink({
-  section,
-  active,
-  variant,
-}: {
-  section: (typeof SECTIONS)[number]
-  active: boolean
-  variant: "rail" | "bar"
-}) {
-  const onClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault()
-    scrollToSection(section.id)
-    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#${section.id}`)
+/**
+ * INT-5: settings section nav (v4 "set-nav"). One tablist: a vertical list from 901 px, a flat sticky
+ * strip with a teal underline below. Arrow keys move and select, Home / End jump.
+ */
+function SettingsNav({ active, onChange }: { active: SettingsPanel; onChange: (id: SettingsPanel) => void }) {
+  const refs = useRef(new Map<SettingsPanel, HTMLButtonElement>())
+  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const index = PANELS.findIndex((p) => p.id === active)
+    let next: number | null = null
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (index + 1) % PANELS.length
+    else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (index - 1 + PANELS.length) % PANELS.length
+    else if (event.key === "Home") next = 0
+    else if (event.key === "End") next = PANELS.length - 1
+    if (next === null) return
+    event.preventDefault()
+    const id = PANELS[next].id
+    onChange(id)
+    refs.current.get(id)?.focus({ preventScroll: true })
   }
-  if (variant === "bar") {
-    return (
-      <a
-        href={`#${section.id}`}
-        aria-current={active ? "location" : undefined}
-        aria-label={section.label}
-        title={section.label}
-        onClick={onClick}
-        className={cn(
-          "flex min-w-0 shrink-0 flex-col items-center gap-0.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors max-sm:min-h-11 max-sm:flex-1 max-sm:justify-center",
-          active ? "bg-teal text-teal-foreground" : "text-muted-foreground hover:text-foreground",
-          FOCUS,
-        )}
+  useEffect(() => {
+    const el = refs.current.get(active)
+    const strip = el?.parentElement
+    if (!el || !strip || strip.scrollWidth <= strip.clientWidth) return
+    const left = el.offsetLeft
+    const right = left + el.offsetWidth
+    if (left < strip.scrollLeft) strip.scrollLeft = left
+    else if (right > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = right - strip.clientWidth
+  }, [active])
+  return (
+    <div className="sticky top-[calc(7rem+env(safe-area-inset-top,0px))] z-20 -mx-4 border-b border-border bg-background px-4 min-[901px]:static min-[901px]:mx-0 min-[901px]:flex min-[901px]:flex-col min-[901px]:gap-3 min-[901px]:rounded-2xl min-[901px]:border min-[901px]:bg-card min-[901px]:p-2">
+      <div
+        role="tablist"
+        aria-label="Settings sections"
+        onKeyDown={onKeyDown}
+        className="scroll-hidden flex min-w-0 gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain [touch-action:pan-x_pan-y] min-[901px]:flex-col min-[901px]:gap-1 min-[901px]:overflow-visible"
       >
-        <AppIcon icon={section.icon} size="md" className="max-sm:size-5" />
-        <span className="sr-only leading-none tracking-tight sm:not-sr-only">{section.label}</span>
-      </a>
-    )
-  }
-  return (
-    <a
-      href={`#${section.id}`}
-      aria-current={active ? "location" : undefined}
-      onClick={onClick}
-      className={cn(
-        "flex items-center gap-3 rounded-xl border px-2 py-2 transition-colors",
-        active
-          ? "border-teal/40 bg-teal/15 text-foreground"
-          : "border-transparent text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
-        FOCUS,
-      )}
-    >
-      <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg", active ? "bg-teal text-teal-foreground" : "bg-secondary/80")}>
-        <AppIcon icon={section.icon} size="sm" />
-      </span>
-      <span className="min-w-0">
-        <span className="block text-sm font-bold">{section.label}</span>
-        <span className={cn("block truncate text-xs", active ? "text-foreground" : "text-muted-foreground")}>{section.hint}</span>
-      </span>
-    </a>
-  )
-}
-
-/** Desktop (lg+): sticky rail with the section list and the save reminder. */
-function SectionRail({ activeSection }: { activeSection: string }) {
-  return (
-    <nav aria-label="Settings sections" className={cn(CARD, "sticky top-24 flex flex-col gap-3 p-3")}>
-      <p className="px-2 pt-1 text-sm text-muted-foreground">Manage your profile and preferences</p>
-      <ul className="flex flex-col gap-1">
-        {SECTIONS.map((s) => (
-          <li key={s.id}>
-            <SectionLink section={s} active={activeSection === s.id} variant="rail" />
-          </li>
-        ))}
-      </ul>
-      <p className="flex items-start gap-2 border-t border-border/60 px-2 pt-3 pb-0.5 text-xs text-muted-foreground">
-        <AppIcon icon={ICON.info} size="sm" tone="muted" className="mt-px" />
+        {PANELS.map((p) => {
+          const selected = p.id === active
+          return (
+            <button
+              key={p.id}
+              ref={(el) => {
+                if (el) refs.current.set(p.id, el)
+                else refs.current.delete(p.id)
+              }}
+              type="button"
+              role="tab"
+              id={settingsTabId(p.id)}
+              aria-selected={selected}
+              aria-controls={SETTINGS_SECTION_IDS[p.id]}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => onChange(p.id)}
+              className={cn(
+                "-mb-px inline-flex min-h-12 shrink-0 flex-col items-start justify-center whitespace-nowrap border-b-[3px] px-3 text-left text-base font-extrabold transition-colors motion-reduce:transition-none first:pl-0",
+                "min-[901px]:mb-0 min-[901px]:w-full min-[901px]:rounded-xl min-[901px]:border-b-0 min-[901px]:px-4 min-[901px]:py-2 min-[901px]:first:pl-4",
+                selected
+                  ? "border-teal text-foreground min-[901px]:bg-teal/15"
+                  : "border-transparent text-muted-foreground hover:text-foreground min-[901px]:hover:bg-muted",
+                FOCUS,
+              )}
+            >
+              {p.label}
+              <span className="hidden text-base font-normal text-muted-foreground min-[901px]:block">{p.hint}</span>
+            </button>
+          )
+        })}
+      </div>
+      <p className="hidden border-t border-border/60 px-4 pb-2 pt-3 text-base text-muted-foreground min-[901px]:block">
         Profile and preferences apply when you save. Other settings save on their own.
       </p>
-    </nav>
+    </div>
   )
 }
 
-/** Mobile / tablet: sticky scrollable section bar under the header. */
-function SectionBar({ activeSection }: { activeSection: string }) {
+function SaveBar({ saving }: { saving: boolean }) {
   return (
-    <nav
-      aria-label="Settings sections"
-      className={cn(CARD, "sticky top-[60px] z-20 flex gap-1 overflow-x-auto bg-card p-1 lg:hidden")}
-    >
-      {SECTIONS.map((s) => (
-        <SectionLink key={s.id} section={s} active={activeSection === s.id} variant="bar" />
-      ))}
-    </nav>
+    <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 border-t border-border/60 pt-4">
+      <p className="text-base text-muted-foreground">Saves your profile and default preferences.</p>
+      <button type="submit" disabled={saving} className={ACC_BTN_PRIMARY}>
+        {saving ? (
+          <>
+            <AppIcon icon={ICON.loading} size="sm" className="animate-spin" />
+            Saving…
+          </>
+        ) : (
+          "Save changes"
+        )}
+      </button>
+    </div>
   )
 }
 
 function SectionCard({
   id,
+  panel,
+  activePanel,
   icon,
   tone,
   title,
@@ -185,6 +194,9 @@ function SectionCard({
   children,
 }: {
   id?: string
+  /** Settings panel this card is (tabpanel, hidden unless selected). */
+  panel?: SettingsPanel
+  activePanel?: SettingsPanel
   icon: SectionIcon
   tone: AppIconTone
   title: string
@@ -196,10 +208,12 @@ function SectionCard({
   return (
     <section
       id={id}
-      aria-labelledby={id ? `${id}-title` : undefined}
+      role={panel ? "tabpanel" : undefined}
+      hidden={panel ? panel !== activePanel : undefined}
+      aria-labelledby={panel ? settingsTabId(panel) : id ? `${id}-title` : undefined}
       className={cn(
         CARD,
-        "flex min-w-0 scroll-mt-32 flex-col gap-4 p-4 md:p-5 lg:scroll-mt-24",
+        "flex min-w-0 flex-col gap-4 p-4 min-[901px]:p-6",
         danger && "border-destructive/40",
         className,
       )}
@@ -210,7 +224,7 @@ function SectionCard({
           <h2 id={id ? `${id}-title` : undefined} className={cn("font-display text-xl font-extrabold tracking-tight", danger ? "text-destructive" : "text-foreground")}>
             {title}
           </h2>
-          <p className="text-sm text-muted-foreground">{description}</p>
+          <p className="text-base text-muted-foreground">{description}</p>
         </div>
       </header>
       {children}
@@ -221,7 +235,7 @@ function SectionCard({
 function SubLabel({ id, icon, children, aside }: { id?: string; icon?: SectionIcon; children: ReactNode; aside?: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-2">
-      <h3 id={id} className="flex items-center gap-2 text-sm font-bold text-muted-foreground">
+      <h3 id={id} className="flex items-center gap-2 text-base font-bold text-muted-foreground">
         {icon ? <AppIcon icon={icon} size="sm" tone="muted" /> : null}
         {children}
       </h3>
@@ -233,7 +247,7 @@ function SubLabel({ id, icon, children, aside }: { id?: string; icon?: SectionIc
 function Field({ id, label, icon, hint, children }: { id: string; label: string; icon?: SectionIcon; hint?: ReactNode; children: ReactNode }) {
   return (
     <div className="min-w-0 space-y-2">
-      <Label htmlFor={id} className="flex items-center gap-2 text-sm font-semibold">
+      <Label htmlFor={id} className="flex items-center gap-2 text-base font-semibold">
         {icon ? <AppIcon icon={icon} size="sm" tone="muted" /> : null}
         {label}
       </Label>
@@ -245,7 +259,7 @@ function Field({ id, label, icon, hint, children }: { id: string; label: string;
 
 function Hint({ id, children }: { id?: string; children: ReactNode }) {
   return (
-    <p id={id} className="text-xs text-muted-foreground">
+    <p id={id} className="text-base text-muted-foreground">
       {children}
     </p>
   )
@@ -297,8 +311,8 @@ function RoleSlot({ title, role, children }: { title: string; role: string; chil
   return (
     <div className="flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-background/40 p-3">
       <div className="flex min-h-6 items-center justify-between gap-2">
-        <span className="text-sm font-extrabold text-foreground">{title}</span>
-        {role ? <TagMark kind="role" value={role} size="xs" /> : <span className="text-xs text-muted-foreground">Not set</span>}
+        <span className="text-base font-extrabold text-foreground">{title}</span>
+        {role ? <TagMark kind="role" value={role} size="xs" /> : <span className="text-base text-muted-foreground">Not set</span>}
       </div>
       {children}
     </div>
@@ -339,6 +353,10 @@ type ProfileSettingsProps = {
   onProfileUpdated?: (patch?: { discord_username?: string | null }) => void
   /** Fallback when profile.username is empty (e.g. OAuth name before profile is saved) */
   displayNameFallback?: string | null
+  /** True when the profile read failed: the form is not shown (saving would overwrite with blanks). */
+  loadError?: boolean
+  /** Retry loading the dashboard data when the profile could not be read. */
+  onRetry?: () => void
 }
 
 function directoryVisibilityError(
@@ -384,12 +402,12 @@ function DirectoryVisibilityRow({ initialVisible }: { initialVisible: boolean })
   }
 
   return (
-    <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-3">
+    <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4">
       <div className="min-w-0 flex-1 basis-48">
-        <label htmlFor={switchId} className="text-sm font-bold text-foreground">
+        <label htmlFor={switchId} className="text-base font-bold text-foreground">
           Show me in the member directory
         </label>
-        <p id={descId} className="text-xs text-muted-foreground">
+        <p id={descId} className="text-base text-muted-foreground">
           Other signed-in members can see your username, avatar, title, roles, engine, languages, and bio in the member directory.
         </p>
       </div>
@@ -406,7 +424,7 @@ function DirectoryVisibilityRow({ initialVisible }: { initialVisible: boolean })
   )
 }
 
-export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback }: ProfileSettingsProps) {
+export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback, loadError = false, onRetry }: ProfileSettingsProps) {
   const [username, setUsername] = useState(profile?.username?.trim() ?? "")
   const [discordUsername, setDiscordUsername] = useState(profile?.discord_username?.trim() ?? "")
   const initialRoles = (profile?.profile_roles ?? [])
@@ -425,6 +443,25 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
   const [portfolioUrl, setPortfolioUrl] = useState(profile?.portfolio_url?.trim() ?? "")
   const [avatarUrl, setAvatarUrl] = useState(profile?.avatar_url?.trim() ?? "")
   const [usernameTouched, setUsernameTouched] = useState(false)
+  // INT-5: one settings panel at a time; deep links (`#settings-notifications`, legacy `#privacy`) pick the panel.
+  const [panel, setPanel] = useState<SettingsPanel>("profile")
+  useEffect(() => {
+    const sync = () => {
+      const next = panelFromHash(window.location.hash)
+      if (next) setPanel(next)
+    }
+    sync()
+    window.addEventListener("hashchange", sync)
+    return () => window.removeEventListener("hashchange", sync)
+  }, [])
+  const choosePanel = (next: SettingsPanel) => {
+    setPanel(next)
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}#${SETTINGS_SECTION_IDS[next]}`)
+  }
+  const focusInPanel = (next: SettingsPanel, fieldId: string) => {
+    if (panel !== next) choosePanel(next)
+    requestAnimationFrame(() => document.getElementById(fieldId)?.focus())
+  }
 
   useEffect(() => {
     setUsername(profile?.username?.trim() ?? "")
@@ -517,14 +554,12 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
   useUnsavedChangesGuard(profileSettingsSnapshot !== profileSettingsBaseline)
 
   const trimmedUsername = username.trim()
-  const usernameEmpty = trimmedUsername.length === 0
-  const usernameTooShort = trimmedUsername.length > 0 && trimmedUsername.length < 3
-  const showUsernameError = usernameTooShort || (usernameTouched && usernameEmpty)
-  const usernameErrorMessage = usernameTooShort
-    ? "Username must be at least 3 characters long."
-    : usernameEmpty
-      ? "Username cannot be empty."
-      : null
+  // NOM-1 tolerance: the 3-20 limit applies only when the username changes; a stored
+  // out-of-limit username can still be saved as it is (the server checks the same way).
+  const usernameChanged = trimmedUsername !== (profile?.username?.trim() ?? "")
+  const usernameInvalid = usernameChanged && !checkNameLength(username, USERNAME_LIMITS).ok
+  const usernameErrorMessage = usernameChanged ? nameLengthError(username, USERNAME_LIMITS, usernameTouched) : null
+  const showUsernameError = usernameErrorMessage !== null
   const duplicateRoleSelected =
     primaryRole.trim().length > 0 &&
     secondaryRole.trim().length > 0 &&
@@ -541,15 +576,14 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
     if (!profile?.id) return
 
     setUsernameTouched(true)
-    if (usernameEmpty || trimmedUsername.length < 3) {
-      // The message is shown under the field: reveal it and move focus there instead of a toast.
-      setUsernameTouched(true)
-      document.getElementById("profile-username")?.focus()
+    if (usernameInvalid) {
+      // The message is shown under the field: open its panel and move focus there instead of a toast.
+      focusInPanel("profile", "profile-username")
       return
     }
 
     if (duplicateRoleSelected) {
-      document.getElementById("profile-secondary-role")?.focus()
+      focusInPanel("preferences", "profile-secondary-role")
       return
     }
 
@@ -624,53 +658,59 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
     displayNameFallback?.trim() ||
     "Jammer"
 
-  const activeSection = useSectionScrollSpy(SECTION_ID_LIST, 132)
 
-  // Deep links (`?tab=settings#settings-notifications`): scroll once the tab content is laid out.
-  useEffect(() => {
-    const target = window.location.hash.replace(/^#/, "")
-    if (!target || (!SECTION_ID_LIST.includes(target) && !LEGACY_ANCHORS.includes(target))) return
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => scrollToSection(target, "auto"))
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [])
 
   return (
-    <div className="grid w-full min-w-0 max-w-full gap-3 py-2 md:gap-4 md:py-4 lg:grid-cols-12 lg:gap-[18px]">
-      <div className="lg:col-span-12">
-        <Link
-          href="/dashboard?hub=me"
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl px-1 text-sm font-bold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+    <div className="mx-auto w-full min-w-0 max-w-7xl">
+      <AccountPageHead
+        title="Settings"
+        sub="Profile, directory visibility, notifications and account."
+        actions={
+          profile?.id ? (
+            <Link prefetch={false} href={`/jammer/${profile.id}`} className={ACC_BTN}>
+              My profile
+            </Link>
+          ) : null
+        }
+      />
+      {!profile || loadError ? (
+        <AccountState
+          kind="error"
+          title="Settings unavailable"
+          actions={
+            onRetry ? (
+              <button type="button" className={ACC_BTN_PRIMARY} onClick={onRetry}>
+                Try again
+              </button>
+            ) : null
+          }
         >
-          <AppIcon icon={ICON.navLeft} size="sm" />
-          Me
-        </Link>
+          We could not load your settings. Check your connection and try again.
+        </AccountState>
+      ) : (
+      <div className="grid min-w-0 gap-4 min-[901px]:grid-cols-12 min-[901px]:items-start min-[901px]:gap-6">
+      <div className="min-w-0 min-[901px]:sticky min-[901px]:top-24 min-[901px]:col-span-3">
+        <SettingsNav active={panel} onChange={choosePanel} />
       </div>
-      <div className="hidden lg:col-span-3 lg:block">
-        <SectionRail activeSection={activeSection} />
-      </div>
-      <SectionBar activeSection={activeSection} />
 
-      <div className="grid min-w-0 gap-3 md:gap-4 lg:col-span-9 lg:gap-[18px]">
-        <form onSubmit={handleSaveProfile} className="grid min-w-0 gap-3 md:gap-4 lg:gap-[18px]" aria-label="Profile and preferences">
-          <div className="grid min-w-0 gap-3 md:gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,300px)] lg:gap-[18px]">
+      <div className="grid min-w-0 gap-4 min-[901px]:col-span-9">
+        <form onSubmit={handleSaveProfile} className="grid min-w-0 gap-4" aria-label="Profile and preferences">
             <SectionCard
               id={SETTINGS_SECTION_IDS.profile}
+              panel="profile"
+              activePanel={panel}
               icon={ICON.jammer}
               tone="teal"
-              title="Public profile"
-              description="This is how others will see you on the platform."
+              title="Profile"
+              description="Your name and links, shown on your profile and member cards."
             >
               <Field
                 id="profile-username"
                 label="Username"
                 hint={
                   <>
-                    <Hint id="profile-username-hint">Your unique display name across the platform</Hint>
-                    {showUsernameError && usernameErrorMessage ? (
-                      <p id="profile-username-error" role="alert" className="text-xs font-medium text-destructive">{usernameErrorMessage}</p>
-                    ) : null}
+                    <Hint id="profile-username-hint">Your unique display name across the platform. {USERNAME_LIMITS.min} to {USERNAME_LIMITS.max} characters.</Hint>
+                    <NameLengthHint id="profile-username" value={username} limit={USERNAME_LIMITS} error={usernameErrorMessage} />
                   </>
                 }
               >
@@ -679,10 +719,11 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   onBlur={() => setUsernameTouched(true)}
+                  maxLength={USERNAME_LIMITS.max}
                   placeholder="e.g. PixelWizard42…"
                   autoComplete="username"
                   aria-invalid={showUsernameError}
-                  aria-describedby={showUsernameError ? "profile-username-hint profile-username-error" : "profile-username-hint"}
+                  aria-describedby={`profile-username-hint ${nameDescribedBy("profile-username")}`}
                   className={cn(FIELD, showUsernameError && "border-destructive/60 focus-visible:ring-destructive/20")}
                 />
               </Field>
@@ -717,36 +758,70 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
                   />
                 </Field>
               </div>
+              <SaveBar saving={saving} />
             </SectionCard>
 
-            <aside
-              aria-label="Your profile card"
-              className={cn(CARD, "flex min-w-0 flex-col gap-4 border border-border bg-card p-4")}
+            <SectionCard
+              id={SETTINGS_SECTION_IDS.public}
+              panel="public"
+              activePanel={panel}
+              icon={ICON.findJammers}
+              tone="lavender"
+              title="Public profile"
+              description="What other jammers see, and whether you show up in the directory."
             >
-              <h2 className="font-display text-xl font-extrabold text-foreground">Your profile card</h2>
-              <ProfileCard
-                avatarUrl={avatarUrl || null}
-                displayName={displayName}
-                fallbackName={displayNameFallback ?? undefined}
-                currentTitle={profile?.current_title?.trim() ? profile.current_title.trim() : "Rookie Jammer"}
-                level={levelFromTotalXp(typeof profile?.xp === "number" ? profile.xp : 0)}
-                programmingLanguages={programmingLanguages}
-                maxVisibleProgrammingLanguages={3}
-                size="lg"
-                subtitle="Select your photo to change it"
-                avatarSlot={
-                  <ProfileAvatarPicker
-                    currentAvatarUrl={avatarUrl || null}
-                    displayName={displayName}
-                    onSaved={setAvatarUrl}
-                  />
-                }
-              />
-            </aside>
-          </div>
+              <div className="grid min-w-0 gap-4 min-[1100px]:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
+                <div className="min-w-0 rounded-xl border border-border bg-background/40 p-4">
+                <h2 className="font-display text-xl font-extrabold text-foreground">Your profile card</h2>
+                <ProfileCard
+                  avatarUrl={avatarUrl || null}
+                  displayName={displayName}
+                  fallbackName={displayNameFallback ?? undefined}
+                  currentTitle={profile?.current_title?.trim() ? profile.current_title.trim() : "Rookie Jammer"}
+                  level={levelFromTotalXp(typeof profile?.xp === "number" ? profile.xp : 0)}
+                  programmingLanguages={programmingLanguages}
+                  maxVisibleProgrammingLanguages={3}
+                  size="lg"
+                  subtitle="Select your photo to change it"
+                  avatarSlot={
+                    <ProfileAvatarPicker
+                      currentAvatarUrl={avatarUrl || null}
+                      displayName={displayName}
+                      onSaved={setAvatarUrl}
+                    />
+                  }
+                />
+                </div>
+                <div className="flex min-w-0 flex-col gap-4">
+                  <ul className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border bg-background/40">
+                  {profile ? (
+                    <DirectoryVisibilityRow
+                      key={`${profile.id}-${profile.directory_visible === false ? "hidden" : "visible"}`}
+                      initialVisible={profile.directory_visible !== false}
+                    />
+                  ) : (
+                    <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4">
+                      <div className="min-w-0 flex-1 basis-48">
+                        <p className="text-base font-bold text-foreground">Show me in the member directory</p>
+                        <p className="text-base text-muted-foreground">This setting could not be loaded. Refresh the page to try again.</p>
+                      </div>
+                      <Switch checked disabled aria-label="Show me in the member directory" className="shrink-0" />
+                    </li>
+                  )}
+                  </ul>
+                  {profile?.id ? (
+                    <Link prefetch={false} href={`/jammer/${profile.id}`} className={cn(ACC_BTN, "self-start")}>
+                      Preview my profile
+                    </Link>
+                  ) : null}
+                </div>
+              </div>
+            </SectionCard>
 
           <SectionCard
             id={SETTINGS_SECTION_IDS.preferences}
+            panel="preferences"
+            activePanel={panel}
             icon={ICON.filters}
             tone="lavender"
             title="Default preferences"
@@ -771,7 +846,7 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
                       <>
                         <Hint>Add a second role you can also contribute with</Hint>
                         {duplicateRoleSelected ? (
-                          <p className="text-xs font-medium text-destructive">Secondary role must be different from primary role.</p>
+                          <p className="text-base font-medium text-destructive">Secondary role must be different from primary role.</p>
                         ) : null}
                       </>
                     }
@@ -853,7 +928,7 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
               <SubLabel
                 id="profile-programming-languages"
                 icon={ICON.programmingLanguage}
-                aside={<span className="text-xs font-semibold tabular-nums text-muted-foreground">{programmingLanguages.length} selected</span>}
+                aside={<span className="text-base font-semibold tabular-nums text-muted-foreground">{programmingLanguages.length} selected</span>}
               >
                 Programming languages
               </SubLabel>
@@ -873,14 +948,14 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
                         )
                       }
                       className={cn(
-                        "inline-flex min-h-9 max-w-full items-center gap-2 rounded-lg border px-3 text-xs font-bold transition-colors",
+                        "inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg border px-3 text-base font-bold transition-colors",
                         selected
                           ? "border-lavender/60 bg-lavender/20 text-foreground"
                           : "border-border bg-background/50 text-muted-foreground hover:text-foreground",
                         FOCUS,
                       )}
                     >
-                      <span aria-hidden className="grid min-w-5 place-items-center rounded bg-secondary/80 px-1 text-xs font-bold">
+                      <span aria-hidden className="grid min-w-5 place-items-center rounded bg-secondary/80 px-1 text-base font-bold">
                         {option.short}
                       </span>
                       {option.label}
@@ -892,27 +967,14 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
               <Hint>Languages you write in. Shown on your profile and member cards.</Hint>
             </div>
 
-            <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 border-t border-border/60 pt-4">
-              <p className="text-xs text-muted-foreground">Saves your public profile and default preferences.</p>
-              <Button type="submit" disabled={saving} className="gap-2 rounded-xl font-semibold">
-                {saving ? (
-                  <>
-                    <AppIcon icon={ICON.loading} size="sm" className="animate-spin" />
-                    Saving…
-                  </>
-                ) : (
-                  <>
-                    <AppIcon icon={ICON.confirm} size="sm" />
-                    Save Changes
-                  </>
-                )}
-              </Button>
-            </div>
+            <SaveBar saving={saving} />
           </SectionCard>
         </form>
 
         <SectionCard
           id={SETTINGS_SECTION_IDS.notifications}
+          panel="notifications"
+          activePanel={panel}
           icon={ICON.notifications}
           tone="peach"
           title="Notifications"
@@ -920,8 +982,8 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
         >
           <div className={ROW}>
             <div className="min-w-0 flex-1 basis-48">
-              <p className="text-sm font-bold text-foreground">Push notifications</p>
-              <p className="text-xs text-muted-foreground">Alerts on this device for applications, invites and replies.</p>
+              <p className="text-base font-bold text-foreground">Push notifications</p>
+              <p className="text-base text-muted-foreground">Alerts on this device for applications, invites and replies.</p>
             </div>
             <div className="shrink-0">
               <PushNotificationManager />
@@ -938,6 +1000,8 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
 
         <SectionCard
           id={SETTINGS_SECTION_IDS.account}
+          panel="account"
+          activePanel={panel}
           icon={ICON.locked}
           tone="primary"
           title="Account"
@@ -946,40 +1010,25 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
           <div id="privacy" className="scroll-mt-32 space-y-2 lg:scroll-mt-24">
             <SubLabel>Privacy and sessions</SubLabel>
             <ul className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border bg-background/40">
-              {profile ? (
-                <DirectoryVisibilityRow
-                  key={`${profile.id}-${profile.directory_visible === false ? "hidden" : "visible"}`}
-                  initialVisible={profile.directory_visible !== false}
-                />
-              ) : (
-                <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-3">
-                  <div className="min-w-0 flex-1 basis-48">
-                    <p className="text-sm font-bold text-foreground">Show me in the member directory</p>
-                    <p className="text-xs text-muted-foreground">This setting could not be loaded. Refresh the page to try again.</p>
-                  </div>
-                  <Switch checked disabled aria-label="Show me in the member directory" className="shrink-0" />
-                </li>
-              )}
-              <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-3">
+              <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4">
                 <div className="min-w-0 flex-1 basis-48">
-                  <p className="text-sm font-bold text-foreground">Cookie settings</p>
-                  <p className="text-xs text-muted-foreground">Allow or refuse optional analytics on this browser.</p>
+                  <p className="text-base font-bold text-foreground">Cookie settings</p>
+                  <p className="text-base text-muted-foreground">Allow or refuse optional analytics on this browser.</p>
                 </div>
-                <Button type="button" variant="outline" size="sm" className="shrink-0 gap-2 rounded-xl" aria-haspopup="dialog" onClick={openCookieSettings}>
+                <Button type="button" variant="outline" className="min-h-11 shrink-0 gap-2 rounded-xl text-base" aria-haspopup="dialog" onClick={openCookieSettings}>
                   <AppIcon icon={ICON.cookies} size="sm" />
                   Cookie settings
                 </Button>
               </li>
-              <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-3">
+              <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4">
                 <div className="min-w-0 flex-1 basis-48">
-                  <p className="text-sm font-bold text-foreground">Log out of all devices</p>
-                  <p className="text-xs text-muted-foreground">Ends every session of your account, including this one.</p>
+                  <p className="text-base font-bold text-foreground">Log out of all devices</p>
+                  <p className="text-base text-muted-foreground">Ends every session of your account, including this one.</p>
                 </div>
                 <Button
                   type="button"
                   variant="outline"
-                  size="sm"
-                  className="shrink-0 gap-2 rounded-xl"
+                  className="min-h-11 shrink-0 gap-2 rounded-xl text-base"
                   disabled={signOutPending !== null}
                   onClick={() => setShowSignOutAllDialog(true)}
                 >
@@ -994,10 +1043,10 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
             <SubLabel>Danger zone</SubLabel>
             <div className={cn(ROW, "border-destructive/30 bg-destructive/5")}>
               <div className="min-w-0 flex-1 basis-56">
-                <p className="text-sm font-bold text-foreground">Delete Account</p>
-                <p className="text-xs text-muted-foreground">Permanently delete your account and all associated data. This cannot be undone.</p>
+                <p className="text-base font-bold text-foreground">Delete Account</p>
+                <p className="text-base text-muted-foreground">Permanently delete your account and all associated data. This cannot be undone.</p>
               </div>
-              <Button type="button" variant="destructive" size="sm" onClick={() => setShowDeleteAccountDialog(true)} className="shrink-0 gap-2 rounded-xl">
+              <Button type="button" variant="destructive" onClick={() => setShowDeleteAccountDialog(true)} className="min-h-11 shrink-0 gap-2 rounded-xl text-base">
                 <AppIcon icon={ICON.delete} size="sm" />
                 Delete Account
               </Button>
@@ -1005,6 +1054,8 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
           </div>
         </SectionCard>
       </div>
+      </div>
+      )}
 
       <AlertDialog open={showSignOutAllDialog} onOpenChange={(open) => signOutPending === null && setShowSignOutAllDialog(open)}>
         <AlertDialogContent className="rounded-2xl border-border">
@@ -1015,10 +1066,10 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="gap-2 sm:gap-2">
-            <AlertDialogCancel disabled={signOutPending !== null} className="rounded-xl">
+            <AlertDialogCancel disabled={signOutPending !== null} className="min-h-11 rounded-xl text-base">
               Cancel
             </AlertDialogCancel>
-            <Button type="button" onClick={() => void signOut("global")} disabled={signOutPending !== null} className="gap-2 rounded-xl">
+            <Button type="button" onClick={() => void signOut("global")} disabled={signOutPending !== null} className="min-h-11 gap-2 rounded-xl text-base">
               {signOutPending === "global" ? (
                 <>
                   <AppIcon icon={ICON.loading} className="animate-spin" />
@@ -1042,20 +1093,20 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
               <IconTile icon={ICON.danger} tone="destructive" />
               <div className="space-y-1">
                 <AlertDialogTitle className="text-left">Delete your account?</AlertDialogTitle>
-                <AlertDialogDescription className="text-left text-sm">This action cannot be undone.</AlertDialogDescription>
+                <AlertDialogDescription className="text-left text-base">This action cannot be undone.</AlertDialogDescription>
               </div>
             </div>
           </AlertDialogHeader>
           <div className="rounded-xl bg-muted/50 p-4">
-            <p className="text-sm text-muted-foreground">
+            <p className="text-base text-muted-foreground">
               This will permanently delete your account, your profile, your availability posts, and remove you from any teams.
             </p>
           </div>
           <AlertDialogFooter className="gap-2 sm:gap-2">
-            <AlertDialogCancel disabled={deletingAccount} className="rounded-xl">
+            <AlertDialogCancel disabled={deletingAccount} className="min-h-11 rounded-xl text-base">
               Cancel
             </AlertDialogCancel>
-            <Button type="button" variant="destructive" onClick={handleDeleteAccount} disabled={deletingAccount} className="gap-2 rounded-xl">
+            <Button type="button" variant="destructive" onClick={handleDeleteAccount} disabled={deletingAccount} className="min-h-11 gap-2 rounded-xl text-base">
               {deletingAccount ? (
                 <>
                   <AppIcon icon={ICON.loading} size="sm" className="animate-spin" />

@@ -10,9 +10,8 @@ import { buildBentoDashboardData } from "@/components/dashboard/bento-real"
 import type { GamificationSnapshot } from "@/lib/gamification-snapshot"
 import { shouldShowDashboardSkeleton } from "@/lib/dashboard-tab-ready"
 import type { TeamData } from "@/components/dashboard-my-teams"
-import { DashboardRecommendedTeams } from "@/components/dashboard-recommended-teams"
-import { DashboardAvailabilityCompact } from "@/components/dashboard-availability-compact"
-import { DashboardInboxCompact } from "@/components/dashboard-inbox-compact"
+import { InboxV4 } from "@/components/account/inbox-v4"
+import { MyPostsV4 } from "@/components/account/posts-v4"
 import type { ApplicationData } from "@/components/dashboard-incoming-applications"
 import type { InvitationData } from "@/components/dashboard-squad-invitations"
 import type {
@@ -24,7 +23,6 @@ import { ICON } from "@/lib/icons"
 import { notifyAvailabilityPostsChanged } from "@/lib/availability-count"
 import { Trash2 } from "lucide-react"
 import { Tabs, TabsContent } from "@/components/ui/tabs"
-import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 import { scrollBehavior } from "@/lib/motion"
@@ -67,7 +65,6 @@ import type { DashboardBootstrap } from "@/lib/dashboard-bootstrap"
 import type { ProfileSettingsProfile } from "@/components/profile-settings"
 import { getEmailPreferences, type EmailPreferencesResult } from "@/app/actions/email-preferences-actions"
 import { useNotificationsContext } from "@/hooks/use-notifications"
-import { PushNotificationBanner } from "@/components/push-notification-banner"
 import type { Session } from "@supabase/supabase-js"
 import { showGamificationRewards } from "@/components/gamification-reward-toasts"
 import { gamificationRewardHasToast } from "@/lib/gamification-reward-types"
@@ -243,9 +240,9 @@ const ProfileSettings = dynamic(
   { loading: () => <TabPanelLoading label="Loading settings…" />, ssr: false },
 )
 
-const DashboardAchievementsTab = dynamic(
-  () => import("@/components/gamification-dashboard").then((mod) => mod.DashboardAchievementsTab),
-  { loading: () => <TabPanelLoading label="Loading achievements…" />, ssr: false },
+const RewardsV4 = dynamic(
+  () => import("@/components/account/rewards-v4").then((mod) => mod.RewardsV4),
+  { loading: () => <TabPanelLoading label="Loading rewards…" />, ssr: false },
 )
 
 function DashboardLoadingSkeleton() {
@@ -347,62 +344,6 @@ function ResponsiveConfirmDrawer({
   )
 }
 
-function relativeDateLabel(dateIso: string): string {
-  const diffMs = Date.now() - new Date(dateIso).getTime()
-  if (!Number.isFinite(diffMs)) return "now"
-  const minutes = Math.floor(diffMs / 60000)
-  if (minutes < 1) return "now"
-  if (minutes < 60) return `${minutes}m`
-  const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours}h`
-  const days = Math.floor(hours / 24)
-  return `${days}d`
-}
-
-function DashboardRecentActivityList({
-  items,
-}: {
-  items: NormalizedNotificationFeedItem[]
-}) {
-  const latest = items.slice(0, 4)
-
-  if (latest.length === 0) {
-    return <p className="py-1 text-sm text-muted-foreground">No recent notifications</p>
-  }
-
-  return (
-    <ul className="divide-y divide-border/40">
-      {latest.map((item) => (
-        <li key={item.id} className="flex items-start justify-between gap-3 py-2">
-          <p className="line-clamp-2 min-w-0 text-sm text-foreground">{item.message}</p>
-          <span className="shrink-0 text-sm text-muted-foreground">
-            {relativeDateLabel(item.created_at)}
-          </span>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-/** Standalone card — Inbox / My posts side columns. */
-function DashboardRecentActivity({
-  items,
-}: {
-  items: NormalizedNotificationFeedItem[]
-}) {
-  return (
-    <Card className="border-border/40 bg-card">
-      <CardContent className="space-y-3 p-4">
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-sm font-bold text-foreground">Recent activity</p>
-          <AppIcon icon={ICON.time} size="sm" tone="muted" />
-        </div>
-        <DashboardRecentActivityList items={items} />
-      </CardContent>
-    </Card>
-  )
-}
-
 /**
  * DS-3a perf: own email preferences straight from the browser through the
  * owner-only RPC (get_my_email_preferences, EXECUTE for authenticated). Falls back
@@ -434,7 +375,6 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
   const searchParams = useSearchParams()
   const tabFromUrl = searchParams.get("tab")
     const highlightRequestId = searchParams.get("highlightRequest")
-  const availabilityWizardOpen = searchParams.get("new") === "1" || Boolean(searchParams.get("edit")?.trim())
 
   const urlTab = useMemo(
     () => resolveDashboardTab(tabFromUrl ?? defaultTabProp),
@@ -538,6 +478,9 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
     : (sharedNotifications?.notifications ?? EMPTY_ACTIVITY_NOTIFICATIONS)
   const [loading, setLoading] = useState(!fixture)
   const [loadError, setLoadError] = useState(false)
+  // INT-5: the profile and inbox reads fail on their own; Settings and Inbox show their error state.
+  const [profileLoadError, setProfileLoadError] = useState(false)
+  const [inboxLoadError, setInboxLoadError] = useState(false)
   const [showAvailabilityModal, setShowAvailabilityModal] = useState(false)
   const [availabilityModalContext, setAvailabilityModalContext] = useState<string | null>(null)
   const [hasShownAvailabilityPrompt, setHasShownAvailabilityPrompt] = useState(false)
@@ -669,6 +612,8 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
 
   const loadData = useCallback(async () => {
     setLoadError(false)
+    setProfileLoadError(false)
+    setInboxLoadError(false)
     try {
       const { data: { session: authSession } } = await supabase.auth.getSession()
       if (!authSession?.user) {
@@ -796,7 +741,10 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
           .eq("id", uid)
           .maybeSingle()
 
-        if (fallbackProfileError && mountedRef.current) setLoadError(true)
+        if (fallbackProfileError && mountedRef.current) {
+          setLoadError(true)
+          setProfileLoadError(true)
+        }
         if (!fallbackProfileError) {
           profileData = fallbackProfileData
             ? { ...fallbackProfileData, profile_roles: [] }
@@ -818,6 +766,7 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
 
       if (joinBundleResult.error) {
         toast.error("Could not load inbox data.", { description: joinBundleResult.error })
+        if (mountedRef.current) setInboxLoadError(true)
       }
 
       const bundle = joinBundleResult.data ?? {
@@ -1562,7 +1511,7 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
     [gamification, teams, sentApplications, availabilityPosts, activityNotifications],
   )
 
-  if (shouldShowDashboardSkeleton(activeTab, loading, rewardsReady, coreReady)) {
+  if (activeTab !== "inbox" && activeTab !== "availability" && shouldShowDashboardSkeleton(activeTab, loading, rewardsReady, coreReady)) {
     return <DashboardLoadingSkeleton />
   }
 
@@ -1604,70 +1553,48 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
               />
             </TabsContent>
 
-            <TabsContent value="inbox" className="mt-0 flex min-w-0 max-w-full flex-col gap-4 md:gap-6">
-              <div className="mx-auto grid w-full min-w-0 max-w-6xl gap-4 lg:grid-cols-12">
-                <div className="min-w-0 space-y-4 lg:col-span-8">
-                  <PushNotificationBanner />
-                  <DashboardInboxCompact
-                    applications={applications}
-                    invitations={invitations}
-                    sentApplications={sentApplications}
-                    sentInvitations={sentInvitationsOutbox}
-                    cancellingSentRequestId={cancellingSentRequestId}
-                    onAcceptApplication={handleAcceptApplication}
-                    onDeclineApplication={handleDeclineApplication}
-                    onAcceptInvitation={handleAcceptInvitation}
-                    onDeclineInvitation={handleDeclineInvitation}
-                    busyRequestId={busyInboxRequestId}
-                    onCancelPendingSentRequest={handleCancelPendingSentRequest}
-                  />
-                </div>
-                <div className="hidden space-y-4 lg:col-span-4 lg:sticky lg:top-24 lg:block lg:self-start">
-                  <DashboardRecentActivity items={activityNotifications} />
-                </div>
-              </div>
+            <TabsContent value="inbox" className="mt-0 min-w-0 max-w-full">
+              <InboxV4
+                loading={loading}
+                loadError={(loadError || inboxLoadError) && !loading}
+                onRetry={() => void loadData()}
+                applications={applications}
+                invitations={invitations}
+                sentApplications={sentApplications}
+                sentInvitations={sentInvitationsOutbox}
+                activity={activityNotifications}
+                busyRequestId={busyInboxRequestId}
+                cancellingSentRequestId={cancellingSentRequestId}
+                highlightRequestId={highlightRequestId}
+                onAcceptApplication={handleAcceptApplication}
+                onDeclineApplication={handleDeclineApplication}
+                onAcceptInvitation={handleAcceptInvitation}
+                onDeclineInvitation={handleDeclineInvitation}
+                onCancelPendingSentRequest={handleCancelPendingSentRequest}
+              />
             </TabsContent>
 
-                        <TabsContent value="availability" className="mt-0 flex min-w-0 max-w-full flex-col gap-4 md:gap-6">
-              <div className={cn("mx-auto grid w-full min-w-0 max-w-6xl gap-4", availabilityWizardOpen ? "" : "lg:grid-cols-12")}>
-                <div className={cn("min-w-0 space-y-4", availabilityWizardOpen ? "" : "lg:col-span-8")}>
-                  <DashboardAvailabilityCompact
-                    posts={availabilityPosts}
-                    onDeletePost={handleDeleteAvailabilityPostClick}
-                    onRenewPost={handleRenewAvailabilityPost}
-                    renewingPostId={renewingAvailabilityPostId}
-                    profileAvatarUrl={profile?.avatar_url ?? null}
-                    onPostsChanged={() => void loadData()}
-                  />
-                  {availabilityWizardOpen ? null : (
-                    <div className="lg:hidden">
-                      <DashboardRecommendedTeams teams={recommendedTeams} ready={recommendedReady} compact headingId="availability-recommended-squads-heading" />
-                    </div>
-                  )}
-                </div>
-                {availabilityWizardOpen ? null : (
-                  <div className="hidden space-y-4 lg:col-span-4 lg:sticky lg:top-[88px] lg:block lg:self-start">
-                    <DashboardRecommendedTeams teams={recommendedTeams} ready={recommendedReady} compact headingId="availability-recommended-squads-heading" />
-                    <DashboardRecentActivity items={activityNotifications} />
-                  </div>
-                )}
-              </div>
+            <TabsContent value="availability" className="mt-0 min-w-0 max-w-full">
+              <MyPostsV4
+                posts={availabilityPosts}
+                loading={loading}
+                loadError={loadError && !loading}
+                onRetry={() => void loadData()}
+                onDeletePost={handleDeleteAvailabilityPostClick}
+                onRenewPost={handleRenewAvailabilityPost}
+                renewingPostId={renewingAvailabilityPostId}
+                onPostsChanged={() => void loadData()}
+              />
             </TabsContent>
 
             <TabsContent value="achievements" className="mt-0 min-w-0 max-w-full">
-              <div className="min-w-0 w-full max-w-full">
-                {session?.user?.id ? (
-                  <DashboardAchievementsTab
-                    userId={session.user.id}
-                    snapshot={gamification}
-                    onDataChanged={() => void loadData()}
-                  />
-                ) : null}
-              </div>
+              {session?.user?.id ? (
+                <RewardsV4 userId={session.user.id} snapshot={gamification} onDataChanged={() => void loadData()} />
+              ) : null}
             </TabsContent>
 
             <TabsContent value="settings" className="mt-0 flex w-full min-w-0 max-w-full flex-col">
-              <div className="mx-auto w-full min-w-0 max-w-6xl">
+              <div className="w-full min-w-0">
                 <ProfileSettings
                   profile={profile}
                   onProfileUpdated={(patch) => {
@@ -1677,6 +1604,8 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
                     }
                   }}
                   displayNameFallback={displayName}
+                  loadError={profileLoadError && !loading}
+                  onRetry={() => void loadData()}
                 />
               </div>
             </TabsContent>
@@ -1732,10 +1661,10 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
             <Trash2 className="size-5 text-destructive" />
           </div>
         }
-        title="Remove this availability announcement?"
-        description="Your announcement will be removed from the Available Players list."
-        confirmLabel="Remove"
-        cancelLabel="Cancel"
+        title="Close this post?"
+        description="It is removed from the jammer directory. You can post again at any time."
+        confirmLabel="Close post"
+        cancelLabel="Keep it"
         onConfirm={() => availabilityPostIdToDelete && handleDeleteAvailabilityPost(availabilityPostIdToDelete)}
         onCancel={() => setAvailabilityPostIdToDelete(null)}
         confirmClassName="bg-destructive text-destructive-foreground hover:bg-destructive/90"

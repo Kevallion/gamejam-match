@@ -67,8 +67,14 @@ export function AppShell({
   const levelLabel = `Lvl ${level} · ${account.currentTitle?.trim() || "Rookie Jammer"}`
   const isHomeGreeting = !hubMe && tab === "squads" && isDashboardPath(pathname)
   // These routes (and the Bento home greeting) render their own h1, so the bar title must not be a second one.
+  // INT-5: the v4 account pages (Inbox, My posts, Rewards, Settings) render their own h1 too.
+  const accountPageOwnsHeading =
+    !hubMe &&
+    isDashboardPath(pathname) &&
+    ["inbox", "availability", "achievements", "settings"].includes(searchParams.get("tab") ?? "")
   const pageOwnsHeading =
     isHomeGreeting ||
+    accountPageOwnsHeading ||
     /^\/(create-team|teams\/[^/]+|jammer\/[^/]+|invitation\/[^/]+|sync-jams|showcase)(\/|$)/.test(pathname)
 
   return (

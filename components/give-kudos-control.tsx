@@ -77,7 +77,7 @@ export function GiveKudosControl({
       <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
-          className="w-full gap-2 rounded-xl border-lavender/35 bg-lavender/5 hover:bg-lavender/10 sm:w-auto"
+          className="min-h-11 w-full gap-2 rounded-xl border-lavender/35 bg-lavender/5 text-base hover:bg-lavender/10 sm:w-auto"
           disabled={pending}
         >
           {pending ? (
