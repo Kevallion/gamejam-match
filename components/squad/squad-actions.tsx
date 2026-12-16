@@ -35,8 +35,9 @@ type SquadActionsProps = {
   /**
    * "inline": header row (lg and up). "bar": thumb-reach bar fixed just above the app's
    * mobile hotbar (below lg), with Manage / Leave in a "More" menu.
+   * "box": INT-4 v4 info box, a full-width column at every width.
    */
-  variant?: "inline" | "bar"
+  variant?: "inline" | "bar" | "box"
 }
 
 const SECONDARY = "min-h-11 flex-1 basis-28 gap-2 rounded-xl px-3 text-base lg:flex-none lg:basis-auto lg:px-4"
@@ -81,34 +82,36 @@ export function SquadActions({ teamId, teamName, isOwner, discordLink, variant =
     }
   }
 
+  const box = variant === "box"
+  const sec = box ? "min-h-11 flex-1 basis-28 gap-2 rounded-xl px-3 text-base" : SECONDARY
   const inlineActions = (
-    <div className="flex min-w-0 flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center lg:justify-end">
+    <div className={cn("flex min-w-0 flex-col gap-2", !box && "lg:flex-row lg:flex-wrap lg:items-center lg:justify-end")}>
       {discordLink ? (
-        <JoinSquadDiscordButton href={discordLink} label="Open Discord" className="w-full lg:w-auto" />
+        <JoinSquadDiscordButton href={discordLink} label="Open Discord" className={cn("w-full", !box && "lg:w-auto")} />
       ) : null}
       <div className="flex min-w-0 flex-wrap gap-2">
         {isOwner ? (
-          <Button asChild variant="outline" className={SECONDARY}>
+          <Button asChild variant="outline" className={sec}>
             <Link prefetch={false} href={`/teams/${teamId}/manage`}>
               <Settings className="size-4" aria-hidden />
               Manage
             </Link>
           </Button>
         ) : (
-          <Button type="button" variant="outline" className={SECONDARY} onClick={() => setLeaveOpen(true)}>
+          <Button type="button" variant="outline" className={sec} onClick={() => setLeaveOpen(true)}>
             <LogOut className="size-4" aria-hidden />
             Leave
           </Button>
         )}
         {isOwner ? (
-          <Button asChild variant="outline" className={SECONDARY}>
+          <Button asChild variant="outline" className={sec}>
             <Link prefetch={false} href="/find-members">
               <UserPlus className="size-4" aria-hidden />
               Invite
             </Link>
           </Button>
         ) : null}
-        <Button type="button" variant="outline" className={SECONDARY} onClick={() => void handleShare()}>
+        <Button type="button" variant="outline" className={sec} onClick={() => void handleShare()}>
           <Share2 className="size-4" aria-hidden />
           Share
         </Button>

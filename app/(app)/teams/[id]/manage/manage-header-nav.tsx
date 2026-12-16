@@ -75,8 +75,8 @@ export const managePanelId = (id: string) => `manage-panel-${id}`
 
 /**
  * Real tabs (WAI-ARIA tabs pattern); the parent owns the active section and syncs it with ?section=.
- * Arrow keys, Home and End move between tabs. Below lg: a segmented control (each tab is a pill in a
- * shared track). SQUAD-MANAGE-V3 only renders it below lg; the lg underline styles stay for reuse.
+ * Arrow keys, Home and End move between tabs. INT-4: v4 flat text tabs (teal underline, thin rule).
+ * SQUAD-MANAGE-V3 only renders it below lg.
  */
 export function ManageSectionTabs({
   sections,
@@ -117,11 +117,8 @@ export function ManageSectionTabs({
       role="tablist"
       aria-label="Manage sections"
       className={cn(
-        "relative flex min-w-0 gap-1",
-        // Mobile: segmented control.
-        "max-lg:scroll-hidden max-lg:overflow-x-auto max-lg:rounded-2xl max-lg:border max-lg:border-border max-lg:bg-card max-lg:p-1",
-        // Desktop: tab bar closed by a rule.
-        "lg:gap-2 lg:border-b lg:border-border",
+        // INT-4: v4 in-page tabs, flat text on a thin rule, the selected one teal-underlined.
+        "scroll-hidden relative flex min-w-0 gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain border-b border-border [touch-action:pan-x_pan-y]",
       )}
     >
       {sections.map((section, index) => {
@@ -141,13 +138,11 @@ export function ManageSectionTabs({
             onClick={() => onChange(section.id)}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={cn(
-              "inline-flex min-h-11 flex-auto shrink-0 items-center justify-center gap-2 whitespace-nowrap px-3 text-base font-semibold transition-colors",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-              "max-lg:rounded-xl",
-              "lg:-mb-px lg:flex-none lg:border-b-2 lg:px-4",
+              "-mb-px inline-flex min-h-12 shrink-0 items-center gap-2 whitespace-nowrap border-b-[3px] px-3 text-base font-extrabold transition-colors first:pl-0 motion-reduce:transition-none",
+              "rounded-t-lg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal",
               selected
-                ? "max-lg:bg-muted max-lg:text-foreground lg:border-primary lg:text-foreground"
-                : "text-muted-foreground hover:text-foreground lg:border-transparent",
+                ? "border-teal text-foreground"
+                : "border-transparent text-muted-foreground hover:text-foreground",
               section.tone === "danger" && (selected ? "text-destructive" : "text-destructive/80 hover:text-destructive"),
             )}
           >

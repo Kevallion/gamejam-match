@@ -4,8 +4,6 @@ import { notFound } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { discordLinkFromEmbed, type TeamDiscordEmbed } from "@/lib/team-discord"
 import { Navbar } from "@/components/navbar"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import {
   InvitationRespondClient,
   type InvitationPageTeam,
@@ -33,20 +31,21 @@ export default async function InvitationPage({ params }: PageProps) {
 
   if (!user) {
     return (
-      <div className="flex min-h-dvh flex-col bg-background">
+      <div className="flex min-h-dvh flex-col bg-background min-[901px]:min-h-0">
         <Navbar />
-        <MainRegion className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-16 lg:pt-24">
-          <Card className="rounded-2xl border-border/50 bg-card">
-            <CardContent className="space-y-4 p-8 text-center">
-              <h1 className="text-xl font-extrabold text-foreground">Sign in to view this invitation</h1>
-              <p className="text-sm text-muted-foreground">
-                Open GameJamCrew with the account that received the invite, then use the link from your email again.
-              </p>
-              <Button asChild className="w-full rounded-xl bg-teal text-teal-foreground hover:bg-teal/90">
-                <Link href="/">Back to home</Link>
-              </Button>
-            </CardContent>
-          </Card>
+        <MainRegion className="flex-1 px-4 pb-12 pt-6 sm:px-6 min-[901px]:pt-8">
+          <section className="mx-auto flex w-full max-w-2xl flex-col items-start gap-4 rounded-2xl border border-border bg-card p-6">
+            <h1 className="text-2xl font-extrabold text-foreground">Sign in to view this invitation</h1>
+            <p className="text-base text-muted-foreground">
+              Open GameJamCrew with the account that received the invite, then use the link from your email again.
+            </p>
+            <Link
+              href="/"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-4 text-base font-extrabold text-primary-foreground hover:bg-primary/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            >
+              Back to home
+            </Link>
+          </section>
         </MainRegion>
       </div>
     )

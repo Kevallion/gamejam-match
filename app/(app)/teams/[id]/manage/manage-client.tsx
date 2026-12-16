@@ -91,6 +91,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { MainRegion } from "@/components/main-region"
+import { NameLengthHint, nameDescribedBy, nameLengthError } from "@/components/name-length-hint"
+import { GAME_NAME_LIMITS, TEAM_NAME_LIMITS } from "@/lib/name-limits"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -217,6 +219,8 @@ export default function TeamManageClient() {
   const [loading, setLoading] = useState(true)
   // SQUAD-MANAGE-V3: active tab synced with ?section= (replaceState, so no navigation and no refetch).
   const [section, setSection] = useState<ManageSectionId>("overview")
+  /** INT-4: name-length errors stay quiet for "too short" until the first save attempt. */
+  const [nameCheckShown, setNameCheckShown] = useState(false)
   const pendingAnchorRef = useRef<string | null>(null)
   useEffect(() => {
     const resolved = resolveSection(new URLSearchParams(window.location.search).get("section"))
@@ -676,6 +680,13 @@ export default function TeamManageClient() {
 
   const handleEditSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    const teamNameError = nameLengthError(editForm.team_name, TEAM_NAME_LIMITS, true)
+    const gameNameError = nameLengthError(editForm.game_name, GAME_NAME_LIMITS, true)
+    if (teamNameError || gameNameError) {
+      setNameCheckShown(true)
+      document.getElementById(teamNameError ? "team_name" : "game_name")?.focus()
+      return
+    }
     setEditSaving(true)
     try {
       const namedLookingFor = editForm.looking_for.filter((entry) => entry.role)
@@ -1027,8 +1038,8 @@ export default function TeamManageClient() {
             }
           />
 
-          {/* Below lg: sticky segmented control, one tab at a time. At lg the tabs are hidden and every tile shows. */}
-          <div className="sticky top-14 z-20 -mx-4 bg-background/95 px-4 py-2 backdrop-blur lg:hidden">
+          {/* Below lg: sticky v4 tabs (INT-4), one tab at a time. At lg the tabs are hidden and every tile shows. */}
+          <div className="sticky top-[calc(4rem+env(safe-area-inset-top,0px))] z-20 -mx-4 bg-background px-4 lg:hidden">
             <ManageSectionTabs sections={manageSections} value={section} onChange={selectSection} />
           </div>
 
@@ -1229,12 +1240,20 @@ export default function TeamManageClient() {
                         <Input
                           id="team_name" name="team_name" type="text" autoComplete="off"
                           value={editForm.team_name}
+                          aria-invalid={nameLengthError(editForm.team_name, TEAM_NAME_LIMITS, nameCheckShown) ? true : undefined}
+                          aria-describedby={nameDescribedBy("team_name")}
                           onChange={(e) =>
                             setEditForm((prev) => ({ ...prev, team_name: e.target.value }))
                           }
                           placeholder="e.g. The Pixel Knights…"
                           className="min-h-11 rounded-xl text-base"
                           required
+                        />
+                        <NameLengthHint
+                          id="team_name"
+                          value={editForm.team_name}
+                          limit={TEAM_NAME_LIMITS}
+                          error={nameLengthError(editForm.team_name, TEAM_NAME_LIMITS, nameCheckShown)}
                         />
                       </div>
                       </div>
@@ -1244,12 +1263,20 @@ export default function TeamManageClient() {
                         <Input
                           id="game_name" name="game_name" type="text" autoComplete="off"
                           value={editForm.game_name}
+                          aria-invalid={nameLengthError(editForm.game_name, GAME_NAME_LIMITS, nameCheckShown) ? true : undefined}
+                          aria-describedby={nameDescribedBy("game_name")}
                           onChange={(e) =>
                             setEditForm((prev) => ({ ...prev, game_name: e.target.value }))
                           }
                           placeholder="e.g. Ludum Dare 57…"
                           className="min-h-11 rounded-xl text-base"
                           required
+                        />
+                        <NameLengthHint
+                          id="game_name"
+                          value={editForm.game_name}
+                          limit={GAME_NAME_LIMITS}
+                          error={nameLengthError(editForm.game_name, GAME_NAME_LIMITS, nameCheckShown)}
                         />
                       </div>
                       </div>

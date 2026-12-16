@@ -1,12 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Navbar } from "@/components/navbar"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent } from "@/components/ui/card"
 import { UserAvatar } from "@/components/user-avatar"
 import { acceptTeamInvitation } from "@/app/actions/team-membership-actions"
 import {
@@ -16,11 +13,16 @@ import {
 import { ENGINE_OPTIONS, EXPERIENCE_STYLES, ROLE_STYLES } from "@/lib/constants"
 import { TagLabel } from "@/components/tag-icon"
 import { supabase } from "@/lib/supabase"
-import { Check, Gamepad2, LoaderCircle, X } from "lucide-react"
+import { Check, LoaderCircle, X } from "lucide-react"
 import { toast } from "sonner"
 import { showGamificationRewards } from "@/components/gamification-reward-toasts"
 import { gamificationRewardHasToast } from "@/lib/gamification-reward-types"
 import { MainRegion } from "@/components/main-region"
+
+const BTN =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold text-foreground transition-colors hover:border-teal disabled:opacity-60 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+const BTN_PRIMARY =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-base font-extrabold text-primary-foreground transition-colors hover:bg-primary/85 disabled:opacity-60 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 
 export type InvitationPageTeam = {
   team_name: string | null
@@ -111,160 +113,133 @@ export function InvitationRespondClient(props: {
     }
   }
 
+  const crumbs = (
+    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-base font-bold text-muted-foreground">
+      <Link href="/dashboard?tab=inbox" className="inline-flex min-h-11 items-center rounded text-teal underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-teal">
+        Inbox
+      </Link>
+      <span aria-hidden>/</span>
+      <span>Invitation</span>
+    </nav>
+  )
+
   if (props.status !== "pending") {
     return (
-      <div className="flex min-h-dvh flex-col bg-background">
+      <div className="flex min-h-dvh flex-col bg-background min-[901px]:min-h-0">
         <Navbar />
-        <MainRegion className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-4 py-16 lg:pt-24">
-          <Card className="rounded-2xl border-border/50 bg-card">
-            <CardContent className="space-y-4 p-8 text-center">
-              <p className="text-lg font-bold text-foreground">This invitation is no longer pending.</p>
-              <p className="text-sm text-muted-foreground">
-                It may have been accepted, declined, or cancelled. Check your inbox or team list.
+        <MainRegion className="flex-1">
+          <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 pb-8">
+            {crumbs}
+            <section className="flex flex-col items-start gap-4 rounded-2xl border border-border bg-card p-6">
+              <h1 className="text-2xl font-extrabold text-foreground">This invitation is no longer available</h1>
+              <p className="text-base text-muted-foreground">
+                It may have been accepted, declined, or cancelled. Check your inbox or your squads.
               </p>
-              <Button asChild className="rounded-xl bg-teal text-teal-foreground hover:bg-teal/90">
-                <Link href="/dashboard?tab=inbox">Open inbox</Link>
-              </Button>
-            </CardContent>
-          </Card>
+              <Link href="/dashboard?tab=inbox" className={BTN_PRIMARY}>
+                Back to inbox
+              </Link>
+            </section>
+          </div>
         </MainRegion>
       </div>
     )
   }
 
+  const squadName = props.team.team_name ?? "a squad"
+  const facts: { label: string; value: ReactNode }[] = []
+  if (roleValue) facts.push({ label: "Your role", value: <TagLabel kind="role" value={roleValue} size="sm" wrap /> })
+  if (props.team.jam_title?.trim() || props.team.game_name?.trim())
+    facts.push({ label: "Jam", value: props.team.jam_title?.trim() || props.team.game_name?.trim() })
+  if (engineLabel) facts.push({ label: "Engine", value: engineLabel })
+  if (props.team.team_vibe?.trim()) facts.push({ label: "Style", value: props.team.team_vibe.trim() })
+  if (expLabel) facts.push({ label: "Experience", value: expLabel })
+
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
+    <div className="flex min-h-dvh flex-col bg-background min-[901px]:min-h-0">
       <Navbar />
-      <MainRegion className="mx-auto w-full max-w-2xl flex-1 px-4 py-8 lg:py-16 lg:pt-24">
-        <div className="mb-6 space-y-2">
-          <Badge variant="outline" className="rounded-full border-lavender/30 bg-lavender/10 text-lavender">
-            Squad invitation
-          </Badge>
-          <h1 className="text-3xl font-extrabold tracking-tight text-foreground md:text-4xl">
-            You&apos;re invited to{" "}
-            <span className="text-teal">{props.team.team_name ?? "a squad"}</span>
-          </h1>
-          <p className="text-muted-foreground">
-            Review the project below, then accept or decline — your call, no pressure.
-          </p>
-        </div>
+      <MainRegion className="flex-1">
+        <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 pb-8">
+          {crumbs}
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h1 className="text-2xl font-extrabold tracking-tight text-foreground min-[901px]:text-3xl">Squad invitation</h1>
+            <Link prefetch={false} href={`/teams/${props.teamId}`} className={BTN}>
+              View squad
+            </Link>
+          </div>
 
-        {props.captainUserId ? (
-          <Card className="mb-6 rounded-2xl border-border/50 bg-card">
-            <CardContent className="flex flex-wrap items-center gap-4 p-5">
-              <UserAvatar
-                src={props.captainAvatarUrl}
-                fallbackName={props.captainUsername ?? "Captain"}
-                size="md"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold text-muted-foreground">
-                  Invited by
-                </p>
-                <Link
-                  prefetch={false}
-                  href={`/jammer/${props.captainUserId}`}
-                  className="text-lg font-bold text-foreground hover:text-teal"
-                >
-                  {props.captainUsername ?? "Squad captain"}
-                </Link>
-              </div>
-              <Button variant="outline" size="sm" className="rounded-xl border-border/60" asChild>
-                <Link prefetch={false} href={`/jammer/${props.captainUserId}`}>View profile</Link>
-              </Button>
-            </CardContent>
-          </Card>
-        ) : null}
-
-        {props.inviteMessage?.trim() ? (
-          <Card className="mb-6 rounded-2xl border-lavender/25 bg-secondary/30">
-            <CardContent className="p-5">
-              <p className="mb-2 text-xs font-semibold text-lavender">
-                Message from the captain
-              </p>
-              <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
-                {props.inviteMessage.trim()}
-              </p>
-            </CardContent>
-          </Card>
-        ) : null}
-
-        <Card className="rounded-2xl border-border/50 bg-card">
-          <CardContent className="space-y-5 p-6">
-            <div className="flex flex-wrap items-center gap-2">
-              {roleValue ? (
-                <TagLabel kind="role" value={roleValue} size="xs" />
-              ) : null}
-              {props.team.game_name?.trim() ? (
-                <Badge className="gap-2 rounded-full bg-peach/15 px-3 py-1 text-xs font-semibold text-peach">
-                  <Gamepad2 className="size-3" aria-hidden />
-                  {props.team.game_name}
-                </Badge>
-              ) : null}
-              {engineLabel ? (
-                <Badge className="rounded-full bg-teal/15 px-3 py-1 text-xs font-semibold text-teal">
-                  {engineLabel}
-                </Badge>
-              ) : null}
-              {props.team.jam_title?.trim() ? (
-                <Badge className="rounded-full bg-mint/15 px-3 py-1 text-xs font-semibold text-mint">
-                  {props.team.jam_title}
-                </Badge>
+          <section aria-labelledby="invitation-squad" className="flex min-w-0 flex-col gap-6 rounded-2xl border border-border bg-card p-6">
+            <div className="flex min-w-0 flex-col gap-2">
+              <h2 id="invitation-squad" className="text-2xl font-extrabold text-foreground [overflow-wrap:anywhere]">
+                You&apos;re invited to <span className="text-teal">{squadName}</span>
+              </h2>
+              {props.captainUserId ? (
+                <div className="flex min-w-0 flex-wrap items-center gap-3 text-base text-muted-foreground">
+                  <UserAvatar src={props.captainAvatarUrl} fallbackName={props.captainUsername ?? "Captain"} size="xs" decorative />
+                  <span>
+                    Invited by{" "}
+                    <Link
+                      prefetch={false}
+                      href={`/jammer/${props.captainUserId}`}
+                      className="inline-flex min-h-11 items-center rounded font-extrabold text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-teal"
+                    >
+                      {props.captainUsername ?? "Squad captain"}
+                    </Link>
+                  </span>
+                </div>
               ) : null}
             </div>
 
+            {props.inviteMessage?.trim() ? (
+              <blockquote className="rounded-2xl border border-lavender/35 bg-lavender/10 p-4">
+                <p className="mb-2 text-base font-bold text-lavender-text">Message from the captain</p>
+                <p className="whitespace-pre-wrap text-base leading-relaxed text-foreground [overflow-wrap:anywhere]">
+                  {props.inviteMessage.trim()}
+                </p>
+              </blockquote>
+            ) : null}
+
+            {facts.length > 0 ? (
+              <dl className="flex min-w-0 flex-col gap-3 text-base">
+                {facts.map((fact) => (
+                  <div key={fact.label} className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                    <dt className="font-bold text-muted-foreground">{fact.label}</dt>
+                    <dd className="min-w-0 text-right font-extrabold text-foreground [overflow-wrap:anywhere]">{fact.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+
             {props.team.description?.trim() ? (
-              <div>
-                <p className="mb-1 text-xs font-semibold text-muted-foreground">Project</p>
-                <p className="text-sm leading-relaxed text-foreground">{props.team.description.trim()}</p>
-              </div>
-            ) : null}
-            {props.team.team_vibe?.trim() ? (
-              <div>
-                <p className="mb-1 text-xs font-semibold text-muted-foreground">Squad vibe</p>
-                <p className="text-sm text-foreground">{props.team.team_vibe.trim()}</p>
-              </div>
-            ) : null}
-            {expLabel ? (
-              <div>
-                <p className="mb-1 text-xs font-semibold text-muted-foreground">Experience level</p>
-                <p className="text-sm text-foreground">{expLabel}</p>
+              <div className="flex min-w-0 flex-col gap-2">
+                <h3 className="text-lg font-extrabold text-foreground">About this squad</h3>
+                <p className="line-clamp-6 whitespace-pre-wrap text-base leading-relaxed text-foreground/90 [overflow-wrap:anywhere]">
+                  {props.team.description.trim()}
+                </p>
               </div>
             ) : null}
 
-            <div className="flex flex-col gap-3 border-t border-border/40 pt-5 sm:flex-row sm:justify-end">
-              <Button
-                type="button"
-                variant="outline"
-                className="gap-2 rounded-xl border-destructive/40 text-destructive hover:bg-destructive/10"
-                disabled={busy !== null}
-                onClick={() => void handleDecline()}
-              >
-                {busy === "decline" ? <LoaderCircle className="size-4 animate-spin" /> : <X className="size-4" />}
+            <div className="flex flex-col-reverse gap-2 border-t border-border pt-4 min-[561px]:flex-row min-[561px]:justify-end">
+              <button type="button" className={BTN} disabled={busy !== null} onClick={() => void handleDecline()}>
+                {busy === "decline" ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : <X className="size-4" aria-hidden />}
                 Decline
-              </Button>
-              <Button
-                type="button"
-                className="gap-2 rounded-xl bg-success text-success-foreground hover:bg-success/90"
-                disabled={busy !== null}
-                onClick={() => void handleAccept()}
-              >
-                {busy === "accept" ? <LoaderCircle className="size-4 animate-spin" /> : <Check className="size-4" />}
-                Accept & join
-              </Button>
+              </button>
+              <button type="button" className={BTN_PRIMARY} disabled={busy !== null} onClick={() => void handleAccept()}>
+                {busy === "accept" ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : <Check className="size-4" aria-hidden />}
+                Accept invitation
+              </button>
             </div>
 
             {props.team.discord_link?.trim() ? (
-              <p className="text-center text-xs text-muted-foreground">
-                After joining, grab the Discord link on the{" "}
-                <Link prefetch={false} href={`/teams/${props.teamId}`} className="font-semibold text-primary hover:underline">
-                  team page
+              <p className="text-base text-muted-foreground">
+                After joining, the Discord link is on the{" "}
+                <Link prefetch={false} href={`/teams/${props.teamId}`} className="inline-flex min-h-11 items-center rounded font-bold text-teal underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-teal">
+                  squad page
                 </Link>
                 .
               </p>
             ) : null}
-          </CardContent>
-        </Card>
+          </section>
+        </div>
       </MainRegion>
     </div>
   )

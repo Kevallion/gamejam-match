@@ -1,22 +1,27 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import Link from "next/link"
 import { Navbar } from "@/components/navbar"
-import { Button } from "@/components/ui/button"
 import { JoinTeamModal } from "@/components/join-team-modal"
 import { AuthModal } from "@/components/auth-modal"
-import { JamTitleBlock, type TeamCardData } from "@/components/team-card"
-import { JamStatusBadge } from "@/components/jam-status-badge"
-import { UserAvatar } from "@/components/user-avatar"
-import { engineOptionLabel, languageOptionLabel } from "@/lib/constants"
-import { TagLabel } from "@/components/tag-icon"
-import { getJamListingStatus } from "@/lib/jam-calendar-status"
-import { formatListingDatesLabel, listingHasRealJamDates } from "@/lib/listing-dates"
-import { formatJamCalendarDate } from "@/lib/jam-date-utc"
+import type { TeamCardData } from "@/components/team-card"
+import { StickyPageTabs, stickyPagePanelId, stickyPageTabId } from "@/components/app-shell/sticky-page-tabs"
+import {
+  SQUAD_BTN,
+  SQUAD_BTN_PRIMARY,
+  SimilarSquadsV4,
+  SquadMain,
+  SquadInfoBoxV4,
+  SquadSeatsV4,
+  SquadSection,
+  SquadTitleV4,
+  computeSquadSeats,
+  squadSeatsMeta,
+  type SquadSeatMember,
+} from "@/components/squad/squad-v4"
 import { shareLink } from "@/lib/share-link"
-import { ArrowLeft, ArrowRight, Share2, CircleCheck } from "lucide-react"
-import { MainRegion } from "@/components/main-region"
+import { cn } from "@/lib/utils"
+import { CircleCheck, Rocket, Share2 } from "lucide-react"
 
 type RoleOption = { key: string; label: string; color: string; filled?: boolean }
 
@@ -53,14 +58,19 @@ interface TeamAnnouncementPublicProps {
   team: TeamCardData
   isLoggedIn: boolean
   roster?: PublicRosterMember[]
+  /** Client clock (null before hydration): no status pill until it is read. */
+  nowMs?: number | null
 }
 
 export function TeamAnnouncementPublic({
   team,
   isLoggedIn,
   roster = [],
+  nowMs = null,
 }: TeamAnnouncementPublicProps) {
   const [authModalOpen, setAuthModalOpen] = useState(false)
+  // INT-4: Overview / Members tabs below 901 px (no chat for visitors).
+  const [tab, setTab] = useState<"squad" | "members">("squad")
   // Returning from sign-in with ?apply=1: reopen the application modal, then clean the URL.
   const [applyIntent] = useState(
     () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("apply") === "1",
@@ -72,20 +82,8 @@ export function TeamAnnouncementPublic({
     window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`)
   }, [applyIntent])
   const availableRoles = computeAvailableRoles(team)
-  const engineLabel = engineOptionLabel(team.engine)
-  const languageLabel = languageOptionLabel(team.language)
   const isSquadFull =
     availableRoles.length > 0 && availableRoles.every((role) => role.filled)
-  const openSpots = Math.max(0, team.maxMembers - team.members)
-  const fillRatio = team.maxMembers > 0 ? Math.min(100, (team.members / team.maxMembers) * 100) : 0
-  const jamStatus = getJamListingStatus(team.jamStartDate, team.jamEndDate, {
-    createdAtIso: team.createdAt,
-  })
-  const hasRealDates = listingHasRealJamDates(team.jamStartDate, team.jamEndDate, team.createdAt)
-  const startLabel = hasRealDates ? formatJamCalendarDate(team.jamStartDate) : null
-  const endLabel = hasRealDates ? formatJamCalendarDate(team.jamEndDate) : null
-  const datesLabel = formatListingDatesLabel(team.jamStartDate, team.jamEndDate, team.createdAt)
-  const showStatusBadge = jamStatus && jamStatus.phase !== "dates_pending"
 
   async function handleShare() {
     const openRoleLabels =
@@ -95,179 +93,120 @@ export function TeamAnnouncementPublic({
     await shareLink({ title: team.name, text, url, failureMessage: "Could not share this squad." })
   }
 
+  const seats = computeSquadSeats(team)
+  const rosterMembers: SquadSeatMember[] = roster.map((member) => ({
+    userId: member.userId,
+    username: member.username,
+    avatarUrl: member.avatarUrl,
+    roleKey: null,
+    roleLabel: member.isCaptain ? "Captain" : "Member",
+    isLeader: member.isCaptain,
+  }))
+  const onMobile = (panel: "squad" | "members") => (tab === panel ? undefined : "max-[900px]:hidden")
+  const panelAttrs = (panel: "squad" | "members") => ({
+    id: stickyPagePanelId("squad", panel),
+    role: "tabpanel" as const,
+    "aria-labelledby": stickyPageTabId("squad", panel),
+  })
+
+  const applyControl = isSquadFull ? (
+    <p className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-muted/50 px-4 text-base font-bold text-muted-foreground">
+      <CircleCheck className="size-4 text-primary" aria-hidden />
+      Squad full
+    </p>
+  ) : !isLoggedIn ? (
+    <button type="button" className={cn(SQUAD_BTN_PRIMARY, "w-full")} onClick={() => setAuthModalOpen(true)}>
+      Sign in to apply
+    </button>
+  ) : (
+    <JoinTeamModal
+      teamId={team.id}
+      teamName={team.name}
+      availableRoles={availableRoles}
+      ownerUserId={team.user_id}
+      autoOpen={applyIntent}
+    >
+      <button type="button" className={cn(SQUAD_BTN_PRIMARY, "w-full")}>
+        <Rocket className="size-4" aria-hidden />
+        Request a seat
+      </button>
+    </JoinTeamModal>
+  )
+
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
+    <div className="flex min-h-dvh flex-col bg-background min-[901px]:min-h-0">
       <Navbar />
-      <MainRegion className="flex-1 px-4 pb-12 pt-8 lg:px-6 lg:pb-16 lg:pt-28">
-        <div className="mx-auto max-w-4xl">
-          <div className="mb-6 flex items-center justify-between gap-3">
-            <Button
-              asChild
-              variant="ghost"
-              className="gap-2 text-muted-foreground hover:text-foreground"
+      <SquadMain>
+        <section data-squad-public="" className="flex min-w-0 flex-col gap-6 pb-8">
+          <SquadTitleV4
+            team={team}
+            name={team.name}
+            engine={team.engine}
+            language={team.language}
+            jamStartDate={team.jamStartDate ?? null}
+            jamEndDate={team.jamEndDate ?? null}
+            createdAt={team.createdAt ?? null}
+            nowMs={nowMs}
+          />
+
+          <StickyPageTabs
+            tabs={[
+              { id: "squad" as const, label: "Overview" },
+              { id: "members" as const, label: "Members" },
+            ]}
+            value={tab}
+            onChange={setTab}
+            label="Squad sections"
+            idPrefix="squad"
+            className="min-[901px]:hidden"
+          />
+
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 min-[901px]:grid-cols-[minmax(0,1fr)_20rem] min-[901px]:items-start xl:grid-cols-[minmax(0,1fr)_21rem]">
+            <div className="flex min-w-0 flex-col gap-10">
+              <SquadSection headingId="squad-about-title" title="About this squad" className={onMobile("squad")} {...panelAttrs("squad")}>
+                <p className="max-w-prose whitespace-pre-wrap text-base leading-relaxed text-foreground/90 [overflow-wrap:anywhere]">
+                  {team.description || "No description yet."}
+                </p>
+              </SquadSection>
+
+              <SquadSection
+                headingId="squad-seats-title"
+                title="Seats"
+                meta={squadSeatsMeta(team)}
+                className={onMobile("members")}
+                {...panelAttrs("members")}
+              >
+                <SquadSeatsV4
+                  members={rosterMembers}
+                  seats={seats}
+                  emptyMembersNote={
+                    rosterMembers.length === 0
+                      ? isLoggedIn
+                        ? undefined
+                        : "Sign in to see who is already in this squad."
+                      : undefined
+                  }
+                />
+              </SquadSection>
+
+              <SimilarSquadsV4 team={team} signedIn={isLoggedIn} nowMs={nowMs} className={onMobile("squad")} />
+            </div>
+
+            <SquadInfoBoxV4
+              team={team}
+              members={rosterMembers}
+              nowMs={nowMs}
+              className={cn("max-[900px]:order-first", onMobile("squad"))}
+              primary={applyControl}
             >
-              <Link href="/teams">
-                <ArrowLeft className="size-4" />
-                All squads
-              </Link>
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="gap-2 rounded-xl"
-              onClick={() => void handleShare()}
-            >
-              <Share2 className="size-4" />
-              Share
-            </Button>
+              <button type="button" className={cn(SQUAD_BTN, "w-full")} onClick={() => void handleShare()}>
+                <Share2 className="size-4" aria-hidden />
+                Share
+              </button>
+            </SquadInfoBoxV4>
           </div>
-
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-            <article className="overflow-hidden rounded-2xl border border-border/60 bg-card">
-              <div className="space-y-2 border-b border-border/60 px-6 pb-4 pt-6">
-                <h1 className="min-w-0 text-xl font-bold text-foreground [overflow-wrap:anywhere] sm:text-2xl">{team.name}</h1>
-                <JamTitleBlock team={team} className="text-sm font-medium text-primary" />
-                {showStatusBadge ? <JamStatusBadge status={jamStatus} /> : null}
-              </div>
-
-              <div className="flex flex-col gap-5 px-6 py-5">
-                <div>
-                  <h2 className="mb-2 text-sm font-semibold text-foreground">Description</h2>
-                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
-                    {team.description || "No description yet."}
-                  </p>
-                </div>
-
-                <div>
-                  <h2 className="mb-2 text-sm font-semibold text-foreground">Roles sought</h2>
-                  {availableRoles.length === 0 ? (
-                    <p className="text-sm italic text-muted-foreground">No role specified</p>
-                  ) : (
-                    <ul className="flex flex-wrap gap-2">
-                      {availableRoles.map((role, index) => (
-                        <li
-                          key={`${role.key}-${index}`}
-                          className={[
-                            "flex min-w-0 max-w-full items-center gap-2 rounded-xl border border-border/40 px-3 py-2 text-sm",
-                            role.filled ? "bg-muted/50" : "bg-secondary/30",
-                          ].join(" ")}
-                        >
-                          <TagLabel
-                            kind="role"
-                            value={role.key}
-                            size="md"
-                            wrap
-                          />
-                          {role.filled ? (
-                            <span className="shrink-0 text-xs text-muted-foreground">Filled</span>
-                          ) : null}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </div>
-            </article>
-
-            <aside className="space-y-4 lg:sticky lg:top-24">
-              <div className="space-y-4 rounded-2xl border border-border/60 bg-card p-5">
-                <div>
-                  <p className="text-sm font-semibold text-foreground">
-                    {openSpots} open spot{openSpots === 1 ? "" : "s"}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {team.members}/{team.maxMembers} filled
-                  </p>
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
-                    <div className="h-full rounded-full bg-teal" style={{ width: `${fillRatio}%` }} />
-                  </div>
-                </div>
-
-                <div className="space-y-1 text-sm text-muted-foreground">
-                  {hasRealDates ? (
-                    <>
-                      {startLabel ? <p>Starts {startLabel}</p> : null}
-                      {endLabel ? <p>Ends {endLabel}</p> : null}
-                    </>
-                  ) : (
-                    <p>{datesLabel}</p>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  {engineLabel ? <TagLabel kind="engine" value={team.engine} size="md" wrap /> : null}
-                  {languageLabel ? (
-                    <TagLabel kind="language" value={team.language} size="md" wrap />
-                  ) : null}
-                  {team.level.key ? <TagLabel kind="level" value={team.level.key} size="md" wrap /> : null}
-                  {team.teamVibe?.key ? (
-                    <TagLabel kind="style" value={team.teamVibe.key} size="md" wrap />
-                  ) : null}
-                </div>
-
-                {roster.length > 0 ? (
-                  <div>
-                    <h2 className="mb-2 text-sm font-semibold text-foreground">Squad</h2>
-                    <ul className="space-y-2">
-                      {roster.map((member) => (
-                        <li key={member.userId}>
-                          <Link
-                            prefetch={false}
-                            href={`/jammer/${member.userId}`}
-                            className="flex items-center gap-2 rounded-xl px-1 py-1 hover:bg-secondary/40"
-                          >
-                            <UserAvatar
-                              src={member.avatarUrl}
-                              fallbackName={member.username}
-                              size="sm"
-                              decorative
-                            />
-                            <span className="min-w-0 truncate text-sm font-medium text-foreground">
-                              {member.username}
-                            </span>
-                            {member.isCaptain ? (
-                              <span className="ml-auto text-xs font-semibold text-teal">Captain</span>
-                            ) : null}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
-
-                {isSquadFull ? (
-                  <div className="flex items-center justify-center gap-2 rounded-xl border border-border/60 bg-muted/50 px-4 py-3 text-sm font-bold text-muted-foreground">
-                    <CircleCheck className="size-4 text-primary" />
-                    Squad full
-                  </div>
-                ) : !isLoggedIn ? (
-                  <Button
-                    type="button"
-                    className="w-full gap-2 rounded-xl bg-primary text-primary-foreground hover:bg-primary/85"
-                    onClick={() => setAuthModalOpen(true)}
-                  >
-                    Sign in to apply
-                  </Button>
-                ) : (
-                  <JoinTeamModal
-                    teamId={team.id}
-                    teamName={team.name}
-                    availableRoles={availableRoles}
-                    ownerUserId={team.user_id}
-                    autoOpen={applyIntent}
-                  >
-                    <Button className="w-full gap-2 rounded-xl bg-primary text-primary-foreground transition-colors motion-reduce:transition-none hover:bg-primary/85 active:scale-[0.98]">
-                      Apply
-                      <ArrowRight className="size-4" />
-                    </Button>
-                  </JoinTeamModal>
-                )}
-              </div>
-            </aside>
-          </div>
-        </div>
-      </MainRegion>
+        </section>
+      </SquadMain>
       <AuthModal
         open={authModalOpen}
         onOpenChange={setAuthModalOpen}

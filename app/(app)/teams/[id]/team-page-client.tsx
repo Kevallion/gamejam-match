@@ -5,9 +5,6 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { useParams } from "next/navigation"
 import Link from "next/link"
 import { Navbar } from "@/components/navbar"
-import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { TeamChat } from "@/components/team-chat"
 import { TeamAnnouncementPublic, type PublicRosterMember } from "@/components/team-announcement-public"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -18,20 +15,27 @@ import { fetchTeamDiscordLink, TEAMS_READABLE_COLUMNS } from "@/lib/team-discord
 import { anonymousMemberRows, fetchTeamMemberCounts } from "@/lib/team-member-counts"
 import { formatTeamToCardData, type TeamRowDb } from "@/lib/team-utils"
 import type { TeamCardData } from "@/components/team-card"
-import { ArrowLeft, Info } from "lucide-react"
+import { MessageCircle } from "lucide-react"
 import { toast } from "sonner"
 import { ROLE_STYLES } from "@/lib/constants"
 import { TeamNotFoundView } from "./team-not-found-view"
-import { MainRegion } from "@/components/main-region"
-import { SquadHeader, SquadInfoRows } from "@/components/squad/squad-header"
 import { SquadActions } from "@/components/squad/squad-actions"
-import { SquadMembers, type SquadMemberView } from "@/components/squad/squad-members"
+import type { SquadMemberView } from "@/components/squad/squad-members"
 import { ClaimJamXpButton } from "@/components/squad/claim-jam-xp-button"
+import { UnreadPill, isSquadTab, squadPanelId, squadTabId, type SquadTab } from "@/components/squad/squad-tabs"
+import { StickyPageTabs } from "@/components/app-shell/sticky-page-tabs"
 import {
-  SQUAD_DESKTOP_SHELL_RESERVE_CSS,
-  SQUAD_MOBILE_SHELL_RESERVE_CSS,
-} from "@/lib/squad-surface"
-import { SquadTabs, isSquadTab, squadPanelId, squadTabId, type SquadTab } from "@/components/squad/squad-tabs"
+  SQUAD_BTN,
+  SQUAD_BTN_PRIMARY,
+  SimilarSquadsV4,
+  SquadMain,
+  SquadInfoBoxV4,
+  SquadSeatsV4,
+  SquadSection,
+  SquadTitleV4,
+  computeSquadSeats,
+  squadSeatsMeta,
+} from "@/components/squad/squad-v4"
 import { getUnreadCounts, markTeamChatRead } from "@/app/actions/team-chat-reads-actions"
 import { UNREAD_COUNT_CAP, isUuid } from "@/lib/team-chat-reads"
 
@@ -51,7 +55,7 @@ type SquadViewData = {
 
 type SquadMember = SquadMemberView
 
-type ViewMode = "loading" | "not_found" | "announcement" | "squad"
+type ViewMode = "loading" | "error" | "not_found" | "announcement" | "squad"
 
 export function TeamPageClient() {
   const params = useParams()
@@ -68,6 +72,8 @@ export function TeamPageClient() {
   const [clockMs, setClockMs] = useState<number | null>(null)
   // Read from the listing row already loaded below (TEAMS_READABLE_COLUMNS); no extra query.
   const [xpClaimed, setXpClaimed] = useState(false)
+  // INT-4: bumped by "Try again" on the error state to reload the squad.
+  const [loadAttempt, setLoadAttempt] = useState(0)
 
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -90,7 +96,7 @@ export function TeamPageClient() {
         data: { session: listingSession },
       } = await supabase.auth.getSession()
       let teamRow: Record<string, unknown> | null = null
-      let teamError: { message?: string } | null = null
+      let teamError: { message?: string; code?: string } | null = null
       if (listingSession?.user) {
         const withMembers = await supabase
           .from("teams")
@@ -109,6 +115,8 @@ export function TeamPageClient() {
           if (fallback.data) {
             teamRow = fallback.data
             teamError = null
+          } else if (fallback.error) {
+            teamError = fallback.error
           }
         }
       } else {
@@ -129,6 +137,8 @@ export function TeamPageClient() {
           if (fallback.data) {
             teamRow = fallback.data
             teamError = null
+          } else if (fallback.error) {
+            teamError = fallback.error
           }
         }
       }
@@ -142,6 +152,11 @@ export function TeamPageClient() {
       }
 
       if (cancelled) return
+      // INT-4: a failed read shows the error state with "Try again"; only a missing row is "not found".
+      if (!teamRow && teamError && teamError.code !== "PGRST116") {
+        setViewMode("error")
+        return
+      }
       if (teamError || !teamRow) {
         setViewMode("not_found")
         return
@@ -327,7 +342,7 @@ export function TeamPageClient() {
     return () => {
       cancelled = true
     }
-  }, [teamId])
+  }, [teamId, loadAttempt])
 
   useEffect(() => {
     if (!teamId) return
@@ -424,32 +439,7 @@ export function TeamPageClient() {
 
   // The chat counts as viewed when its panel is on screen: the Chat tab on mobile, the right column on desktop.
   const [chatPanel, setChatPanel] = useState<HTMLDivElement | null>(null)
-  // Desktop side panel: sticky only while it fits in the viewport (no inner scroll). Static until measured,
-  // so the first paint never jumps. The panel's own bottom padding clears the floating feedback button.
-  const [sidePanel, setSidePanel] = useState<HTMLDivElement | null>(null)
-  const [sideSticky, setSideSticky] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
-  useEffect(() => {
-    if (!sidePanel) return
-    const main = document.getElementById("main-content")
-    const measure = () => {
-      if (!window.matchMedia("(min-width: 1024px)").matches) {
-        setSideSticky(false)
-        return
-      }
-      const top = parseFloat(getComputedStyle(sidePanel).top) || 80
-      const reserve = main ? parseFloat(getComputedStyle(main).paddingBottom) || 0 : 0
-      setSideSticky(sidePanel.offsetHeight + top + reserve <= window.innerHeight)
-    }
-    measure()
-    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null
-    observer?.observe(sidePanel)
-    window.addEventListener("resize", measure)
-    return () => {
-      observer?.disconnect()
-      window.removeEventListener("resize", measure)
-    }
-  }, [sidePanel])
   useEffect(() => {
     if (!chatPanel || typeof IntersectionObserver === "undefined") return
     const observer = new IntersectionObserver(
@@ -482,15 +472,48 @@ export function TeamPageClient() {
 
   if (viewMode === "loading") {
     return (
-      <div className="flex min-h-dvh flex-col bg-background">
+      <div className="flex min-h-dvh flex-col bg-background min-[901px]:min-h-0">
         <Navbar />
-        <MainRegion className="mx-auto w-full max-w-4xl flex-1 px-4 pb-12 pt-24 lg:max-w-6xl lg:px-6">
-          <Skeleton className="mb-6 h-9 w-32 rounded-xl" />
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
-            <Skeleton className="h-80 rounded-2xl" />
-            <Skeleton className="h-72 rounded-2xl" />
+        <SquadMain>
+          <div aria-busy="true" aria-label="Loading squad" className="flex min-w-0 flex-col gap-6">
+            <Skeleton className="h-11 w-40 rounded-xl" />
+            <div className="flex items-center gap-4">
+              <Skeleton className="size-16 rounded-2xl min-[901px]:size-20" />
+              <Skeleton className="h-10 w-64 max-w-full rounded-xl" />
+            </div>
+            <Skeleton className="h-11 w-full max-w-md rounded-full" />
+            <div className="grid gap-8 min-[901px]:grid-cols-[minmax(0,1fr)_21rem]">
+              <div className="flex flex-col gap-4">
+                <Skeleton className="h-40 rounded-2xl" />
+                <Skeleton className="h-24 rounded-2xl" />
+                <Skeleton className="h-24 rounded-2xl max-[900px]:hidden" />
+              </div>
+              <Skeleton className="h-80 rounded-2xl max-[900px]:order-first" />
+            </div>
           </div>
-        </MainRegion>
+        </SquadMain>
+      </div>
+    )
+  }
+
+  if (viewMode === "error") {
+    return (
+      <div className="flex min-h-dvh flex-col bg-background min-[901px]:min-h-0">
+        <Navbar />
+        <SquadMain>
+          <div role="alert" className="mx-auto flex max-w-xl flex-col items-start gap-4 rounded-2xl border border-border bg-card p-6">
+            <h1 className="text-2xl font-extrabold text-foreground">Could not load the squad</h1>
+            <p className="text-base text-muted-foreground">Check your connection and try again.</p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => setLoadAttempt((n) => n + 1)} className={SQUAD_BTN_PRIMARY}>
+                Try again
+              </button>
+              <Link prefetch={false} href="/teams" className={SQUAD_BTN}>
+                Browse squads
+              </Link>
+            </div>
+          </div>
+        </SquadMain>
       </div>
     )
   }
@@ -505,6 +528,7 @@ export function TeamPageClient() {
         team={teamCardData}
         isLoggedIn={isLoggedIn}
         roster={publicRoster}
+        nowMs={clockMs}
       />
     )
   }
@@ -520,223 +544,196 @@ export function TeamPageClient() {
         new Date(squad.jam_end_date).getTime() < clockMs,
     )
     const description = squad.description?.trim() ?? ""
+    const seats = teamCardData ? computeSquadSeats(teamCardData) : []
+    const openCount = seats.filter((seat) => !seat.filled).length
 
-    const panelHidden = (panel: SquadTab) => (tab === panel ? undefined : "max-lg:hidden")
-    const panelProps = (panel: SquadTab) => ({
+    // Mobile (below 901 px): one tab at a time. Desktop: Overview (about, seats, similar squads) with the
+    // info box; the chat replaces the overview column when opened from the box (?tab=chat), no tab strip.
+    const onMobile = (panel: SquadTab) => (tab === panel ? undefined : "max-[900px]:hidden")
+    const onDesktopOverview = tab === "chat" ? "min-[901px]:hidden" : undefined
+    const panelAttrs = (panel: SquadTab) => ({
       id: squadPanelId(panel),
       role: "tabpanel" as const,
       "aria-labelledby": squadTabId(panel),
     })
+    const tabs = [
+      { id: "squad" as const, label: "Overview" },
+      { id: "members" as const, label: "Members", count: undefined },
+      { id: "chat" as const, label: "Chat", count: unread?.count ?? 0 },
+    ]
 
     return (
-      <div className="flex min-h-dvh flex-col lg:min-h-0">
+      <div className="flex min-h-dvh flex-col min-[901px]:min-h-0">
         <Navbar />
-        <MainRegion className="flex-1">
-          {/* Below lg the app shell reserves the hotbar twice (main padding + spacer). On the squad
-              space that pushed the end of the content under the sticky hero, so this page drops both
-              reserves and the section's own padding-bottom clears the action bar + hotbar + safe area. */}
-          <style>{SQUAD_MOBILE_SHELL_RESERVE_CSS + SQUAD_DESKTOP_SHELL_RESERVE_CSS}</style>
-          {/* Below lg: sticky hero + tabs, one view at a time, action bar above the app hotbar. */}
-          <section
-            data-squad-space=""
-            className={cn(
-              "pt-0 lg:pb-0 lg:pt-0",
-              // Mobile: clear the action bar (60 px) + the app hotbar (68 px bar + 12 px Create overhang)
-              // + the bottom inset / safe area, on top of the shell's own hotbar spacer.
-              "max-lg:pb-[calc(3.75rem+4.25rem+0.75rem+max(var(--app-hotbar-inset),env(safe-area-inset-bottom,0px)))]",
-            )}
-          >
-            {/* lg+: the shell's main (max-w-6xl, px-6 / xl:px-10) sets one content width from 1024 to 1440 px. */}
-            <div className="mx-auto w-full max-w-4xl lg:max-w-none">
-              {/* DOM order: hero, chat, side panel (banner, squad, members). Below lg one tab shows at a
-                  time and the side wrapper is display: contents, so the mobile flow is unchanged.
-                  lg+: full-width hero band, then the chat as the main column and a sticky side panel. */}
-              <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-x-8 lg:gap-y-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
-                <div
-                  className={cn(
-                    "min-w-0 lg:col-span-2",
-                    "max-lg:sticky max-lg:top-[var(--squad-hero-top,3.5rem)] max-lg:z-[15] max-lg:-mx-4 max-lg:border-b max-lg:border-border max-lg:bg-background max-lg:px-4 max-lg:pb-2",
-                  )}
-                >
-                  <SquadHeader
-                    squadName={squad.team_name}
-                    gameName={squad.game_name}
-                    team={teamCardData}
-                    engine={squad.engine}
-                    language={squad.language}
-                    jamStartDate={squad.jam_start_date}
+        <SquadMain>
+          <section data-squad-space="" className="flex min-w-0 flex-col gap-6 pb-8">
+            <SquadTitleV4
+              team={teamCardData}
+              name={squad.team_name}
+              engine={squad.engine}
+              language={squad.language}
+              jamStartDate={squad.jam_start_date}
+              jamEndDate={squad.jam_end_date}
+              createdAt={squad.created_at}
+              nowMs={clockMs}
+              end={
+                isOwner && !xpClaimed && clockMs !== null && isJamFinished ? (
+                  <ClaimJamXpButton
+                    teamId={squad.id}
+                    ownerId={squad.user_id}
+                    memberUserIds={members.map((member) => member.userId)}
                     jamEndDate={squad.jam_end_date}
-                    createdAt={squad.created_at}
                     nowMs={clockMs}
-                    backSlot={
-                      <Button
-                        asChild
-                        variant="ghost"
-                        size="icon"
-                        className="-ml-2 size-11 rounded-xl text-muted-foreground hover:text-foreground"
+                    onClaimed={() => setXpClaimed(true)}
+                  />
+                ) : null
+              }
+            />
+
+            <StickyPageTabs
+              tabs={tabs}
+              value={tab}
+              onChange={selectTab}
+              label="Squad sections"
+              idPrefix="squad"
+              className="min-[901px]:hidden"
+            />
+
+            <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 min-[901px]:grid-cols-[minmax(0,1fr)_20rem] min-[901px]:items-start xl:grid-cols-[minmax(0,1fr)_21rem]">
+              <div className="flex min-w-0 flex-col gap-10">
+                {showOwnerIncompleteBanner ? (
+                  <div className={cn("flex min-w-0 flex-col items-start gap-2 rounded-2xl border border-primary/40 bg-primary/5 p-4", onMobile("squad"), onDesktopOverview)}>
+                    <p className="text-base font-extrabold text-foreground">Your squad profile is incomplete</p>
+                    <p className="text-base text-muted-foreground">Add a description and a Discord link to attract more jammers.</p>
+                    <Link prefetch={false} href={`/teams/${squad.id}/manage?section=settings`} className={SQUAD_BTN_PRIMARY}>
+                      Set up squad
+                    </Link>
+                  </div>
+                ) : null}
+
+                <SquadSection
+                  headingId="squad-about-title"
+                  title="About this squad"
+                  className={cn(onMobile("squad"), onDesktopOverview)}
+                  {...panelAttrs("squad")}
+                >
+                  {description ? (
+                    <div className="flex min-w-0 flex-col items-start gap-2">
+                      <p
+                        className={cn(
+                          "max-w-prose whitespace-pre-wrap text-base leading-relaxed text-foreground/90 [overflow-wrap:anywhere]",
+                          !aboutOpen && "line-clamp-6",
+                        )}
                       >
-                        <Link prefetch={false} href="/dashboard" aria-label="Back to dashboard" title="Back to dashboard">
-                          <ArrowLeft className="size-5" aria-hidden />
+                        {description}
+                      </p>
+                      {description.length > 280 ? (
+                        <button
+                          type="button"
+                          className="inline-flex min-h-11 items-center rounded text-base font-bold text-teal underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-teal"
+                          aria-expanded={aboutOpen}
+                          onClick={() => setAboutOpen((open) => !open)}
+                        >
+                          {aboutOpen ? "Show less" : "Show more"}
+                        </button>
+                      ) : null}
+                    </div>
+                  ) : (
+                    <p className="text-base text-muted-foreground">No description yet.</p>
+                  )}
+                  {isJamFinished ? (
+                    <p className="rounded-2xl border border-lavender/35 bg-lavender/10 p-4 text-base text-lavender-text">
+                      Jam ended: leave kudos to your teammates to help them build a stronger public profile.
+                    </p>
+                  ) : null}
+                </SquadSection>
+
+                <SquadSection
+                  headingId="squad-seats-title"
+                  title="Seats"
+                  meta={teamCardData ? squadSeatsMeta(teamCardData) : `${members.length} members`}
+                  className={cn(onMobile("members"), onDesktopOverview)}
+                  {...panelAttrs("members")}
+                >
+                  <SquadSeatsV4
+                    members={members}
+                    seats={seats}
+                    currentUserId={currentUserId}
+                    showKudos
+                    openSeatAction={
+                      isOwner ? (
+                        <Link prefetch={false} href="/find-members" className={SQUAD_BTN}>
+                          Find jammers
                         </Link>
-                      </Button>
-                    }
-                    claimSlot={
-                      isOwner && !xpClaimed && clockMs !== null ? (
-                        <ClaimJamXpButton
-                          teamId={squad.id}
-                          ownerId={squad.user_id}
-                          memberUserIds={members.map((member) => member.userId)}
-                          jamEndDate={squad.jam_end_date}
-                          nowMs={clockMs}
-                          onClaimed={() => setXpClaimed(true)}
-                        />
                       ) : null
                     }
-                    actions={
-                      <SquadActions
-                        teamId={squad.id}
-                        teamName={squad.team_name}
-                        isOwner={isOwner}
-                        discordLink={squad.discord_link}
-                      />
-                    }
-                    mobileTabs={
-                      <SquadTabs
-                        value={tab}
-                        onChange={selectTab}
-                        unreadCount={unread?.count ?? 0}
-                        unreadCapped={unread?.capped}
-                      />
-                    }
                   />
-                </div>
+                </SquadSection>
+
+                <SimilarSquadsV4
+                  team={teamCardData}
+                  signedIn
+                  nowMs={clockMs}
+                  className={cn(onMobile("squad"), onDesktopOverview)}
+                />
 
                 <div
                   ref={setChatPanel}
-                  {...panelProps("chat")}
-                  className={cn(
-                    "min-w-0 lg:sticky lg:top-20 lg:col-start-1 lg:row-start-2 app-desktop:top-22",
-                    panelHidden("chat"),
-                  )}
+                  {...panelAttrs("chat")}
+                  className={cn("flex min-w-0 flex-col gap-4", tab === "chat" ? undefined : "hidden")}
                 >
+                  {/* Desktop: the chat replaces the overview column; TeamChat carries the "Squad chat" heading. */}
+                  <div className="flex min-w-0 max-[900px]:hidden">
+                    <button type="button" onClick={() => selectTab("squad")} className={SQUAD_BTN}>
+                      Back to overview
+                    </button>
+                  </div>
                   <TeamChat
                     teamId={squad.id}
                     currentUserId={currentUserId}
-                    listClassName="h-[max(12rem,calc(100dvh-37rem))] lg:h-[max(16rem,calc(100dvh-35rem))] app-desktop:h-[max(16rem,calc(100dvh-37rem))]"
+                    listClassName="h-[max(14rem,calc(100dvh-26rem))] min-[901px]:h-[max(16rem,calc(100dvh-30rem))]"
                     unreadCount={unread?.count}
                     unreadCapped={unread?.capped}
                     onLatestMessageChange={onLatestMessageChange}
                     onIncomingMessage={onIncomingMessage}
                   />
                 </div>
-
-                {/* Side panel: no inner scroll. Sticky only when it fits the viewport, otherwise it scrolls with the page. */}
-                <div
-                  ref={setSidePanel}
-                  className={cn(
-                    "min-w-0 max-lg:contents lg:top-20 lg:col-start-2 lg:row-start-2 lg:flex lg:flex-col lg:gap-6 app-desktop:top-22",
-                    sideSticky && "lg:sticky",
-                  )}
-                >
-                {showOwnerIncompleteBanner ? (
-                  <Alert
-                    className={cn(
-                      "min-w-0 border-primary/30 bg-primary/5",
-                      panelHidden("squad"),
-                    )}
-                  >
-                    <Info className="text-primary" />
-                    <AlertTitle>Your squad profile is incomplete</AlertTitle>
-                    <AlertDescription>
-                      <p>Add a description and a Discord link to attract more jammers.</p>
-                      <Button asChild className="mt-2 min-h-11 rounded-xl">
-                        <Link prefetch={false} href={`/teams/${squad.id}/manage`}>Set up squad</Link>
-                      </Button>
-                    </AlertDescription>
-                  </Alert>
-                ) : null}
-
-                <Card
-                  className={cn(
-                    "min-w-0 gap-4 rounded-2xl border-border/50 p-4 sm:p-6",
-                    "max-lg:gap-0 max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:p-0",
-                    // lg+: no frame, sections split by a rule.
-                    "lg:gap-6 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0",
-                    tab === "chat" ? "max-lg:hidden" : undefined,
-                  )}
-                >
-                  <div
-                    {...panelProps("squad")}
-                    className={cn("flex flex-col gap-4", panelHidden("squad"))}
-                  >
-                    <h2 className="sr-only">Squad details</h2>
-                    <div className="lg:hidden">
-                      <SquadInfoRows
-                        gameName={squad.game_name}
-                        team={teamCardData}
-                        jamStartDate={squad.jam_start_date}
-                        jamEndDate={squad.jam_end_date}
-                        createdAt={squad.created_at}
-                        nowMs={clockMs}
-                      />
-                    </div>
-                    {description ? (
-                      <div className="space-y-2">
-                        <h2 className="text-lg font-bold text-foreground">About</h2>
-                        <p
-                          className={cn(
-                            "whitespace-pre-wrap break-words text-base leading-relaxed text-muted-foreground [overflow-wrap:anywhere] lg:text-foreground/90",
-                            !aboutOpen && "lg:line-clamp-6",
-                          )}
-                        >
-                          {description}
-                        </p>
-                        {description.length > 280 ? (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            className="-ml-3 min-h-11 text-base text-muted-foreground hover:text-foreground max-lg:hidden"
-                            aria-expanded={aboutOpen}
-                            onClick={() => setAboutOpen((open) => !open)}
-                          >
-                            {aboutOpen ? "Show less" : "Show more"}
-                          </Button>
-                        ) : null}
-                      </div>
-                    ) : null}
-                  </div>
-                  <div
-                    {...panelProps("members")}
-                    className={cn("flex flex-col gap-4 lg:border-t lg:border-border lg:pt-6", panelHidden("members"))}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <h2 className="text-lg font-bold text-foreground">Members</h2>
-                      <span className="text-base text-muted-foreground">{members.length}</span>
-                    </div>
-                    {isJamFinished ? (
-                      <div className="rounded-xl border border-lavender/35 bg-lavender/10 px-3 py-2 text-base text-lavender-text">
-                        Jam ended: leave kudos to your teammates to help them build a stronger public profile.
-                      </div>
-                    ) : null}
-                    <SquadMembers members={members} currentUserId={currentUserId} />
-                    {members.length <= 1 ? (
-                      <p className="text-base text-muted-foreground">No other members have joined this squad yet.</p>
-                    ) : null}
-                  </div>
-                </Card>
-                </div>
               </div>
-            </div>
 
-            <SquadActions
-              variant="bar"
-              teamId={squad.id}
-              teamName={squad.team_name}
-              isOwner={isOwner}
-              discordLink={squad.discord_link}
-            />
+              <SquadInfoBoxV4
+                team={teamCardData}
+                members={members}
+                nowMs={clockMs}
+                className={cn("max-[900px]:order-first", onMobile("squad"))}
+                primary={
+                  <button
+                    type="button"
+                    onClick={() => selectTab(tab === "chat" ? "squad" : "chat")}
+                    aria-controls={squadPanelId("chat")}
+                    className={cn(SQUAD_BTN_PRIMARY, "w-full max-[900px]:hidden")}
+                  >
+                    <MessageCircle className="size-4" aria-hidden />
+                    {tab === "chat" ? "Hide squad chat" : "Open squad chat"}
+                    <UnreadPill count={unread?.count ?? 0} capped={unread?.capped} />
+                  </button>
+                }
+              >
+                <SquadActions
+                  variant="box"
+                  teamId={squad.id}
+                  teamName={squad.team_name}
+                  isOwner={isOwner}
+                  discordLink={squad.discord_link}
+                />
+                {openCount > 0 && isOwner ? (
+                  <p className="text-base text-muted-foreground">
+                    {openCount} open seat{openCount === 1 ? "" : "s"}. Review applications in Manage.
+                  </p>
+                ) : null}
+              </SquadInfoBoxV4>
+            </div>
           </section>
-        </MainRegion>
+        </SquadMain>
       </div>
     )
   }
