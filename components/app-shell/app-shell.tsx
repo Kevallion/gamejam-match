@@ -68,6 +68,7 @@ export function AppShell({
   const isHomeGreeting = !hubMe && tab === "squads" && isDashboardPath(pathname)
   // These routes (and the Bento home greeting) render their own h1, so the bar title must not be a second one.
   // INT-5: the v4 account pages (Inbox, My posts, Rewards, Settings) render their own h1 too.
+  // INT-6: /create-profile (onboarding) renders its own h1.
   const accountPageOwnsHeading =
     !hubMe &&
     isDashboardPath(pathname) &&
@@ -75,7 +76,7 @@ export function AppShell({
   const pageOwnsHeading =
     isHomeGreeting ||
     accountPageOwnsHeading ||
-    /^\/(create-team|teams\/[^/]+|jammer\/[^/]+|invitation\/[^/]+|sync-jams|showcase)(\/|$)/.test(pathname)
+    /^\/(create-team|create-profile|teams\/[^/]+|jammer\/[^/]+|invitation\/[^/]+|sync-jams|showcase)(\/|$)/.test(pathname)
 
   return (
     <div

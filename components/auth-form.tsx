@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { GoogleIcon } from "@/components/brand-icons"
-import { LoaderCircle, LogIn } from "lucide-react"
+import { DiscordIcon, GoogleIcon } from "@/components/brand-icons"
+import { LoaderCircle, Mail } from "lucide-react"
 import { AppIcon } from "@/components/ui/app-icon"
 import { signInWithDiscord, signInWithGoogle } from "@/lib/auth-utils"
 import {
@@ -111,17 +111,50 @@ export function AuthForm({
     }
   }
 
+  const providerBtn =
+    "min-h-12 w-full gap-2 rounded-xl border border-border bg-card text-base font-bold text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:opacity-50"
+  const textLink =
+    "-my-2.5 inline-block cursor-pointer py-2.5 font-bold text-teal underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+
+  // INT-6 confirmation state (mockup auth.html "Check your email"): replaces the form once the link is sent.
+  if (magicSent) {
+    return (
+      <div className={cn("flex flex-col items-center gap-4 pt-8 pb-6 text-center", headingLevel === "h2" ? "px-14" : "px-6")}>
+        <span className="inline-flex size-14 items-center justify-center rounded-2xl border border-teal/50 text-teal" aria-hidden>
+          <AppIcon icon={Mail} size="md" />
+        </span>
+        <Heading className="text-2xl font-extrabold tracking-tight text-foreground">Check your email</Heading>
+        <p role="status" className="text-base text-muted-foreground [overflow-wrap:anywhere]">
+          {isSignUp
+            ? SIGN_UP_OTP_SUCCESS_MESSAGE
+            : "If an account exists for this email, we've sent you a sign-in link."}
+        </p>
+        <p className="text-base text-muted-foreground [overflow-wrap:anywhere]">
+          Sent to <span className="font-bold text-foreground">{email.trim()}</span>
+        </p>
+        <div className="flex w-full flex-col gap-2">
+          <Button type="button" variant="outline" className={providerBtn} onClick={() => setMagicSent(false)}>
+            Use a different email
+          </Button>
+          {!isSignUp ? (
+            <Button type="button" variant="ghost" className="min-h-11 w-full rounded-xl text-base font-bold text-teal" onClick={() => setMode("signup")}>
+              New here? Create an account
+            </Button>
+          ) : null}
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="flex flex-col">
-      {/* The modal (h2) has a 44 px close button in the corner: keep the title clear of it. */}
-      <div className={cn("space-y-2 pt-6 pb-4 text-center", headingLevel === "h2" ? "px-14" : "px-6")}>
-        <Heading className="font-display text-xl font-extrabold tracking-tight text-foreground">
-          {isSignUp ? "Create your GameJamCrew account" : "Welcome to GameJamCrew"}
+      {/* INT-6 (mockup auth.html / signup.html). The modal (h2) has a 44 px close button in the corner: keep the title clear of it. */}
+      <div className={cn("space-y-1 pt-6 pb-4", headingLevel === "h2" ? "pl-6 pr-14" : "px-6")}>
+        <Heading className="text-2xl font-extrabold tracking-tight text-foreground">
+          {isSignUp ? "Create your account" : "Welcome back"}
         </Heading>
         <p className="text-base text-muted-foreground">
-          {isSignUp
-            ? "Choose how you want to sign up."
-            : "Choose how you want to sign in."}
+          {isSignUp ? "Free. Your profile takes two minutes." : "Sign in to find your squad."}
         </p>
       </div>
 
@@ -134,140 +167,109 @@ export function AuthForm({
         >
           <TabsList
             aria-label="Sign in or sign up"
-            className="h-[50px] w-full overflow-hidden rounded-xl border border-border bg-muted p-0.5 scrollbar-none snap-none [scrollbar-width:none] [-ms-overflow-style:none] md:w-full"
+            className="h-[54px] w-full overflow-hidden rounded-xl border border-border bg-background p-1 scrollbar-none snap-none [scrollbar-width:none] [-ms-overflow-style:none] md:w-full"
           >
             <TabsTrigger
               value="signin"
               aria-controls={undefined}
-              className="h-11 flex-1 rounded-lg text-base font-bold hover:bg-card/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-none"
+              className="h-11 min-h-11 flex-1 rounded-lg border border-transparent text-base font-extrabold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal data-[state=active]:border-teal data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-none"
             >
               Sign in
             </TabsTrigger>
             <TabsTrigger
               value="signup"
               aria-controls={undefined}
-              className="h-11 flex-1 rounded-lg text-base font-bold hover:bg-card/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-none"
+              className="h-11 min-h-11 flex-1 rounded-lg border border-transparent text-base font-extrabold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal data-[state=active]:border-teal data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-none"
             >
               Sign up
             </TabsTrigger>
           </TabsList>
         </Tabs>
 
-        <Button
-          onClick={handleSignInDiscord}
-          disabled={isLoading}
-          className="min-h-12 w-full gap-2 rounded-xl bg-[#5865F2] text-base font-bold text-white hover:bg-[#4752C4] focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-        >
-          {isLoading ? (
-            <AppIcon icon={LoaderCircle} size="md" className="animate-spin" />
-          ) : (
-            <AppIcon icon={LogIn} size="md" />
-          )}
-          Continue with Discord
-        </Button>
-
-        <div className="relative my-1">
-          <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t" />
-          </div>
-          <div className="relative flex justify-center text-base">
-            <span className="bg-card px-2 text-muted-foreground">OR</span>
-          </div>
+        <div className="flex flex-col gap-2">
+          <Button onClick={handleSignInDiscord} disabled={isLoading} variant="outline" className={providerBtn}>
+            {isLoading ? (
+              <AppIcon icon={LoaderCircle} size="md" className="animate-spin" />
+            ) : (
+              <DiscordIcon className="size-5 text-[#5865F2]" />
+            )}
+            Continue with Discord
+          </Button>
+          <Button onClick={handleSignInGoogle} disabled={isLoading} variant="outline" className={providerBtn}>
+            {isLoading ? (
+              <AppIcon icon={LoaderCircle} size="md" className="animate-spin" />
+            ) : (
+              <GoogleIcon className="size-4" />
+            )}
+            Continue with Google
+          </Button>
         </div>
 
-        <Button
-          onClick={handleSignInGoogle}
-          disabled={isLoading}
-          variant="outline"
-          className="min-h-12 w-full gap-2 rounded-xl border-control-border bg-card text-base font-bold focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-        >
-          {isLoading ? (
-            <AppIcon icon={LoaderCircle} size="md" className="animate-spin" />
-          ) : (
-            <GoogleIcon className="size-4" />
-          )}
-          Continue with Google
-        </Button>
-
-        <div className="relative my-3">
-          <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t" />
-          </div>
-          <div className="relative flex justify-center text-base">
-            <span className="bg-card px-2 text-muted-foreground">Or use your email</span>
-          </div>
-        </div>
+        <p className="flex items-center gap-3 text-base font-bold text-muted-foreground before:flex-1 before:border-t before:border-border before:content-[''] after:flex-1 after:border-t after:border-border after:content-['']">
+          or with email
+        </p>
 
         <form onSubmit={handleMagicLink} className="flex flex-col gap-2">
-            <label htmlFor="auth-magic-email" className="sr-only">
-              Email
-            </label>
-            <Input
-              id="auth-magic-email"
-              name="email"
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              spellCheck={false}
-              required
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="rounded-xl border-border bg-background text-foreground"
-            />
+          <label htmlFor="auth-magic-email" className="text-base font-bold text-foreground">
+            Email
+          </label>
+          <Input
+            id="auth-magic-email"
+            name="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            spellCheck={false}
+            required
+            placeholder="you@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            aria-describedby="auth-magic-hint"
+            className="min-h-12 rounded-xl border-control-border bg-background text-base text-foreground"
+          />
           <Button
             type="submit"
-            disabled={isMagicLoading || magicSent}
-            className="h-auto min-h-12 w-full gap-2 whitespace-normal rounded-xl py-2 text-center text-base font-bold leading-tight focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-            variant="secondary"
+            disabled={isMagicLoading}
+            className="mt-2 h-auto min-h-12 w-full gap-2 whitespace-normal rounded-xl bg-teal py-2 text-center text-base font-extrabold leading-tight text-teal-foreground hover:bg-teal/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:opacity-60"
           >
-            {isMagicLoading ? <AppIcon icon={LoaderCircle} size="md" className="animate-spin" /> : null}
-            {magicSent
-              ? "Link sent — check your email"
-              : isSignUp
-                ? "Create an account with a magic link"
-                : "Sign in with a magic link"}
+            {isMagicLoading ? (
+              <AppIcon icon={LoaderCircle} size="md" className="animate-spin" />
+            ) : (
+              <AppIcon icon={Mail} size="md" />
+            )}
+            {isMagicLoading ? "Sending…" : isSignUp ? "Email me a sign-up link" : "Email me a sign-in link"}
           </Button>
+          <p id="auth-magic-hint" className="text-base text-muted-foreground">
+            No password needed. We send a one-time link to your inbox.
+          </p>
         </form>
 
-        {magicSent && (
-          <p className="mt-1 text-center text-base text-success">
-            {isSignUp ? (
-              SIGN_UP_OTP_SUCCESS_MESSAGE
-            ) : (
-              <>
-                If an account exists for this email, we&apos;ve sent you a sign-in link. New here?{" "}
-                <button
-                  type="button"
-                  className="-my-2.5 inline-block cursor-pointer py-2.5 font-medium text-foreground underline underline-offset-2 hover:text-primary focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  onClick={() => setMode("signup")}
-                >
-                  Create an account
-                </button>
-              </>
-            )}
+        {isSignUp ? (
+          <p className="text-base text-muted-foreground">
+            By continuing you agree to the{" "}
+            <Link href="/legal" className={textLink}>
+              legal notice
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" className={textLink}>
+              privacy policy
+            </Link>
+            .
           </p>
-        )}
+        ) : null}
 
-        <p className="mt-1 text-center text-base text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           {isSignUp ? (
             <>
               Already have an account?{" "}
-              <button
-                type="button"
-                className="-my-2.5 inline-block cursor-pointer py-2.5 font-medium text-foreground underline underline-offset-2 hover:text-primary focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                onClick={() => setMode("signin")}
-              >
+              <button type="button" className={textLink} onClick={() => setMode("signin")}>
                 Sign in
               </button>
             </>
           ) : (
             <>
               New here?{" "}
-              <Link
-                href="/signup"
-                className="-my-2.5 inline-block cursor-pointer py-2.5 font-medium text-foreground underline underline-offset-2 hover:text-primary focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
+              <Link href="/signup" className={textLink}>
                 Create an account
               </Link>
             </>

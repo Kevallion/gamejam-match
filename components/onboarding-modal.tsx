@@ -15,6 +15,9 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Progress } from "@/components/ui/progress"
+import { StepsV4 } from "@/components/wizard/steps-v4"
+import { NameLengthHint, nameDescribedBy } from "@/components/name-length-hint"
+import { USERNAME_LIMITS, checkNameLength } from "@/lib/name-limits"
 import { Switch } from "@/components/ui/switch"
 import { Card, CardContent } from "@/components/ui/card"
 import {
@@ -47,6 +50,8 @@ import {
 
 interface OnboardingModalProps {
   open: boolean
+  /** "page": in-page card wizard (INT-6, /create-profile). Default "dialog". */
+  variant?: "dialog" | "page"
   onOpenChange?: (open: boolean) => void
   dismissible?: boolean
   profile?: {
@@ -60,6 +65,7 @@ interface OnboardingModalProps {
 }
 
 const TOTAL_STEPS = 3
+const STEP_LABELS = ["Name and goal", "Preferences", "Contact"] as const
 
 const CHOICE_OPTIONS = [
   {
@@ -92,7 +98,7 @@ const CHOICE_OPTIONS = [
   },
 ] as const
 
-export function OnboardingModal({ open, onOpenChange, profile, dismissible = false }: OnboardingModalProps) {
+export function OnboardingModal({ open, onOpenChange, profile, dismissible = false, variant = "dialog" }: OnboardingModalProps) {
   const router = useRouter()
   const [step, setStep] = useState(1)
   const [selectedChoice, setSelectedChoice] = useState<(typeof CHOICE_OPTIONS)[number] | null>(null)
@@ -168,15 +174,15 @@ export function OnboardingModal({ open, onOpenChange, profile, dismissible = fal
     }
   }, [open, step])
 
+  // INT-6 (NOM-1): username 3-20 with a counter; an unchanged stored username is never blocked.
   const trimmedUsername = username.trim()
+  const storedUsername = profile?.username?.trim() ?? ""
+  const usernameUnchanged = storedUsername !== "" && trimmedUsername === storedUsername
+  const usernameCheck = checkNameLength(trimmedUsername, USERNAME_LIMITS)
   const usernameInvalidEmpty = trimmedUsername.length === 0
-  const usernameInvalidShort = trimmedUsername.length > 0 && trimmedUsername.length < 3
-  const showUsernameError = usernameInvalidShort || (usernameTouched && usernameInvalidEmpty)
-  const usernameErrorMessage = usernameInvalidShort
-    ? "At least 3 characters."
-    : usernameInvalidEmpty
-      ? "Username is required."
-      : null
+  const usernameLengthError = usernameUnchanged || usernameCheck.ok ? null : usernameCheck.error
+  const showUsernameError = usernameInvalidEmpty ? usernameTouched : Boolean(usernameLengthError)
+  const usernameErrorMessage = usernameInvalidEmpty ? "Username is required." : usernameLengthError
 
   const progressValue = (step / TOTAL_STEPS) * 100
 
@@ -191,8 +197,9 @@ export function OnboardingModal({ open, onOpenChange, profile, dismissible = fal
       toast.error("Choose a username", { description: "Username is required." })
       return false
     }
-    if (trimmedUsername.length < 3) {
-      toast.error("Username too short", { description: "Use at least 3 characters." })
+    if (usernameUnchanged) return true
+    if (!usernameCheck.ok) {
+      toast.error("Check your username", { description: usernameCheck.error })
       return false
     }
     return true
@@ -306,6 +313,287 @@ export function OnboardingModal({ open, onOpenChange, profile, dismissible = fal
   } as const
   const stepContent = STEP_CONTENT[step as 1 | 2 | 3] ?? STEP_CONTENT[1]
 
+  const stepBody = (
+    <>
+          {step === 1 && (
+            <div className="mt-6 space-y-5">
+              <div
+                className={cn(
+                  "space-y-2 rounded-2xl border bg-muted/20 p-4 transition-colors",
+                  showUsernameError ? "border-destructive/40" : "border-border/60"
+                )}
+              >
+                <Label htmlFor="onboarding-username" className="flex items-center gap-2 text-sm font-medium">
+                  <UserRound className="size-4 text-teal" />
+                  Username
+                </Label>
+                <Input
+                  id="onboarding-username" name="username" type="text" spellCheck={false}
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  onBlur={() => setUsernameTouched(true)}
+                  placeholder="Your jammer name…"
+                  autoComplete="username"
+                  maxLength={USERNAME_LIMITS.max}
+                  aria-invalid={showUsernameError}
+                  aria-describedby={`onboarding-username-hint ${nameDescribedBy("onboarding-username")}`}
+                  className="min-h-11 w-full rounded-xl border-control-border bg-background text-base"
+                />
+                <p id="onboarding-username-hint" className="text-base text-muted-foreground">
+                  This is how you will appear to other jammers.
+                </p>
+                <NameLengthHint
+                  id="onboarding-username"
+                  value={username}
+                  limit={USERNAME_LIMITS}
+                  error={showUsernameError ? usernameErrorMessage : null}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {CHOICE_OPTIONS.map((option) => {
+                const Icon = option.icon
+                const isActive = selectedChoice?.id === option.id
+
+                return (
+                  <Button
+                    key={option.id}
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      if (!assertUsernameValid()) return
+                      setSelectedChoice(option)
+                      setStep(2)
+                    }}
+                    className={cn(
+                      "h-auto min-h-[5rem] flex-col items-start justify-between whitespace-normal rounded-2xl border-border/60 p-4 py-4 text-left transition-colors motion-reduce:transition-none",
+                      "hover:border-teal/60 hover:bg-teal/5",
+                      isActive && "border-teal bg-teal/10"
+                    )}
+                  >
+                    <div className="flex size-12 items-center justify-center rounded-2xl bg-teal/15 text-teal">
+                      <Icon className="size-5" />
+                    </div>
+                    <div className="space-y-2">
+                      <div className="text-lg font-semibold text-foreground">{option.title}</div>
+                      <p className="text-sm leading-relaxed text-muted-foreground">{option.description}</p>
+                    </div>
+                  </Button>
+                )
+              })}
+              </div>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="space-y-4">
+              <div className="space-y-2 rounded-2xl border border-border/60 bg-muted/20 p-4">
+                <Label htmlFor="onboarding-default-role" className="flex items-center gap-2 text-sm font-medium">
+                  <Search className="size-4 text-teal" />
+                  Default Role
+                </Label>
+                <Select value={defaultRole || "none"} onValueChange={(value) => setDefaultRole(value === "none" ? "" : value)}>
+                  <SelectTrigger id="onboarding-default-role" className="h-11 w-full rounded-xl border-border/60 bg-background">
+                    <SelectValue placeholder="Choose a role" />
+                  </SelectTrigger>
+                  <SelectContent position="popper" className="pointer-events-auto z-(--z-notice) rounded-xl">
+                    <SelectItem value="none">None / No default</SelectItem>
+                    {ROLE_OPTIONS.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">Your main contribution when joining a jam.</p>
+              </div>
+
+              <div className="space-y-2 rounded-2xl border border-border/60 bg-muted/20 p-4">
+                <Label htmlFor="onboarding-default-engine" className="flex items-center gap-2 text-sm font-medium">
+                  <Gamepad2 className="size-4 text-teal" />
+                  Default Engine
+                </Label>
+                <Select value={defaultEngine || "none"} onValueChange={(value) => setDefaultEngine(value === "none" ? "" : value)}>
+                  <SelectTrigger id="onboarding-default-engine" className="h-11 w-full rounded-xl border-border/60 bg-background">
+                    <SelectValue placeholder="Choose an engine" />
+                  </SelectTrigger>
+                  <SelectContent position="popper" className="pointer-events-auto z-(--z-notice) rounded-xl">
+                    <SelectItem value="none">None / No default</SelectItem>
+                    {ENGINE_OPTIONS.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">Pre-fill the engine you use most often.</p>
+              </div>
+
+              <div className="space-y-2 rounded-2xl border border-border/60 bg-muted/20 p-4">
+                <Label htmlFor="onboarding-default-language" className="flex items-center gap-2 text-sm font-medium">
+                  <Globe className="size-4 text-teal" />
+                  Default Language
+                </Label>
+                <Select value={defaultLanguage || "none"} onValueChange={(value) => setDefaultLanguage(value === "none" ? "" : value)}>
+                  <SelectTrigger id="onboarding-default-language" className="h-11 w-full rounded-xl border-border/60 bg-background">
+                    <SelectValue placeholder="Choose a language" />
+                  </SelectTrigger>
+                  <SelectContent position="popper" className="pointer-events-auto z-(--z-notice) rounded-xl">
+                    <SelectItem value="none">None / No default</SelectItem>
+                    {LANGUAGE_OPTIONS.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">Set your preferred communication language.</p>
+              </div>
+            </div>
+          )}
+
+          {step === 3 && (
+            <div className="space-y-5">
+              <div className="space-y-4">
+                <div className="space-y-2 rounded-2xl border border-border/60 bg-muted/20 p-4">
+                  <Label htmlFor="onboarding-discord" className="flex items-center gap-2 text-sm font-medium">
+                    <MessageCircle className="size-4 text-teal" />
+                    Discord Username
+                  </Label>
+                  <Input
+                    id="onboarding-discord" name="discord_username" type="text" autoComplete="off" spellCheck={false}
+                    value={discordUsername}
+                    onChange={(event) => setDiscordUsername(event.target.value)}
+                    placeholder="e.g. jammer_42…"
+                    className="h-11 w-full rounded-xl border-border/60 bg-background"
+                  />
+                  <p className="text-xs text-muted-foreground">This helps teammates message you quickly after matching.</p>
+                </div>
+
+                <div className="space-y-2 rounded-2xl border border-border/60 bg-muted/20 p-4">
+                  <Label htmlFor="onboarding-portfolio" className="flex items-center gap-2 text-sm font-medium">
+                    <Link2 className="size-4 text-teal" />
+                    Portfolio URL
+                  </Label>
+                  <Input
+                    id="onboarding-portfolio" name="portfolio_url" autoComplete="off" spellCheck={false}
+                    type="url"
+                    value={portfolioUrl}
+                    onChange={(event) => setPortfolioUrl(event.target.value)}
+                    placeholder="https://yourportfolio.com…"
+                    className="h-11 w-full rounded-xl border-border/60 bg-background"
+                  />
+                  <p className="text-xs text-muted-foreground">Share your itch.io page, website, or portfolio.</p>
+                </div>
+              </div>
+
+              <Card
+                className={cn(
+                  "overflow-hidden rounded-2xl border-2 transition-colors",
+                  publishImmediately
+                    ? "border-teal/50 bg-teal/10 shadow-teal/10"
+                    : "border-border/80 bg-muted/40",
+                )}
+              >
+                <CardContent className="p-4 sm:p-5">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <div className="flex items-center gap-2">
+                        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-teal/15 text-teal">
+                          <UsersRound className="size-4" />
+                        </div>
+                        <Label
+                          htmlFor="publish-immediately"
+                          className="cursor-pointer text-base font-semibold leading-snug text-foreground"
+                        >
+                          Publish my profile to the &apos;Members&apos; list immediately
+                        </Label>
+                      </div>
+                      <p
+                        id="publish-immediately-description"
+                        className="text-sm leading-relaxed text-muted-foreground pl-0 sm:pl-11"
+                      >
+                        If active, we will automatically create an availability post for you so teams can start
+                        recruiting you right away. You can manage or delete this later in your Dashboard.
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 items-center justify-end sm:pt-1">
+                      <Switch
+                        id="publish-immediately"
+                        checked={publishImmediately}
+                        onCheckedChange={setPublishImmediately}
+                        className="data-[state=checked]:bg-teal"
+                        aria-describedby="publish-immediately-description"
+                      />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+    </>
+  )
+
+  const actions = (
+    <>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={handleBack}
+              disabled={step === 1 || isSubmitting}
+              className="min-h-11 gap-2 rounded-xl px-4 text-base font-bold"
+            >
+              <ChevronLeft className="size-4" />
+              Back
+            </Button>
+
+            {step > 1 ? (
+              <Button
+                type="button"
+                onClick={step === TOTAL_STEPS ? handleFinish : handleNext}
+                disabled={isSubmitting}
+                className="min-h-11 gap-2 rounded-xl bg-teal px-4 text-base font-extrabold text-teal-foreground hover:bg-teal/90"
+              >
+                {isSubmitting ? (
+                  <>
+                    <LoaderCircle className="size-4 animate-spin" />
+                    Finishing…
+                  </>
+                ) : step === TOTAL_STEPS ? (
+                  <>
+                    Finish
+                    <ChevronRight className="size-4" />
+                  </>
+                ) : (
+                  <>
+                    Next
+                    <ChevronRight className="size-4" />
+                  </>
+                )}
+              </Button>
+            ) : (
+              <div />
+            )}
+    </>
+  )
+
+  // INT-6: in-page wizard (mockup onboarding.html) used by /create-profile; the dialog stays for other callers.
+  if (variant === "page") {
+    return (
+      <section aria-labelledby="onboarding-step-title" className="flex min-w-0 flex-col gap-6 rounded-2xl border border-border bg-card p-4 min-[901px]:p-8">
+        <StepsV4 labels={STEP_LABELS} current={step} />
+        <div className="flex min-w-0 flex-col gap-1">
+          <h2 id="onboarding-step-title" className="text-2xl font-extrabold tracking-tight text-foreground">
+            {stepContent.title}
+          </h2>
+          <p className="text-base text-muted-foreground">{stepContent.description}</p>
+        </div>
+        <div className="min-w-0">{stepBody}</div>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">{actions}</div>
+      </section>
+    )
+  }
+
   return (
     <Dialog open={open} onOpenChange={handleDialogOpenChange}>
       <DialogContent
@@ -349,218 +637,7 @@ export function OnboardingModal({ open, onOpenChange, profile, dismissible = fal
           <Progress value={progressValue} aria-label="Onboarding progress" className="mt-4 h-1.5" />
 
           <div className="pt-6">
-          {step === 1 && (
-            <div className="mt-6 space-y-5">
-              <div
-                className={cn(
-                  "space-y-2 rounded-2xl border bg-muted/20 p-4 transition-colors",
-                  showUsernameError ? "border-destructive/40" : "border-border/60"
-                )}
-              >
-                <Label htmlFor="onboarding-username" className="flex items-center gap-2 text-sm font-medium">
-                  <UserRound className="size-4 text-lavender" />
-                  Username
-                </Label>
-                <Input
-                  id="onboarding-username" name="username" type="text" spellCheck={false}
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  onBlur={() => setUsernameTouched(true)}
-                  placeholder="Your jammer name…"
-                  autoComplete="username"
-                  aria-invalid={showUsernameError}
-                  aria-describedby="onboarding-username-hint"
-                  className="h-11 w-full rounded-xl border-border/60 bg-background"
-                />
-                <p id="onboarding-username-hint" className="text-xs leading-relaxed text-muted-foreground">
-                  This is how you will appear to other jammers.
-                </p>
-                {showUsernameError && usernameErrorMessage ? (
-                  <p className="text-xs font-medium text-destructive">{usernameErrorMessage}</p>
-                ) : null}
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {CHOICE_OPTIONS.map((option) => {
-                const Icon = option.icon
-                const isActive = selectedChoice?.id === option.id
-
-                return (
-                  <Button
-                    key={option.id}
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      if (!assertUsernameValid()) return
-                      setSelectedChoice(option)
-                      setStep(2)
-                    }}
-                    className={cn(
-                      "h-auto min-h-[5rem] flex-col items-start justify-between whitespace-normal rounded-2xl border-border/60 p-4 py-4 text-left transition-colors motion-reduce:transition-none",
-                      "hover:border-lavender/60 hover:bg-lavender/5",
-                      isActive && "border-lavender bg-lavender/10"
-                    )}
-                  >
-                    <div className="flex size-12 items-center justify-center rounded-2xl bg-lavender/15 text-lavender">
-                      <Icon className="size-5" />
-                    </div>
-                    <div className="space-y-2">
-                      <div className="text-lg font-semibold text-foreground">{option.title}</div>
-                      <p className="text-sm leading-relaxed text-muted-foreground">{option.description}</p>
-                    </div>
-                  </Button>
-                )
-              })}
-              </div>
-            </div>
-          )}
-
-          {step === 2 && (
-            <div className="space-y-4">
-              <div className="space-y-2 rounded-2xl border border-border/60 bg-muted/20 p-4">
-                <Label htmlFor="onboarding-default-role" className="flex items-center gap-2 text-sm font-medium">
-                  <Search className="size-4 text-lavender" />
-                  Default Role
-                </Label>
-                <Select value={defaultRole || "none"} onValueChange={(value) => setDefaultRole(value === "none" ? "" : value)}>
-                  <SelectTrigger id="onboarding-default-role" className="h-11 w-full rounded-xl border-border/60 bg-background">
-                    <SelectValue placeholder="Choose a role" />
-                  </SelectTrigger>
-                  <SelectContent position="popper" className="pointer-events-auto z-(--z-notice) rounded-xl">
-                    <SelectItem value="none">None / No default</SelectItem>
-                    {ROLE_OPTIONS.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <p className="text-xs text-muted-foreground">Your main contribution when joining a jam.</p>
-              </div>
-
-              <div className="space-y-2 rounded-2xl border border-border/60 bg-muted/20 p-4">
-                <Label htmlFor="onboarding-default-engine" className="flex items-center gap-2 text-sm font-medium">
-                  <Gamepad2 className="size-4 text-lavender" />
-                  Default Engine
-                </Label>
-                <Select value={defaultEngine || "none"} onValueChange={(value) => setDefaultEngine(value === "none" ? "" : value)}>
-                  <SelectTrigger id="onboarding-default-engine" className="h-11 w-full rounded-xl border-border/60 bg-background">
-                    <SelectValue placeholder="Choose an engine" />
-                  </SelectTrigger>
-                  <SelectContent position="popper" className="pointer-events-auto z-(--z-notice) rounded-xl">
-                    <SelectItem value="none">None / No default</SelectItem>
-                    {ENGINE_OPTIONS.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <p className="text-xs text-muted-foreground">Pre-fill the engine you use most often.</p>
-              </div>
-
-              <div className="space-y-2 rounded-2xl border border-border/60 bg-muted/20 p-4">
-                <Label htmlFor="onboarding-default-language" className="flex items-center gap-2 text-sm font-medium">
-                  <Globe className="size-4 text-lavender" />
-                  Default Language
-                </Label>
-                <Select value={defaultLanguage || "none"} onValueChange={(value) => setDefaultLanguage(value === "none" ? "" : value)}>
-                  <SelectTrigger id="onboarding-default-language" className="h-11 w-full rounded-xl border-border/60 bg-background">
-                    <SelectValue placeholder="Choose a language" />
-                  </SelectTrigger>
-                  <SelectContent position="popper" className="pointer-events-auto z-(--z-notice) rounded-xl">
-                    <SelectItem value="none">None / No default</SelectItem>
-                    {LANGUAGE_OPTIONS.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <p className="text-xs text-muted-foreground">Set your preferred communication language.</p>
-              </div>
-            </div>
-          )}
-
-          {step === 3 && (
-            <div className="space-y-5">
-              <div className="space-y-4">
-                <div className="space-y-2 rounded-2xl border border-border/60 bg-muted/20 p-4">
-                  <Label htmlFor="onboarding-discord" className="flex items-center gap-2 text-sm font-medium">
-                    <MessageCircle className="size-4 text-lavender" />
-                    Discord Username
-                  </Label>
-                  <Input
-                    id="onboarding-discord" name="discord_username" type="text" autoComplete="off" spellCheck={false}
-                    value={discordUsername}
-                    onChange={(event) => setDiscordUsername(event.target.value)}
-                    placeholder="e.g. jammer_42…"
-                    className="h-11 w-full rounded-xl border-border/60 bg-background"
-                  />
-                  <p className="text-xs text-muted-foreground">This helps teammates message you quickly after matching.</p>
-                </div>
-
-                <div className="space-y-2 rounded-2xl border border-border/60 bg-muted/20 p-4">
-                  <Label htmlFor="onboarding-portfolio" className="flex items-center gap-2 text-sm font-medium">
-                    <Link2 className="size-4 text-lavender" />
-                    Portfolio URL
-                  </Label>
-                  <Input
-                    id="onboarding-portfolio" name="portfolio_url" autoComplete="off" spellCheck={false}
-                    type="url"
-                    value={portfolioUrl}
-                    onChange={(event) => setPortfolioUrl(event.target.value)}
-                    placeholder="https://yourportfolio.com…"
-                    className="h-11 w-full rounded-xl border-border/60 bg-background"
-                  />
-                  <p className="text-xs text-muted-foreground">Share your itch.io page, website, or portfolio.</p>
-                </div>
-              </div>
-
-              <Card
-                className={cn(
-                  "overflow-hidden rounded-2xl border-2 transition-colors",
-                  publishImmediately
-                    ? "border-lavender/50 bg-lavender/10 shadow-lavender/10"
-                    : "border-border/80 bg-muted/40",
-                )}
-              >
-                <CardContent className="p-4 sm:p-5">
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-                    <div className="min-w-0 flex-1 space-y-2">
-                      <div className="flex items-center gap-2">
-                        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-lavender/15 text-lavender">
-                          <UsersRound className="size-4" />
-                        </div>
-                        <Label
-                          htmlFor="publish-immediately"
-                          className="cursor-pointer text-base font-semibold leading-snug text-foreground"
-                        >
-                          Publish my profile to the &apos;Members&apos; list immediately
-                        </Label>
-                      </div>
-                      <p
-                        id="publish-immediately-description"
-                        className="text-sm leading-relaxed text-muted-foreground pl-0 sm:pl-11"
-                      >
-                        If active, we will automatically create an availability post for you so teams can start
-                        recruiting you right away. You can manage or delete this later in your Dashboard.
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 items-center justify-end sm:pt-1">
-                      <Switch
-                        id="publish-immediately"
-                        checked={publishImmediately}
-                        onCheckedChange={setPublishImmediately}
-                        className="data-[state=checked]:bg-lavender"
-                        aria-describedby="publish-immediately-description"
-                      />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          )}
+          {stepBody}
 
           </div>
           </div>
@@ -573,44 +650,7 @@ export function OnboardingModal({ open, onOpenChange, profile, dismissible = fal
           />
         </div>
         <DialogFooter className="shrink-0 border-t border-border/60 bg-background px-6 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:justify-between">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={handleBack}
-              disabled={step === 1 || isSubmitting}
-              className="gap-2 rounded-xl"
-            >
-              <ChevronLeft className="size-4" />
-              Back
-            </Button>
-
-            {step > 1 ? (
-              <Button
-                type="button"
-                onClick={step === TOTAL_STEPS ? handleFinish : handleNext}
-                disabled={isSubmitting}
-                className="gap-2 rounded-lg bg-lavender text-lavender-foreground hover:bg-lavender/90"
-              >
-                {isSubmitting ? (
-                  <>
-                    <LoaderCircle className="size-4 animate-spin" />
-                    Finishing…
-                  </>
-                ) : step === TOTAL_STEPS ? (
-                  <>
-                    Finish
-                    <ChevronRight className="size-4" />
-                  </>
-                ) : (
-                  <>
-                    Next
-                    <ChevronRight className="size-4" />
-                  </>
-                )}
-              </Button>
-            ) : (
-              <div />
-            )}
+          {actions}
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -7,6 +7,7 @@ import { unsavedChangesSnapshot, useUnsavedChangesGuard } from "@/hooks/use-unsa
 import { useSearchParams } from "next/navigation"
 import type { DateRange } from "react-day-picker"
 import { Card, CardContent } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -14,7 +15,9 @@ import { Button } from "@/components/ui/button"
 import { DateRangeField } from "@/components/date-range-field"
 import { supabase } from "@/lib/supabase"
 import type { User } from "@supabase/supabase-js"
-import { WizardProgress } from "@/components/wizard/wizard-progress"
+import { StepsV4 } from "@/components/wizard/steps-v4"
+import { NameLengthHint, nameDescribedBy, nameLengthError } from "@/components/name-length-hint"
+import { JAM_NAME_LIMITS, TEAM_NAME_LIMITS, checkNameLength } from "@/lib/name-limits"
 import { PitchField } from "@/components/wizard/pitch-field"
 import { WIZARD_CARD_CLASS, WIZARD_CARD_CONTENT_CLASS } from "@/components/wizard/wizard-surface"
 
@@ -28,7 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { ArrowRight, ChevronDown, Plus, X, Rocket, LoaderCircle, CircleAlert } from "lucide-react"
+import { ArrowRight, ChevronDown, Plus, X, Rocket, LoaderCircle, CircleAlert, LogIn } from "lucide-react"
 import { SignInButton } from "@/components/sign-in-button"
 import { toast } from "sonner"
 import { track } from "@vercel/analytics"
@@ -75,6 +78,9 @@ const LANGUAGE_OPTIONS = [
 
 const TEAM_FORM_ENGINE_VALUES = new Set<string>(ENGINE_OPTIONS.map((o) => o.value))
 const TEAM_FORM_LANGUAGE_VALUES = new Set<string>(LANGUAGE_OPTIONS.map((o) => o.value))
+
+/** INT-6: the four v4 steps (mockup create-squad.html). */
+const STEP_LABELS = ["Jam and name", "Roles and seats", "Details", "Review"] as const
 
 let roleIdCounter = 1
 
@@ -239,13 +245,22 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
     return null
   }
 
-  /** Same rules as before FORM-1, regrouped by step: 1 jam, 2 squad, 3 roles, 4 pitch / invite. */
+  /** Same rules as before, regrouped by the v4 steps (INT-6): 1 jam and squad name, 2 roles and seats, 3 details, 4 review. */
   function validateStep(currentStep: number) {
     if (currentStep === 1) {
       const errors: Partial<Record<StepField, string>> = {}
       if (!jamName.trim()) errors.jamName = "Enter the game jam name."
+      else {
+        const jamCheck = checkNameLength(jamName, JAM_NAME_LIMITS)
+        if (!jamCheck.ok) errors.jamName = jamCheck.error
+      }
       const jamDates = validateOptionalJamRange(jamDateRange)
       if (!jamDates.ok) errors.jamDates = jamDates.message
+      if (!teamName.trim()) errors.teamName = "Enter a squad name."
+      else {
+        const teamCheck = checkNameLength(teamName, TEAM_NAME_LIMITS)
+        if (!teamCheck.ok) errors.teamName = teamCheck.error
+      }
       setFieldErrors(errors)
       if (Object.keys(errors).length > 0) {
         revealFirstError(formRef.current)
@@ -253,35 +268,46 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
       }
     }
 
+    // INT-6: step 2 is "Roles and seats" (roles, engine, language).
     if (currentStep === 2) {
       const errors: Partial<Record<StepField, string>> = {}
-      if (!teamName.trim()) errors.teamName = "Enter a squad name."
       if (!engine) errors.engine = "Pick an engine."
       if (!language) errors.language = "Pick a spoken language."
-      setFieldErrors(errors)
-      if (Object.keys(errors).length > 0) {
-        revealFirstError(formRef.current)
-        return false
-      }
-    }
-
-    if (currentStep === 3) {
       const roleError = roleStepError()
-      if (roleError) {
-        setRolesError(roleError)
+      setRolesError(roleError ?? "")
+      setFieldErrors(errors)
+      if (roleError || Object.keys(errors).length > 0) {
         revealFirstError(formRef.current)
         return false
       }
     }
 
-    if (currentStep === 4 && inviteContext && !inviteMessage.trim()) {
-      setFieldErrors({ inviteMessage: "Write your invitation message." })
-      revealFirstError(formRef.current)
-      return false
+    // INT-6: step 3 is "Details" (pitch and Discord, or the invitation message).
+    if (currentStep === 3) {
+      if (inviteContext && !inviteMessage.trim()) {
+        setFieldErrors({ inviteMessage: "Write your invitation message." })
+        revealFirstError(formRef.current)
+        return false
+      }
+      if (!isEmbeddedInvite && description.trim() === "") {
+        setFieldErrors({ description: "Write a short description of your project." })
+        revealFirstError(formRef.current)
+        return false
+      }
+      const discordValue = discordLink.trim()
+      if (!isEmbeddedInvite && discordValue !== "" && !/^https:\/\/discord\.(gg|com\/invite)\//.test(discordValue)) {
+        setDiscordLinkError("Please enter a valid Discord invite link")
+        revealFirstError(formRef.current)
+        return false
+      }
     }
 
     return true
   }
+
+  // Too long shows at once; too short / empty shows after a Continue attempt (fieldErrors).
+  const jamNameError = fieldErrors.jamName ?? nameLengthError(jamName, JAM_NAME_LIMITS, false)
+  const teamNameError = fieldErrors.teamName ?? nameLengthError(teamName, TEAM_NAME_LIMITS, false)
 
   function clearFieldError(field: StepField) {
     setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev))
@@ -512,31 +538,56 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
 
   return (
     <>
-      {/* Error message when not signed in */}
+      {/* INT-6 loading state: the session check runs before the form can show. */}
+      {checkingAuth && (
+        <div aria-busy="true" aria-label="Loading the squad form" className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 md:p-6">
+          <div className="grid grid-cols-4 gap-2">
+            {STEP_LABELS.map((label) => (
+              <Skeleton key={label} className="h-12 rounded-xl" />
+            ))}
+          </div>
+          <Skeleton className="h-8 w-2/3 rounded-lg" />
+          <Skeleton className="h-12 rounded-xl" />
+          <Skeleton className="h-12 rounded-xl" />
+        </div>
+      )}
+
+      {/* Signed out (empty state): sign in first. */}
       {!checkingAuth && !user && (
-        <Card className="mb-8 rounded-2xl border-border bg-card">
-          <CardContent className="p-6 text-center">
-            <h2 className="mb-2 text-lg font-bold text-foreground">Sign in to create a squad</h2>
-            <p className="mb-4 text-muted-foreground">You need a GameJamCrew account to create a squad.</p>
-            <SignInButton />
-          </CardContent>
-        </Card>
+        <section
+          role="status"
+          className="flex flex-col items-start gap-3 rounded-2xl border border-dashed border-border bg-card/60 p-6"
+        >
+          <span className="inline-flex size-12 items-center justify-center rounded-xl border border-teal/50 text-teal" aria-hidden>
+            <LogIn className="size-5" />
+          </span>
+          <h2 className="text-xl font-extrabold text-foreground">Sign in to form a squad</h2>
+          <p className="text-base text-muted-foreground">You need a GameJamCrew account to create a squad listing.</p>
+          <SignInButton next="/create-team" className="min-h-11 px-4 text-base font-bold" />
+        </section>
       )}
 
       {/* Form (shown only when user is signed in) */}
       {user && (
-        <Card className={WIZARD_CARD_CLASS}>
+        <div className={cn(!isEmbeddedInvite && "min-w-0 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-6")}>
+        <Card className={cn(WIZARD_CARD_CLASS, "min-w-0")}>
           <CardContent className={WIZARD_CARD_CONTENT_CLASS}>
             <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex scroll-mt-24 flex-col gap-6">
-              <WizardProgress
-                step={step}
-                total={totalSteps}
-                title={["Jam", "Squad", "Roles", isEmbeddedInvite ? "Invite message" : "Pitch"][step - 1]}
-              />
+              <StepsV4 labels={STEP_LABELS} current={step} />
+              <h2 className="text-2xl font-extrabold tracking-tight text-foreground">
+                {
+                  [
+                    "Which jam is this squad for?",
+                    "Who do you need?",
+                    isEmbeddedInvite ? "Write your invitation" : "Tell jammers about the squad",
+                    "Review and publish",
+                  ][step - 1]
+                }
+              </h2>
 
               <div className="relative flex flex-col gap-8 pb-[calc(7rem+env(safe-area-inset-bottom,0px)+var(--app-kb-inset,0px))] md:pb-10">
                 {step === 1 && (
-                  <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-right-2 duration-200">
+                  <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-right-2 duration-200 motion-reduce:animate-none">
                     {/* Jam Itch.io (optional link) */}
                     <div className="flex flex-col gap-3">
                       <Label className="text-sm font-bold text-foreground">
@@ -567,11 +618,12 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                           setJamName(e.target.value)
                           clearFieldError("jamName")
                         }}
-                        aria-invalid={fieldErrors.jamName ? true : undefined}
-                        aria-describedby={fieldErrors.jamName ? "jamName-error" : undefined}
+                        maxLength={JAM_NAME_LIMITS.max}
+                        aria-invalid={jamNameError ? true : undefined}
+                        aria-describedby={nameDescribedBy("jamName")}
                         className="h-12 rounded-xl border-border/60 bg-secondary/50 text-foreground"
                       />
-                      <FieldError id="jamName-error" message={fieldErrors.jamName} />
+                      <NameLengthHint id="jamName" value={jamName} limit={JAM_NAME_LIMITS} error={jamNameError} />
                     </div>
 
                     <DateRangeField
@@ -588,11 +640,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                       helperText={`Jam dates are optional. Leave them empty to show ${FLEXIBLE_DATES_LABEL} on your listing. If you set a range, the listing stays public until the jam end.`}
                     />
                     <FieldError id="jamDates-error" message={fieldErrors.jamDates} />
-                  </div>
-                )}
 
-                {step === 2 && (
-                  <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-right-2 duration-200">
                     {/* Team / Project Name */}
                     <div className="flex flex-col gap-3">
                       <Label htmlFor="teamName" className="text-sm font-bold text-foreground">
@@ -602,115 +650,24 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                         id="teamName"
                         name="teamName" type="text" autoComplete="off" autoCapitalize="words" enterKeyHint="next"
                         required
-                        data-step-autofocus=""
                         placeholder="e.g. The Pixel Knights…"
                         value={teamName}
                         onChange={(e) => {
                           setTeamName(e.target.value)
                           clearFieldError("teamName")
                         }}
-                        aria-invalid={fieldErrors.teamName ? true : undefined}
-                        aria-describedby={fieldErrors.teamName ? "teamName-error" : undefined}
+                        maxLength={TEAM_NAME_LIMITS.max}
+                        aria-invalid={teamNameError ? true : undefined}
+                        aria-describedby={nameDescribedBy("teamName")}
                         className="h-12 rounded-xl border-border/60 bg-secondary/50 text-foreground"
                       />
-                      <FieldError id="teamName-error" message={fieldErrors.teamName} />
+                      <NameLengthHint id="teamName" value={teamName} limit={TEAM_NAME_LIMITS} error={teamNameError} />
                     </div>
-
-                    {/* Engine & Language row */}
-                    <div className="grid grid-cols-2 gap-4 sm:gap-6">
-                      <div className="flex flex-col gap-3">
-                        <Label className="text-sm font-bold text-foreground">Engine</Label>
-                        <Select value={engine} onValueChange={(value) => { setEngine(value); clearFieldError("engine") }} required>
-                          <SelectTrigger aria-label="Engine"
-                            aria-invalid={fieldErrors.engine ? true : undefined}
-                            aria-describedby={fieldErrors.engine ? "engine-error" : undefined}
-                                                        className="h-12 w-full rounded-xl border-border/60 bg-secondary/50"
-                          >
-                            <SelectValue placeholder="Pick an engine" />
-                          </SelectTrigger>
-                          <SelectContent className="rounded-xl">
-                            {ENGINE_OPTIONS.map((opt) => (
-                              <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FieldError id="engine-error" message={fieldErrors.engine} />
-                      </div>
-
-                      <div className="flex flex-col gap-3">
-                        <Label className="text-sm font-bold text-foreground">Spoken language</Label>
-                        <Select value={language} onValueChange={(value) => { setLanguage(value); clearFieldError("language") }} required>
-                          <SelectTrigger aria-label="Spoken language"
-                            aria-invalid={fieldErrors.language ? true : undefined}
-                            aria-describedby={fieldErrors.language ? "language-error" : undefined}
-                            className="h-12 w-full rounded-xl border-border/60 bg-secondary/50">
-                            <SelectValue placeholder="Pick a language" />
-                          </SelectTrigger>
-                          <SelectContent className="rounded-xl">
-                            {LANGUAGE_OPTIONS.map((opt) => (
-                              <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FieldError id="language-error" message={fieldErrors.language} />
-                      </div>
-                    </div>
-
-                                        <details className="group rounded-2xl border border-border/50 bg-secondary/20">
-                        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 py-2 text-sm font-bold text-foreground [&::-webkit-details-marker]:hidden">
-                          <span>
-                            More options{" "}
-                            <span className="font-normal text-muted-foreground">(jam style, experience)</span>
-                          </span>
-                          <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
-                        </summary>
-                        <div className="flex flex-col gap-6 px-4 pt-2 pb-4">
-                        {/* Jam Style — full width to avoid dropdown overlap */}
-                        <div className="flex flex-col gap-3">
-                          <Label className="text-sm font-bold text-foreground">Jam style</Label>
-                          <Select value={teamVibe} onValueChange={setTeamVibe}>
-                            <SelectTrigger aria-label="Jam style" className="h-12 w-full rounded-xl border-border/60 bg-secondary/50">
-                              <SelectValue placeholder="What vibe is your squad?" />
-                            </SelectTrigger>
-                                                        <SelectContent className="rounded-xl">
-                              <JamStyleSelectItems />
-                            </SelectContent>
-                          </Select>
-                          <p className="text-xs text-muted-foreground">
-                            Attracts jammers who match your squad&apos;s energy.
-                          </p>
-                        </div>
-
-                        {/* Experience Required */}
-                        <div className="flex flex-col gap-3">
-                          <Label className="text-sm font-bold text-foreground">Preferred experience level</Label>
-                          <Select value={experienceRequired || "any"} onValueChange={setExperienceRequired}>
-                            <SelectTrigger aria-label="Preferred experience level" className="h-12 w-full rounded-xl border-border/60 bg-secondary/50">
-                              <SelectValue placeholder="Minimum level (optional)" />
-                            </SelectTrigger>
-                            <SelectContent className="rounded-xl">
-                              <SelectItem value="any">Any level</SelectItem>
-                              {EXPERIENCE_OPTIONS.map((opt) => (
-                                <SelectItem key={opt.value} value={opt.value}>
-                                  <span className="inline-flex min-w-0 items-center gap-2">
-                                    <TagMark kind="level" value={opt.value} size="xs" />
-                                    <span className="truncate">{opt.label}</span>
-                                  </span>
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <p className="text-xs text-muted-foreground">
-                            Indicates the minimum experience you expect.
-                          </p>
-                        </div>
-                      </div>
-                                            </details>
                   </div>
                 )}
 
-                {step === 3 && (
-                  <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-right-2 duration-200">
+                {step === 2 && (
+                  <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-right-2 duration-200 motion-reduce:animate-none">
                     {/* Roles Needed */}
                     <div className="flex flex-col gap-4">
                       <div className="flex items-center justify-between">
@@ -811,11 +768,51 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                         Add another role
                       </Button>
                     </div>
+
+                    {/* Engine & Language row */}
+                    <div className="grid grid-cols-2 gap-4 sm:gap-6">
+                      <div className="flex flex-col gap-3">
+                        <Label className="text-sm font-bold text-foreground">Engine</Label>
+                        <Select value={engine} onValueChange={(value) => { setEngine(value); clearFieldError("engine") }} required>
+                          <SelectTrigger aria-label="Engine"
+                            aria-invalid={fieldErrors.engine ? true : undefined}
+                            aria-describedby={fieldErrors.engine ? "engine-error" : undefined}
+                                                        className="h-12 w-full rounded-xl border-border/60 bg-secondary/50"
+                          >
+                            <SelectValue placeholder="Pick an engine" />
+                          </SelectTrigger>
+                          <SelectContent className="rounded-xl">
+                            {ENGINE_OPTIONS.map((opt) => (
+                              <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FieldError id="engine-error" message={fieldErrors.engine} />
+                      </div>
+
+                      <div className="flex flex-col gap-3">
+                        <Label className="text-sm font-bold text-foreground">Spoken language</Label>
+                        <Select value={language} onValueChange={(value) => { setLanguage(value); clearFieldError("language") }} required>
+                          <SelectTrigger aria-label="Spoken language"
+                            aria-invalid={fieldErrors.language ? true : undefined}
+                            aria-describedby={fieldErrors.language ? "language-error" : undefined}
+                            className="h-12 w-full rounded-xl border-border/60 bg-secondary/50">
+                            <SelectValue placeholder="Pick a language" />
+                          </SelectTrigger>
+                          <SelectContent className="rounded-xl">
+                            {LANGUAGE_OPTIONS.map((opt) => (
+                              <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FieldError id="language-error" message={fieldErrors.language} />
+                      </div>
+                    </div>
                   </div>
                 )}
 
-                {step === 4 && (
-                  <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-right-2 duration-200">
+                {step === 3 && (
+                  <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-right-2 duration-200 motion-reduce:animate-none">
                     {!isEmbeddedInvite && (
                       <>
                         {/* Pitch: isolated field, the future formatting toolbar plugs in here (FORM-1) */}
@@ -896,52 +893,100 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                       </div>
                     )}
 
-                    {/* Mini review */}
-                    <div className="rounded-2xl border border-border/60 bg-secondary/40 p-4 text-sm text-muted-foreground">
-                      <p className="mb-2 font-semibold text-foreground">Quick preview before publishing</p>
-                      <ul className="space-y-2 [overflow-wrap:anywhere]">
-                        <li>
-                          <span className="font-medium text-foreground">Squad:</span>{" "}
-                          {teamName || <span className="italic text-muted-foreground">Not set</span>}
-                        </li>
-                        <li>
-                          <span className="font-medium text-foreground">Jam:</span>{" "}
-                          {jamName || <span className="italic text-muted-foreground">Not set</span>}
-                        </li>
-                        <li>
-                          <span className="font-medium text-foreground">Engine / Language:</span>{" "}
-                          {engine || language
-                            ? `${engineOptionLabel(engine) || "Any"} • ${languageOptionLabel(language) || "Any"}`
-                            : <span className="italic text-muted-foreground">Not set</span>}
-                        </li>
-                        <li>
-                          <span className="font-medium text-foreground">Roles needed:</span>{" "}
-                          {getCleanRoles().length > 0
-                            ? `${getCleanRoles().length} role(s)`
-                            : <span className="italic text-muted-foreground">No roles yet</span>}
-                        </li>
-                        {!isEmbeddedInvite && (
-                          <li>
-                            <span className="font-medium text-foreground">Discord:</span>{" "}
-                            {discordLink
-                              ? discordLink
-                              : <span className="italic text-muted-foreground">No invite link</span>}
-                          </li>
-                        )}
-                      </ul>
-                      <p className="mt-3 text-xs text-muted-foreground">
-                        {(() => {
-                          const review = formatJamDateRangeReview(jamDateRange, FLEXIBLE_DATES_LABEL)
-                          return (
-                          <>
-                            Jam dates:{" "}
-                            <span className="font-medium text-foreground">{review.text}</span>
-                            {review.hasEnd ? <> (listing visible until the jam end).</> : null}
-                          </>
-                          )
-                        })()}
-                      </p>
+                                        <details className="group rounded-2xl border border-border/50 bg-secondary/20">
+                        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 py-2 text-sm font-bold text-foreground [&::-webkit-details-marker]:hidden">
+                          <span>
+                            More options{" "}
+                            <span className="font-normal text-muted-foreground">(jam style, experience)</span>
+                          </span>
+                          <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+                        </summary>
+                        <div className="flex flex-col gap-6 px-4 pt-2 pb-4">
+                        {/* Jam Style — full width to avoid dropdown overlap */}
+                        <div className="flex flex-col gap-3">
+                          <Label className="text-sm font-bold text-foreground">Jam style</Label>
+                          <Select value={teamVibe} onValueChange={setTeamVibe}>
+                            <SelectTrigger aria-label="Jam style" className="h-12 w-full rounded-xl border-border/60 bg-secondary/50">
+                              <SelectValue placeholder="What vibe is your squad?" />
+                            </SelectTrigger>
+                                                        <SelectContent className="rounded-xl">
+                              <JamStyleSelectItems />
+                            </SelectContent>
+                          </Select>
+                          <p className="text-xs text-muted-foreground">
+                            Attracts jammers who match your squad&apos;s energy.
+                          </p>
+                        </div>
+
+                        {/* Experience Required */}
+                        <div className="flex flex-col gap-3">
+                          <Label className="text-sm font-bold text-foreground">Preferred experience level</Label>
+                          <Select value={experienceRequired || "any"} onValueChange={setExperienceRequired}>
+                            <SelectTrigger aria-label="Preferred experience level" className="h-12 w-full rounded-xl border-border/60 bg-secondary/50">
+                              <SelectValue placeholder="Minimum level (optional)" />
+                            </SelectTrigger>
+                            <SelectContent className="rounded-xl">
+                              <SelectItem value="any">Any level</SelectItem>
+                              {EXPERIENCE_OPTIONS.map((opt) => (
+                                <SelectItem key={opt.value} value={opt.value}>
+                                  <span className="inline-flex min-w-0 items-center gap-2">
+                                    <TagMark kind="level" value={opt.value} size="xs" />
+                                    <span className="truncate">{opt.label}</span>
+                                  </span>
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <p className="text-xs text-muted-foreground">
+                            Indicates the minimum experience you expect.
+                          </p>
+                        </div>
+                      </div>
+                                            </details>
+                  </div>
+                )}
+
+                {step === 4 && (
+                  <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-right-2 duration-200 motion-reduce:animate-none">
+                    <dl className="grid grid-cols-1 gap-x-6 gap-y-4 rounded-2xl border border-border bg-background/40 p-4 text-base sm:grid-cols-2 md:p-6 [overflow-wrap:anywhere]">
+                      <ReviewItem label="Squad name" value={teamName.trim()} />
+                      <ReviewItem label="Jam" value={jamName.trim()} />
+                      <ReviewItem label="Jam dates" value={formatJamDateRangeReview(jamDateRange, FLEXIBLE_DATES_LABEL).text} />
+                      <ReviewItem
+                        label="Engine and language"
+                        value={engine || language ? `${engineOptionLabel(engine) || "Any"} · ${languageOptionLabel(language) || "Any"}` : ""}
+                      />
+                      <ReviewItem
+                        label="Open seats"
+                        value={getCleanRoles().map((r) => ROLE_OPTIONS.find((o) => o.value === r.role)?.label ?? r.role).join(", ")}
+                        className="sm:col-span-2"
+                      />
+                      {!isEmbeddedInvite ? (
+                        <>
+                          <ReviewItem label="Pitch" value={description.trim()} className="sm:col-span-2" clamp />
+                          <ReviewItem label="Discord" value={discordLink.trim()} empty="No invite link" className="sm:col-span-2" />
+                        </>
+                      ) : (
+                        <ReviewItem label={`Invitation for ${inviteContext?.inviteeUsername ?? ""}`} value={inviteMessage.trim()} className="sm:col-span-2" clamp />
+                      )}
+                    </dl>
+                    <div className="flex flex-wrap gap-2">
+                      {([1, 2, 3] as const).map((target) => (
+                        <button
+                          key={target}
+                          type="button"
+                          onClick={() => setStep(target)}
+                          className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-4 text-base font-bold text-foreground transition-colors hover:bg-muted motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                        >
+                          Edit {STEP_LABELS[target - 1].toLowerCase()}
+                        </button>
+                      ))}
                     </div>
+                    <p className="text-base text-muted-foreground">
+                      {jamDateRange?.to
+                        ? "The listing stays public until the jam ends. You can edit everything later from Manage."
+                        : "You can edit everything later from Manage."}
+                    </p>
                   </div>
                 )}
 
@@ -949,13 +994,11 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                 <WizardActions
                   hint={
                     <>
-                      {step === 1 && "Jam — which jam and when."}
-                      {step === 2 && "Squad — name, engine & language."}
-                      {step === 3 && "Roles — who you are looking for."}
-                      {step === 4 &&
-                        (isEmbeddedInvite
-                          ? "Final step — write your invitation message."
-                          : "Pitch — description & Discord.")}
+                      {step === 1 && "Step 1 of 4: the jam and your squad name."}
+                      {step === 2 && "Step 2 of 4: open seats, engine and language."}
+                      {step === 3 &&
+                        (isEmbeddedInvite ? "Step 3 of 4: your invitation message." : "Step 3 of 4: pitch, Discord and options.")}
+                      {step === 4 && "Step 4 of 4: check and publish."}
                     </>
                   }
                 >
@@ -988,7 +1031,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                           )
                         ) : (
                           <>
-                            Next step
+                            {step === totalSteps - 1 ? "Review" : "Continue"}
                             <ArrowRight className="size-4" />
                           </>
                         )}
@@ -998,8 +1041,106 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
             </form>
           </CardContent>
         </Card>
+        {!isEmbeddedInvite ? (
+          <SquadPreviewCard
+            teamName={teamName}
+            jamName={jamName}
+            engine={engine}
+            language={language}
+            roles={getCleanRoles().map((r) => r.role)}
+            description={description}
+          />
+        ) : null}
+        </div>
       )}
     </>
+  )
+}
+
+/** Review step row (INT-6). */
+function ReviewItem({
+  label,
+  value,
+  empty = "Not set",
+  className,
+  clamp,
+}: {
+  label: string
+  value: string
+  empty?: string
+  className?: string
+  clamp?: boolean
+}) {
+  return (
+    <div className={cn("flex min-w-0 flex-col gap-1", className)}>
+      <dt className="text-base font-bold text-muted-foreground">{label}</dt>
+      <dd className={cn("min-w-0 text-base text-foreground", clamp && "line-clamp-3 whitespace-pre-line")}>
+        {value || <span className="italic text-muted-foreground">{empty}</span>}
+      </dd>
+    </div>
+  )
+}
+
+/**
+ * INT-6: live preview beside the wizard from 1024 px (mockup create-squad.html).
+ * Below 1024 the Review step plays this role, so the page stays short.
+ */
+function SquadPreviewCard({
+  teamName,
+  jamName,
+  engine,
+  language,
+  roles,
+  description,
+}: {
+  teamName: string
+  jamName: string
+  engine: string
+  language: string
+  roles: string[]
+  description: string
+}) {
+  const pitch = description.trim().split("\n")[0] ?? ""
+  return (
+    <aside aria-label="Listing preview" className="hidden min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-6 lg:sticky lg:top-24 lg:flex">
+      <h2 className="text-base font-extrabold uppercase tracking-wide text-muted-foreground">Preview</h2>
+      <div className="flex min-w-0 flex-col gap-1">
+        <p className="text-xl font-extrabold text-foreground [overflow-wrap:anywhere]">{teamName.trim() || "Your squad name"}</p>
+        <p className="text-base text-muted-foreground [overflow-wrap:anywhere]">{jamName.trim() || "Pick a jam"}</p>
+      </div>
+      {engine || language ? (
+        <div className="flex flex-wrap gap-2">
+          {engine ? (
+            <span className="inline-flex min-h-8 items-center gap-2 rounded-full border border-border px-3 text-base font-bold text-foreground">
+              <TagMark kind="engine" value={engine} size="xs" />
+              {engineOptionLabel(engine)}
+            </span>
+          ) : null}
+          {language ? (
+            <span className="inline-flex min-h-8 items-center rounded-full border border-border px-3 text-base font-bold text-foreground">
+              {languageOptionLabel(language)}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+      <div className="flex flex-col gap-2">
+        <p className="text-base font-bold text-muted-foreground">Needs</p>
+        {roles.length > 0 ? (
+          <div className="flex flex-wrap gap-2">
+            {roles.map((role, i) => (
+              <span key={`${role}-${i}`} className="inline-flex min-h-8 items-center gap-2 rounded-full border border-border px-3 text-base font-bold text-foreground">
+                <TagMark kind="role" value={role} size="xs" />
+                {ROLE_OPTIONS.find((o) => o.value === role)?.label ?? role}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <p className="text-base text-muted-foreground">No open seats yet.</p>
+        )}
+      </div>
+      {pitch ? <p className="line-clamp-3 text-base text-muted-foreground [overflow-wrap:anywhere]">{pitch}</p> : null}
+      <p className="border-t border-border pt-4 text-base text-muted-foreground">This is how your squad reads in the squad list.</p>
+    </aside>
   )
 }
 

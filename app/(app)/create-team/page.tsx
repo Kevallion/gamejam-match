@@ -1,4 +1,5 @@
 import { Suspense } from "react"
+import Link from "next/link"
 import { Navbar } from "@/components/navbar"
 import { CreateTeamForm } from "@/components/create-team-form"
 import type { Metadata } from "next"
@@ -25,28 +26,24 @@ export default function CreateTeamPage() {
   return (
     <div className="flex min-h-dvh flex-col">
       <Navbar />
-      <MainRegion className="flex-1">
-        <section className="relative px-4 pb-2 pt-6 md:pb-4 md:pt-14 lg:px-6 lg:pt-20 lg:pb-6">
-<div className="relative mx-auto max-w-xl text-left">
-            <h1 className="text-balance text-3xl font-extrabold tracking-tight text-foreground md:text-5xl">
-              Form a <span className="text-pink">Squad</span>
-            </h1>
-
-            <p className="mt-2 max-w-lg text-pretty text-base leading-relaxed text-muted-foreground md:mt-4 md:text-lg">
-              Describe your project, pick the roles you need, and let the
-              perfect teammates find you.
-            </p>
+      <MainRegion className="flex-1 px-4 pb-16 pt-6 lg:px-6 min-[901px]:pt-10">
+        {/* INT-6: v4 page head (mockup create-squad.html), then the 4-step wizard with a live preview from 1024 px. */}
+        <div className="mx-auto w-full max-w-6xl">
+          <nav aria-label="Breadcrumb" className="mb-2 flex flex-wrap items-center gap-2 text-base text-muted-foreground">
+            <Link href="/teams" className="inline-flex min-h-11 items-center font-bold hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
+              Squads
+            </Link>
+            <span aria-hidden>/</span>
+            <span aria-current="page">Form a squad</span>
+          </nav>
+          <div className="mb-6 min-w-0">
+            <h1 className="text-3xl font-extrabold tracking-tight text-foreground min-[901px]:text-4xl">Form a squad</h1>
+            <p className="mt-1 text-base text-muted-foreground">Four short steps. You can edit everything later.</p>
           </div>
-        </section>
-
-        {/* Form */}
-        <section className="px-4 pb-16 pt-2 md:pt-4 lg:px-6 lg:pb-24">
-          <div className="mx-auto max-w-xl">
-            <Suspense>
-              <CreateTeamForm />
-            </Suspense>
-          </div>
-        </section>
+          <Suspense>
+            <CreateTeamForm />
+          </Suspense>
+        </div>
       </MainRegion>
     </div>
   )

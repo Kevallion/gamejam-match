@@ -1,35 +1,20 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
 import { OnboardingModal } from "@/components/onboarding-modal"
-import { Button } from "@/components/ui/button"
+
+export type CreateProfilePrefill = {
+  username?: string | null
+  default_role?: string | null
+  default_engine?: string | null
+  default_language?: string | null
+  portfolio_url?: string | null
+} | null
 
 /**
  * /create-profile onboarding for signed-in users who have not finished setup.
- * The dialog is dismissible and does not call completeOnboarding on close.
- * A visible button stays on the page so the form can be opened again.
+ * INT-6: the steps now sit in the page (mockup onboarding.html) instead of a dialog over an empty page.
+ * Leaving the page does not call completeOnboarding, as before when the dialog was closed.
  */
-export function CreateProfileOnboarding() {
-  const [open, setOpen] = useState(true)
-  const triggerRef = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    if (!open) {
-      triggerRef.current?.focus()
-    }
-  }, [open])
-
-  return (
-    <div className="flex flex-col items-center gap-8">
-      <OnboardingModal open={open} onOpenChange={setOpen} dismissible />
-      <Button
-        ref={triggerRef}
-        type="button"
-        className="min-h-12 rounded-xl px-6 text-base font-bold"
-        onClick={() => setOpen(true)}
-      >
-        Set up your profile
-      </Button>
-    </div>
-  )
+export function CreateProfileOnboarding({ profile = null }: { profile?: CreateProfilePrefill }) {
+  return <OnboardingModal open variant="page" profile={profile} />
 }

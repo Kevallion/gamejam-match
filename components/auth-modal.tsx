@@ -48,7 +48,7 @@ export function AuthModal({
             target.focus()
           }
         }}
-        className="w-[calc(100%-2rem)] max-w-sm max-h-[80vh] rounded-2xl border border-border bg-card p-0 overflow-y-auto sm:max-w-sm sm:max-h-[90vh]">
+        className="w-[calc(100%-2rem)] max-w-md max-h-[85vh] rounded-2xl border border-border bg-card p-0 overflow-y-auto sm:max-w-md sm:max-h-[90vh]">
         <DialogHeader className="sr-only">
           <DialogTitle>Sign in or create a GameJamCrew account</DialogTitle>
           <DialogDescription>Choose how you want to continue with Discord, Google, or email.</DialogDescription>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
+import { CircleCheck } from "lucide-react"
 import { Navbar } from "@/components/navbar"
 import { AuthForm } from "@/components/auth-form"
 import { createClient } from "@/lib/supabase/server"
@@ -19,9 +20,32 @@ export default async function SignUpPage() {
   return (
     <div className="flex min-h-dvh flex-col">
       <Navbar />
-      <main id="main-content" tabIndex={-1} className="flex flex-1 items-center justify-center px-4 py-16 lg:px-6">
-        <div className="w-full max-w-sm rounded-2xl border border-border bg-card">
-          <AuthForm initialMode="signup" headingLevel="h1" />
+      {/* INT-6 (mockup signup.html): pitch on the left from 1024 px, the form card on the right. */}
+      <main id="main-content" tabIndex={-1} className="flex flex-1 items-center px-4 py-8 lg:px-6 min-[901px]:py-16">
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[minmax(0,1fr)_30rem]">
+          <section aria-label="Why GameJamCrew" className="hidden min-w-0 lg:block">
+            <p className="text-4xl font-extrabold leading-tight tracking-tight text-foreground">
+              Find your crew for the next game jam.
+            </p>
+            <p className="mt-4 max-w-[44ch] text-lg text-muted-foreground">
+              Post what you can do, join a squad that fits, and ship a small game together.
+            </p>
+            <ul className="mt-6 flex flex-col gap-3">
+              {[
+                "Squads looking for your role",
+                "Applications and invitations in one inbox",
+                "Squad chat during the jam",
+              ].map((item) => (
+                <li key={item} className="flex items-center gap-3 text-base font-bold text-foreground">
+                  <CircleCheck className="size-5 shrink-0 text-teal" aria-hidden />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </section>
+          <div className="mx-auto w-full max-w-[30rem] min-w-0 rounded-2xl border border-border bg-card">
+            <AuthForm initialMode="signup" headingLevel="h1" />
+          </div>
         </div>
       </main>
     </div>

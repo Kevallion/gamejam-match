@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 import { Navbar } from "@/components/navbar"
 import { CreateProfileAvailabilitySection } from "@/components/create-profile-availability-section"
-import { CreateProfileOnboarding } from "@/components/create-profile-onboarding"
+import { CreateProfileOnboarding, type CreateProfilePrefill } from "@/components/create-profile-onboarding"
 import { COMPOSE_AVAILABILITY_HREF } from "@/components/app-shell/nav-config"
 import { getCurrentUser } from "@/lib/supabase/get-current-user"
 import { createClient } from "@/lib/supabase/server"
@@ -25,6 +25,7 @@ export const metadata: Metadata = {
 export default async function AvailabilityPage() {
   const user = await getCurrentUser()
   let needsOnboarding = false
+  let prefill: CreateProfilePrefill = null
   if (user) {
     const supabase = await createClient()
     const { data: profile } = await supabase
@@ -36,21 +37,25 @@ export default async function AvailabilityPage() {
       redirect(COMPOSE_AVAILABILITY_HREF)
     }
     needsOnboarding = true
+    // INT-6: read-only prefill so an existing username shows (and is kept unchanged). Separate query:
+    // if it fails, the step above is unaffected and the form simply starts empty, as before.
+    const { data: prefillRow } = await supabase
+      .from("profiles")
+      .select("username, default_role, default_engine, default_language, portfolio_url")
+      .eq("id", user.id)
+      .maybeSingle()
+    prefill = (prefillRow as CreateProfilePrefill) ?? null
   }
 
   if (needsOnboarding) {
     return (
-      <section className="relative px-4 pb-16 pt-8 lg:px-8 lg:pt-10">
-        <div className="relative mx-auto max-w-xl text-left">
-          <h1 className="text-balance font-display text-4xl font-extrabold tracking-tight text-foreground md:text-5xl">
-            Set up your <span className="text-primary">jam profile</span>
-          </h1>
-          <p className="mt-4 max-w-lg text-pretty text-lg leading-relaxed text-muted-foreground">
-            Share your role, engine, and experience so squads can find you.
-          </p>
-        </div>
-        <div className="relative mx-auto mt-8 max-w-xl">
-          <CreateProfileOnboarding />
+      <section className="px-4 pb-16 pt-6 lg:px-6 min-[901px]:pt-10">
+        <div className="mx-auto w-full max-w-3xl">
+          <div className="mb-6 min-w-0">
+            <h1 className="text-3xl font-extrabold tracking-tight text-foreground min-[901px]:text-4xl">Set up your profile</h1>
+            <p className="mt-1 text-base text-muted-foreground">Three short steps. You can change everything later in Settings.</p>
+          </div>
+          <CreateProfileOnboarding profile={prefill} />
         </div>
       </section>
     )
