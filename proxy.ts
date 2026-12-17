@@ -17,7 +17,8 @@ export async function proxy(request: NextRequest) {
  *  - every (app) and (onboarding) route (/teams, /showcase, /create-team, /directory, /sync-jams,
  *    /dev/*, /dashboard, /find-members, /jammer/*, /teams/<id>*, /invitation/*, /create-profile):
  *    their layout calls getCurrentUser() on the server (U2-1), so the session must be refreshed first;
- *  - `/`: signed-in users are redirected to /dashboard by the proxy (landing page stays static);
+ *  - `/`: signed-in users get the v4 signed-in home (INT-7: proxy rewrite to /home, private no-store;
+ *    the public page stays static for visitors);
  *  - /signup, /auth/callback, /api/auth-url, /api/jams/import-by-url (read the session).
  * A new route is covered by default (deny list). Inside the proxy, requests without a Supabase auth
  * cookie also skip getUser(). scripts/test-usage-2.mjs reads this matcher: keep it a single string literal.

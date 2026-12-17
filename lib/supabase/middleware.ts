@@ -59,15 +59,18 @@ export async function updateSession(request: NextRequest) {
     await supabase.auth.signOut({ scope: "local" })
   }
 
-  // Keep `/` statically cacheable: authenticated jammers are sent to the dashboard here.
+  // Keep `/` statically cacheable for visitors: authenticated jammers get the v4 signed-in home instead.
+  // INT-7: rewrite (not redirect) to the internal /home route, so the URL stays `/` and "Home" in the v4
+  // bar lands on the signed-in home. The response is personal: never stored.
   if (request.nextUrl.pathname === "/" && user) {
     const url = request.nextUrl.clone()
-    url.pathname = "/dashboard"
-    const redirectResponse = NextResponse.redirect(url)
+    url.pathname = "/home"
+    const rewriteResponse = NextResponse.rewrite(url, { request })
     supabaseResponse.cookies.getAll().forEach((cookie) => {
-      redirectResponse.cookies.set(cookie.name, cookie.value)
+      rewriteResponse.cookies.set(cookie)
     })
-    return redirectResponse
+    rewriteResponse.headers.set("Cache-Control", "private, no-store")
+    return rewriteResponse
   }
 
   return applyPrivateNoStore(request, supabaseResponse)

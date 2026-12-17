@@ -73,9 +73,12 @@ export function AppShell({
     !hubMe &&
     isDashboardPath(pathname) &&
     ["inbox", "availability", "achievements", "settings"].includes(searchParams.get("tab") ?? "")
+  // INT-7: the v4 signed-in home (`/`, served by /home) renders its own h1.
   const pageOwnsHeading =
     isHomeGreeting ||
     accountPageOwnsHeading ||
+    pathname === "/" ||
+    pathname === "/home" ||
     /^\/(create-team|create-profile|teams\/[^/]+|jammer\/[^/]+|invitation\/[^/]+|sync-jams|showcase)(\/|$)/.test(pathname)
 
   return (

@@ -9,6 +9,7 @@
  */
 export const PRIVATE_NO_STORE_PATHS: RegExp[] = [
   /^\/dashboard(?:\/|$)/,
+  /^\/home(?:\/|$)/, // INT-7: signed-in home (served on `/` by a proxy rewrite)
   /^\/teams\/[^/]+\/manage(?:\/|$)/,
   /^\/invitation(?:\/|$)/,
   /^\/sync-jams(?:\/|$)/,

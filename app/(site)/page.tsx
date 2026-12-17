@@ -1,53 +1,49 @@
 import type { Metadata } from "next"
-import {
-  LandingHome,
-  type LandingFeaturedTeam,
-  type LandingSocialProofStats,
-  type LandingUpcomingJam,
-} from "@/components/landing/landing-home"
+import { PublicLandingV4, type PublicLandingSquad } from "@/components/landing/public-landing-v4"
 import { createAnonClient } from "@/lib/supabase/anon"
 import { AccountDeletedNotice } from "@/components/account-deleted-notice"
 import { sanitizeJamDisplayName } from "@/lib/teams-public"
 import { fetchTeamMemberCounts } from "@/lib/team-member-counts"
-import { allowQaFixtures } from "@/lib/allow-qa-fixtures"
 
 export const revalidate = 300
 
-/**
- * Profiles are not readable without a session (S7), so the public counter uses
- * an aggregate-only RPC. Falls back to the old count until the migration is
- * applied.
- */
-async function countOnboardedJammers(
-  supabase: ReturnType<typeof createAnonClient>,
-): Promise<{ count: number | null }> {
-  const rpc = await supabase.rpc("count_onboarded_jammers")
-  if (!rpc.error && typeof rpc.data === "number") return { count: rpc.data }
-  // No table fallback: anon cannot SELECT profiles (S7). The RPC is the
-  // public counter; a failed call leaves the stat empty.
-  return { count: null }
-}
+/** INT-7: up to 16 recruiting squads for the public page (pager A, 8 per page on desktop, 4 below 901 px). */
+const PUBLIC_SQUAD_LIMIT = 16
 
 /**
- * Featured squads with their member count. Signed-out visitors cannot read
- * team_members (S7): fall back to the squads alone, counted with the
- * get_team_member_counts RPC (counts only).
+ * Recruiting squads with their member count. Signed-out visitors cannot read
+ * team_members (S7): never embed it, counts come from the get_team_member_counts RPC.
+ * Returns null when the read fails, so the page can show its error state.
  */
-async function fetchFeaturedTeamRows(supabase: ReturnType<typeof createAnonClient>, nowIso: string) {
-  // Never embed team_members: anon has no SELECT (S7) and the embed 42501
-  // was filling Postgres logs. Counts come from get_team_member_counts.
-  const { data } = await supabase
+async function fetchRecruitingSquads(
+  supabase: ReturnType<typeof createAnonClient>,
+  nowIso: string,
+): Promise<PublicLandingSquad[] | null> {
+  // Read a few more rows than shown: full squads (no open seat) are filtered out below.
+  const { data, error } = await supabase
     .from("teams")
-    .select("id, team_name, game_name, looking_for")
+    .select("id, team_name, game_name, looking_for, engine, language")
     .gt("expires_at", nowIso)
     .order("created_at", { ascending: false })
-    .limit(5)
+    .limit(48)
+  if (error) return null
   const rows = data ?? []
   const counts = await fetchTeamMemberCounts(supabase, rows.map((row) => row.id as string))
-  return rows.map((row) => ({
-    ...row,
-    team_members: [{ count: counts[row.id as string] ?? 0 }] as { count: number }[],
-  }))
+  return rows
+    .map((row) => {
+      const roles = Array.isArray(row.looking_for) ? row.looking_for : []
+      const members = Number(counts[row.id as string] ?? 0)
+      return {
+        id: row.id as string,
+        name: ((row.team_name as string | null) ?? "Untitled Squad").trim() || "Untitled Squad",
+        jam: sanitizeJamDisplayName(row.game_name as string | null),
+        engine: (row.engine as string | null) ?? null,
+        language: (row.language as string | null) ?? null,
+        openSeats: Math.max(0, roles.length - members),
+      }
+    })
+    .filter((squad) => squad.openSeats > 0)
+    .slice(0, PUBLIC_SQUAD_LIMIT)
 }
 
 export const metadata: Metadata = {
@@ -70,76 +66,19 @@ export const metadata: Metadata = {
   },
 }
 
+/**
+ * INT-7: public page PUB-v4.1 for signed-out visitors. Signed-in visitors never get this page:
+ * the proxy serves them the v4 signed-in home (app/(app)/home) on the same `/` URL.
+ */
 export default async function HomePage() {
   const supabase = createAnonClient()
-  const nowIso = new Date().toISOString()
-
-  const [
-    teamRows,
-    { count: activeTeamsCount },
-    { count: completedTeamsCount },
-    { count: activeJammersCount },
-    { data: upcomingJamRows },
-  ] = await Promise.all([
-    fetchFeaturedTeamRows(supabase, nowIso),
-    supabase
-      .from("teams")
-      .select("id", { count: "exact", head: true })
-      .gt("expires_at", nowIso),
-    supabase
-      .from("teams")
-      .select("id", { count: "exact", head: true })
-      .not("jam_end_date", "is", null)
-      .lt("jam_end_date", nowIso),
-    countOnboardedJammers(supabase),
-    supabase
-      .from("external_jams")
-      .select("id, title, url, starts_at")
-      .not("starts_at", "is", null)
-      .gte("starts_at", nowIso)
-      .order("starts_at", { ascending: true })
-      .limit(3),
-  ])
-
-  const featuredTeams: LandingFeaturedTeam[] = teamRows
-    .map((row) => {
-      const roles = Array.isArray(row.looking_for) ? row.looking_for : []
-      const acceptedMembers = Number(row.team_members?.[0]?.count ?? 0)
-      const openRoles = Math.max(0, roles.length - acceptedMembers)
-      return {
-        id: row.id as string,
-        name: ((row.team_name as string | null) ?? "Untitled Squad").trim() || "Untitled Squad",
-        jam: sanitizeJamDisplayName(row.game_name as string | null),
-        openRoles,
-      }
-    })
-    .filter((team) => team.openRoles > 0)
-
-  const socialProofStats: LandingSocialProofStats = {
-    activeTeams: activeTeamsCount ?? 0,
-    completedTeams: completedTeamsCount ?? 0,
-    activeJammers: activeJammersCount ?? 0,
-  }
-
-  const upcomingJams: LandingUpcomingJam[] = (upcomingJamRows ?? [])
-    .filter((row) => typeof row.starts_at === "string")
-    .map((row) => ({
-      id: row.id as string,
-      title: ((row.title as string | null) ?? "Upcoming jam").trim() || "Upcoming jam",
-      url: (row.url as string | null) ?? null,
-      startsAt: row.starts_at as string,
-    }))
+  const squads = await fetchRecruitingSquads(supabase, new Date().toISOString())
 
   return (
     <>
       {/* S6: confirmation after account deletion (/?account_deleted=1), client-only. */}
       <AccountDeletedNotice />
-      <LandingHome
-        featuredTeams={featuredTeams}
-        socialProofStats={socialProofStats}
-        upcomingJams={upcomingJams}
-        allowMockUpcomingJams={allowQaFixtures()}
-      />
+      <PublicLandingV4 squads={squads} />
     </>
   )
 }

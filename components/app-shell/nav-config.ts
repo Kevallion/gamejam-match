@@ -274,7 +274,7 @@ export const SHELL_NAV: {
 
 /** Which v4 nav entry is current for the route. */
 export function shellNavActiveId(pathname: string): ShellNavId | null {
-  if (pathname === "/") return "home"
+  if (pathname === "/" || pathname === "/home") return "home"
   if (isDashboardPath(pathname) || pathname.startsWith("/jammer")) {
     // A jammer profile belongs to Explore in the mockup; the signed-in jammer pages are reached from Explore.
     return pathname.startsWith("/jammer") ? "explore" : "dashboard"

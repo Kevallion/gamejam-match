@@ -134,7 +134,7 @@ function NavbarChrome() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
   const [authModalOpen, setAuthModalOpen] = useState(false)
-  const { setTheme } = useTheme()
+  const { theme, setTheme } = useTheme()
   const {
     notifications,
     unreadCount,
@@ -423,11 +423,12 @@ function NavbarChrome() {
                 <Heart className="size-4 opacity-30" />
               </Button>
             )) : null}
-            {/* Theme — hidden for guests so Sign up / Sign In fit at 390 */}
+            {/* Theme — hidden for guests so Sign up / Sign In fit at 390.
+                INT-7: below 380 px it moves into the menu sheet, so the signed-in bar fits at 320–360 px. */}
             {mounted && user && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="size-11 rounded-xl">
+                  <Button variant="ghost" size="icon" className="size-11 rounded-xl max-[379px]:hidden">
                     <Sun className="size-4 rotate-0 scale-100 transition-transform motion-reduce:transition-none dark:-rotate-90 dark:scale-0" />
                     <Moon className="absolute size-4 rotate-90 scale-0 transition-transform motion-reduce:transition-none dark:rotate-0 dark:scale-100" />
                     <span className="sr-only">Change theme</span>
@@ -576,6 +577,30 @@ function NavbarChrome() {
                         <span className="font-medium">Feedback</span>
                       <span className="sr-only"> (opens in a new tab)</span></a>
                     </nav>
+
+                    {/* INT-7: theme choice for signed-in users below 380 px (the bar button is hidden there). */}
+                    {user ? (
+                      <div role="group" aria-label="Theme" className="mt-4 grid grid-cols-3 gap-2 min-[380px]:hidden">
+                        {([
+                          ["light", "Light"],
+                          ["dark", "Dark"],
+                          ["system", "System"],
+                        ] as const).map(([value, label]) => (
+                          <button
+                            key={value}
+                            type="button"
+                            aria-pressed={theme === value}
+                            onClick={() => setTheme(value)}
+                            className={cn(
+                              "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-2 text-base font-bold transition-colors motion-reduce:transition-none",
+                              theme === value ? "border-teal text-foreground" : "border-border text-muted-foreground hover:text-foreground",
+                            )}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    ) : null}
 
                     {user ? (
                       <div className="mt-auto border-t border-border/40 px-0 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">

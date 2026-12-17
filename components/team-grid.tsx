@@ -41,6 +41,8 @@ interface TeamGridProps {
   sort?: TeamSort
   onReset?: () => void
   onResultsCountChange?: (count: number) => void
+  /** INT-7: key for the saved scroll position (the home Squads tab must not reuse the /teams one). */
+  scrollRestoreKey?: string
 }
 
 type RawRoleEntry = { role?: string | null; level?: string | null }
@@ -204,6 +206,7 @@ export function TeamGrid({
   sort = "recent",
   onReset,
   onResultsCountChange,
+  scrollRestoreKey = "teams",
 }: TeamGridProps) {
   const [teams, setTeams] = useState<TeamWithMeta[]>([])
   const [recommendedTeams, setRecommendedTeams] = useState<TeamWithMeta[]>([])
@@ -395,7 +398,7 @@ export function TeamGrid({
     onResultsCountChange?.(displayedTeams.length)
   }, [displayedTeams.length, onResultsCountChange])
 
-  useListScrollRestoration("teams", displayedTeams.length > 0)
+  useListScrollRestoration(scrollRestoreKey, displayedTeams.length > 0)
 
   // INT-2: pager A, 8 squads per page on desktop, 4 on mobile.
   const paged = usePaged(displayedTeams, 8, 4, `${JSON.stringify(filterOpts)}|${sort}`)
