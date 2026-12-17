@@ -1,22 +1,14 @@
 "use client"
 
-import Link from "next/link"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import {
-  UsersRound,
-  CircleCheck,
-  Share2,
-  Sparkles,
-  Flame,
-} from "lucide-react"
-import { shareLink } from "@/lib/share-link"
-import { cn } from "@/lib/utils"
+/* eslint-disable @next/next/no-img-element */
 
-import { engineOptionLabel, languageOptionLabel } from "@/lib/constants"
-import { TagIcon, TagIconRow } from "@/components/tag-icon"
-import { getJamListingStatus } from "@/lib/jam-calendar-status"
-import { JamStatusBadge } from "@/components/jam-status-badge"
+import Link from "next/link"
+import { CalendarDays, Sparkles, UsersRound } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { engineOptionKey, engineOptionLabel, languageOptionLabel } from "@/lib/constants"
+import { TagIconRow, TagMark } from "@/components/tag-icon"
+import { getJamListingStatus, type JamListingStatus } from "@/lib/jam-calendar-status"
+import { squadCoverSrc } from "@/lib/v4-art"
 
 type RoleBadge = {
   label: string
@@ -56,6 +48,24 @@ export type TeamCardData = {
   itchJam?: { title: string | null; url: string | null } | null
 }
 
+const LANG_CODE: Record<string, string> = {
+  english: "EN",
+  french: "FR",
+  spanish: "ES",
+  portuguese: "PT",
+  german: "DE",
+  japanese: "JA",
+  korean: "KO",
+  chinese: "ZH",
+}
+
+export function shortLanguageCode(raw: string): string {
+  const key = (raw || "").trim().toLowerCase()
+  if (LANG_CODE[key]) return LANG_CODE[key]
+  const label = languageOptionLabel(raw)
+  return label ? label.slice(0, 2).toUpperCase() : ""
+}
+
 export function JamTitleBlock({
   team,
   className,
@@ -80,25 +90,71 @@ export function JamTitleBlock({
         )}
       >
         {label}
-      <span className="sr-only"> (opens in a new tab)</span></a>
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
     )
   }
   return <p className={cn(baseClassName, className)}>{label}</p>
 }
 
+export function V4StatusPill({ status, className }: { status: JamListingStatus; className?: string }) {
+  if (status.phase === "dates_pending") return null
+  if (status.phase === "live") {
+    return (
+      <span
+        className={cn(
+          "inline-flex items-center gap-1.5 rounded-full border border-destructive/50 bg-background/90 px-2.5 py-0.5 text-base font-extrabold leading-tight text-foreground",
+          className,
+        )}
+      >
+        <span aria-hidden className="size-2 shrink-0 rounded-full bg-destructive" />
+        Live now
+      </span>
+    )
+  }
+  if (status.phase === "upcoming") {
+    return (
+      <span
+        className={cn(
+          "inline-flex items-center gap-1.5 rounded-full border border-teal/50 bg-background/90 px-2.5 py-0.5 text-base font-extrabold leading-tight text-teal",
+          className,
+        )}
+      >
+        <CalendarDays className="size-4 shrink-0" aria-hidden />
+        {status.label}
+      </span>
+    )
+  }
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full border border-border bg-background/90 px-2.5 py-0.5 text-base font-bold leading-tight text-muted-foreground",
+        className,
+      )}
+    >
+      Ended
+    </span>
+  )
+}
+
+/**
+ * INT-8: Illustrated v4 Squad Card (notes/itch-mockup/v4/explore.html).
+ * Vertical card with 16:9 SVG cover from 640 px; horizontal card with left SVG cover below 640 px.
+ * DS-1: Nunito, >= 16 px text, thin border, no shadows, deterministic SVG cover by squad id.
+ */
 export function TeamCard({
   team,
   isRecommended = false,
 }: {
   team: TeamCardData
-  /** Mise en avant « Perfect Match » (liste recommandée). */
+  /** Highlighted match (recommended list). */
   isRecommended?: boolean
 }) {
   const filledKeys = team.filledRoleKeys ?? []
   const jamStatus = getJamListingStatus(team.jamStartDate, team.jamEndDate, {
     createdAtIso: team.createdAt,
   })
-  const showStatusBadge = jamStatus && jamStatus.phase !== "dates_pending"
+  const showStatusBadge = Boolean(jamStatus && jamStatus.phase !== "dates_pending")
 
   const filledCountByKey: Record<string, number> = {}
   for (const key of filledKeys) {
@@ -115,130 +171,140 @@ export function TeamCard({
     return { key, label: role.label, color: role.color, filled }
   })
 
-  const isSquadFull =
-    availableRoles.length > 0 && availableRoles.every((r) => r.filled)
-
-  const remainingSpots = team.maxMembers - team.members
-  const engineLabel = engineOptionLabel(team.engine)
-  const languageLabel = languageOptionLabel(team.language)
   const openRoles = availableRoles.filter((r) => !r.filled)
+  const totalSeats = Math.max(team.maxMembers, team.members, 1)
+  const remainingSpots = Math.max(0, totalSeats - team.members)
+  const isSquadFull =
+    (availableRoles.length > 0 && openRoles.length === 0) || remainingSpots === 0
+  const fillPct = Math.max(0, Math.min(100, Math.round((team.members / totalSeats) * 100)))
 
-  async function handleShare(e: React.MouseEvent) {
-    e.preventDefault()
-    e.stopPropagation()
-    const title = team.name
-    const openRoleLabels = openRoles.map((r) => r.label).join(", ") || "members"
-    const text = `Check out ${team.name} on GameJamCrew! They are looking for: ${openRoleLabels}.`
-    const url = `${typeof window !== "undefined" ? window.location.origin : ""}/teams/${team.id}`
-    await shareLink({ title, text, url })
-  }
+  const jamLabel = (team.itchJam?.title?.trim() || team.jam || "").trim() || "Open project"
+  const engineKey = engineOptionKey(team.engine)
+  const hasEngineIcon = ["godot", "unity", "unreal", "gamemaker", "construct", "defold", "gdevelop"].includes(engineKey)
+  const engineLabel = engineOptionLabel(team.engine)
+  const langCode = shortLanguageCode(team.language)
+  const coverSrc = squadCoverSrc(team.id)
 
   return (
     <article
       className={cn(
-        "card-interactive group @container relative flex h-full min-w-0 flex-col rounded-2xl border border-border bg-card p-4 sm:p-6 motion-reduce:transition-none",
+        "group relative flex h-full min-w-0 flex-row overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-teal motion-reduce:transition-none sm:flex-col",
         "has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-ring has-[h3_a:focus-visible]:ring-offset-2 has-[h3_a:focus-visible]:ring-offset-background",
         isRecommended && "border-teal",
       )}
     >
-      <div className="mb-4 flex min-w-0 items-center gap-4">
-        {/* JAMMER-CARD family: round icon tile, same 48px as the jammer avatar. Decorative. */}
-        <span aria-hidden className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-teal/10 text-teal ring-1 ring-border/60">
-          <UsersRound className="size-5" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 flex-nowrap items-center gap-2">
-            <h3 className="min-w-0 flex-1 break-normal text-lg font-bold text-foreground">
-              <Link prefetch={false}
-                href={`/teams/${team.id}`}
-                title={team.name}
-                className="block min-w-0 break-normal rounded-sm outline-none after:absolute after:inset-0 after:z-0 after:rounded-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-              >
-                <span className="relative z-(--z-raised)">{team.name}</span>
-              </Link>
-            </h3>
-            {isRecommended && (
-              <Badge
-                variant="outline"
-                aria-label="Perfect match for your profile"
-                className="relative z-10 min-h-0 shrink-0 gap-1 border-teal/20 bg-teal/10 px-2 py-0 text-xs font-semibold text-teal"
-              >
-                <Sparkles className="size-3" aria-hidden />
-                Match
-              </Badge>
-            )}
-          </div>
-          <JamTitleBlock
-            team={team}
-            className="mt-1 break-normal text-sm font-medium text-primary"
-          />
-        </div>
-
-        <div className="relative z-10 -my-1.5 -mr-1.5 flex shrink-0 items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-11 rounded-full text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            onClick={handleShare}
-            aria-label="Share squad"
-          >
-            <Share2 className="size-4" />
-          </Button>
-        </div>
-      </div>
-
-      {/* Reserved slot (DS-19): keeps cards equal in a single column when there is no pill. Dates live on the detail page only. */}
-      <div className="mb-4 min-h-8">
-        {showStatusBadge ? <JamStatusBadge status={jamStatus} /> : null}
-      </div>
-
-      <div className="relative mb-4 flex min-h-6 flex-wrap items-center gap-2">
-        <TagIconRow
-          size="compact"
-          max={5}
-          items={openRoles.map((role, index) => ({
-            kind: "role" as const,
-            value: role.key ?? role.label,
-            key: `${role.key}-${index}`,
-          }))}
+      {/* Illustrated SVG cover: left column on mobile (<640px), 16:9 top banner on desktop (>=640px) */}
+      <div className="relative w-[104px] shrink-0 overflow-hidden border-r border-border bg-muted/30 min-[380px]:w-28 sm:aspect-[16/9] sm:w-full sm:border-b sm:border-r-0">
+        <img
+          src={coverSrc}
+          alt=""
+          aria-hidden="true"
+          className="size-full object-cover"
         />
-        {isSquadFull && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-muted/60 px-3 py-0 text-xs font-semibold text-muted-foreground">
-            <CircleCheck className="size-3" />
-            Full
+        {showStatusBadge && jamStatus ? (
+          <div className="pointer-events-none absolute left-2.5 top-2.5 hidden sm:block">
+            <V4StatusPill status={jamStatus} />
+          </div>
+        ) : null}
+        {isRecommended ? (
+          <span
+            aria-label="Perfect match for your profile"
+            className="pointer-events-none absolute right-2.5 top-2.5 hidden items-center gap-1 rounded-full border border-teal/50 bg-background/90 px-2.5 py-0.5 text-base font-extrabold text-teal sm:inline-flex"
+          >
+            <Sparkles className="size-4" aria-hidden />
+            Match
           </span>
-        )}
-        {/* Hover hint: pill in the free right end of the roles row, so it never covers the footer. Opacity only. */}
+        ) : null}
         <span
-          aria-hidden
-          className={cn(
-            "pointer-events-none absolute right-0 top-1/2 inline-flex -translate-y-1/2 items-center rounded-full border border-border bg-secondary px-3 py-0.5 text-xs font-semibold text-foreground opacity-0 transition-opacity duration-200 motion-reduce:transition-none group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:hidden",
-            // Hidden only when the roles row leaves no room: 5 icons + "+N" need 19.5rem of content, 5 icons 17rem, fewer 15rem.
-            openRoles.length > 5 ? "@max-[19.5rem]:hidden" : openRoles.length === 5 ? "@max-[17rem]:hidden" : "@max-[15rem]:hidden",
-          )}
+          className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full border border-border bg-background/90 px-2 py-0.5 text-base font-extrabold tabular-nums text-foreground sm:bottom-2.5 sm:left-auto sm:right-2.5 sm:px-2.5"
         >
-          View details
+          <UsersRound className="size-4 text-teal" aria-hidden />
+          <span>
+            {team.members}/{totalSeats}
+          </span>
+          <span className="sr-only"> seats filled</span>
         </span>
       </div>
 
-      <div className="mt-auto flex min-h-[2.4375rem] flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-border/40 pt-4">
-        <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-          {team.level.key ? <TagIcon kind="level" value={team.level.key} size="compact" /> : null}
-          {engineLabel ? <TagIcon kind="engine" value={team.engine} size="mini" /> : null}
-          {languageLabel ? <TagIcon kind="language" value={team.language} size="mini" /> : null}
+      {/* Body */}
+      <div className="flex min-w-0 flex-1 flex-col gap-2 p-3.5 sm:p-4">
+        <div className="min-w-0">
+          <h3 className="min-w-0 text-lg font-extrabold leading-snug text-foreground">
+            <Link
+              prefetch={false}
+              href={`/teams/${team.id}`}
+              title={team.name}
+              className="inline-flex min-h-11 max-w-full items-center rounded-sm outline-none after:absolute after:inset-0 after:z-0 after:rounded-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              <span className="line-clamp-2 [overflow-wrap:anywhere]">{team.name}</span>
+            </Link>
+          </h3>
+
+          {/* Mobile status pill inside body (matches explore-390.png) */}
+          {showStatusBadge && jamStatus ? (
+            <div className="mt-1 sm:hidden">
+              <V4StatusPill status={jamStatus} />
+            </div>
+          ) : null}
+
+          <p className="mt-1 flex min-w-0 items-center gap-2 text-base font-semibold text-muted-foreground">
+            {hasEngineIcon ? <TagMark kind="engine" value={team.engine} size="xs" /> : null}
+            <span className="min-w-0 truncate">{jamLabel}</span>
+          </p>
         </div>
 
-        <div className="ml-auto flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
-          {!isSquadFull && remainingSpots === 1 && (
-            <span className="inline-flex items-center gap-1 text-status-scarce">
-              <Flame className="size-3.5 @max-[18.25rem]:hidden" aria-hidden />
-              1 spot left
-            </span>
+        {/* Open roles */}
+        <div className="flex min-w-0 flex-wrap items-center gap-2 text-base text-muted-foreground">
+          <span className="font-bold">Needs</span>
+          {isSquadFull || openRoles.length === 0 ? (
+            <span className="font-semibold text-muted-foreground">Squad complete</span>
+          ) : (
+            <TagIconRow
+              size="compact"
+              max={4}
+              items={openRoles.map((role, index) => ({
+                kind: "role" as const,
+                value: role.key ?? role.label,
+                key: `${role.key}-${index}`,
+              }))}
+            />
           )}
-          <span className="text-stat inline-flex items-center gap-1">
-            <UsersRound className="size-3.5" aria-hidden />
-            {team.members}/{team.maxMembers}
-          </span>
+        </div>
+
+        {/* Seats gauge + footer meta */}
+        <div className="mt-auto flex flex-col gap-2 pt-2">
+          <div
+            aria-hidden="true"
+            className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
+          >
+            <div
+              className={cn(
+                "h-full rounded-full",
+                jamStatus?.phase === "live" ? "bg-pink" : isSquadFull ? "bg-muted-foreground/60" : "bg-teal",
+              )}
+              style={{ width: `${fillPct}%` }}
+            />
+          </div>
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-base">
+            <span className="flex min-w-0 items-center gap-2 font-bold text-muted-foreground">
+              {engineLabel ? <span className="truncate">{engineLabel}</span> : null}
+              {langCode ? (
+                <span className="shrink-0 rounded-md border border-border px-1.5 text-base font-extrabold text-foreground">
+                  {langCode}
+                </span>
+              ) : null}
+            </span>
+            <span
+              className={cn(
+                "shrink-0 font-extrabold",
+                isSquadFull ? "text-muted-foreground" : "text-amber-ink",
+              )}
+            >
+              {isSquadFull
+                ? "Full"
+                : `${remainingSpots} ${remainingSpots === 1 ? "spot" : "spots"} left`}
+            </span>
+          </div>
         </div>
       </div>
     </article>

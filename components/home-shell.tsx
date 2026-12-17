@@ -4,9 +4,9 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
+import { SlidersHorizontal } from "lucide-react"
 import { Hero } from "@/components/hero"
 import { Search } from "@/components/search"
-import { Filters } from "@/components/filters"
 import { ActiveFilterChips, type ActiveFilterChip } from "@/components/active-filter-chips"
 import { TeamGrid, type TeamSort } from "@/components/team-grid"
 import {
@@ -16,12 +16,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
 import { useIsInAppShell } from "@/components/app-shell/app-shell-context"
 import { MySquadsRow } from "@/components/teams/my-squads-row"
 import { ExploreHeader, type ExploreTabId } from "@/components/explore/explore-tabs"
+import { ExploreFiltersV4 } from "@/components/explore/explore-filters-v4"
 import { JammersPanel } from "@/components/explore/jammers-panel"
 import { JamsPanel } from "@/components/explore/jams-panel"
-import { TeamGridPreview } from "@/components/explore/team-grid-preview"
 import { ENGINE_OPTIONS, EXPERIENCE_OPTIONS, JAM_STYLE_OPTIONS, LANGUAGE_OPTIONS, ROLE_OPTIONS } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 
@@ -44,6 +51,7 @@ export function HomeShell() {
   const [styleFilter, setStyleFilter] = useState("all")
   const [sort, setSort] = useState<TeamSort>("recent")
   const [resultsCount, setResultsCount] = useState<number | null>(null)
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
 
   // Sync URL to state on load and when URL changes
   useEffect(() => {
@@ -87,7 +95,7 @@ export function HomeShell() {
       const qs = params.toString()
       window.history.replaceState(null, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname)
     },
-    [searchParams]
+    [searchParams],
   )
 
   const handleSearchChange = (val: string) => {
@@ -120,6 +128,11 @@ export function HomeShell() {
     updateUrl({ style: val })
   }
 
+  const handleSortChange = (next: TeamSort) => {
+    setSort(next)
+    updateUrl({ sort: next })
+  }
+
   const hasActiveFilters =
     searchQuery !== "" ||
     engineFilter !== "all" ||
@@ -145,23 +158,23 @@ export function HomeShell() {
   if (searchQuery.trim()) activeFilterChips.push({ id: "q", label: `Search: ${searchQuery.trim()}` })
   if (engineFilter !== "all") {
     const engineLabel = ENGINE_OPTIONS.find((e) => e.value === engineFilter)?.label ?? engineFilter
-    activeFilterChips.push({ id: "engine", label: `Engine: ${engineLabel}` })
+    activeFilterChips.push({ id: "engine", label: engineLabel })
   }
   if (roleFilter !== "all") {
     const roleLabel = ROLE_OPTIONS.find((r) => r.value === roleFilter)?.label ?? roleFilter
-    activeFilterChips.push({ id: "role", label: `Role: ${roleLabel}` })
+    activeFilterChips.push({ id: "role", label: roleLabel })
   }
   if (levelFilter !== "all") {
     const levelLabel = EXPERIENCE_OPTIONS.find((l) => l.value === levelFilter)?.label ?? levelFilter
-    activeFilterChips.push({ id: "level", label: `Experience: ${levelLabel}` })
+    activeFilterChips.push({ id: "level", label: levelLabel })
   }
   if (languageFilter !== "all") {
     const languageLabel = LANGUAGE_OPTIONS.find((l) => l.value === languageFilter)?.label ?? languageFilter
-    activeFilterChips.push({ id: "language", label: `Language: ${languageLabel}` })
+    activeFilterChips.push({ id: "language", label: languageLabel })
   }
   if (styleFilter !== "all") {
     const styleLabel = JAM_STYLE_OPTIONS.find((s) => s.value === styleFilter)?.label ?? styleFilter
-    activeFilterChips.push({ id: "style", label: `Jam style: ${styleLabel}` })
+    activeFilterChips.push({ id: "style", label: styleLabel })
   }
 
   const removeFilterChip = (id: string) => {
@@ -176,84 +189,139 @@ export function HomeShell() {
   const inAppShell = useIsInAppShell()
   const Main = inAppShell ? "div" : "main"
 
+  const filterProps = {
+    role: roleFilter,
+    engine: engineFilter,
+    language: languageFilter,
+    sort,
+    hasActiveFilters,
+    onRoleChange: handleRoleChange,
+    onEngineChange: handleEngineChange,
+    onLanguageChange: handleLanguageChange,
+    onSortChange: handleSortChange,
+    onReset: handleResetFilters,
+  }
+
   return (
     <div className={cn("flex flex-col", inAppShell ? "min-h-0" : "min-h-dvh")}>
       <Main className="flex-1" {...(!inAppShell ? { id: "main-content", tabIndex: -1 } : {})}>
-        {/* Marketing hero stays on the site layout only; the app header already titles this page. */}
-        {/* INT-2: signed-out visitors keep the marketing hero; signed-in Explore gets the v4 heading and tabs. */}
+        {/* Signed-out visitors keep the marketing hero; signed-in Explore gets the v4 heading and tabs. */}
         {!inAppShell ? <Hero /> : null}
         <ExploreHeader value={tab} />
 
         {tab === "jammers" ? <JammersPanel /> : null}
         {tab === "jams" ? <JamsPanel /> : null}
         {tab === "squads" ? (
-        <div role="tabpanel" id="explore-panel-squads" aria-labelledby="explore-tab-squads">
+          <div role="tabpanel" id="explore-panel-squads" aria-labelledby="explore-tab-squads">
+            <MySquadsRow />
 
-        {/* Signed-in users with squads: compact "My squads" chips, each opening its squad chat. */}
-        <MySquadsRow />
+            {/* INT-8: v4 two-column Explore (left filter column on desktop, filter drawer on mobile). */}
+            <div className="mx-auto w-full max-w-7xl px-4 pb-16 pt-6 lg:px-6">
+              <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
+                <aside aria-label="Squad filters" className="hidden min-w-0 lg:block">
+                  <ExploreFiltersV4 {...filterProps} />
+                </aside>
 
-        {/* Search + filters (in document flow — avoids covering team cards while scrolling) */}
-        <div>
-          <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-4 sm:gap-6 sm:py-6 lg:px-6">
-            <div className="w-full max-w-xl">
-              <Search
-                value={searchQuery}
-                onChange={handleSearchChange}
-              />
-            </div>
-            <Filters
-              engine={engineFilter}
-              role={roleFilter}
-              level={levelFilter}
-              language={languageFilter}
-              style={styleFilter}
-              compact
-              hasActiveFilters={hasActiveFilters}
-              resultsCount={resultsCount ?? undefined}
-              onEngineChange={handleEngineChange}
-              onRoleChange={handleRoleChange}
-              onLevelChange={handleLevelChange}
-              onLanguageChange={handleLanguageChange}
-              onStyleChange={handleStyleChange}
-              onReset={handleResetFilters}
-            />
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <ActiveFilterChips chips={activeFilterChips} onRemove={removeFilterChip} />
-              <Select value={sort} onValueChange={(value) => {
-                const next = value as TeamSort
-                setSort(next)
-                updateUrl({ sort: next })
-              }}>
-                <SelectTrigger aria-label="Sort squads" className="h-12 w-full rounded-lg border-border bg-transparent sm:w-[180px]">
-                  <SelectValue placeholder="Sort" />
-                </SelectTrigger>
-                <SelectContent className="rounded-xl">
-                  <SelectItem value="recent">Recent</SelectItem>
-                  <SelectItem value="starting">Starting soon</SelectItem>
-                  <SelectItem value="spots">Open spots</SelectItem>
-                </SelectContent>
-              </Select>
+                <div className="flex min-w-0 flex-col gap-4">
+                  {/* Top bar: search, sort, and mobile filters button */}
+                  <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0 flex-1 sm:max-w-md">
+                      <Search value={searchQuery} onChange={handleSearchChange} />
+                    </div>
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
+                      <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
+                        <SheetTrigger asChild>
+                          <button
+                            type="button"
+                            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold text-foreground transition-colors hover:border-teal motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal lg:hidden"
+                          >
+                            <SlidersHorizontal className="size-4 text-teal" aria-hidden />
+                            <span>
+                              Filters
+                              {activeFilterChips.length > 0 ? ` · ${activeFilterChips.length} active` : ""}
+                            </span>
+                          </button>
+                        </SheetTrigger>
+                        <SheetContent side="left" className="flex w-[min(100vw-2rem,320px)] flex-col overflow-y-auto border-r border-border bg-card px-4 pt-12 pb-6">
+                          <SheetHeader className="mb-4 text-left">
+                            <SheetTitle className="text-xl font-extrabold text-foreground">Filters</SheetTitle>
+                          </SheetHeader>
+                          <ExploreFiltersV4
+                            {...filterProps}
+                            onSelectDone={() => setMobileFiltersOpen(false)}
+                          />
+                          <div className="mt-6 flex flex-col gap-2 border-t border-border pt-4">
+                            {hasActiveFilters ? (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  handleResetFilters()
+                                  setMobileFiltersOpen(false)
+                                }}
+                                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-border bg-background px-4 text-base font-bold text-foreground"
+                              >
+                                Clear filters
+                              </button>
+                            ) : null}
+                            <button
+                              type="button"
+                              onClick={() => setMobileFiltersOpen(false)}
+                              className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-teal px-4 text-base font-extrabold text-teal-foreground"
+                            >
+                              {resultsCount != null ? `Show ${resultsCount} squads` : "Show squads"}
+                            </button>
+                          </div>
+                        </SheetContent>
+                      </Sheet>
+
+                      <Select value={sort} onValueChange={(value) => handleSortChange(value as TeamSort)}>
+                        <SelectTrigger
+                          aria-label="Sort squads"
+                          className="min-h-11 w-full rounded-xl border-border bg-card px-3 text-base font-bold sm:w-[210px]"
+                        >
+                          <SelectValue placeholder="Sort" />
+                        </SelectTrigger>
+                        <SelectContent className="rounded-xl">
+                          <SelectItem value="recent">Sort: Recent</SelectItem>
+                          <SelectItem value="starting">Sort: Starting soon</SelectItem>
+                          <SelectItem value="spots">Sort: Open spots</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  {/* Active filter chips + Clear filters */}
+                  {activeFilterChips.length > 0 ? (
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
+                      <ActiveFilterChips chips={activeFilterChips} onRemove={removeFilterChip} />
+                      <button
+                        type="button"
+                        onClick={handleResetFilters}
+                        className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4 text-base font-bold text-foreground transition-colors hover:border-teal motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                      >
+                        Clear filters
+                      </button>
+                    </div>
+                  ) : null}
+
+                  <TeamGrid
+                    searchQuery={searchQuery}
+                    engineFilter={engineFilter}
+                    roleFilter={roleFilter}
+                    levelFilter={levelFilter}
+                    languageFilter={languageFilter}
+                    styleFilter={styleFilter}
+                    sort={sort}
+                    embedded
+                    columns={3}
+                    onReset={handleResetFilters}
+                    onResultsCountChange={setResultsCount}
+                  />
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-
-        {/* Results — team grid (includes personalized matches when logged in) */}
-        <div className="pt-8">
-          <TeamGrid
-            searchQuery={searchQuery}
-            engineFilter={engineFilter}
-            roleFilter={roleFilter}
-            levelFilter={levelFilter}
-            languageFilter={languageFilter}
-            styleFilter={styleFilter}
-            sort={sort}
-            onReset={handleResetFilters}
-            onResultsCountChange={setResultsCount}
-          />
-        </div>
-        </div>
         ) : null}
-        {tab === "squads" ? <TeamGridPreview /> : null}
       </Main>
     </div>
   )

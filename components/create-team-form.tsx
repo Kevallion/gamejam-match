@@ -38,6 +38,8 @@ import { track } from "@vercel/analytics"
 import { ENGINE_OPTIONS, EXPERIENCE_OPTIONS, ROLE_OPTIONS, engineOptionLabel, languageOptionLabel } from "@/lib/constants"
 import { JamStyleSelectItems } from "@/components/jam-style-select-items"
 import { TagMark } from "@/components/tag-icon"
+import { squadCoverSrc } from "@/lib/v4-art"
+import { shortLanguageCode } from "@/components/team-card"
 import { JamSearchSelector } from "@/components/jam-search-selector"
 import { createTeam } from "@/app/actions/create-team-actions"
 import { sendTeamInvitation } from "@/app/actions/invite-actions"
@@ -1101,45 +1103,64 @@ function SquadPreviewCard({
   description: string
 }) {
   const pitch = description.trim().split("\n")[0] ?? ""
+  const coverSrc = squadCoverSrc(teamName.trim() || jamName.trim() || "tide-pool-club")
+  const totalSeats = Math.max(1, 1 + roles.length)
+  const fillPct = Math.round((1 / totalSeats) * 100)
+  const langCode = language ? shortLanguageCode(language) : ""
   return (
     <aside aria-label="Listing preview" className="hidden min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-6 lg:sticky lg:top-24 lg:flex">
       <h2 className="text-base font-extrabold uppercase tracking-wide text-muted-foreground">Preview</h2>
-      <div className="flex min-w-0 flex-col gap-1">
-        <p className="text-xl font-extrabold text-foreground [overflow-wrap:anywhere]">{teamName.trim() || "Your squad name"}</p>
-        <p className="text-base text-muted-foreground [overflow-wrap:anywhere]">{jamName.trim() || "Pick a jam"}</p>
-      </div>
-      {engine || language ? (
-        <div className="flex flex-wrap gap-2">
-          {engine ? (
-            <span className="inline-flex min-h-8 items-center gap-2 rounded-full border border-border px-3 text-base font-bold text-foreground">
-              <TagMark kind="engine" value={engine} size="xs" />
-              {engineOptionLabel(engine)}
-            </span>
-          ) : null}
-          {language ? (
-            <span className="inline-flex min-h-8 items-center rounded-full border border-border px-3 text-base font-bold text-foreground">
-              {languageOptionLabel(language)}
-            </span>
-          ) : null}
+      <div className="overflow-hidden rounded-2xl border border-border bg-background/40">
+        <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-border bg-muted/30">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={coverSrc} alt="" aria-hidden="true" className="size-full object-cover" />
+          <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full border border-border bg-background/90 px-2.5 py-0.5 text-base font-extrabold tabular-nums text-foreground">
+            1/{totalSeats}
+          </span>
         </div>
-      ) : null}
-      <div className="flex flex-col gap-2">
-        <p className="text-base font-bold text-muted-foreground">Needs</p>
-        {roles.length > 0 ? (
-          <div className="flex flex-wrap gap-2">
-            {roles.map((role, i) => (
-              <span key={`${role}-${i}`} className="inline-flex min-h-8 items-center gap-2 rounded-full border border-border px-3 text-base font-bold text-foreground">
-                <TagMark kind="role" value={role} size="xs" />
-                {ROLE_OPTIONS.find((o) => o.value === role)?.label ?? role}
-              </span>
-            ))}
+        <div className="flex min-w-0 flex-col gap-3 p-4">
+          <div className="flex min-w-0 flex-col gap-1">
+            <p className="text-xl font-extrabold text-foreground [overflow-wrap:anywhere]">{teamName.trim() || "Your squad name"}</p>
+            <p className="text-base text-muted-foreground [overflow-wrap:anywhere]">{jamName.trim() || "Pick a jam"}</p>
           </div>
-        ) : (
-          <p className="text-base text-muted-foreground">No open seats yet.</p>
-        )}
+          {pitch ? <p className="line-clamp-2 text-base text-muted-foreground [overflow-wrap:anywhere]">{pitch}</p> : null}
+          {engine || language ? (
+            <div className="flex flex-wrap items-center gap-2 text-base font-bold text-foreground">
+              {engine ? (
+                <span className="inline-flex min-h-8 items-center gap-2 rounded-full border border-border px-3">
+                  <TagMark kind="engine" value={engine} size="xs" />
+                  {engineOptionLabel(engine)}
+                </span>
+              ) : null}
+              {language ? (
+                <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border px-3">
+                  {langCode ? <span className="font-extrabold text-teal">{langCode}</span> : null}
+                  {languageOptionLabel(language)}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+          <div className="flex flex-col gap-2">
+            <p className="text-base font-bold text-muted-foreground">Needs</p>
+            {roles.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {roles.map((role, i) => (
+                  <span key={`${role}-${i}`} className="inline-flex min-h-8 items-center gap-2 rounded-full border border-border px-3 text-base font-bold text-foreground">
+                    <TagMark kind="role" value={role} size="xs" />
+                    {ROLE_OPTIONS.find((o) => o.value === role)?.label ?? role}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="text-base text-muted-foreground">No open seats yet.</p>
+            )}
+          </div>
+          <div aria-hidden="true" className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+            <div className="h-full rounded-full bg-teal" style={{ width: `${fillPct}%` }} />
+          </div>
+        </div>
       </div>
-      {pitch ? <p className="line-clamp-3 text-base text-muted-foreground [overflow-wrap:anywhere]">{pitch}</p> : null}
-      <p className="border-t border-border pt-4 text-base text-muted-foreground">This is how your squad reads in the squad list.</p>
+      <p className="text-base text-muted-foreground">This is how your squad appears in Explore.</p>
     </aside>
   )
 }

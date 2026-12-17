@@ -15,6 +15,8 @@ import { SignedOutNotice } from "@/components/signed-out-notice"
 import { parseProgrammingLanguages } from "@/lib/constants"
 import { levelFromTotalXp } from "@/lib/gamification-level"
 import { usersShareATeam } from "@/lib/kudos-collaboration"
+import { kudosCountsMapFromRpcRows, type KudosCountRow } from "@/lib/kudos"
+import { fetchTeammateDiscordUsernames, readOwnDiscordUsername } from "@/lib/profile-discord"
 import { isMissingColumnError } from "@/lib/optional-column"
 import { MainRegion } from "@/components/main-region"
 import { SquadMain } from "@/components/squad/squad-v4"
@@ -260,6 +262,31 @@ export default async function JammerPublicProfilePage({ params }: PageProps) {
   }
 
   const isOwn = viewerId === userId
+
+  // INT-8: read-only kudos total + privacy-safe Discord handle for the v4 profile header & At a glance.
+  let kudosTotal = 0
+  try {
+    const { data: kudosRows } = await supabase.rpc("get_kudos_counts_for_users", { p_user_ids: [userId] })
+    const map = kudosCountsMapFromRpcRows((kudosRows ?? []) as KudosCountRow[])
+    const counts = map.get(userId)
+    if (counts) {
+      kudosTotal = Object.values(counts).reduce((sum, n) => sum + (typeof n === "number" ? n : 0), 0)
+    }
+  } catch {
+    kudosTotal = 0
+  }
+
+  let discordHandle: string | null = null
+  try {
+    if (isOwn) {
+      discordHandle = await readOwnDiscordUsername(supabase, userId)
+    } else if (viewerSharesTeamWithReceiver) {
+      const map = await fetchTeammateDiscordUsernames(supabase, [userId])
+      discordHandle = map[userId] ?? null
+    }
+  } catch {
+    discordHandle = null
+  }
   const emptyOwn =
     isOwn && !publicBio && !roleSlots && !primaryRole && !profile.default_engine && allJamTeams.length === 0
 
@@ -275,6 +302,8 @@ export default async function JammerPublicProfilePage({ params }: PageProps) {
           level={publicLevel}
           currentTitle={publicTitle}
           completedJamsCount={completedJamsCount}
+          kudosTotal={kudosTotal}
+          discordHandle={discordHandle}
           emptyOwn={emptyOwn}
           card={{
             avatarUrl: profile.avatar_url ?? null,

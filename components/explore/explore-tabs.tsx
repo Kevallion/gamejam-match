@@ -96,7 +96,7 @@ export function ExploreTabs({ value, className }: { value: ExploreTabId; classNa
 /** Page heading + tabs shared by the Explore views. */
 export function ExploreHeader({ value }: { value: ExploreTabId }) {
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pt-6 lg:px-6">
+    <div className="mx-auto w-full max-w-7xl px-4 pt-6 lg:px-6">
       <h1 className="text-3xl font-extrabold tracking-tight text-foreground min-[901px]:text-4xl">Explore</h1>
       <p className="mt-2 text-base text-muted-foreground">
         Squads with open seats, jammers looking for one, and jams on the calendar.

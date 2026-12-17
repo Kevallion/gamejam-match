@@ -40,7 +40,7 @@ export function MySquadsRow() {
   if (!userId || !squads || squads.length === 0) return null
 
   return (
-    <section aria-labelledby="my-squads-row-title" className="mx-auto w-full max-w-6xl px-4 pt-4 lg:px-6">
+    <section aria-labelledby="my-squads-row-title" className="mx-auto w-full max-w-7xl px-4 pt-4 lg:px-6">
       <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
         <h2 id="my-squads-row-title" className="shrink-0 text-base font-bold text-foreground">
           My squads

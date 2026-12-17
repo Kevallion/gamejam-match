@@ -44,6 +44,7 @@ export function useAvailableJammers() {
     setState("ready")
   }, [])
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load()
   }, [load])
   return { players, state, reload: load }
@@ -77,7 +78,7 @@ export function useMySquadOptions() {
 
 export function JammerGrid({ players, mySquads }: { players: AvailablePlayerListItem[]; mySquads: SquadOption[] }) {
   return (
-    <ul className="app-card-grid grid w-full list-none grid-cols-1 items-stretch gap-5 p-0 md:grid-cols-2 min-[70rem]:grid-cols-3">
+    <ul className="app-card-grid grid w-full list-none grid-cols-1 items-stretch gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {players.map((player) => (
         <li key={player.id} className="h-full min-h-0 min-w-0">
           <JammerCard player={player} mySquads={mySquads} />
@@ -134,7 +135,7 @@ export function JammersPanel() {
       role="tabpanel"
       id="explore-panel-jammers"
       aria-labelledby="explore-tab-jammers"
-      className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 lg:px-6"
+      className="mx-auto w-full max-w-7xl px-4 pb-16 pt-6 lg:px-6"
     >
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <h2 className="text-2xl font-extrabold text-foreground">Jammers looking for a squad</h2>

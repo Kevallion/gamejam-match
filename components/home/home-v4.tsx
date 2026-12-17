@@ -267,7 +267,7 @@ function HomeSquads() {
       <SectionHead id="home-squads-title" title="Squads recruiting now" href="/teams" more="Browse all" />
       <MySquadsRow />
       <div className="mt-2 [&>section]:px-0 [&>section]:pb-0 [&>section]:pt-0 lg:[&>section]:px-0 lg:[&>section]:pb-0">
-        <TeamGrid searchQuery="" engineFilter="all" roleFilter="all" levelFilter="all" languageFilter="all" scrollRestoreKey="home-squads" />
+        <TeamGrid searchQuery="" engineFilter="all" roleFilter="all" levelFilter="all" languageFilter="all" scrollRestoreKey="home-squads" columns={4} embedded />
       </div>
     </>
   )

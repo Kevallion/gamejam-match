@@ -43,6 +43,10 @@ interface TeamGridProps {
   onResultsCountChange?: (count: number) => void
   /** INT-7: key for the saved scroll position (the home Squads tab must not reuse the /teams one). */
   scrollRestoreKey?: string
+  /** INT-8: omit outer container gutters when embedded inside Explore's two-column layout. */
+  embedded?: boolean
+  /** INT-8: desktop grid columns (3 beside filters on Explore, 4 on wide full-width Home). */
+  columns?: 3 | 4
 }
 
 type RawRoleEntry = { role?: string | null; level?: string | null }
@@ -207,6 +211,8 @@ export function TeamGrid({
   onReset,
   onResultsCountChange,
   scrollRestoreKey = "teams",
+  embedded = false,
+  columns = 3,
 }: TeamGridProps) {
   const [teams, setTeams] = useState<TeamWithMeta[]>([])
   const [recommendedTeams, setRecommendedTeams] = useState<TeamWithMeta[]>([])
@@ -416,8 +422,8 @@ export function TeamGrid({
   }
 
   return (
-    <section className="px-4 pb-16 pt-4 lg:px-6 lg:pb-24">
-      <div className="mx-auto max-w-6xl">
+    <section className={embedded ? "min-w-0 pb-12" : "px-4 pb-16 pt-4 lg:px-6 lg:pb-24"}>
+      <div className={embedded ? "min-w-0" : "mx-auto max-w-7xl"}>
         <div className="mb-6 flex items-center justify-between">
           <p className="text-base text-muted-foreground">
             Showing{" "}
@@ -475,7 +481,9 @@ export function TeamGrid({
             </EmptyContent>
           </Empty>
         ) : (
-          <ul className="app-card-grid grid list-none items-stretch gap-5 p-0 [--app-card-intrinsic-height:14.8125rem] md:grid-cols-2 min-[70rem]:grid-cols-3">
+          <ul className={columns === 4
+            ? "app-card-grid grid list-none items-stretch gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+            : "app-card-grid grid list-none items-stretch gap-4 p-0 sm:grid-cols-2 xl:grid-cols-3"}>
             {paged.slice.map((team) => (
               <li key={team.id} className="min-h-0 h-full min-w-0">
                 <TeamCard team={team} isRecommended={!!team.isRecommended} />

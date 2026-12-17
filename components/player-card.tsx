@@ -41,19 +41,18 @@ import {
   CircleAlert,
   MessageSquareText,
   Target,
-  Share2,
 } from "lucide-react"
 import Link from "next/link"
 import { parseISO, isPast, addDays, isBefore } from "date-fns"
 import { FLEXIBLE_DATES_LABEL, isUnspecifiedAvailability } from "@/lib/listing-dates"
-import { TagIconRow, TagLabel } from "@/components/tag-icon"
+import { TagIconRow, TagLabel, TagMark } from "@/components/tag-icon"
+import { jammerBannerTone } from "@/lib/v4-art"
+import { shortLanguageCode } from "@/components/team-card"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { toast } from "sonner"
-import { shareLink } from "@/lib/share-link"
 import { sendTeamInvitation } from "@/app/actions/invite-actions"
 import { showGamificationRewards } from "@/components/gamification-reward-toasts"
 import { gamificationRewardHasToast } from "@/lib/gamification-reward-types"
-import { KudosBadgeRow } from "@/components/kudos-badges"
 import { useIdleLoad } from "@/hooks/use-idle-component"
 import { AppIcon } from "@/components/ui/app-icon"
 import { ICON } from "@/lib/icons"
@@ -232,16 +231,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
   const languageLabel = languageOptionLabel(player.language)
   const engineLabel = engineOptionLabel(player.engine)
 
-  async function handleShare(e: React.MouseEvent) {
-    e.preventDefault()
-    e.stopPropagation()
-    const title = player.username
-    const enginePart = engineLabel ? ` using ${engineLabel}` : ""
-    const text = `${player.username} is looking for a squad as a ${player.role.label}${enginePart}! View their GameJamCrew profile:`
-    const profileUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/jammer/${player.id}`
-    const url = profileUrl
-    await shareLink({ title, text, url })
-  }
+
 
   const squadRoles = selectedSquad?.needed_roles ?? []
   const selectedRole = selectedRoleIdx !== null ? squadRoles[selectedRoleIdx] ?? null : null
@@ -352,93 +342,22 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
     <>
       <Dialog onOpenChange={setDetailsOpen}>
         <DialogTrigger asChild>
-          <Card className={cn("card-interactive group relative flex h-full min-w-0 w-full cursor-pointer flex-col gap-4 overflow-hidden py-4 transition-colors motion-reduce:transition-none hover:ring-2 hover:ring-primary/50 sm:py-6", cardClassName)}>
-            <CardContent className="flex flex-1 flex-col gap-4 px-4 pt-0 sm:px-6 sm:pt-0">
-              {/* Avatar + Username + Share */}
-              <div className="flex min-w-0 items-center gap-4">
+          <Card className={cn("group relative flex h-full min-w-0 w-full cursor-pointer flex-col gap-0 overflow-hidden rounded-2xl border border-border bg-card p-0 transition-colors hover:border-teal motion-reduce:transition-none", cardClassName)}>
+            {/* INT-8: v4 tonal banner strip */}
+            <div aria-hidden="true" className={cn("h-12 w-full border-b border-border/60", jammerBannerTone(player.id))} />
+
+            <CardContent className="flex flex-1 flex-col gap-3 px-4 pb-4 pt-0">
+              {/* Overlapping avatar */}
+              <div className="-mt-7 flex items-end justify-between gap-2">
                 <ViewTransition name={detailsOpen ? undefined : avatarTransitionName} share="vt-morph" default="none">
-                  <UserAvatar
-                    src={player.avatar_url}
-                    fallbackName={player.username}
-                    size="md"
-                  />
-                </ViewTransition>
-                <div className="min-w-0 flex-1">
-                  <div className="flex min-w-0 flex-wrap items-center gap-2 gap-y-1">
-                    <h3 className="min-w-0 max-w-full truncate text-lg font-bold text-foreground">
-                      <Link
-                        prefetch={false}
-                        href={`/jammer/${player.id}`}
-                        title={player.username}
-                        className="cursor-pointer transition-colors hover:text-teal"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        {player.username}
-                      </Link>
-                    </h3>
+                  <div className="rounded-full border-2 border-card bg-card">
+                    <UserAvatar
+                      src={player.avatar_url}
+                      fallbackName={player.username}
+                      size="md"
+                    />
                   </div>
-                  {languageLabel ? (
-                    <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
-                      <Globe className="size-3.5 shrink-0 text-teal" />
-                      <span className="truncate">{languageLabel}</span>
-                    </div>
-                  ) : null}
-                </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="-my-1.5 -mr-1.5 size-11 shrink-0 rounded-full"
-                  onClick={handleShare}
-                  aria-label="Share profile"
-                >
-                  <Share2 className="size-4" />
-                </Button>
-              </div>
-
-              <JammerChipRows player={player} showRoleChip={showRoleChip} showLevelChip={showLevelChip} engineLabel={engineLabel} languageLabel={languageLabel} />
-
-              <KudosBadgeRow counts={player.kudosCounts} className="gap-2" size="xs" />
-
-              {/* Linked game jam */}
-              {player.jam?.title ? (
-                <div className="inline-flex min-w-0 max-w-full items-center gap-2 rounded-full border border-border/60 bg-muted/30 px-3 py-0.5 text-xs font-semibold text-muted-foreground">
-                  <Target className="size-3.5 shrink-0 text-lavender" />
-                  {player.jam.url ? (
-                    <a
-                      href={player.jam.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-w-0 max-w-full cursor-pointer items-center gap-1 truncate font-medium text-lavender hover:underline"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <span className="truncate">{player.jam.title}</span>
-                      <ExternalLink className="size-3 shrink-0 opacity-70" aria-hidden />
-                    <span className="sr-only"> (opens in a new tab)</span></a>
-                  ) : (
-                    <span className="min-w-0 truncate">{player.jam.title}</span>
-                  )}
-                </div>
-              ) : null}
-
-              {/* Bio */}
-              {player.bio?.trim() ? (
-                <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{player.bio}</p>
-              ) : null}
-            </CardContent>
-
-            <CardFooter className="mt-auto px-4 sm:px-6">
-              <div className="flex min-h-[2.4375rem] w-full min-w-0 items-center justify-between gap-2 border-t border-border/40 pt-4">
-                <div
-                  className={cn(
-                    "inline-flex min-w-0 items-center gap-2 rounded-full border px-3 py-0.5 text-xs font-semibold",
-                    availabilityInfo.isWarning
-                      ? "border-amber/40 bg-amber/10 text-amber-ink"
-                      : "border-border/60 bg-muted/50 text-muted-foreground",
-                  )}
-                >
-                  <CalendarDays className="size-3.5 shrink-0" />
-                  <span className="min-w-0 truncate">{availabilityInfo.label}</span>
-                </div>
+                </ViewTransition>
                 {mySquads.length === 0 ? (
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -446,7 +365,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                         type="button"
                         size="icon"
                         onClick={openCreateSquadDialog}
-                        className="shrink-0 rounded-xl"
+                        className="size-11 shrink-0 rounded-xl"
                         aria-label="Create a squad and invite this jammer"
                       >
                         <UserRoundPlus className="size-4" />
@@ -461,7 +380,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                         type="button"
                         size="icon"
                         variant="outline"
-                        className="shrink-0 rounded-xl"
+                        className="size-11 shrink-0 rounded-xl"
                         aria-label="Invite from my squads"
                       >
                         <Mail className="size-4" />
@@ -470,7 +389,58 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                     <TooltipContent>Invite from my squads</TooltipContent>
                   </Tooltip>
                 )}
-</div>
+              </div>
+
+              {/* Username (no RPG level or title on jammer cards) */}
+              <h3 className="min-w-0 max-w-full text-lg font-extrabold leading-snug text-foreground">
+                <Link
+                  prefetch={false}
+                  href={`/jammer/${player.id}`}
+                  title={player.username}
+                  className="inline-flex min-h-11 max-w-full items-center truncate transition-colors hover:text-teal"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <span className="truncate">{player.username}</span>
+                </Link>
+              </h3>
+
+              {/* Role, engine, language marks */}
+              <div className="flex min-w-0 flex-wrap items-center gap-2 text-base font-bold text-foreground">
+                {showRoleChip ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/60 px-2.5 py-0.5">
+                    <TagMark kind="role" value={player.role.key || player.role.label} size="xs" />
+                    <span className="truncate">{player.role.label}</span>
+                  </span>
+                ) : null}
+                {engineLabel ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/60 px-2.5 py-0.5">
+                    <TagMark kind="engine" value={player.engine} size="xs" />
+                    <span className="truncate">{engineLabel}</span>
+                  </span>
+                ) : null}
+                {languageLabel ? (
+                  <span className="inline-flex items-center rounded-md border border-border bg-background/60 px-2 py-0.5 font-extrabold text-foreground">
+                    {shortLanguageCode(player.language)}
+                  </span>
+                ) : null}
+              </div>
+
+              {/* Bio (short preview) */}
+              {player.bio?.trim() ? (
+                <p className="line-clamp-2 text-base leading-relaxed text-muted-foreground">{player.bio}</p>
+              ) : null}
+            </CardContent>
+
+            <CardFooter className="mt-auto border-t border-border/60 px-4 py-3">
+              <div
+                className={cn(
+                  "inline-flex min-w-0 items-center gap-2 text-base font-bold",
+                  availabilityInfo.isWarning ? "text-amber-ink" : "text-muted-foreground",
+                )}
+              >
+                <CalendarDays className="size-4 shrink-0 text-teal" aria-hidden />
+                <span className="min-w-0 truncate">{availabilityInfo.label}</span>
+              </div>
             </CardFooter>
           </Card>
         </DialogTrigger>

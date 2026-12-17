@@ -1,8 +1,18 @@
 "use client"
 
-import type { ComponentProps, ReactNode } from "react"
+import { ViewTransition, type ComponentProps, type ReactNode } from "react"
 import Link from "next/link"
-import { ProfileCard } from "@/components/profile-card"
+import { ExternalLink } from "lucide-react"
+import type { ProfileCard } from "@/components/profile-card"
+import { UserAvatar } from "@/components/user-avatar"
+import { TagMark } from "@/components/tag-icon"
+import { shortLanguageCode } from "@/components/team-card"
+import {
+  ENGINE_OPTIONS_WITH_ANY,
+  JAM_STYLE_OPTIONS,
+  LANGUAGE_OPTIONS,
+  ROLE_OPTIONS,
+} from "@/lib/constants"
 import { StickyPageTabs, stickyPagePanelId, stickyPageTabId } from "@/components/app-shell/sticky-page-tabs"
 import { PagerA } from "@/components/ui/pager-a"
 import { usePaged } from "@/components/explore/use-paged"
@@ -16,8 +26,9 @@ import {
 } from "@/components/account/account-v4"
 
 /**
- * INT-5: jammer profile v4 (own and others'). Header card, then tabs About / Squads / Jam history.
- * Server data only: the page passes what it already read, plus the kudos / invite controls as slots.
+ * INT-5 + INT-8: jammer profile v4 (own and others').
+ * v4 header (large avatar, Discord handle when visible, role/engine/language badges, working actions),
+ * At a glance with 3 big numbers (Jams, Kudos, Squads), then tabs About / Squads / Jam history.
  */
 
 const VIEWS = ["about", "squads", "history"] as const
@@ -32,6 +43,8 @@ export type JammerProfileV4Props = {
   level: number
   currentTitle: string
   completedJamsCount: number
+  kudosTotal?: number
+  discordHandle?: string | null
   currentRows: ReactNode[]
   historyRows: ReactNode[]
   badges: ReactNode
@@ -39,6 +52,14 @@ export type JammerProfileV4Props = {
   inviteControl?: ReactNode
   /** True when the own profile has nothing filled in yet (no bio, roles, engine or squads). */
   emptyOwn?: boolean
+}
+
+function labelOf(options: readonly { value: string; label: string }[], raw: string | null | undefined): string | null {
+  const v = raw?.trim()
+  if (!v) return null
+  const k = v.toLowerCase()
+  if (k === "any") return null
+  return options.find((o) => o.value === k)?.label ?? v
 }
 
 function PagedRows({ rows, label, desktop, mobile }: { rows: ReactNode[]; label: string; desktop: number; mobile: number }) {
@@ -66,6 +87,8 @@ export function JammerProfileV4({
   level,
   currentTitle,
   completedJamsCount,
+  kudosTotal = 0,
+  discordHandle,
   currentRows,
   historyRows,
   badges,
@@ -85,6 +108,33 @@ export function JammerProfileV4({
     "aria-labelledby": stickyPageTabId(PREFIX, t),
     hidden: view !== t,
   })
+
+  // Collect role badges (from roleSlots or defaultRole/secondaryRole)
+  const roleKeys: string[] =
+    card.roleSlots && card.roleSlots.length > 0
+      ? card.roleSlots.map((r) => r.role)
+      : [card.defaultRole, card.secondaryRole].filter((r): r is string => Boolean(r && r.trim()))
+
+  const engineLabel = labelOf(ENGINE_OPTIONS_WITH_ANY, card.defaultEngine)
+  const languageLabel = labelOf(LANGUAGE_OPTIONS, card.defaultLanguage)
+  const languageCode = card.defaultLanguage ? shortLanguageCode(card.defaultLanguage) : ""
+  const jamStyleLabel = labelOf(JAM_STYLE_OPTIONS, card.jamStyle)
+
+  const handleClean = discordHandle?.trim().replace(/^@/, "") || null
+  const subtitleParts = [
+    handleClean ? `@${handleClean}` : null,
+    currentTitle,
+    `Level ${level}`,
+  ].filter(Boolean)
+
+  const avatarEl = (
+    <UserAvatar
+      src={card.avatarUrl}
+      fallbackName={card.fallbackName || displayName}
+      size="lg"
+      className="size-20 min-[901px]:size-24"
+    />
+  )
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-6xl">
@@ -120,9 +170,69 @@ export function JammerProfileV4({
         </>
       )}
 
-      <section aria-label={`${displayName}'s profile`} className="mb-4 flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-4 min-[901px]:mb-6 min-[901px]:p-6">
-        <ProfileCard {...card} size="lg" className="w-full justify-start" />
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
+      {/* INT-8: v4 Profile Header (replaces old ProfileCard) */}
+      <section
+        aria-label={`${displayName}'s profile`}
+        className="mb-4 flex min-w-0 flex-col gap-5 rounded-2xl border border-border bg-card p-5 min-[901px]:mb-6 min-[901px]:flex-row min-[901px]:items-center min-[901px]:justify-between min-[901px]:p-6"
+      >
+        <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
+          <div className="shrink-0">
+            {card.avatarTransitionName ? (
+              <ViewTransition name={card.avatarTransitionName} share="vt-morph" default="none">
+                {avatarEl}
+              </ViewTransition>
+            ) : (
+              avatarEl
+            )}
+          </div>
+
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <div className="min-w-0">
+              <p className="text-2xl font-extrabold tracking-tight text-foreground [overflow-wrap:anywhere] min-[901px]:text-3xl">
+                {displayName}
+              </p>
+              <p className="mt-0.5 text-base font-bold text-muted-foreground [overflow-wrap:anywhere]">
+                {subtitleParts.join(" · ")}
+              </p>
+            </div>
+
+            {/* Role, engine, language & jam-style badges */}
+            {roleKeys.length > 0 || engineLabel || languageLabel || jamStyleLabel || card.badges ? (
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                {roleKeys.map((roleKey, idx) => (
+                  <span
+                    key={`${roleKey}-${idx}`}
+                    className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-background/60 px-3 text-base font-bold text-foreground"
+                  >
+                    <TagMark kind="role" value={roleKey} size="xs" />
+                    <span>{labelOf(ROLE_OPTIONS, roleKey) ?? roleKey}</span>
+                  </span>
+                ))}
+                {engineLabel && card.defaultEngine ? (
+                  <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-background/60 px-3 text-base font-bold text-foreground">
+                    <TagMark kind="engine" value={card.defaultEngine} size="xs" />
+                    <span>{engineLabel}</span>
+                  </span>
+                ) : null}
+                {languageLabel ? (
+                  <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-background/60 px-3 text-base font-bold text-foreground">
+                    {languageCode ? <span className="font-extrabold text-teal">{languageCode}</span> : null}
+                    <span>{languageLabel}</span>
+                  </span>
+                ) : null}
+                {jamStyleLabel ? (
+                  <span className="inline-flex min-h-8 items-center rounded-full border border-border bg-background/60 px-3 text-base font-bold text-muted-foreground">
+                    {jamStyleLabel}
+                  </span>
+                ) : null}
+                {card.badges}
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        {/* Actions (only controls backed by existing routes/actions) */}
+        <div className="flex min-w-0 shrink-0 flex-wrap items-center gap-2">
           {isOwn ? (
             <>
               <Link href="/dashboard?tab=settings" className={ACC_BTN_PRIMARY}>
@@ -141,6 +251,7 @@ export function JammerProfileV4({
           {portfolioUrl ? (
             <a href={portfolioUrl} target="_blank" rel="noopener noreferrer" className={ACC_BTN}>
               Portfolio
+              <ExternalLink className="size-4" aria-hidden />
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
           ) : null}
@@ -180,26 +291,57 @@ export function JammerProfileV4({
               <p className="text-base text-muted-foreground">{displayName} has not written a bio yet.</p>
             )}
           </AccountCard>
+
           <div className="flex min-w-0 flex-col gap-4 min-[901px]:col-span-4">
+            {/* INT-8: At a glance with 3 big numbers (Jams, Kudos, Squads) */}
             <AccountCard as="aside" title="At a glance" headingId="jammer-glance">
-              <dl className="flex min-w-0 flex-col gap-2 text-base">
+              <div className="grid grid-cols-3 gap-2">
                 {[
-                  { k: "Level", v: String(level) },
-                  { k: "Title", v: currentTitle },
-                  { k: "Jams completed", v: String(completedJamsCount) },
-                  { k: "Current squads", v: String(currentRows.length) },
-                ].map((r) => (
-                  <div key={r.k} className="flex min-w-0 flex-wrap items-center justify-between gap-x-4">
-                    <dt className="font-bold text-muted-foreground">{r.k}</dt>
-                    <dd className="min-w-0 text-right font-extrabold text-foreground [overflow-wrap:anywhere]">{r.v}</dd>
+                  { label: "Jams", value: completedJamsCount },
+                  { label: "Kudos", value: kudosTotal },
+                  { label: "Squads", value: currentRows.length },
+                ].map((stat) => (
+                  <div
+                    key={stat.label}
+                    className="flex min-w-0 flex-col items-center justify-center rounded-xl border border-border bg-background/60 px-2 py-3 text-center"
+                  >
+                    <span className="text-2xl font-black leading-tight tabular-nums text-foreground">{stat.value}</span>
+                    <span className="mt-0.5 text-base font-bold text-muted-foreground">{stat.label}</span>
                   </div>
                 ))}
+              </div>
+              <dl className="mt-4 flex min-w-0 flex-col gap-2 border-t border-border pt-4 text-base">
+                <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4">
+                  <dt className="font-bold text-muted-foreground">Level</dt>
+                  <dd className="min-w-0 text-right font-extrabold tabular-nums text-foreground">{level}</dd>
+                </div>
+                <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4">
+                  <dt className="font-bold text-muted-foreground">Title</dt>
+                  <dd className="min-w-0 text-right font-extrabold text-foreground [overflow-wrap:anywhere]">{currentTitle}</dd>
+                </div>
+                {portfolioUrl ? (
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4">
+                    <dt className="font-bold text-muted-foreground">Portfolio</dt>
+                    <dd className="min-w-0 text-right">
+                      <a
+                        href={portfolioUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-11 items-center gap-1 font-bold text-teal underline-offset-4 hover:underline"
+                      >
+                        Open link
+                        <ExternalLink className="size-4" aria-hidden />
+                        <span className="sr-only"> (opens in a new tab)</span>
+                      </a>
+                    </dd>
+                  </div>
+                ) : null}
               </dl>
             </AccountCard>
+
             <AccountCard title="Badges" headingId="jammer-badges">
-              {/* PublicProfileBadges renders nothing when there are no badges: show a line instead. */}
-              <div className="peer min-w-0 empty:hidden [&:has(>div:empty)]:hidden">{badges}</div>
-              <p className="hidden text-base text-muted-foreground peer-empty:block peer-[:has(>div:empty)]:block">No badges earned yet.</p>
+              <div className="empty:hidden">{badges}</div>
+              <p className="hidden text-base text-muted-foreground [div:empty+&]:block">No badges earned yet.</p>
             </AccountCard>
           </div>
         </div>
@@ -209,29 +351,29 @@ export function JammerProfileV4({
         {currentRows.length === 0 ? (
           <AccountState
             kind="empty"
-            title="No current squads"
+            title={isOwn ? "You are not in a squad yet" : `${displayName} is not in a squad right now`}
             actions={
               isOwn ? (
                 <Link href="/teams" className={ACC_BTN_PRIMARY}>
-                  Find a squad
+                  Browse squads
                 </Link>
-              ) : null
+              ) : undefined
             }
           >
-            {isOwn ? "Squads you create or join show up here." : `${displayName} is not in a squad right now.`}
+            {isOwn ? "Join an open squad or form one for the next jam." : "Invite them from their profile when you form a squad."}
           </AccountState>
         ) : (
-          <PagedRows rows={currentRows} label="Current squads" desktop={4} mobile={4} />
+          <PagedRows rows={currentRows} label="Current squads" desktop={6} mobile={4} />
         )}
       </div>
 
       <div {...panel("history")}>
         {historyRows.length === 0 ? (
           <AccountState kind="empty" title="No completed jams yet">
-            Squads show up here once their jam has ended.
+            {isOwn ? "Finish a jam with a squad to add it to your history." : `${displayName} has no completed jams listed yet.`}
           </AccountState>
         ) : (
-          <PagedRows rows={historyRows} label="Jam history" desktop={4} mobile={4} />
+          <PagedRows rows={historyRows} label="Jam history" desktop={6} mobile={4} />
         )}
       </div>
     </div>

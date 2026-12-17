@@ -1,5 +1,7 @@
 "use client"
 
+/* eslint-disable @next/next/no-img-element */
+
 import { useEffect, useState, type HTMLAttributes, type ReactNode } from "react"
 import Link from "next/link"
 import { CalendarDays, Clock, Crown, Heart, UsersRound } from "lucide-react"
@@ -12,7 +14,8 @@ import { TagLabel, TagMark } from "@/components/tag-icon"
 import { EXPERIENCE_RANK, EXPERIENCE_STYLES } from "@/lib/constants"
 import { DiscordIcon } from "@/components/brand-icons"
 import { JamStatusBadge } from "@/components/jam-status-badge"
-import { JamTitleBlock, type TeamCardData } from "@/components/team-card"
+import { JamTitleBlock, TeamCard, type TeamCardData } from "@/components/team-card"
+import { squadCoverSrc, squadTileSrc } from "@/lib/v4-art"
 import { PagerA } from "@/components/ui/pager-a"
 import { usePaged } from "@/components/explore/use-paged"
 import { SquadInfoBar } from "@/components/squad/squad-info-bar"
@@ -75,12 +78,6 @@ export function SquadMain({ children }: { children: ReactNode }) {
 
 /* ——— Title block ——— */
 
-function initials(name: string) {
-  const words = name.replace(/[^\p{L}\p{N} ]+/gu, " ").split(/\s+/).filter(Boolean)
-  if (words.length === 0) return "?"
-  return words.length === 1 ? words[0].slice(0, 2).toUpperCase() : (words[0][0] + words[1][0]).toUpperCase()
-}
-
 export function SquadTitleV4({
   team,
   name,
@@ -105,6 +102,10 @@ export function SquadTitleV4({
 }) {
   const status =
     nowMs !== null ? getJamListingStatus(jamStartDate, jamEndDate, { createdAtIso: createdAt, nowMs }) : null
+  const artKey = team?.id || name
+  const coverSrc = squadCoverSrc(artKey)
+  const tileSrc = squadTileSrc(artKey)
+  const totalSeats = team ? Math.max(team.maxMembers, team.members, 1) : null
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-base font-bold text-muted-foreground">
@@ -116,27 +117,33 @@ export function SquadTitleV4({
           Squads
         </Link>
       </nav>
-      <div className="flex min-w-0 items-start gap-4">
-        <span
-          aria-hidden
-          className="grid size-16 shrink-0 place-items-center rounded-2xl border border-border bg-teal/15 text-2xl font-extrabold text-teal min-[901px]:size-20 min-[901px]:text-3xl"
-        >
-          {initials(name)}
-        </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          {status && status.phase !== "dates_pending" ? (
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <JamStatusBadge status={squadStatus(status)} />
-              {end}
-            </div>
-          ) : end ? (
-            <div className="flex flex-wrap items-center gap-2">{end}</div>
-          ) : null}
-          <h1 className="text-balance text-2xl font-extrabold tracking-tight text-foreground [overflow-wrap:anywhere] min-[901px]:text-4xl">
-            {name}
-          </h1>
+
+      {/* INT-8: v4 illustrated squad banner + overlapping deterministic SVG icon */}
+      <div className="flex min-w-0 flex-col">
+        <div className="relative h-32 w-full overflow-hidden rounded-2xl border border-border bg-muted/30 min-[901px]:h-44">
+          <img src={coverSrc} alt="" aria-hidden="true" className="size-full object-cover" />
         </div>
+        <div className="flex min-w-0 items-end gap-4 px-3 min-[901px]:px-5">
+          <div className="relative z-10 -mt-8 size-16 shrink-0 overflow-hidden rounded-2xl border-2 border-background bg-card min-[901px]:-mt-10 min-[901px]:size-20">
+            <img src={tileSrc} alt="" aria-hidden="true" className="size-full object-cover" />
+          </div>
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 pt-2">
+            {status && status.phase !== "dates_pending" ? <JamStatusBadge status={squadStatus(status)} /> : null}
+            {team && totalSeats !== null ? (
+              <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-base font-extrabold tabular-nums text-foreground">
+                <UsersRound className="size-4 text-teal" aria-hidden />
+                {team.members}/{totalSeats}
+                <span className="sr-only"> seats filled</span>
+              </span>
+            ) : null}
+            {end}
+          </div>
+        </div>
+        <h1 className="mt-3 text-balance text-2xl font-extrabold tracking-tight text-foreground [overflow-wrap:anywhere] min-[901px]:text-4xl">
+          {name}
+        </h1>
       </div>
+
       <SquadInfoBar
         team={team}
         engine={engine}
@@ -492,7 +499,6 @@ function useSimilarSquads(team: TeamCardData | null, signedIn: boolean) {
 export function SimilarSquadsV4({
   team,
   signedIn,
-  nowMs,
   className,
   ...rest
 }: {
@@ -539,9 +545,11 @@ export function SimilarSquadsV4({
         </div>
       ) : (
         <>
-          <ul className="grid gap-3 min-[901px]:grid-cols-3">
+          <ul className="grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
             {paged.slice.map((item) => (
-              <SimilarCard key={item.id} team={item} nowMs={nowMs} />
+              <li key={item.id} className="min-h-0 h-full min-w-0">
+                <TeamCard team={item} />
+              </li>
             ))}
           </ul>
           {paged.pageCount > 1 ? (
@@ -550,46 +558,6 @@ export function SimilarSquadsV4({
         </>
       )}
     </SquadSection>
-  )
-}
-
-function SimilarCard({ team, nowMs }: { team: TeamCardData; nowMs: number | null }) {
-  const open = computeSquadSeats(team).filter((s) => !s.filled)
-  const status =
-    nowMs !== null ? getJamListingStatus(team.jamStartDate, team.jamEndDate, { createdAtIso: team.createdAt, nowMs }) : null
-  const jamLabel = (team.itchJam?.title || team.jam || "").trim() || "Open project"
-  return (
-    <li className="min-w-0">
-      <Link
-        prefetch={false}
-        href={`/teams/${team.id}`}
-        className="flex h-full min-h-11 min-w-0 flex-col gap-2 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-teal motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-      >
-        <span className="flex min-w-0 flex-wrap items-center gap-2">
-          {status && status.phase !== "dates_pending" ? <JamStatusBadge status={squadStatus(status)} /> : null}
-          <span className="inline-flex items-center gap-1 text-base font-bold text-muted-foreground tabular-nums">
-            <UsersRound className="size-4 text-teal" aria-hidden />
-            {team.members}/{Math.max(team.maxMembers, team.members)}
-            <span className="sr-only"> seats filled</span>
-          </span>
-        </span>
-        <span className="text-lg font-extrabold text-foreground [overflow-wrap:anywhere]">{team.name}</span>
-        <span className="text-base text-muted-foreground [overflow-wrap:anywhere]">{jamLabel}</span>
-        <span className="flex min-w-0 flex-wrap items-center gap-2 text-base font-bold text-muted-foreground">
-          {open.length === 0 ? (
-            "Squad complete"
-          ) : (
-            <>
-              Needs
-              {open.slice(0, 4).map((s, i) => (
-                <TagLabel key={`${s.key}-${i}`} kind="role" value={s.key} size="xs" wrap />
-              ))}
-              {open.length > 4 ? <span>+{open.length - 4}</span> : null}
-            </>
-          )}
-        </span>
-      </Link>
-    </li>
   )
 }
 

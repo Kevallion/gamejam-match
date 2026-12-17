@@ -1,18 +1,18 @@
 "use client"
 
+/* eslint-disable @next/next/no-img-element */
+
 import Link from "next/link"
 import { useEffect, useState, type ReactNode } from "react"
 import { Check, Inbox, UsersRound, X } from "lucide-react"
 import { StickyPageTabs, stickyPagePanelId, stickyPageTabId } from "@/components/app-shell/sticky-page-tabs"
 import { BentoPlaceholder } from "@/components/dashboard/bento-card"
-import type { BentoDashboardData, BentoSquad } from "@/components/dashboard/bento-data"
+import type { BentoDashboardData, BentoKpis, BentoLevel, BentoLiveJam, BentoSquad } from "@/components/dashboard/bento-data"
+import { formatNumber } from "@/lib/format-number"
+import { jamCoverSrc, squadCoverSrc, squadTileSrc } from "@/lib/v4-art"
 import {
   BadgeShelfCard,
   CrewFeedCard,
-  KpiGrid,
-  LevelHero,
-  LiveJamCard,
-  LiveJamEmpty,
   QuestsCard,
   UpNextCard,
 } from "@/components/dashboard/bento-filled"
@@ -109,6 +109,184 @@ function CardSkeleton({ lines = 3, className }: { lines?: number; className?: st
         <Skeleton key={i} className={cn("h-5 rounded", i === 0 ? "w-1/3" : "w-full")} />
       ))}
     </div>
+  )
+}
+
+/* ——— Live jam (INT-8 v4 illustrated card) ——— */
+
+function LiveJamV4({ jam, unread }: { jam: BentoLiveJam; unread?: SquadUnreadMap | null }) {
+  const pct = Math.max(0, Math.min(100, Math.round(jam.elapsedPercent)))
+  const entry = jam.squadId ? unread?.get(jam.squadId.toLowerCase()) : undefined
+  const unreadCount = entry?.unread ?? 0
+  return (
+    <section
+      aria-label="Live jam"
+      className="grid min-w-0 overflow-hidden rounded-2xl border border-border bg-card md:grid-cols-[minmax(0,1fr)_220px]"
+    >
+      <div className="flex min-w-0 flex-col gap-3 p-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-destructive/50 bg-destructive/15 px-3 py-0.5 text-base font-extrabold text-foreground">
+            <span aria-hidden className="size-2 rounded-full bg-destructive" />
+            Live now
+          </span>
+        </div>
+        <div className="min-w-0">
+          <h2 className="text-2xl font-extrabold tracking-tight text-foreground [overflow-wrap:anywhere]">{jam.name}</h2>
+          {jam.theme ? (
+            <p className="mt-1 text-base text-muted-foreground [overflow-wrap:anywhere]">
+              Theme: <span className="font-bold text-foreground">{jam.theme}</span>
+            </p>
+          ) : null}
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <div
+            role="progressbar"
+            aria-label="Jam time elapsed"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={pct}
+            className="h-2.5 w-full overflow-hidden rounded-full bg-muted"
+          >
+            <div className="h-full rounded-full bg-pink" style={{ width: `${pct}%` }} />
+          </div>
+          <p className="text-base font-bold text-muted-foreground">
+            {jam.endsIn} · {pct}% elapsed
+          </p>
+        </div>
+        <div className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-background/60 p-3">
+          <img
+            src={squadTileSrc(jam.squadId ?? jam.squadName)}
+            alt=""
+            aria-hidden="true"
+            className="size-11 shrink-0 rounded-xl border border-border object-cover"
+          />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-base font-extrabold text-foreground">{jam.squadName}</p>
+            <p className="truncate text-base text-muted-foreground">
+              {jam.squadMembers}/{jam.squadMax} members
+              {jam.entries != null ? ` · ${jam.entries} entries so far` : ""}
+            </p>
+          </div>
+        </div>
+        {jam.squadId ? (
+          <div className="flex flex-wrap gap-2 pt-1">
+            <Link
+              prefetch={false}
+              href={squadChatHref(jam.squadId)}
+              aria-label={`Open squad chat of ${jam.squadName}${unreadCount > 0 ? `, ${entry?.capped || unreadCount > 99 ? "99+" : unreadCount} unread` : ""}`}
+              className={BTN_PRIMARY}
+            >
+              <AppIcon icon={ICON.chat} size="sm" />
+              Open chat
+              {unreadCount > 0 ? (
+                <span className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-full bg-pink px-1.5 text-base font-bold leading-none text-pink-foreground" aria-hidden>
+                  {entry?.capped || unreadCount > 99 ? "99+" : unreadCount}
+                </span>
+              ) : null}
+            </Link>
+            <Link prefetch={false} href={`/teams/${jam.squadId}`} className={BTN}>
+              Squad page
+            </Link>
+          </div>
+        ) : null}
+      </div>
+      <div aria-hidden="true" className="relative hidden overflow-hidden border-l border-border bg-muted/30 md:block">
+        <img src={jamCoverSrc(jam.name)} alt="" className="size-full object-cover" />
+      </div>
+    </section>
+  )
+}
+
+function LiveJamEmptyV4() {
+  return (
+    <section
+      aria-label="Live jam"
+      className="grid min-w-0 overflow-hidden rounded-2xl border border-border bg-card md:grid-cols-[minmax(0,1fr)_180px]"
+    >
+      <div className="flex min-w-0 flex-col items-start gap-3 p-5">
+        <h2 className="text-xl font-extrabold text-foreground">Live jam</h2>
+        <p className="text-base text-muted-foreground">No live jam right now. Join a squad to jump into the next one.</p>
+        <Link href="/teams" className={BTN}>
+          Browse squads
+        </Link>
+      </div>
+      <div aria-hidden="true" className="relative hidden overflow-hidden border-l border-border bg-muted/30 md:block">
+        <img src="/art/jam-gmtk.svg" alt="" className="size-full object-cover opacity-80" />
+      </div>
+    </section>
+  )
+}
+
+/* ——— Progress & Stats (INT-8 v4 unified card, replaces pastel tiles) ——— */
+
+function ProgressStatsV4({ level, kpis }: { level: BentoLevel; kpis: BentoKpis }) {
+  const pct = level.xpForNextLevel > 0 ? Math.max(0, Math.min(100, Math.round((level.xp / level.xpForNextLevel) * 100))) : 0
+  const toNext = Math.max(level.xpForNextLevel - level.xp, 0)
+  const stats = [
+    { label: "Active squads", value: kpis.activeSquads.value },
+    { label: "Jams joined", value: kpis.jamsJoined.value },
+    { label: "Games shipped", value: kpis.gamesShipped.value },
+    { label: "Applications", value: kpis.applications.value },
+  ]
+  return (
+    <section aria-label="Progress and stats" className="flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-5">
+      <div className="flex min-w-0 items-center gap-4">
+        <div className="flex size-[72px] shrink-0 flex-col items-center justify-center rounded-full border-4 border-teal/40 bg-background">
+          <span className="text-base font-bold leading-none text-muted-foreground">Lvl</span>
+          <span className="text-2xl font-black leading-tight tabular-nums text-foreground">{level.level}</span>
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-xl font-extrabold text-foreground">{level.title}</p>
+          <p className="text-base font-bold text-muted-foreground">{formatNumber(toNext)} XP to Level {level.level + 1}</p>
+          <p className="text-base text-muted-foreground tabular-nums">
+            {formatNumber(level.xp)} / {formatNumber(level.xpForNextLevel)} XP
+          </p>
+        </div>
+      </div>
+
+      <div
+        role="progressbar"
+        aria-label="Progress to next level"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={pct}
+        className="h-2.5 w-full overflow-hidden rounded-full bg-muted"
+      >
+        <div className="h-full rounded-full bg-teal" style={{ width: `${pct}%` }} />
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <span className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-border bg-background/60 px-3 text-base font-bold text-foreground">
+          <AppIcon icon={ICON.dates} size="sm" tone="peach" />
+          {level.streakDays}-day streak
+        </span>
+        {level.xpThisWeek != null ? (
+          <span className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-teal/40 bg-teal/10 px-3 text-base font-bold text-teal">
+            <AppIcon icon={ICON.xp} size="sm" tone="teal" />
+            +{formatNumber(level.xpThisWeek)} XP this week
+          </span>
+        ) : null}
+        <span className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-border bg-background/60 px-3 text-base font-bold text-foreground">
+          <AppIcon icon={ICON.kudos} size="sm" tone="pink" />
+          {level.kudos} kudos
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        {stats.map((st) => (
+          <div key={st.label} className="min-w-0 rounded-xl border border-border bg-background/60 p-3">
+            <p className="text-2xl font-black leading-tight tabular-nums text-foreground">{st.value ?? "—"}</p>
+            <p className="mt-0.5 text-base font-bold text-muted-foreground">{st.label}</p>
+          </div>
+        ))}
+      </div>
+
+      {level.nextTitle && level.nextTitleLevel != null ? (
+        <p className="text-base text-muted-foreground">
+          Next title: <span className="font-bold text-foreground">{level.nextTitle}</span> at Level {level.nextTitleLevel}
+        </p>
+      ) : null}
+    </section>
   )
 }
 
@@ -298,55 +476,85 @@ function NeedsYou({
   )
 }
 
-/* ——— My squads ——— */
+/* ——— My squads (INT-8 v4 illustrated cards) ——— */
 
-function SquadRow({ squad, unread, onLeave }: { squad: BentoSquad; unread: SquadUnreadMap | null; onLeave?: (id: string) => void }) {
+function SquadCardDash({ squad, unread, onLeave }: { squad: BentoSquad; unread: SquadUnreadMap | null; onLeave?: (id: string) => void }) {
   const entry = unread?.get(squad.id.toLowerCase())
   const n = entry?.unread ?? 0
+  const totalSeats = Math.max(squad.maxMembers, squad.members, 1)
+  const fillPct = Math.max(0, Math.min(100, Math.round((squad.members / totalSeats) * 100)))
+  const coverSrc = squadCoverSrc(squad.id)
+
   return (
-    <li className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-4 min-[901px]:flex-row min-[901px]:items-center">
-      <div className="flex min-w-0 flex-1 items-start gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-background text-base font-extrabold text-foreground" aria-hidden>
-          {squad.initials}
+    <li className="flex min-w-0 flex-row overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-teal motion-reduce:transition-none sm:flex-col">
+      <div className="relative w-24 shrink-0 overflow-hidden border-r border-border bg-muted/30 min-[380px]:w-28 sm:aspect-[16/9] sm:w-full sm:border-b sm:border-r-0">
+        <img src={coverSrc} alt="" aria-hidden="true" className="size-full object-cover" />
+        {squad.status ? (
+          <span className="pointer-events-none absolute left-2.5 top-2.5 hidden rounded-full border border-border bg-background/90 px-2.5 py-0.5 text-base font-extrabold text-foreground sm:inline-flex">
+            {squad.status}
+          </span>
+        ) : null}
+        <span className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full border border-border bg-background/90 px-2 py-0.5 text-base font-extrabold tabular-nums text-foreground sm:bottom-2.5 sm:left-auto sm:right-2.5 sm:px-2.5">
+          <UsersRound className="size-4 text-teal" aria-hidden />
+          {squad.members}/{totalSeats}
         </span>
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-2.5 p-3.5 sm:p-4">
         <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-2 text-base font-extrabold text-foreground">
-            <Link href={`/teams/${squad.id}`} className="inline-flex min-h-11 items-center rounded [overflow-wrap:anywhere] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              prefetch={false}
+              href={`/teams/${squad.id}`}
+              className="inline-flex min-h-11 items-center rounded text-lg font-extrabold text-foreground [overflow-wrap:anywhere] hover:text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            >
               {squad.name}
             </Link>
-            {squad.status ? <span className="inline-flex min-h-7 items-center rounded-full border border-border px-2 text-base font-bold text-muted-foreground">{squad.status}</span> : null}
-            {squad.isOwner ? <span className="inline-flex min-h-7 items-center rounded-full border border-teal/60 px-2 text-base font-bold text-teal">Captain</span> : null}
-          </p>
-          <p className="text-base text-muted-foreground [overflow-wrap:anywhere]">
-            {squad.jam} · {squad.members}/{squad.maxMembers} members
-          </p>
-        </div>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Link href={squadChatHref(squad.id)} className={BTN_PRIMARY} aria-label={`Open chat of ${squad.name}${n > 0 ? `, ${entry?.capped || n > 99 ? "99+" : n} unread` : ""}`}>
-          <AppIcon icon={ICON.chat} size="sm" /> Open chat
-          {n > 0 ? (
-            <span className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-full bg-pink px-1.5 text-base font-bold leading-none text-pink-foreground" aria-hidden>
-              {entry?.capped || n > 99 ? "99+" : n}
-            </span>
+            {squad.isOwner ? (
+              <span className="inline-flex min-h-7 items-center rounded-full border border-teal/50 bg-teal/10 px-2.5 text-base font-bold text-teal">
+                Captain
+              </span>
+            ) : null}
+          </div>
+          {squad.status ? (
+            <p className="mt-0.5 text-base font-bold text-muted-foreground sm:hidden">{squad.status}</p>
           ) : null}
-        </Link>
-        {squad.isOwner ? (
-          <Link href={`/teams/${squad.id}/manage`} className={BTN}>
-            <AppIcon icon={ICON.settings} size="sm" /> Manage squad
+          <p className="truncate text-base text-muted-foreground">{squad.jam}</p>
+        </div>
+
+        <div aria-hidden="true" className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+          <div className="h-full rounded-full bg-teal" style={{ width: `${fillPct}%` }} />
+        </div>
+
+        <div className="mt-auto flex flex-wrap gap-2 pt-1">
+          <Link
+            prefetch={false}
+            href={squadChatHref(squad.id)}
+            className={cn(BTN_PRIMARY, "flex-1")}
+            aria-label={`Open chat of ${squad.name}${n > 0 ? `, ${entry?.capped || n > 99 ? "99+" : n} unread` : ""}`}
+          >
+            <AppIcon icon={ICON.chat} size="sm" /> Chat
+            {n > 0 ? (
+              <span className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-full bg-pink px-1.5 text-base font-bold leading-none text-pink-foreground" aria-hidden>
+                {entry?.capped || n > 99 ? "99+" : n}
+              </span>
+            ) : null}
           </Link>
-        ) : onLeave ? (
-          <button type="button" className={cn(BTN, "text-destructive")} onClick={() => onLeave(squad.id)}>
-            <AppIcon icon={ICON.removeMember} size="sm" /> Leave squad
-          </button>
-        ) : null}
+          {squad.isOwner ? (
+            <Link prefetch={false} href={`/teams/${squad.id}/manage`} className={BTN}>
+              <AppIcon icon={ICON.settings} size="sm" /> Manage
+            </Link>
+          ) : onLeave ? (
+            <button type="button" className={cn(BTN, "text-destructive")} onClick={() => onLeave(squad.id)}>
+              <AppIcon icon={ICON.removeMember} size="sm" /> Leave
+            </button>
+          ) : null}
+        </div>
       </div>
     </li>
   )
 }
 
 function MySquads({ loading, squads, unread, onLeave }: { loading: boolean; squads: BentoSquad[]; unread: SquadUnreadMap | null; onLeave?: (id: string) => void }) {
-  // Single-column rows: 3 per page on desktop, 4 compact rows on mobile.
   const paged = usePaged(squads, 3, 4)
   return (
     <section aria-labelledby="dash-squads-title" aria-busy={loading || undefined} className="min-w-0">
@@ -361,9 +569,10 @@ function MySquads({ loading, squads, unread, onLeave }: { loading: boolean; squa
         }
       />
       {loading ? (
-        <div className="flex flex-col gap-3">
-          <CardSkeleton lines={2} />
-          <CardSkeleton lines={2} />
+        <div className="grid gap-4 sm:grid-cols-2 min-[901px]:grid-cols-3">
+          <CardSkeleton lines={3} />
+          <CardSkeleton lines={3} className="hidden sm:flex" />
+          <CardSkeleton lines={3} className="hidden min-[901px]:flex" />
         </div>
       ) : squads.length === 0 ? (
         <Empty className="rounded-2xl border-border bg-card">
@@ -387,9 +596,9 @@ function MySquads({ loading, squads, unread, onLeave }: { loading: boolean; squa
         </Empty>
       ) : (
         <>
-          <ul className="flex flex-col gap-3">
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {paged.slice.map((squad) => (
-              <SquadRow key={squad.id} squad={squad} unread={unread} onLeave={onLeave} />
+              <SquadCardDash key={squad.id} squad={squad} unread={unread} onLeave={onLeave} />
             ))}
           </ul>
           {paged.pageCount > 1 ? <PagerA page={paged.page} pageCount={paged.pageCount} onPageChange={paged.setPage} label="My squads" /> : null}
@@ -399,10 +608,9 @@ function MySquads({ loading, squads, unread, onLeave }: { loading: boolean; squa
   )
 }
 
-/* ——— Recommended squads ——— */
+/* ——— Recommended squads (INT-8 v4 illustrated cards) ——— */
 
 function Recommended({ ready, teams }: { ready: boolean; teams: SmartRecommendedTeam[] }) {
-  // One row of 3 cards on desktop, 4 compact rows on mobile.
   const paged = usePaged(teams, 3, 4)
   return (
     <section aria-labelledby="dash-recommended-title" aria-busy={!ready || undefined} className="min-w-0">
@@ -416,9 +624,9 @@ function Recommended({ ready, teams }: { ready: boolean; teams: SmartRecommended
         }
       />
       {!ready ? (
-        <div className="grid gap-3 min-[901px]:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 min-[901px]:grid-cols-3">
           <CardSkeleton lines={3} />
-          <CardSkeleton lines={3} className="hidden min-[901px]:flex" />
+          <CardSkeleton lines={3} className="hidden sm:flex" />
           <CardSkeleton lines={3} className="hidden min-[901px]:flex" />
         </div>
       ) : teams.length === 0 ? (
@@ -430,23 +638,32 @@ function Recommended({ ready, teams }: { ready: boolean; teams: SmartRecommended
         </div>
       ) : (
         <>
-          <ul className="grid gap-3 min-[901px]:grid-cols-3">
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {paged.slice.map((team) => (
               <li key={team.id} className="min-w-0">
                 <Link
+                  prefetch={false}
                   href={`/teams/${team.id}`}
-                  className="flex h-full min-h-11 min-w-0 flex-col gap-2 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-teal motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                  className="flex h-full min-h-11 min-w-0 flex-row overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-teal motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal sm:flex-col"
                 >
-                  <span className="text-lg font-extrabold text-foreground [overflow-wrap:anywhere]">{team.team_name}</span>
-                  <span className="text-base text-muted-foreground [overflow-wrap:anywhere]">
-                    Looking for a <span className="font-bold text-foreground">{team.role_label}</span>
-                  </span>
-                  {team.team_engine_label ? (
-                    <span className="text-base text-muted-foreground [overflow-wrap:anywhere]">
-                      Engine: {team.team_engine_label}
-                      {team.matches_your_engine ? " · matches yours" : ""}
+                  <div className="relative w-24 shrink-0 overflow-hidden border-r border-border bg-muted/30 min-[380px]:w-28 sm:aspect-[16/9] sm:w-full sm:border-b sm:border-r-0">
+                    <img src={squadCoverSrc(team.id)} alt="" aria-hidden="true" className="size-full object-cover" />
+                    <span className="pointer-events-none absolute left-2.5 top-2.5 hidden rounded-full border border-teal/50 bg-background/90 px-2.5 py-0.5 text-base font-extrabold text-teal sm:inline-flex">
+                      Match
                     </span>
-                  ) : null}
+                  </div>
+                  <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-3.5 sm:p-4">
+                    <span className="text-lg font-extrabold text-foreground [overflow-wrap:anywhere]">{team.team_name}</span>
+                    <span className="text-base text-muted-foreground [overflow-wrap:anywhere]">
+                      Needs <span className="font-bold text-foreground">{team.role_label}</span>
+                    </span>
+                    {team.team_engine_label ? (
+                      <span className="mt-auto pt-1 text-base font-bold text-muted-foreground [overflow-wrap:anywhere]">
+                        {team.team_engine_label}
+                        {team.matches_your_engine ? " · matches yours" : ""}
+                      </span>
+                    ) : null}
+                  </div>
                 </Link>
               </li>
             ))}
@@ -532,6 +749,7 @@ export function DashboardV4({
   const unread = useSquadUnread(data?.squads.map((s) => s.id) ?? [])
   const [tab, setTab] = useState<DashTab>("today")
   const [dateLabel, setDateLabel] = useState("")
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setDateLabel(greetingDateLabel()), [])
 
   const toAnswer = applications.length + invitations.length
@@ -595,9 +813,9 @@ export function DashboardV4({
                 {loading ? (
                   <CardSkeleton lines={4} className="min-h-[200px]" />
                 ) : data?.liveJam ? (
-                  <LiveJamCard jam={data.liveJam} unread={unread} />
+                  <LiveJamV4 jam={data.liveJam} unread={unread} />
                 ) : (
-                  <LiveJamEmpty />
+                  <LiveJamEmptyV4 />
                 )}
                 <NeedsYou
                   loading={loading}
@@ -641,8 +859,7 @@ export function DashboardV4({
                   </>
                 ) : data ? (
                   <>
-                    <LevelHero level={data.level} compact />
-                    <KpiGrid kpis={data.kpis} />
+                    <ProgressStatsV4 level={data.level} kpis={data.kpis} />
                     {data.quests.length > 0 ? (
                       <QuestsCard quests={data.quests} />
                     ) : (
