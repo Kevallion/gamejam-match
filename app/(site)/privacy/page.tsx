@@ -1,4 +1,4 @@
-import { Navbar } from "@/components/navbar"
+import { PublicOrAppNavbar } from "@/components/landing/public-header-v4"
 import { LegalDocV4, type LegalSection } from "@/components/legal/legal-doc-v4"
 import type { Metadata } from "next"
 import { CookieSettingsButton } from "@/components/consent/cookie-settings-button"
@@ -244,7 +244,7 @@ const SECTIONS: LegalSection[] = [
 export default function PrivacyPage() {
   return (
     <div className="flex min-h-dvh flex-col">
-      <Navbar />
+      <PublicOrAppNavbar />
       <LegalDocV4
         title="Privacy Policy"
         sub=""

@@ -1,5 +1,7 @@
 "use client"
 
+/* eslint-disable @next/next/no-img-element, react-hooks/set-state-in-effect, react-hooks/purity */
+
 import { useCallback, useEffect, useState } from "react"
 import { CalendarDays, ExternalLink } from "lucide-react"
 import { supabase } from "@/lib/supabase"
@@ -9,6 +11,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { PagerA } from "@/components/ui/pager-a"
 import { usePaged } from "@/components/explore/use-paged"
 import { cn } from "@/lib/utils"
+import { jamCoverSrc } from "@/lib/v4-art"
 
 type JamRow = {
   id: string
@@ -77,8 +80,8 @@ export function JamRows({ jams, now = Date.now() }: { jams: JamRow[]; now?: numb
         const title = jam.title?.trim() || "Untitled jam"
         const body = (
           <>
-            <span className="grid size-12 shrink-0 place-items-center rounded-xl border border-border bg-muted text-teal" aria-hidden>
-              <CalendarDays className="size-6" />
+            <span className="relative h-14 w-24 shrink-0 overflow-hidden rounded-xl border border-border bg-muted/30 sm:h-16 sm:w-28" aria-hidden="true">
+              <img src={jamCoverSrc(jam.id || title)} alt="" className="size-full object-cover" />
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-1">
               <span className="truncate text-lg font-extrabold text-foreground">{title}</span>

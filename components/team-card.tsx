@@ -3,9 +3,9 @@
 /* eslint-disable @next/next/no-img-element */
 
 import Link from "next/link"
-import { CalendarDays, Sparkles, UsersRound } from "lucide-react"
+import { CalendarDays, Check, Clock, Sparkles, Timer, UsersRound } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { engineOptionKey, engineOptionLabel, languageOptionLabel } from "@/lib/constants"
+import { engineOptionKey, languageOptionLabel } from "@/lib/constants"
 import { TagIconRow, TagMark } from "@/components/tag-icon"
 import { getJamListingStatus, type JamListingStatus } from "@/lib/jam-calendar-status"
 import { squadCoverSrc } from "@/lib/v4-art"
@@ -97,7 +97,66 @@ export function JamTitleBlock({
   return <p className={cn(baseClassName, className)}>{label}</p>
 }
 
-export function V4StatusPill({ status, className }: { status: JamListingStatus; className?: string }) {
+export 
+const SHORT_MONTH_DAY = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" })
+const SHORT_DAY = new Intl.DateTimeFormat("en", { day: "numeric", timeZone: "UTC" })
+
+export type SquadCardTiming = {
+  icon: "timer" | "clock" | "check"
+  text: string
+  live: boolean
+}
+
+/**
+ * INT-9: v4 Squad card footer timing ("26h left", "2d 4h left", "Dec 18 – 21", "Jam ended", "Dates TBD").
+ */
+export function formatSquadCardTiming(
+  jamStartIso: string | null | undefined,
+  jamEndIso: string | null | undefined,
+  status: JamListingStatus | null,
+  nowMs: number = Date.now(),
+): SquadCardTiming {
+  if (status?.phase === "ended") {
+    return { icon: "check", text: "Jam ended", live: false }
+  }
+  if (status?.phase === "live" && jamEndIso) {
+    const endMs = Date.parse(jamEndIso)
+    if (Number.isFinite(endMs)) {
+      const remMs = Math.max(0, endMs - nowMs)
+      const totalHours = Math.max(1, Math.ceil(remMs / 3600000))
+      if (totalHours < 48) {
+        return { icon: "timer", text: `${totalHours}h left`, live: true }
+      }
+      const days = Math.floor(totalHours / 24)
+      const hours = totalHours % 24
+      return {
+        icon: "timer",
+        text: hours > 0 ? `${days}d ${hours}h left` : `${days}d left`,
+        live: true,
+      }
+    }
+    return { icon: "timer", text: "Live now", live: true }
+  }
+  const start = jamStartIso ? new Date(jamStartIso) : null
+  const end = jamEndIso ? new Date(jamEndIso) : null
+  const validStart = start && Number.isFinite(start.getTime()) ? start : null
+  const validEnd = end && Number.isFinite(end.getTime()) ? end : null
+  if (validStart && validEnd && status?.phase !== "dates_pending") {
+    const sameMonth =
+      validStart.getUTCFullYear() === validEnd.getUTCFullYear() &&
+      validStart.getUTCMonth() === validEnd.getUTCMonth()
+    const range = sameMonth
+      ? `${SHORT_MONTH_DAY.format(validStart)} – ${SHORT_DAY.format(validEnd)}`
+      : `${SHORT_MONTH_DAY.format(validStart)} – ${SHORT_MONTH_DAY.format(validEnd)}`
+    return { icon: "clock", text: range, live: false }
+  }
+  if (validStart && status?.phase !== "dates_pending") {
+    return { icon: "clock", text: `Starts ${SHORT_MONTH_DAY.format(validStart)}`, live: false }
+  }
+  return { icon: "clock", text: "Dates TBD", live: false }
+}
+
+function V4StatusPill({ status, className }: { status: JamListingStatus; className?: string }) {
   if (status.phase === "dates_pending") return null
   if (status.phase === "live") {
     return (
@@ -173,17 +232,15 @@ export function TeamCard({
 
   const openRoles = availableRoles.filter((r) => !r.filled)
   const totalSeats = Math.max(team.maxMembers, team.members, 1)
-  const remainingSpots = Math.max(0, totalSeats - team.members)
   const isSquadFull =
-    (availableRoles.length > 0 && openRoles.length === 0) || remainingSpots === 0
+    (availableRoles.length > 0 && openRoles.length === 0) || team.members >= totalSeats
   const fillPct = Math.max(0, Math.min(100, Math.round((team.members / totalSeats) * 100)))
 
   const jamLabel = (team.itchJam?.title?.trim() || team.jam || "").trim() || "Open project"
   const engineKey = engineOptionKey(team.engine)
   const hasEngineIcon = ["godot", "unity", "unreal", "gamemaker", "construct", "defold", "gdevelop"].includes(engineKey)
-  const engineLabel = engineOptionLabel(team.engine)
-  const langCode = shortLanguageCode(team.language)
   const coverSrc = squadCoverSrc(team.id)
+  const timing = formatSquadCardTiming(team.jamStartDate, team.jamEndDate, jamStatus)
 
   return (
     <article
@@ -285,26 +342,21 @@ export function TeamCard({
               style={{ width: `${fillPct}%` }}
             />
           </div>
-          <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-base">
-            <span className="flex min-w-0 items-center gap-2 font-bold text-muted-foreground">
-              {engineLabel ? <span className="truncate">{engineLabel}</span> : null}
-              {langCode ? (
-                <span className="shrink-0 rounded-md border border-border px-1.5 text-base font-extrabold text-foreground">
-                  {langCode}
-                </span>
-              ) : null}
-            </span>
-            <span
-              className={cn(
-                "shrink-0 font-extrabold",
-                isSquadFull ? "text-muted-foreground" : "text-amber-ink",
-              )}
-            >
-              {isSquadFull
-                ? "Full"
-                : `${remainingSpots} ${remainingSpots === 1 ? "spot" : "spots"} left`}
-            </span>
-          </div>
+          <p
+            className={cn(
+              "flex min-w-0 items-center gap-1.5 text-base",
+              timing.live ? "font-extrabold text-foreground" : "font-semibold text-muted-foreground",
+            )}
+          >
+            {timing.icon === "timer" ? (
+              <Timer className="size-4 shrink-0" aria-hidden />
+            ) : timing.icon === "check" ? (
+              <Check className="size-4 shrink-0" aria-hidden />
+            ) : (
+              <Clock className="size-4 shrink-0" aria-hidden />
+            )}
+            <span className="min-w-0 truncate">{timing.text}</span>
+          </p>
         </div>
       </div>
     </article>

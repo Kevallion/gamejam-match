@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 import { CircleCheck } from "lucide-react"
-import { Navbar } from "@/components/navbar"
+import { PublicHeaderV4 } from "@/components/landing/public-header-v4"
 import { AuthForm } from "@/components/auth-form"
 import { createClient } from "@/lib/supabase/server"
 
@@ -19,7 +19,7 @@ export default async function SignUpPage() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <Navbar />
+      <PublicHeaderV4 hideSignUp />
       {/* INT-6 (mockup signup.html): pitch on the left from 1024 px, the form card on the right. */}
       <main id="main-content" tabIndex={-1} className="flex flex-1 items-center px-4 py-8 lg:px-6 min-[901px]:py-16">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[minmax(0,1fr)_30rem]">
@@ -42,6 +42,10 @@ export default async function SignUpPage() {
                 </li>
               ))}
             </ul>
+            <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-card">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/art/hero.svg" alt="" aria-hidden="true" className="aspect-[16/10] w-full object-cover" />
+            </div>
           </section>
           <div className="mx-auto w-full max-w-[30rem] min-w-0 rounded-2xl border border-border bg-card">
             <AuthForm initialMode="signup" headingLevel="h1" />

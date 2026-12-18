@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState, ViewTransition } from "react"
 import { UserAvatar } from "@/components/user-avatar"
+import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardFooter } from "@/components/ui/card"
 import {
   Dialog,
   DialogContent,
@@ -26,6 +26,7 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import { supabase } from "@/lib/supabase"
 import { cn } from "@/lib/utils"
+import { EXPERIENCE_RANK, engineOptionKey } from "@/lib/constants"
 import { jammerAvatarTransitionName } from "@/lib/view-transition-names"
 import {
   CalendarDays,
@@ -342,12 +343,17 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
     <>
       <Dialog onOpenChange={setDetailsOpen}>
         <DialogTrigger asChild>
-          <Card className={cn("group relative flex h-full min-w-0 w-full cursor-pointer flex-col gap-0 overflow-hidden rounded-2xl border border-border bg-card p-0 transition-colors hover:border-teal motion-reduce:transition-none", cardClassName)}>
-            {/* INT-8: v4 tonal banner strip */}
-            <div aria-hidden="true" className={cn("h-12 w-full border-b border-border/60", jammerBannerTone(player.id))} />
+          <article
+            className={cn(
+              "group relative flex h-full min-w-0 w-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-teal motion-reduce:transition-none",
+              cardClassName,
+            )}
+          >
+            {/* INT-9: flat v4 tonal top strip (matches explore-1440.png, no nested sub-cards) */}
+            <div aria-hidden="true" className={cn("h-14 w-full", jammerBannerTone(player.id))} />
 
-            <CardContent className="flex flex-1 flex-col gap-3 px-4 pb-4 pt-0">
-              {/* Overlapping avatar */}
+            <div className="flex flex-1 flex-col gap-3 px-4 pb-4 pt-0">
+              {/* Overlapping avatar + quick invite action */}
               <div className="-mt-7 flex items-end justify-between gap-2">
                 <ViewTransition name={detailsOpen ? undefined : avatarTransitionName} share="vt-morph" default="none">
                   <div className="rounded-full border-2 border-card bg-card">
@@ -364,8 +370,9 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                       <Button
                         type="button"
                         size="icon"
+                        variant="ghost"
                         onClick={openCreateSquadDialog}
-                        className="size-11 shrink-0 rounded-xl"
+                        className="size-11 shrink-0 rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground"
                         aria-label="Create a squad and invite this jammer"
                       >
                         <UserRoundPlus className="size-4" />
@@ -379,8 +386,8 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                       <Button
                         type="button"
                         size="icon"
-                        variant="outline"
-                        className="size-11 shrink-0 rounded-xl"
+                        variant="ghost"
+                        className="size-11 shrink-0 rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground"
                         aria-label="Invite from my squads"
                       >
                         <Mail className="size-4" />
@@ -404,45 +411,48 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                 </Link>
               </h3>
 
-              {/* Role, engine, language marks */}
-              <div className="flex min-w-0 flex-wrap items-center gap-2 text-base font-bold text-foreground">
+              {/* Flat v4 icon row: role mark, engine mark, ISO language code (zero nested boxes) */}
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 {showRoleChip ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/60 px-2.5 py-0.5">
-                    <TagMark kind="role" value={player.role.key || player.role.label} size="xs" />
-                    <span className="truncate">{player.role.label}</span>
-                  </span>
+                  <TagMark kind="role" value={player.role.key || player.role.label} size="compact" />
                 ) : null}
-                {engineLabel ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/60 px-2.5 py-0.5">
-                    <TagMark kind="engine" value={player.engine} size="xs" />
-                    <span className="truncate">{engineLabel}</span>
-                  </span>
+                {engineLabel && ["godot", "unity", "unreal", "gamemaker", "construct", "defold", "gdevelop"].includes(engineOptionKey(player.engine)) ? (
+                  <TagMark kind="engine" value={player.engine} size="compact" />
                 ) : null}
                 {languageLabel ? (
-                  <span className="inline-flex items-center rounded-md border border-border bg-background/60 px-2 py-0.5 font-extrabold text-foreground">
+                  <span className="inline-flex min-h-6 items-center rounded-md bg-muted/70 px-1.5 text-base font-extrabold leading-none text-foreground">
                     {shortLanguageCode(player.language)}
                   </span>
                 ) : null}
               </div>
 
-              {/* Bio (short preview) */}
-              {player.bio?.trim() ? (
-                <p className="line-clamp-2 text-base leading-relaxed text-muted-foreground">{player.bio}</p>
-              ) : null}
-            </CardContent>
-
-            <CardFooter className="mt-auto border-t border-border/60 px-4 py-3">
-              <div
-                className={cn(
-                  "inline-flex min-w-0 items-center gap-2 text-base font-bold",
-                  availabilityInfo.isWarning ? "text-amber-ink" : "text-muted-foreground",
-                )}
-              >
-                <CalendarDays className="size-4 shrink-0 text-teal" aria-hidden />
-                <span className="min-w-0 truncate">{availabilityInfo.label}</span>
+              {/* Flat experience meter (matches explore-1440.png) */}
+              <div className="mt-auto flex items-center gap-2 pt-1 text-base font-semibold text-muted-foreground">
+                {(() => {
+                  const expKey = (player.level?.key || player.level?.label || "").toLowerCase()
+                  const rank = EXPERIENCE_RANK[expKey] ?? 0
+                  return rank > 0 ? (
+                    <>
+                      <span className="inline-flex items-center gap-1" aria-hidden="true">
+                        {[1, 2, 3, 4, 5].map((dot) => (
+                          <span
+                            key={dot}
+                            className={cn(
+                              "size-2 rounded-full",
+                              dot <= rank ? "bg-teal" : "bg-muted-foreground/30",
+                            )}
+                          />
+                        ))}
+                      </span>
+                      <span className="truncate">{player.level.label}</span>
+                    </>
+                  ) : (
+                    <span className="truncate">{availabilityInfo.label}</span>
+                  )
+                })()}
               </div>
-            </CardFooter>
-          </Card>
+            </div>
+          </article>
         </DialogTrigger>
 
         {/* Profile Details Modal */}

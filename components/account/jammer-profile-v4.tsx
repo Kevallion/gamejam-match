@@ -2,13 +2,15 @@
 
 import { ViewTransition, type ComponentProps, type ReactNode } from "react"
 import Link from "next/link"
-import { ExternalLink } from "lucide-react"
+import { Cpu, ExternalLink, Eye, Pencil, Share2 } from "lucide-react"
+import { toast } from "sonner"
 import type { ProfileCard } from "@/components/profile-card"
 import { UserAvatar } from "@/components/user-avatar"
 import { TagMark } from "@/components/tag-icon"
 import { shortLanguageCode } from "@/components/team-card"
 import {
   ENGINE_OPTIONS_WITH_ANY,
+  engineOptionKey,
   JAM_STYLE_OPTIONS,
   LANGUAGE_OPTIONS,
   ROLE_OPTIONS,
@@ -120,19 +122,41 @@ export function JammerProfileV4({
   const languageCode = card.defaultLanguage ? shortLanguageCode(card.defaultLanguage) : ""
   const jamStyleLabel = labelOf(JAM_STYLE_OPTIONS, card.jamStyle)
 
-  const handleClean = discordHandle?.trim().replace(/^@/, "") || null
+  const derivedHandle = displayName
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]+/g, "")
+    .slice(0, 28)
+  const handleClean = discordHandle?.trim().replace(/^@/, "") || derivedHandle || "jammer"
   const subtitleParts = [
-    handleClean ? `@${handleClean}` : null,
+    `@${handleClean}`,
     currentTitle,
     `Level ${level}`,
   ].filter(Boolean)
+
+  const engineKey = engineOptionKey(card.defaultEngine)
+  const hasEngineIcon = ["godot", "unity", "unreal", "gamemaker", "construct", "defold", "gdevelop"].includes(engineKey)
+
+  const handleShare = async () => {
+    if (typeof window === "undefined") return
+    const url = window.location.href
+    try {
+      if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+        await navigator.share({ title: `${displayName} — GameJamCrew`, url })
+        return
+      }
+      await navigator.clipboard.writeText(url)
+      toast.success("Profile link copied")
+    } catch {
+      // Clipboard unavailable or user cancelled share
+    }
+  }
 
   const avatarEl = (
     <UserAvatar
       src={card.avatarUrl}
       fallbackName={card.fallbackName || displayName}
       size="lg"
-      className="size-20 min-[901px]:size-24"
+      className="size-20 ring-2 ring-border min-[901px]:size-24"
     />
   )
 
@@ -209,9 +233,13 @@ export function JammerProfileV4({
                   </span>
                 ))}
                 {engineLabel && card.defaultEngine ? (
-                  <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-background/60 px-3 text-base font-bold text-foreground">
-                    <TagMark kind="engine" value={card.defaultEngine} size="xs" />
-                    <span>{engineLabel}</span>
+                  <span className="inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-full border border-border bg-background/60 px-3 text-base font-bold text-foreground">
+                    {hasEngineIcon ? (
+                      <TagMark kind="engine" value={card.defaultEngine} size="xs" />
+                    ) : (
+                      <Cpu className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                    )}
+                    <span className="truncate">{engineLabel}</span>
                   </span>
                 ) : null}
                 {languageLabel ? (
@@ -236,16 +264,26 @@ export function JammerProfileV4({
           {isOwn ? (
             <>
               <Link href="/dashboard?tab=settings" className={ACC_BTN_PRIMARY}>
+                <Pencil className="size-4" aria-hidden />
                 Edit profile
               </Link>
               <Link href="/dashboard?tab=settings#settings-public" className={ACC_BTN}>
+                <Eye className="size-4" aria-hidden />
                 Directory visibility
               </Link>
+              <button type="button" onClick={() => void handleShare()} className={ACC_BTN}>
+                <Share2 className="size-4" aria-hidden />
+                Share
+              </button>
             </>
           ) : (
             <>
               {inviteControl ? <div className="w-full sm:w-auto">{inviteControl}</div> : null}
               {kudosControl ? <div className="w-full sm:w-auto">{kudosControl}</div> : null}
+              <button type="button" onClick={() => void handleShare()} className={ACC_BTN}>
+                <Share2 className="size-4" aria-hidden />
+                Share
+              </button>
             </>
           )}
           {portfolioUrl ? (
@@ -310,33 +348,6 @@ export function JammerProfileV4({
                   </div>
                 ))}
               </div>
-              <dl className="mt-4 flex min-w-0 flex-col gap-2 border-t border-border pt-4 text-base">
-                <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4">
-                  <dt className="font-bold text-muted-foreground">Level</dt>
-                  <dd className="min-w-0 text-right font-extrabold tabular-nums text-foreground">{level}</dd>
-                </div>
-                <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4">
-                  <dt className="font-bold text-muted-foreground">Title</dt>
-                  <dd className="min-w-0 text-right font-extrabold text-foreground [overflow-wrap:anywhere]">{currentTitle}</dd>
-                </div>
-                {portfolioUrl ? (
-                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4">
-                    <dt className="font-bold text-muted-foreground">Portfolio</dt>
-                    <dd className="min-w-0 text-right">
-                      <a
-                        href={portfolioUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-11 items-center gap-1 font-bold text-teal underline-offset-4 hover:underline"
-                      >
-                        Open link
-                        <ExternalLink className="size-4" aria-hidden />
-                        <span className="sr-only"> (opens in a new tab)</span>
-                      </a>
-                    </dd>
-                  </div>
-                ) : null}
-              </dl>
             </AccountCard>
 
             <AccountCard title="Badges" headingId="jammer-badges">

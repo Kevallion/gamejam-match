@@ -39,7 +39,9 @@ import { ENGINE_OPTIONS, EXPERIENCE_OPTIONS, ROLE_OPTIONS, engineOptionLabel, la
 import { JamStyleSelectItems } from "@/components/jam-style-select-items"
 import { TagMark } from "@/components/tag-icon"
 import { squadCoverSrc } from "@/lib/v4-art"
-import { shortLanguageCode } from "@/components/team-card"
+import { formatSquadCardTiming, shortLanguageCode } from "@/components/team-card"
+import { getJamListingStatus } from "@/lib/jam-calendar-status"
+import { Check, Clock, Timer } from "lucide-react"
 import { JamSearchSelector } from "@/components/jam-search-selector"
 import { createTeam } from "@/app/actions/create-team-actions"
 import { sendTeamInvitation } from "@/app/actions/invite-actions"
@@ -1051,6 +1053,8 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
             language={language}
             roles={getCleanRoles().map((r) => r.role)}
             description={description}
+            jamStartDate={jamDateRange?.from?.toISOString() ?? null}
+            jamEndDate={jamDateRange?.to?.toISOString() ?? null}
           />
         ) : null}
         </div>
@@ -1094,6 +1098,8 @@ function SquadPreviewCard({
   language,
   roles,
   description,
+  jamStartDate,
+  jamEndDate,
 }: {
   teamName: string
   jamName: string
@@ -1101,12 +1107,16 @@ function SquadPreviewCard({
   language: string
   roles: string[]
   description: string
+  jamStartDate?: string | null
+  jamEndDate?: string | null
 }) {
   const pitch = description.trim().split("\n")[0] ?? ""
   const coverSrc = squadCoverSrc(teamName.trim() || jamName.trim() || "tide-pool-club")
   const totalSeats = Math.max(1, 1 + roles.length)
   const fillPct = Math.round((1 / totalSeats) * 100)
   const langCode = language ? shortLanguageCode(language) : ""
+  const previewStatus = getJamListingStatus(jamStartDate ?? null, jamEndDate ?? null)
+  const timing = formatSquadCardTiming(jamStartDate ?? null, jamEndDate ?? null, previewStatus)
   return (
     <aside aria-label="Listing preview" className="hidden min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-6 lg:sticky lg:top-24 lg:flex">
       <h2 className="text-base font-extrabold uppercase tracking-wide text-muted-foreground">Preview</h2>
@@ -1158,6 +1168,10 @@ function SquadPreviewCard({
           <div aria-hidden="true" className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
             <div className="h-full rounded-full bg-teal" style={{ width: `${fillPct}%` }} />
           </div>
+          <p className={cn("flex items-center gap-1.5 text-base", timing.live ? "font-extrabold text-foreground" : "font-semibold text-muted-foreground")}>
+            {timing.icon === "timer" ? <Timer className="size-4 shrink-0" aria-hidden /> : timing.icon === "check" ? <Check className="size-4 shrink-0" aria-hidden /> : <Clock className="size-4 shrink-0" aria-hidden />}
+            <span>{timing.text}</span>
+          </p>
         </div>
       </div>
       <p className="text-base text-muted-foreground">This is how your squad appears in Explore.</p>

@@ -5,15 +5,15 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useIsInAppShell } from "@/components/app-shell/app-shell-context"
 import { cn } from "@/lib/utils"
 import { Navbar } from "@/components/navbar"
-import { MemberFilters } from "@/components/member-filters"
+import { JammersFiltersV4, type JammersBrowseMode } from "@/components/explore/jammers-filters-v4"
 import { MembersGrid } from "@/components/members-grid"
-import { DirectoryFilters } from "@/components/directory-filters"
 import { DirectoryGrid } from "@/components/directory-grid"
 import { ActiveFilterChips, type ActiveFilterChip } from "@/components/active-filter-chips"
 import { SignedOutNotice } from "@/components/signed-out-notice"
-import { UserRoundSearch, Search } from "lucide-react"
+import { Search, SlidersHorizontal, UserRoundSearch } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import {
   ENGINE_OPTIONS,
   EXPERIENCE_OPTIONS,
@@ -23,7 +23,7 @@ import {
 } from "@/lib/constants"
 import type { AvailablePlayerListItem, DirectoryJammerListItem } from "@/lib/queries"
 
-export type MembersBrowseMode = "available" | "directory"
+export type MembersBrowseMode = JammersBrowseMode
 
 type FindMembersShellProps = {
   initialMembers: AvailablePlayerListItem[]
@@ -47,7 +47,8 @@ export function FindMembersShell({
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const [isPending, startTransition] = useTransition()
-  const [resultsCount, setResultsCount] = useState<number | null>(null)
+  const [, setResultsCount] = useState<number | null>(null)
+  const [drawerOpen, setDrawerOpen] = useState(false)
 
   const mode: MembersBrowseMode =
     (searchParams.get("view") ?? initialMode) === "directory" ? "directory" : "available"
@@ -74,6 +75,14 @@ export function FindMembersShell({
       langFilter !== "all" ||
       codeFilter !== "all" ||
       jamIdFilter !== ""
+
+  const activeFilterCount =
+    (roleFilter !== "all" ? 1 : 0) +
+    (engineFilter !== "all" ? 1 : 0) +
+    (levelFilter !== "all" ? 1 : 0) +
+    (langFilter !== "all" ? 1 : 0) +
+    (codeFilter !== "all" ? 1 : 0) +
+    (!isDirectory && jamIdFilter !== "" ? 1 : 0)
 
   const replaceUrlWithFilters = (updates: Record<string, string | null>) => {
     const nextParams = new URLSearchParams(searchParams.toString())
@@ -128,175 +137,186 @@ export function FindMembersShell({
   }
 
   const inAppShell = useIsInAppShell()
-
   const Main = inAppShell ? "div" : "main"
+
+  const filterProps = {
+    mode,
+    role: roleFilter,
+    engine: engineFilter,
+    level: levelFilter,
+    language: langFilter,
+    programmingLanguage: codeFilter,
+    hasActiveFilters,
+    onModeChange: (next: JammersBrowseMode) =>
+      replaceUrlWithFilters({ view: next === "directory" ? "directory" : null }),
+    onRoleChange: (value: string) => replaceUrlWithFilters({ role: value }),
+    onEngineChange: (value: string) => replaceUrlWithFilters({ engine: value }),
+    onLevelChange: (value: string) => replaceUrlWithFilters({ level: value }),
+    onLanguageChange: (value: string) => replaceUrlWithFilters({ lang: value }),
+    onProgrammingLanguageChange: (value: string) => replaceUrlWithFilters({ code: value }),
+    onReset: handleResetFilters,
+  }
+
   return (
     <div className={cn("flex flex-col", inAppShell ? "min-h-0" : "min-h-dvh")}>
       <Navbar />
       <Main className="flex-1" {...(!inAppShell ? { id: "main-content", tabIndex: -1 } : {})}>
-        <section
+        <div
           className={cn(
-            "px-4 sm:px-6",
-            inAppShell ? "pt-4 pb-4 lg:pt-6" : "pt-16 pb-8 lg:pt-24 lg:pb-12",
+            "mx-auto w-full max-w-7xl px-4 pb-16 lg:px-6 lg:pb-20",
+            inAppShell ? "pt-4 lg:pt-6" : "pt-8 lg:pt-12",
           )}
         >
-          <div
-            className={cn(
-              "mx-auto w-full",
-              inAppShell ? "max-w-6xl text-left" : "max-w-xl text-left",
-            )}
-          >
-            {!inAppShell ? (
-              <h1 className="text-balance font-display text-4xl font-extrabold leading-[1.25] tracking-tight text-foreground">
-                Find teammates
-              </h1>
-            ) : null}
-
-            <p
-              className={cn(
-                "max-w-lg text-pretty text-lg leading-relaxed text-muted-foreground",
-                inAppShell ? "mt-0" : "mt-4",
-              )}
-            >
+          {/* v4 Page header */}
+          <header className="mb-6 flex min-w-0 flex-col gap-2">
+            <h1 className="text-3xl font-extrabold tracking-tight text-foreground min-[901px]:text-4xl">
+              Find jammers
+            </h1>
+            <p className="max-w-2xl text-base text-muted-foreground">
               {isDirectory
-                ? "Browse every onboarded jammer. Filter by role, engine, and language, then invite them with a personal message."
-                : "Discover jammers who marked themselves available. Need a wider search? Switch to the Directory."}
+                ? "Browse every onboarded jammer. Filter by role, engine, and language, then invite them to your squad."
+                : "Discover jammers who marked themselves available for upcoming jams, or switch to the full directory."}
             </p>
+          </header>
 
-            <div className="mt-6 flex justify-start">
-              <Tabs
-                value={mode}
-                onValueChange={(next) =>
-                  replaceUrlWithFilters({ view: next === "directory" ? "directory" : null })
-                }
-              >
-                <TabsList className="h-12 rounded-lg border border-border bg-card p-1">
-                  <TabsTrigger
-                    value="available"
-                    aria-controls={undefined}
-                    className="gap-2 rounded-md px-3 text-base sm:px-4 data-[state=active]:bg-lavender data-[state=active]:text-lavender-foreground"
-                  >
-                    <UserRoundSearch className="size-4" aria-hidden />
-                    Available
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="directory"
-                    aria-controls={undefined}
-                    className="gap-2 rounded-md px-3 text-base sm:px-4 data-[state=active]:bg-teal data-[state=active]:text-teal-foreground"
-                  >
-                    <UserRoundSearch className="size-4" aria-hidden />
-                    Directory
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
-            </div>
+          {/* v4 2-column layout: left filter sidebar on desktop (>=1024px) + main column */}
+          <div className="grid min-w-0 gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start lg:gap-8">
+            <aside aria-label="Jammer filters" className="hidden min-w-0 lg:block">
+              <JammersFiltersV4 {...filterProps} />
+            </aside>
 
-            <div className="relative mt-6 max-w-xl">
-              <div className="relative flex items-center overflow-hidden rounded-lg border border-border bg-card focus-within:ring-2 focus-within:ring-ring">
-                <Search className="ml-4 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <label htmlFor="find-members-search" className="sr-only">
-                  Search by name
-                </label>
-                <Input
-                  id="find-members-search"
-                  name="q"
-                  type="search"
-                  autoComplete="off"
-                  placeholder="Search by name…"
-                  value={searchQuery}
-                  onChange={(e) => replaceUrlWithFilters({ q: e.target.value })}
-                  className="h-12 border-0 bg-transparent px-4 text-base shadow-none ring-0 placeholder:text-muted-foreground focus-visible:ring-0"
-                />
+            <div className="flex min-w-0 flex-col gap-4">
+              {/* Top controls: Available / Directory tabs + Search + Mobile Filters button */}
+              <div className="flex min-w-0 flex-wrap items-center gap-3">
+                <Tabs
+                  value={mode}
+                  onValueChange={(next) =>
+                    replaceUrlWithFilters({ view: next === "directory" ? "directory" : null })
+                  }
+                >
+                  <TabsList className="h-11 rounded-xl border border-border bg-card p-1">
+                    <TabsTrigger
+                      value="available"
+                      aria-controls={undefined}
+                      className="min-h-9 gap-2 rounded-lg px-3.5 text-base font-bold data-[state=active]:bg-teal data-[state=active]:text-teal-foreground"
+                    >
+                      <UserRoundSearch className="size-4" aria-hidden />
+                      Available
+                    </TabsTrigger>
+                    <TabsTrigger
+                      value="directory"
+                      aria-controls={undefined}
+                      className="min-h-9 gap-2 rounded-lg px-3.5 text-base font-bold data-[state=active]:bg-teal data-[state=active]:text-teal-foreground"
+                    >
+                      <UserRoundSearch className="size-4" aria-hidden />
+                      Directory
+                    </TabsTrigger>
+                  </TabsList>
+                </Tabs>
+
+                <div className="relative flex min-w-0 flex-1 items-center overflow-hidden rounded-xl border border-border bg-card focus-within:ring-2 focus-within:ring-ring sm:min-w-[14rem]">
+                  <Search className="ml-3.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <label htmlFor="find-members-search" className="sr-only">
+                    Search jammers by name
+                  </label>
+                  <Input
+                    id="find-members-search"
+                    name="q"
+                    type="search"
+                    autoComplete="off"
+                    placeholder="Search jammers by name…"
+                    value={searchQuery}
+                    onChange={(e) => replaceUrlWithFilters({ q: e.target.value })}
+                    className="h-11 border-0 bg-transparent px-3 text-base shadow-none ring-0 placeholder:text-muted-foreground focus-visible:ring-0"
+                  />
+                </div>
+
+                {/* Mobile filter drawer trigger (< 1024px) */}
+                <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
+                  <SheetTrigger asChild>
+                    <button
+                      type="button"
+                      className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal lg:hidden"
+                    >
+                      <SlidersHorizontal className="size-4 text-teal" aria-hidden />
+                      <span>Filters</span>
+                      {activeFilterCount > 0 ? (
+                        <span className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-full bg-teal px-1.5 text-base font-extrabold text-teal-foreground">
+                          {activeFilterCount}
+                        </span>
+                      ) : null}
+                    </button>
+                  </SheetTrigger>
+                  <SheetContent side="left" className="w-[300px] overflow-y-auto border-r border-border bg-background p-5 sm:w-[340px]">
+                    <SheetHeader className="mb-4 p-0 text-left">
+                      <SheetTitle className="text-xl font-extrabold text-foreground">Filters</SheetTitle>
+                    </SheetHeader>
+                    <JammersFiltersV4 {...filterProps} onSelectDone={() => setDrawerOpen(false)} />
+                  </SheetContent>
+                </Sheet>
               </div>
+
+              {activeFilterChips.length > 0 ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <ActiveFilterChips
+                    chips={activeFilterChips}
+                    onRemove={(id) => replaceUrlWithFilters({ [id]: null })}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-3.5 text-base font-bold text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                  >
+                    Clear filters
+                  </button>
+                </div>
+              ) : null}
+
+              {isDirectory && !signedIn ? (
+                <SignedOutNotice
+                  title="Sign in to browse the directory"
+                  description="The jammer directory is only visible to signed-in members."
+                  next="/find-members?view=directory"
+                />
+              ) : isDirectory ? (
+                <DirectoryGrid
+                  key={`${searchQuery}|${roleFilter}|${engineFilter}|${levelFilter}|${langFilter}|${codeFilter}`}
+                  embedded
+                  searchQuery={searchQuery}
+                  roleFilter={roleFilter}
+                  engineFilter={engineFilter}
+                  levelFilter={levelFilter}
+                  languageFilter={langFilter}
+                  programmingLanguageFilter={codeFilter}
+                  initialJammers={initialDirectory}
+                  initialHasMore={initialDirectoryHasMore}
+                  onResultsCountChange={setResultsCount}
+                  onSwitchToAvailable={() => replaceUrlWithFilters({ view: null })}
+                  onReset={handleResetFilters}
+                />
+              ) : (
+                <MembersGrid
+                  key={`${searchQuery}|${roleFilter}|${engineFilter}|${levelFilter}|${langFilter}|${codeFilter}|${jamIdFilter}`}
+                  embedded
+                  initialMembers={initialMembers}
+                  initialHasMore={initialHasMore}
+                  searchQuery={searchQuery}
+                  roleFilter={roleFilter}
+                  engineFilter={engineFilter}
+                  levelFilter={levelFilter}
+                  langFilter={langFilter}
+                  programmingLanguageFilter={codeFilter}
+                  jamIdFilter={jamIdFilter}
+                  signedIn={signedIn}
+                  onResultsCountChange={setResultsCount}
+                  isRefreshing={isPending}
+                  onSwitchToDirectory={() => replaceUrlWithFilters({ view: "directory" })}
+                  onReset={handleResetFilters}
+                />
+              )}
             </div>
           </div>
-        </section>
-        {isDirectory ? (
-          <DirectoryFilters
-            role={roleFilter}
-            engine={engineFilter}
-            level={levelFilter}
-            language={langFilter}
-            programmingLanguage={codeFilter}
-            hasActiveFilters={hasActiveFilters}
-            resultsCount={resultsCount ?? undefined}
-            onRoleChange={(value) => replaceUrlWithFilters({ role: value })}
-            onEngineChange={(value) => replaceUrlWithFilters({ engine: value })}
-            onLevelChange={(value) => replaceUrlWithFilters({ level: value })}
-            onLanguageChange={(value) => replaceUrlWithFilters({ lang: value })}
-            onProgrammingLanguageChange={(value) => replaceUrlWithFilters({ code: value })}
-            onReset={handleResetFilters}
-          />
-        ) : (
-          <MemberFilters
-            role={roleFilter}
-            engine={engineFilter}
-            level={levelFilter}
-            language={langFilter}
-            programmingLanguage={codeFilter}
-            hasActiveFilters={hasActiveFilters}
-            resultsCount={resultsCount ?? undefined}
-            isUpdating={isPending}
-            onRoleChange={(value) => replaceUrlWithFilters({ role: value })}
-            onEngineChange={(value) => replaceUrlWithFilters({ engine: value })}
-            onLevelChange={(value) => replaceUrlWithFilters({ level: value })}
-            onLanguageChange={(value) => replaceUrlWithFilters({ lang: value })}
-            onProgrammingLanguageChange={(value) => replaceUrlWithFilters({ code: value })}
-            onReset={handleResetFilters}
-          />
-        )}
-
-        {activeFilterChips.length > 0 && (
-          <section className="px-4 pt-1 sm:px-6">
-            <div className="mx-auto max-w-6xl">
-              <ActiveFilterChips
-                chips={activeFilterChips}
-                onRemove={(id) => replaceUrlWithFilters({ [id]: null })}
-              />
-            </div>
-          </section>
-        )}
-
-        {isDirectory && !signedIn ? (
-          <SignedOutNotice
-            title="Sign in to browse the directory"
-            description="The jammer directory is only visible to signed-in members."
-            next="/find-members?view=directory"
-          />
-        ) : isDirectory ? (
-          <DirectoryGrid
-            key={`${searchQuery}|${roleFilter}|${engineFilter}|${levelFilter}|${langFilter}|${codeFilter}`}
-            searchQuery={searchQuery}
-            roleFilter={roleFilter}
-            engineFilter={engineFilter}
-            levelFilter={levelFilter}
-            languageFilter={langFilter}
-            programmingLanguageFilter={codeFilter}
-            initialJammers={initialDirectory}
-            initialHasMore={initialDirectoryHasMore}
-            onResultsCountChange={setResultsCount}
-            onSwitchToAvailable={() => replaceUrlWithFilters({ view: null })}
-            onReset={handleResetFilters}
-          />
-        ) : (
-          <MembersGrid
-            key={`${searchQuery}|${roleFilter}|${engineFilter}|${levelFilter}|${langFilter}|${codeFilter}|${jamIdFilter}`}
-            initialMembers={initialMembers}
-            initialHasMore={initialHasMore}
-            searchQuery={searchQuery}
-            roleFilter={roleFilter}
-            engineFilter={engineFilter}
-            levelFilter={levelFilter}
-            langFilter={langFilter}
-            programmingLanguageFilter={codeFilter}
-            jamIdFilter={jamIdFilter}
-            signedIn={signedIn}
-            onResultsCountChange={setResultsCount}
-            isRefreshing={isPending}
-            onSwitchToDirectory={() => replaceUrlWithFilters({ view: "directory" })}
-            onReset={handleResetFilters}
-          />
-        )}
+        </div>
       </Main>
     </div>
   )

@@ -1,21 +1,30 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
-import { UserRoundSearch } from "lucide-react"
+import { Cpu, Hand, SlidersHorizontal, UserRoundSearch, UsersRound } from "lucide-react"
 import { JammerCard, type SquadOption } from "@/components/player-card"
+import { TagMark } from "@/components/tag-icon"
+import { shortLanguageCode } from "@/components/team-card"
+import { ActiveFilterChips, type ActiveFilterChip } from "@/components/active-filter-chips"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { PagerA } from "@/components/ui/pager-a"
 import { usePaged } from "@/components/explore/use-paged"
+import { ENGINE_OPTIONS, LANGUAGE_OPTIONS, ROLE_OPTIONS, engineOptionKey } from "@/lib/constants"
 import { supabase } from "@/lib/supabase"
 import { loadMoreAvailablePlayers } from "@/app/actions/find-members-actions"
 import type { AvailablePlayerListItem } from "@/lib/queries"
+import { cn } from "@/lib/utils"
 
 type LoadState = "loading" | "ready" | "error"
 
 const STEP = 48
+
+const FILTER_ITEM =
+  "flex min-h-11 w-full items-center gap-3 rounded-xl border px-3 text-left text-base font-bold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 
 /** Loads every available jammer through the existing public read action (no new data). */
 export function useAvailableJammers() {
@@ -76,9 +85,22 @@ export function useMySquadOptions() {
   return squads
 }
 
-export function JammerGrid({ players, mySquads }: { players: AvailablePlayerListItem[]; mySquads: SquadOption[] }) {
+export function JammerGrid({
+  players,
+  mySquads,
+  columns = 4,
+}: {
+  players: AvailablePlayerListItem[]
+  mySquads: SquadOption[]
+  columns?: 3 | 4
+}) {
   return (
-    <ul className="app-card-grid grid w-full list-none grid-cols-1 items-stretch gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <ul
+      className={cn(
+        "app-card-grid grid w-full list-none grid-cols-1 items-stretch gap-4 p-0 sm:grid-cols-2",
+        columns === 3 ? "xl:grid-cols-3" : "lg:grid-cols-3 xl:grid-cols-4",
+      )}
+    >
       {players.map((player) => (
         <li key={player.id} className="h-full min-h-0 min-w-0">
           <JammerCard player={player} mySquads={mySquads} />
@@ -88,10 +110,20 @@ export function JammerGrid({ players, mySquads }: { players: AvailablePlayerList
   )
 }
 
-export function JammersStateBlock({ state, onRetry }: { state: LoadState; onRetry: () => void }) {
+export function JammersStateBlock({
+  state,
+  onRetry,
+  hasFilters = false,
+  onResetFilters,
+}: {
+  state: LoadState
+  onRetry: () => void
+  hasFilters?: boolean
+  onResetFilters?: () => void
+}) {
   if (state === "loading") {
     return (
-      <div className="grid gap-5 md:grid-cols-2 min-[70rem]:grid-cols-3" aria-busy="true" aria-label="Loading jammers">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Loading jammers">
         {Array.from({ length: 6 }).map((_, i) => (
           <Skeleton key={i} className="h-44 rounded-2xl" />
         ))}
@@ -105,15 +137,29 @@ export function JammersStateBlock({ state, onRetry }: { state: LoadState; onRetr
         <EmptyMedia variant="icon">
           <UserRoundSearch />
         </EmptyMedia>
-        <EmptyTitle>{error ? "We couldn't load jammers right now" : "No jammers are available right now"}</EmptyTitle>
+        <EmptyTitle>
+          {error
+            ? "We couldn't load jammers right now"
+            : hasFilters
+              ? "No jammers match these filters"
+              : "No jammers are available right now"}
+        </EmptyTitle>
         <EmptyDescription>
-          {error ? "Check your connection and try again." : "Post your availability so squads can find you."}
+          {error
+            ? "Check your connection and try again."
+            : hasFilters
+              ? "Clear the active filters to see all available jammers."
+              : "Post your availability so squads can find you."}
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         {error ? (
           <Button type="button" className="min-h-11 rounded-xl" onClick={onRetry}>
             Try again
+          </Button>
+        ) : hasFilters && onResetFilters ? (
+          <Button type="button" className="min-h-11 rounded-xl" onClick={onResetFilters}>
+            Clear filters
           </Button>
         ) : (
           <Button asChild className="min-h-11 rounded-xl">
@@ -125,11 +171,226 @@ export function JammersStateBlock({ state, onRetry }: { state: LoadState; onRetr
   )
 }
 
-/** Explore › Jammers: all available jammers, pager A (8 per page on desktop, 4 on mobile). */
+function ExploreJammersSidebar({
+  role,
+  engine,
+  language,
+  hasFilters,
+  onRoleChange,
+  onEngineChange,
+  onLanguageChange,
+  onReset,
+  onSelectDone,
+}: {
+  role: string
+  engine: string
+  language: string
+  hasFilters: boolean
+  onRoleChange: (val: string) => void
+  onEngineChange: (val: string) => void
+  onLanguageChange: (val: string) => void
+  onReset: () => void
+  onSelectDone?: () => void
+}) {
+  const toggle = (current: string, value: string, apply: (v: string) => void) => {
+    apply(current === value ? "all" : value)
+    onSelectDone?.()
+  }
+
+  return (
+    <div className="flex min-w-0 flex-col gap-6">
+      {/* Availability */}
+      <div className="flex flex-col gap-1.5" role="group" aria-label="Availability">
+        <p className="px-1 text-base font-extrabold text-muted-foreground">Availability</p>
+        <button
+          type="button"
+          aria-pressed={!hasFilters}
+          onClick={() => {
+            onReset()
+            onSelectDone?.()
+          }}
+          className={cn(
+            FILTER_ITEM,
+            !hasFilters
+              ? "border-teal bg-teal/15 text-foreground"
+              : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+          )}
+        >
+          <Hand className="size-4 shrink-0 text-teal" aria-hidden />
+          <span className="min-w-0 flex-1 truncate">Available now</span>
+        </button>
+        <Link
+          href="/find-members?view=directory"
+          onClick={onSelectDone}
+          className={cn(
+            FILTER_ITEM,
+            "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+          )}
+        >
+          <UsersRound className="size-4 shrink-0 text-teal" aria-hidden />
+          <span className="min-w-0 flex-1 truncate">Full directory</span>
+        </Link>
+      </div>
+
+      {/* Role */}
+      <div className="flex flex-col gap-1.5" role="group" aria-label="Role">
+        <p className="px-1 text-base font-extrabold text-muted-foreground">Role</p>
+        {ROLE_OPTIONS.map((opt) => {
+          const active = role === opt.value
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              aria-pressed={active}
+              onClick={() => toggle(role, opt.value, onRoleChange)}
+              className={cn(
+                FILTER_ITEM,
+                active
+                  ? "border-teal bg-teal/15 text-foreground"
+                  : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+              )}
+            >
+              <TagMark kind="role" value={opt.value} size="xs" />
+              <span className="min-w-0 flex-1 truncate">{opt.label}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Engine */}
+      <div className="flex flex-col gap-1.5" role="group" aria-label="Engine">
+        <p className="px-1 text-base font-extrabold text-muted-foreground">Engine</p>
+        {ENGINE_OPTIONS.map((opt) => {
+          const active = engine === opt.value
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              aria-pressed={active}
+              onClick={() => toggle(engine, opt.value, onEngineChange)}
+              className={cn(
+                FILTER_ITEM,
+                active
+                  ? "border-teal bg-teal/15 text-foreground"
+                  : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+              )}
+            >
+              {opt.value === "pico8" || opt.value === "custom" ? (
+                <span aria-hidden="true" className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-background text-muted-foreground">
+                  <Cpu className="size-3.5" />
+                </span>
+              ) : (
+                <TagMark kind="engine" value={opt.value} size="xs" />
+              )}
+              <span className="min-w-0 flex-1 truncate">{opt.label}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Language */}
+      <div className="flex flex-col gap-1.5" role="group" aria-label="Language">
+        <p className="px-1 text-base font-extrabold text-muted-foreground">Language</p>
+        {LANGUAGE_OPTIONS.map((opt) => {
+          const active = language === opt.value
+          const code = shortLanguageCode(opt.value)
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              aria-pressed={active}
+              onClick={() => toggle(language, opt.value, onLanguageChange)}
+              className={cn(
+                FILTER_ITEM,
+                active
+                  ? "border-teal bg-teal/15 text-foreground"
+                  : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+              )}
+            >
+              <span className="inline-flex min-w-8 shrink-0 items-center justify-center rounded-md border border-border bg-background px-1.5 text-base font-extrabold text-foreground">
+                {code || opt.value.slice(0, 2).toUpperCase()}
+              </span>
+              <span className="min-w-0 flex-1 truncate">{opt.label}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      {hasFilters ? (
+        <button
+          type="button"
+          onClick={() => {
+            onReset()
+            onSelectDone?.()
+          }}
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-border bg-card px-4 text-base font-bold text-foreground transition-colors hover:bg-muted motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+        >
+          Clear filters
+        </button>
+      ) : null}
+    </div>
+  )
+}
+
+/** Explore › Jammers: v4 2-column layout keeping the left filter sidebar visible (role, engine, language, availability) + pager A. */
 export function JammersPanel() {
   const { players, state, reload } = useAvailableJammers()
   const mySquads = useMySquadOptions()
-  const paged = usePaged(players, 8, 4)
+  const [role, setRole] = useState("all")
+  const [engine, setEngine] = useState("all")
+  const [language, setLanguage] = useState("all")
+  const [drawerOpen, setDrawerOpen] = useState(false)
+
+  const filtered = useMemo(() => {
+    return players.filter((player) => {
+      if (role !== "all") {
+        const pRole = (player.role?.key || player.role?.label || "").trim().toLowerCase()
+        if (pRole !== role) return false
+      }
+      if (engine !== "all") {
+        const pEng = engineOptionKey(player.engine)
+        if (pEng !== engine) return false
+      }
+      if (language !== "all") {
+        const pLang = (player.language || "").trim().toLowerCase()
+        if (pLang !== language && shortLanguageCode(player.language).toLowerCase() !== shortLanguageCode(language).toLowerCase()) return false
+      }
+      return true
+    })
+  }, [players, role, engine, language])
+
+  const hasFilters = role !== "all" || engine !== "all" || language !== "all"
+  const activeCount = (role !== "all" ? 1 : 0) + (engine !== "all" ? 1 : 0) + (language !== "all" ? 1 : 0)
+  const reset = () => {
+    setRole("all")
+    setEngine("all")
+    setLanguage("all")
+  }
+
+  const chips: ActiveFilterChip[] = []
+  if (role !== "all") {
+    chips.push({ id: "role", label: `Role: ${ROLE_OPTIONS.find((r) => r.value === role)?.label ?? role}` })
+  }
+  if (engine !== "all") {
+    chips.push({ id: "engine", label: `Engine: ${ENGINE_OPTIONS.find((e) => e.value === engine)?.label ?? engine}` })
+  }
+  if (language !== "all") {
+    chips.push({ id: "language", label: `Language: ${LANGUAGE_OPTIONS.find((l) => l.value === language)?.label ?? language}` })
+  }
+
+  const paged = usePaged(filtered, 9, 4)
+
+  const sidebarProps = {
+    role,
+    engine,
+    language,
+    hasFilters,
+    onRoleChange: setRole,
+    onEngineChange: setEngine,
+    onLanguageChange: setLanguage,
+    onReset: reset,
+  }
+
   return (
     <section
       role="tabpanel"
@@ -137,21 +398,81 @@ export function JammersPanel() {
       aria-labelledby="explore-tab-jammers"
       className="mx-auto w-full max-w-7xl px-4 pb-16 pt-6 lg:px-6"
     >
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <h2 className="text-2xl font-extrabold text-foreground">Jammers looking for a squad</h2>
-        {state === "ready" ? <span className="text-base font-bold text-muted-foreground">{players.length}</span> : null}
-        <Link href="/find-members?view=directory" className="ml-auto inline-flex min-h-11 items-center text-base font-bold text-teal underline-offset-4 hover:underline">
-          Directory
-        </Link>
+      <div className="grid min-w-0 gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start lg:gap-8">
+        <aside aria-label="Jammer filters" className="hidden min-w-0 lg:block">
+          <ExploreJammersSidebar {...sidebarProps} />
+        </aside>
+
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="text-2xl font-extrabold text-foreground">Jammers looking for a squad</h2>
+            {state === "ready" ? (
+              <span className="text-base font-bold text-muted-foreground">{filtered.length}</span>
+            ) : null}
+
+            <div className="ml-auto flex items-center gap-3">
+              <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
+                <SheetTrigger asChild>
+                  <button
+                    type="button"
+                    className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal lg:hidden"
+                  >
+                    <SlidersHorizontal className="size-4 text-teal" aria-hidden />
+                    <span>Filters</span>
+                    {activeCount > 0 ? (
+                      <span className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-full bg-teal px-1.5 text-base font-extrabold text-teal-foreground">
+                        {activeCount}
+                      </span>
+                    ) : null}
+                  </button>
+                </SheetTrigger>
+                <SheetContent side="left" className="w-[300px] overflow-y-auto border-r border-border bg-background p-5 sm:w-[340px]">
+                  <SheetHeader className="mb-4 p-0 text-left">
+                    <SheetTitle className="text-xl font-extrabold text-foreground">Filters</SheetTitle>
+                  </SheetHeader>
+                  <ExploreJammersSidebar {...sidebarProps} onSelectDone={() => setDrawerOpen(false)} />
+                </SheetContent>
+              </Sheet>
+
+              <Link
+                href="/find-members?view=directory"
+                className="inline-flex min-h-11 items-center text-base font-bold text-teal underline-offset-4 hover:underline"
+              >
+                Directory
+              </Link>
+            </div>
+          </div>
+
+          {chips.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <ActiveFilterChips
+                chips={chips}
+                onRemove={(id) => {
+                  if (id === "role") setRole("all")
+                  if (id === "engine") setEngine("all")
+                  if (id === "language") setLanguage("all")
+                }}
+              />
+              <button
+                type="button"
+                onClick={reset}
+                className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-3.5 text-base font-bold text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+              >
+                Clear filters
+              </button>
+            </div>
+          ) : null}
+
+          {state !== "ready" || filtered.length === 0 ? (
+            <JammersStateBlock state={state} onRetry={reload} hasFilters={hasFilters} onResetFilters={reset} />
+          ) : (
+            <>
+              <JammerGrid players={paged.slice} mySquads={mySquads} columns={3} />
+              <PagerA page={paged.page} pageCount={paged.pageCount} onPageChange={paged.setPage} label="Jammers" />
+            </>
+          )}
+        </div>
       </div>
-      {state !== "ready" || players.length === 0 ? (
-        <JammersStateBlock state={state} onRetry={reload} />
-      ) : (
-        <>
-          <JammerGrid players={paged.slice} mySquads={mySquads} />
-          <PagerA page={paged.page} pageCount={paged.pageCount} onPageChange={paged.setPage} label="Jammers" />
-        </>
-      )}
     </section>
   )
 }

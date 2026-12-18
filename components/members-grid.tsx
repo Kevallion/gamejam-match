@@ -19,6 +19,9 @@ import { toast } from "sonner"
 import { ROLE_STYLES } from "@/lib/constants"
 import { loadMoreAvailablePlayers } from "@/app/actions/find-members-actions"
 import type { AvailablePlayerListItem } from "@/lib/queries"
+import { PagerA } from "@/components/ui/pager-a"
+import { usePaged } from "@/components/explore/use-paged"
+import { cn } from "@/lib/utils"
 
 const PAGE_SIZE = 24
 
@@ -37,6 +40,7 @@ interface MembersGridProps {
   onSwitchToDirectory?: () => void
   onReset?: () => void
   signedIn?: boolean
+  embedded?: boolean
 }
 
 export function MembersGrid({
@@ -54,6 +58,7 @@ export function MembersGrid({
   onSwitchToDirectory,
   onReset,
   signedIn = false,
+  embedded = false,
 }: MembersGridProps) {
   const hasActiveFilters =
     searchQuery.trim() !== "" ||
@@ -171,13 +176,14 @@ export function MembersGrid({
     onResultsCountChange?.(members.length)
   }, [members.length, onResultsCountChange])
 
+  const paged = usePaged(members, 9, 4)
   useListScrollRestoration("members", members.length > 0)
 
   return (
-    <section className="px-4 pb-16 pt-4 sm:px-6 lg:pb-24">
-      <div className="mx-auto w-full max-w-6xl">
+    <section className={cn(embedded ? "min-w-0" : "px-4 pb-16 pt-4 sm:px-6 lg:pb-24")}>
+      <div className={cn(embedded ? "w-full" : "mx-auto w-full max-w-6xl")}>
         <div className="mb-6 flex items-center justify-between">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-base text-muted-foreground">
             Showing <span className="font-semibold text-foreground">{members.length}</span> available jammers
           </p>
           {isRefreshing ? (
@@ -218,8 +224,8 @@ export function MembersGrid({
             </EmptyContent>
           </Empty>
         ) : (
-          <ul className="app-card-grid grid w-full list-none grid-cols-1 items-stretch gap-5 p-0 md:grid-cols-2 min-[70rem]:grid-cols-3">
-            {members.map((jammer) => (
+          <ul className="app-card-grid grid w-full list-none grid-cols-1 items-stretch gap-4 p-0 sm:grid-cols-2 xl:grid-cols-3">
+            {paged.slice.map((jammer) => (
               <li key={jammer.availabilityPostId ?? jammer.id} className="h-full min-h-0 min-w-0">
                 <JammerCard
                   player={jammer}
@@ -230,7 +236,13 @@ export function MembersGrid({
           </ul>
         )}
 
-        {hasMore && (
+        {paged.pageCount > 1 ? (
+          <div className="mt-6">
+            <PagerA page={paged.page} pageCount={paged.pageCount} onPageChange={paged.setPage} label="Available jammers" />
+          </div>
+        ) : null}
+
+        {hasMore && paged.page === paged.pageCount && (
           <div className="mt-10 flex justify-center">
             <Button
               variant="outline"

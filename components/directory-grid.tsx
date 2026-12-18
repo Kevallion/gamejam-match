@@ -20,6 +20,9 @@ import { toast } from "sonner"
 import { ROLE_STYLES } from "@/lib/constants"
 import { loadDirectoryJammers } from "@/app/actions/directory-actions"
 import type { DirectoryJammerListItem } from "@/lib/queries"
+import { PagerA } from "@/components/ui/pager-a"
+import { usePaged } from "@/components/explore/use-paged"
+import { cn } from "@/lib/utils"
 
 const PAGE_SIZE = 24
 
@@ -35,6 +38,7 @@ type DirectoryGridProps = {
   onResultsCountChange?: (count: number) => void
   onSwitchToAvailable?: () => void
   onReset?: () => void
+  embedded?: boolean
 }
 
 function toCardData(jammer: DirectoryJammerListItem): JammerCardData {
@@ -71,6 +75,7 @@ export function DirectoryGrid({
   onResultsCountChange,
   onSwitchToAvailable,
   onReset,
+  embedded = false,
 }: DirectoryGridProps) {
   const hasActiveFilters =
     searchQuery.trim() !== "" ||
@@ -226,20 +231,21 @@ export function DirectoryGrid({
     setLoadingMore(false)
   }
 
+  const paged = usePaged(jammers, 9, 4)
   useListScrollRestoration("directory", !loading && jammers.length > 0)
 
   if (loading) {
     return (
       <section
-        className="px-4 pb-16 pt-4 sm:px-6 lg:pb-24"
+        className={cn(embedded ? "min-w-0" : "px-4 pb-16 pt-4 sm:px-6 lg:pb-24")}
         aria-busy="true"
         aria-label="Loading directory"
       >
-        <div className="mx-auto w-full max-w-6xl">
-          <div className="mb-6">
+        <div className={cn(embedded ? "w-full" : "mx-auto w-full max-w-6xl")}>
+          <div className="mb-4">
             <Skeleton className="h-5 w-56 rounded-md" />
           </div>
-          <div className="grid w-full grid-cols-1 gap-5 md:grid-cols-2 min-[70rem]:grid-cols-3">
+          <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {Array.from({ length: 9 }).map((_, i) => (
               <div
                 key={i}
@@ -262,12 +268,11 @@ export function DirectoryGrid({
   }
 
   return (
-    <section className="px-4 pb-16 pt-4 sm:px-6 lg:pb-24">
-      <div className="mx-auto w-full max-w-6xl">
-        <div className="mb-6 flex items-center justify-between">
-          <p className="text-sm text-muted-foreground">
-            Showing <span className="font-semibold text-foreground">{jammers.length}</span> jammers
-            in the directory
+    <section className={cn(embedded ? "min-w-0" : "px-4 pb-16 pt-4 sm:px-6 lg:pb-24")}>
+      <div className={cn(embedded ? "w-full" : "mx-auto w-full max-w-6xl")}>
+        <div className="mb-4 flex items-center justify-between">
+          <p className="text-base text-muted-foreground">
+            Showing <span className="font-bold text-foreground">{jammers.length}</span> {jammers.length === 1 ? "jammer" : "jammers"} in the directory
           </p>
         </div>
 
@@ -301,8 +306,8 @@ export function DirectoryGrid({
             </EmptyContent>
           </Empty>
         ) : (
-          <ul className="app-card-grid grid w-full list-none grid-cols-1 items-stretch gap-5 p-0 md:grid-cols-2 min-[70rem]:grid-cols-3">
-            {jammers.map((jammer) => (
+          <ul className="app-card-grid grid w-full list-none grid-cols-1 items-stretch gap-4 p-0 sm:grid-cols-2 xl:grid-cols-3">
+            {paged.slice.map((jammer) => (
               <li key={jammer.id} className="h-full min-h-0 min-w-0">
                 <DirectoryCard player={toCardData(jammer)} mySquads={mySquads} />
               </li>
@@ -310,7 +315,13 @@ export function DirectoryGrid({
           </ul>
         )}
 
-        {hasMore && (
+        {paged.pageCount > 1 ? (
+          <div className="mt-6">
+            <PagerA page={paged.page} pageCount={paged.pageCount} onPageChange={paged.setPage} label="Directory jammers" />
+          </div>
+        ) : null}
+
+        {hasMore && paged.page === paged.pageCount && (
           <div className="mt-10 flex justify-center">
             <Button
               variant="outline"
