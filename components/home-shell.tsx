@@ -236,7 +236,7 @@ export function HomeShell() {
       <Main className="flex-1" {...(!inAppShell ? { id: "main-content", tabIndex: -1 } : {})}>
         {/* Signed-out visitors keep the marketing hero; signed-in Explore gets the v4 heading and tabs. */}
         {!inAppShell ? <Hero /> : null}
-        <ExploreHeader value={tab} />
+        <ExploreHeader value={tab} asH2={!inAppShell} />
 
         {tab === "jammers" ? <JammersPanel /> : null}
         {tab === "jams" ? <JamsPanel /> : null}

@@ -499,8 +499,8 @@ function AlmostThere({
   return (
     <div
       className={cn(
-        "flex min-w-0 items-center gap-3 rounded-xl border border-dashed border-peach/60 bg-peach/10",
-        dense ? "mt-3 p-3" : "mt-auto p-3",
+        "flex min-w-0 items-center gap-3 border-t border-border pt-3",
+        dense ? "mt-3" : "mt-auto",
       )}
     >
       <BadgeMedallion badgeId={next.badgeId} rarity={next.meta.rarity} size="sm" />

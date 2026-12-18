@@ -47,9 +47,9 @@ const DASH_TABS: { id: DashTab; label: string }[] = [
 const NEEDS_YOU_CAP = 6
 
 const BTN =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold text-foreground transition-colors hover:bg-muted motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:cursor-not-allowed disabled:opacity-60"
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold text-foreground transition-colors hover:bg-muted active:opacity-85 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:cursor-not-allowed disabled:opacity-60"
 const BTN_PRIMARY =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-teal bg-teal px-4 text-base font-extrabold text-teal-foreground transition-opacity hover:opacity-90 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:cursor-not-allowed disabled:opacity-60"
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-teal bg-teal px-4 text-base font-extrabold text-teal-foreground transition-opacity hover:opacity-90 active:opacity-80 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:cursor-not-allowed disabled:opacity-60"
 const LINK_MORE =
   "inline-flex min-h-11 items-center rounded-lg text-base font-bold text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 
@@ -153,7 +153,7 @@ function LiveJamV4({ jam, unread }: { jam: BentoLiveJam; unread?: SquadUnreadMap
             {jam.endsIn} · {pct}% elapsed
           </p>
         </div>
-        <div className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-background/60 p-3">
+        <div className="flex min-w-0 items-center gap-3 pt-1">
           <img
             src={squadTileSrc(jam.squadId ?? jam.squadName)}
             alt=""
@@ -801,7 +801,7 @@ export function DashboardV4({
       <div className="mb-4 flex min-w-0 flex-wrap items-end justify-between gap-3 min-[901px]:mb-6">
         <div className="min-w-0">
           <p className="min-h-6 text-base font-bold text-muted-foreground">{dateLabel}</p>
-          <h1 className="text-3xl font-extrabold tracking-tight text-foreground min-[901px]:text-4xl">Hey {firstName}, ready to jam?</h1>
+          <h1 className="text-balance text-3xl font-extrabold tracking-tight text-foreground min-[901px]:text-4xl">Hey {firstName}, ready to jam?</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {data && data.level.streakDays > 0 ? (

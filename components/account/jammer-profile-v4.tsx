@@ -341,7 +341,7 @@ export function JammerProfileV4({
                 ].map((stat) => (
                   <div
                     key={stat.label}
-                    className="flex min-w-0 flex-col items-center justify-center rounded-xl border border-border bg-background/60 px-2 py-3 text-center"
+                    className="flex min-w-0 flex-col items-center justify-center px-2 py-2 text-center"
                   >
                     <span className="text-2xl font-black leading-tight tabular-nums text-foreground">{stat.value}</span>
                     <span className="mt-0.5 text-base font-bold text-muted-foreground">{stat.label}</span>

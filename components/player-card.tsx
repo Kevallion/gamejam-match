@@ -482,7 +482,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                   Jammer profile details and invite actions.
                 </DialogDescription>
                 {languageLabel ? (
-                  <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+                  <div className="mt-1 flex items-center gap-2 text-base text-muted-foreground">
                     <Globe className="size-3.5 text-teal" />
                     {languageLabel}
                   </div>
@@ -518,7 +518,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
               {availabilityInfo && (
                 <div
                   className={cn(
-                    "inline-flex w-fit items-center gap-2 rounded-lg border px-3 py-1 text-xs font-medium",
+                    "inline-flex w-fit items-center gap-2 rounded-lg border px-3 py-1 text-base font-medium",
                     availabilityInfo.isWarning
                       ? "border-amber/40 bg-amber/10 text-amber-ink"
                       : "border-border/60 bg-muted/50 text-muted-foreground",
@@ -531,7 +531,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
 
               {/* Linked game jam */}
               {player.jam?.title && (
-                <div className="flex items-center gap-2 rounded-xl border border-border/60 bg-muted/30 px-3 py-2 text-sm">
+                <div className="flex items-center gap-2 rounded-xl border border-border/60 bg-muted/30 px-3 py-2 text-base">
                   <Target className="size-4 shrink-0 text-lavender" />
                   {player.jam.url ? (
                     <a
@@ -551,10 +551,10 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
 
               {/* Full bio */}
               <div>
-                <h4 className="mb-2 text-sm font-semibold text-foreground">
+                <h4 className="mb-2 text-base font-semibold text-foreground">
                   About
                 </h4>
-                <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
+                <p className="whitespace-pre-wrap text-base leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
                   {player.bio}
                 </p>
               </div>
@@ -565,7 +565,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                   href={player.portfolio_link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border/60 px-4 py-3 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border/60 px-4 py-3 text-base font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
                 >
                   <ExternalLink className="size-4" />
                   View portfolio
@@ -580,7 +580,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
               <Button
                 type="button"
                 onClick={openCreateSquadDialog}
-                className="flex h-auto w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary px-4 py-3 text-sm text-primary-foreground hover:bg-primary/90 hover:border-primary"
+                className="flex h-auto w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary px-4 py-3 text-base text-primary-foreground hover:bg-primary/90 hover:border-primary"
               >
                 <UsersRound className="size-4" />
                 Create a squad and invite this jammer
@@ -606,7 +606,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-52">
-                    <DropdownMenuLabel className="text-xs text-muted-foreground">
+                    <DropdownMenuLabel className="text-base text-muted-foreground">
                       Choose a team
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
@@ -622,7 +622,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                           {locked ? <AppIcon icon={ICON.confirm} size="xs" /> : null}
                           {squad.team_name}
                           {locked && (
-                            <span className="ml-auto text-xs text-muted-foreground">
+                            <span className="ml-auto text-base text-muted-foreground">
                               {memberLockedForSquad(squad.id) ? "Already a member" : "Invitation sent"}
                             </span>
                           )}
@@ -656,25 +656,25 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm text-muted-foreground">Inviting</span>
-                <Badge className="rounded-full border-0 bg-lavender/15 px-3 py-0.5 text-xs font-bold text-lavender">
+                <span className="text-base text-muted-foreground">Inviting</span>
+                <Badge className="rounded-full border-0 bg-lavender/15 px-3 py-0.5 text-base font-bold text-lavender">
                   {player.username}
                 </Badge>
-                <span className="text-sm text-muted-foreground">to</span>
-                <Badge className="rounded-full border-0 bg-teal/15 px-3 py-0.5 text-xs font-bold text-teal">
+                <span className="text-base text-muted-foreground">to</span>
+                <Badge className="rounded-full border-0 bg-teal/15 px-3 py-0.5 text-base font-bold text-teal">
                   {selectedSquad?.team_name}
                 </Badge>
                 {selectedSquad?.game_name && (
                   <>
-                    <span className="text-sm text-muted-foreground">for</span>
-                    <Badge className="rounded-full border-0 bg-peach/15 px-3 py-0.5 text-xs font-bold text-peach">
+                    <span className="text-base text-muted-foreground">for</span>
+                    <Badge className="rounded-full border-0 bg-peach/15 px-3 py-0.5 text-base font-bold text-peach">
                       {selectedSquad.game_name}
                     </Badge>
                   </>
                 )}
               </div>
 
-              <DialogDescription className="text-sm leading-relaxed text-muted-foreground">
+              <DialogDescription className="text-base leading-relaxed text-muted-foreground">
                 Specify the role you need and write a message to convince this jammer.
               </DialogDescription>
             </DialogHeader>
@@ -689,7 +689,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center gap-2">
                     <Target className="size-4 text-primary" />
-                    <span className="text-sm font-bold text-foreground">Role offered</span>
+                    <span className="text-base font-bold text-foreground">Role offered</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {squadRoles.map((role, idx) => {
@@ -701,7 +701,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                           disabled={loading || statusMsg?.type === "success"}
                           onClick={() => setSelectedRoleIdx(idx)}
                           className={[
-                            "inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold transition-colors motion-reduce:transition-none cursor-pointer",
+                            "inline-flex items-center gap-2 min-h-11 rounded-full px-3 py-2 text-base font-semibold transition-colors motion-reduce:transition-none cursor-pointer",
                             isSelected
                               ? `ring-2 ring-offset-2 ring-offset-card ring-primary ${role.color} `
                               : "border border-border/70 bg-secondary/40 text-foreground hover:border-primary/40",
@@ -719,11 +719,11 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
               <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-2">
                   <MessageSquareText className="size-4 text-lavender" />
-                  <label htmlFor="invite-message" className="text-sm font-bold text-foreground">
+                  <label htmlFor="invite-message" className="text-base font-bold text-foreground">
                     Your message
                   </label>
                 </div>
-                <p className="text-xs leading-relaxed text-muted-foreground">
+                <p className="text-base leading-relaxed text-muted-foreground">
                   Tell them about your project and what makes your squad exciting to join.
                 </p>
 
@@ -735,10 +735,10 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
                     onChange={(e) => {
                       if (e.target.value.length <= maxChars) setMessage(e.target.value)
                     }}
-                    className="min-h-[120px] resize-none rounded-xl border-border/60 bg-secondary/50 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground/60 transition-colors focus-visible:border-primary/40 focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:ring-offset-0"
+                    className="min-h-[120px] resize-none rounded-xl border-border/60 bg-secondary/50 text-base leading-relaxed text-foreground placeholder:text-muted-foreground/60 transition-colors focus-visible:border-primary/40 focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:ring-offset-0"
                     disabled={loading || statusMsg?.type === "success"}
                   />
-                  <span className="absolute right-3 bottom-3 text-xs tabular-nums text-muted-foreground/50">
+                  <span className="absolute right-3 bottom-3 text-base tabular-nums text-muted-foreground/50">
                     {message.length}/{maxChars}
                   </span>
                 </div>
@@ -748,7 +748,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
               {statusMsg && (
                 <div
                   aria-live="polite"
-                  className={cn("flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium", statusMsg.type === "error" ? "status-error" : "status-success")}
+                  className={cn("flex items-center gap-3 rounded-xl px-4 py-3 text-base font-medium", statusMsg.type === "error" ? "status-error" : "status-success")}
                 >
                   {statusMsg.type === "error" ? (
                     <CircleAlert className="size-4 shrink-0" />
@@ -842,7 +842,7 @@ export function JammerCardPreview({ player, className }: { player: JammerCardDat
           <div className="min-w-0 flex-1">
             <h3 className="min-w-0 truncate text-lg font-bold text-foreground" title={player.username}>{player.username}</h3>
             {languageLabel ? (
-              <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+              <div className="flex min-w-0 items-center gap-2 text-base text-muted-foreground">
                 <Globe className="size-3.5 shrink-0 text-teal" />
                 <span className="truncate">{languageLabel}</span>
               </div>
@@ -853,7 +853,7 @@ export function JammerCardPreview({ player, className }: { player: JammerCardDat
         <JammerChipRows player={player} showRoleChip={showRoleChip} showLevelChip={showLevelChip} engineLabel={engineLabel} languageLabel={languageLabel} />
 
         {player.bio?.trim() ? (
-          <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{player.bio}</p>
+          <p className="line-clamp-2 text-base leading-relaxed text-muted-foreground">{player.bio}</p>
         ) : null}
       </CardContent>
     </Card>

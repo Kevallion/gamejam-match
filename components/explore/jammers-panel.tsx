@@ -455,7 +455,7 @@ export function JammersPanel() {
                 <SheetTrigger asChild>
                   <button
                     type="button"
-                    className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal lg:hidden"
+                    className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold text-foreground transition-colors hover:bg-muted active:opacity-85 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal lg:hidden"
                   >
                     <SlidersHorizontal className="size-4 text-teal" aria-hidden />
                     <span>Filters</span>
@@ -496,7 +496,7 @@ export function JammersPanel() {
               <button
                 type="button"
                 onClick={reset}
-                className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-3.5 text-base font-bold text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-3.5 text-base font-bold text-foreground transition-colors hover:bg-muted active:opacity-85 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
               >
                 Clear filters
               </button>

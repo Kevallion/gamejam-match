@@ -47,7 +47,7 @@ function PublicHeader({ onSignIn }: { onSignIn: () => void }) {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-card pt-[env(safe-area-inset-top,0px)]">
       <div className="mx-auto flex min-h-16 w-full max-w-7xl items-center gap-2 px-4 py-2 min-[901px]:gap-4 lg:px-6">
-        <Link href="/" aria-label="GameJamCrew home" className="flex min-h-11 shrink-0 items-center gap-2 rounded-xl">
+        <Link href="/" aria-label="GameJamCrew home" className="flex min-h-11 shrink-0 items-center gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
           <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-primary text-primary-foreground">
             <AppIcon icon={ICON.jam} size="xl" className="text-primary-foreground" />
           </span>
@@ -59,7 +59,7 @@ function PublicHeader({ onSignIn }: { onSignIn: () => void }) {
           <Link
             href="/teams"
             aria-label="Explore"
-            className="inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-base font-extrabold text-muted-foreground transition-colors hover:text-foreground motion-reduce:transition-none max-[480px]:w-11 max-[480px]:px-0"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-base font-extrabold text-muted-foreground transition-colors hover:text-foreground active:opacity-85 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal max-[480px]:w-11 max-[480px]:px-0"
           >
             <Compass className="size-5 min-[481px]:hidden" aria-hidden />
             <span className="max-[480px]:hidden">Explore</span>
@@ -258,7 +258,7 @@ function SquadDuo({ shot }: { shot: Shot }) {
               aria-pressed={v.id === view}
               onClick={() => setView(v.id)}
               className={cn(
-                "min-h-11 rounded-lg border px-3 text-base font-extrabold transition-colors motion-reduce:transition-none",
+                "min-h-11 rounded-lg border px-3 text-base font-extrabold transition-colors active:opacity-85 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal",
                 v.id === view ? "border-teal bg-card text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
               )}
             >
@@ -390,7 +390,7 @@ function SquadRow({ squad }: { squad: PublicLandingSquad }) {
         prefetch={false}
         href={`/teams/${squad.id}`}
         aria-label={`${squad.name}, ${jam}, ${spots}`}
-        className="grid h-full grid-cols-[48px_minmax(0,1fr)] items-center gap-x-4 gap-y-2 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-teal motion-reduce:transition-none max-[560px]:px-4 max-[560px]:py-2"
+        className="grid h-full grid-cols-[48px_minmax(0,1fr)] items-center gap-x-4 gap-y-2 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-teal active:opacity-90 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal max-[560px]:px-4 max-[560px]:py-2"
       >
         <img src={tileFor(squad.id)} alt="" width={48} height={48} className="size-12 rounded-xl border border-border" />
         <span className="grid min-w-0">
