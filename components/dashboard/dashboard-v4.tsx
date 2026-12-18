@@ -44,7 +44,7 @@ const DASH_TABS: { id: DashTab; label: string }[] = [
 ]
 
 /** Needs you shows at most this many items; the rest is behind "See all". */
-const NEEDS_YOU_CAP = 4
+const NEEDS_YOU_CAP = 6
 
 const BTN =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold text-foreground transition-colors hover:bg-muted motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:cursor-not-allowed disabled:opacity-60"
@@ -272,14 +272,14 @@ function ProgressStatsV4({ level, kpis }: { level: BentoLevel; kpis: BentoKpis }
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border pt-3">
         {stats.map((st) => (
-          <div key={st.label} className="min-w-0 rounded-xl border border-border bg-background/60 p-3">
-            <p className="text-2xl font-black leading-tight tabular-nums text-foreground">{st.value ?? "—"}</p>
-            <p className="mt-0.5 text-base font-bold text-muted-foreground">{st.label}</p>
+          <div key={st.label} className="min-w-0">
+            <dd className="text-2xl font-black leading-tight tabular-nums text-foreground">{st.value ?? "—"}</dd>
+            <dt className="mt-0.5 text-base font-bold text-muted-foreground">{st.label}</dt>
           </div>
         ))}
-      </div>
+      </dl>
 
       {level.nextTitle && level.nextTitleLevel != null ? (
         <p className="text-base text-muted-foreground">
@@ -327,17 +327,48 @@ function NeedsYou({
     .map((squad) => ({ squad, entry: unread?.get(squad.id.toLowerCase()) }))
     .filter((x) => x.entry && x.entry.unread > 0)
     .sort((a, b) => (b.entry?.unread ?? 0) - (a.entry?.unread ?? 0))
-  const accepted = sentApplications.filter((r) => r.status?.toLowerCase() === "accepted")
-  const items: NeedsItem[] = [
-    ...applications.map((app) => ({ kind: "application" as const, id: `a-${app.id}`, app })),
-    ...invitations.map((inv) => ({ kind: "invitation" as const, id: `i-${inv.id}`, inv })),
-    ...messages.map((m) => ({ kind: "message" as const, id: `m-${m.squad.id}`, squad: m.squad, unread: m.entry!.unread, capped: m.entry!.capped })),
-    ...accepted.map((req) => ({ kind: "request" as const, id: `r-${req.id}`, req })),
-  ]
-  const shown = items.slice(0, NEEDS_YOU_CAP)
+  const actionableRequests = sentApplications.filter((r) => {
+    const st = r.status?.toLowerCase()
+    return st === "pending" || st === "accepted"
+  })
+  const appItems: NeedsItem[] = applications.map((app) => ({ kind: "application" as const, id: `a-${app.id}`, app }))
+  const invItems: NeedsItem[] = invitations.map((inv) => ({ kind: "invitation" as const, id: `i-${inv.id}`, inv }))
+  const msgItems: NeedsItem[] = messages.map((m) => ({
+    kind: "message" as const,
+    id: `m-${m.squad.id}`,
+    squad: m.squad,
+    unread: m.entry!.unread,
+    capped: m.entry!.capped,
+  }))
+  const reqItems: NeedsItem[] = actionableRequests.map((req) => ({ kind: "request" as const, id: `r-${req.id}`, req }))
+  const items: NeedsItem[] = [...appItems, ...invItems, ...msgItems, ...reqItems]
+
+  // Balanced cap so pending applications, invitations, and unread chat messages are all visible when present.
+  const pickedIds = new Set<string>()
+  const shown: NeedsItem[] = []
+  const pushUnique = (list: NeedsItem[], limit: number) => {
+    let added = 0
+    for (const item of list) {
+      if (shown.length >= NEEDS_YOU_CAP || added >= limit) break
+      if (pickedIds.has(item.id)) continue
+      pickedIds.add(item.id)
+      shown.push(item)
+      added += 1
+    }
+  }
+  pushUnique(appItems, 2)
+  pushUnique(invItems, 2)
+  pushUnique(msgItems, 2)
+  pushUnique(items, NEEDS_YOU_CAP)
+
   const toAnswer = applications.length + invitations.length
+  const pendingSent = actionableRequests.filter((r) => r.status?.toLowerCase() === "pending").length
   const unreadTotal = messages.reduce((n, m) => n + (m.entry?.unread ?? 0), 0)
-  const meta = [toAnswer > 0 ? `${toAnswer} to answer` : null, unreadTotal > 0 ? `${messages.some((m) => m.entry?.capped) || unreadTotal > 99 ? "99+" : unreadTotal} unread` : null]
+  const meta = [
+    toAnswer > 0 ? `${toAnswer} to answer` : null,
+    pendingSent > 0 ? `${pendingSent} pending` : null,
+    unreadTotal > 0 ? `${messages.some((m) => m.entry?.capped) || unreadTotal > 99 ? "99+" : unreadTotal} unread` : null,
+  ]
     .filter(Boolean)
     .join(" · ")
 
@@ -345,7 +376,7 @@ function NeedsYou({
     { key: "application", label: "Applications to review", count: applications.length },
     { key: "invitation", label: "Invitations", count: invitations.length },
     { key: "message", label: "Unread messages", count: unreadTotal },
-    { key: "request", label: "Your requests", count: accepted.length },
+    { key: "request", label: "Your applications", count: actionableRequests.length },
   ]
 
   return (
@@ -451,8 +482,18 @@ function NeedsYou({
                       {it.kind === "request" ? (
                         <>
                           <div className="min-w-0 flex-1">
-                            <p className="text-base font-extrabold text-foreground [overflow-wrap:anywhere]">{it.req.teamName} accepted your request</p>
-                            <p className="text-base text-muted-foreground">{it.req.target_role ? `${it.req.target_role} seat` : "Your application was accepted"}</p>
+                            <p className="text-base font-extrabold text-foreground [overflow-wrap:anywhere]">
+                              {it.req.status?.toLowerCase() === "pending"
+                                ? `Pending application · ${it.req.teamName}`
+                                : `${it.req.teamName} accepted your request`}
+                            </p>
+                            <p className="text-base text-muted-foreground">
+                              {it.req.status?.toLowerCase() === "pending"
+                                ? [it.req.target_role ? `${it.req.target_role} seat` : null, "Waiting for captain review"].filter(Boolean).join(" · ")
+                                : it.req.target_role
+                                  ? `${it.req.target_role} seat`
+                                  : "Your application was accepted"}
+                            </p>
                           </div>
                           <div className="flex flex-wrap gap-2">
                             <Link href="/dashboard?tab=inbox" className={BTN}>
@@ -476,31 +517,24 @@ function NeedsYou({
   )
 }
 
-/* ——— My squads (INT-8 v4 illustrated cards) ——— */
+/* ——— My squads (INT-10 v4 compact horizontal rows) ——— */
 
-function SquadCardDash({ squad, unread, onLeave }: { squad: BentoSquad; unread: SquadUnreadMap | null; onLeave?: (id: string) => void }) {
+function SquadRowDash({ squad, unread, onLeave }: { squad: BentoSquad; unread: SquadUnreadMap | null; onLeave?: (id: string) => void }) {
   const entry = unread?.get(squad.id.toLowerCase())
   const n = entry?.unread ?? 0
   const totalSeats = Math.max(squad.maxMembers, squad.members, 1)
-  const fillPct = Math.max(0, Math.min(100, Math.round((squad.members / totalSeats) * 100)))
-  const coverSrc = squadCoverSrc(squad.id)
+  const tileSrc = squadTileSrc(squad.id)
 
   return (
-    <li className="flex min-w-0 flex-row overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-teal motion-reduce:transition-none sm:flex-col">
-      <div className="relative w-24 shrink-0 overflow-hidden border-r border-border bg-muted/30 min-[380px]:w-28 sm:aspect-[16/9] sm:w-full sm:border-b sm:border-r-0">
-        <img src={coverSrc} alt="" aria-hidden="true" className="size-full object-cover" />
-        {squad.status ? (
-          <span className="pointer-events-none absolute left-2.5 top-2.5 hidden rounded-full border border-border bg-background/90 px-2.5 py-0.5 text-base font-extrabold text-foreground sm:inline-flex">
-            {squad.status}
-          </span>
-        ) : null}
-        <span className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full border border-border bg-background/90 px-2 py-0.5 text-base font-extrabold tabular-nums text-foreground sm:bottom-2.5 sm:left-auto sm:right-2.5 sm:px-2.5">
-          <UsersRound className="size-4 text-teal" aria-hidden />
-          {squad.members}/{totalSeats}
-        </span>
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-2.5 p-3.5 sm:p-4">
-        <div className="min-w-0">
+    <li className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-teal motion-reduce:transition-none sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex min-w-0 flex-1 items-center gap-3.5">
+        <img
+          src={tileSrc}
+          alt=""
+          aria-hidden="true"
+          className="size-12 shrink-0 rounded-xl border border-border object-cover"
+        />
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <Link
               prefetch={false}
@@ -509,53 +543,61 @@ function SquadCardDash({ squad, unread, onLeave }: { squad: BentoSquad; unread: 
             >
               {squad.name}
             </Link>
+            {squad.status ? (
+              <span className="inline-flex min-h-7 items-center rounded-full border border-border px-2.5 text-base font-bold text-muted-foreground">
+                {squad.status}
+              </span>
+            ) : null}
             {squad.isOwner ? (
               <span className="inline-flex min-h-7 items-center rounded-full border border-teal/50 bg-teal/10 px-2.5 text-base font-bold text-teal">
                 Captain
               </span>
             ) : null}
           </div>
-          {squad.status ? (
-            <p className="mt-0.5 text-base font-bold text-muted-foreground sm:hidden">{squad.status}</p>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base text-muted-foreground">
+            <span className="min-w-0 truncate">{squad.jam}</span>
+            <span aria-hidden>·</span>
+            <span className="inline-flex items-center gap-1.5 font-bold tabular-nums text-foreground">
+              <UsersRound className="size-4 text-teal" aria-hidden />
+              {squad.members}/{totalSeats}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <Link
+          prefetch={false}
+          href={squadChatHref(squad.id)}
+          className={BTN_PRIMARY}
+          aria-label={`Open chat of ${squad.name}${n > 0 ? `, ${entry?.capped || n > 99 ? "99+" : n} unread` : ""}`}
+        >
+          <AppIcon icon={ICON.chat} size="sm" />
+          <span>Open chat</span>
+          {n > 0 ? (
+            <span className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-full bg-pink px-1.5 text-base font-bold leading-none text-pink-foreground tabular-nums" aria-hidden>
+              {entry?.capped || n > 99 ? "99+" : n}
+            </span>
           ) : null}
-          <p className="truncate text-base text-muted-foreground">{squad.jam}</p>
-        </div>
-
-        <div aria-hidden="true" className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-          <div className="h-full rounded-full bg-teal" style={{ width: `${fillPct}%` }} />
-        </div>
-
-        <div className="mt-auto flex flex-wrap gap-2 pt-1">
-          <Link
-            prefetch={false}
-            href={squadChatHref(squad.id)}
-            className={cn(BTN_PRIMARY, "flex-1")}
-            aria-label={`Open chat of ${squad.name}${n > 0 ? `, ${entry?.capped || n > 99 ? "99+" : n} unread` : ""}`}
-          >
-            <AppIcon icon={ICON.chat} size="sm" /> Chat
-            {n > 0 ? (
-              <span className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-full bg-pink px-1.5 text-base font-bold leading-none text-pink-foreground" aria-hidden>
-                {entry?.capped || n > 99 ? "99+" : n}
-              </span>
-            ) : null}
+        </Link>
+        {squad.isOwner ? (
+          <Link prefetch={false} href={`/teams/${squad.id}/manage`} className={BTN}>
+            <AppIcon icon={ICON.settings} size="sm" />
+            <span>Manage squad</span>
           </Link>
-          {squad.isOwner ? (
-            <Link prefetch={false} href={`/teams/${squad.id}/manage`} className={BTN}>
-              <AppIcon icon={ICON.settings} size="sm" /> Manage
-            </Link>
-          ) : onLeave ? (
-            <button type="button" className={cn(BTN, "text-destructive")} onClick={() => onLeave(squad.id)}>
-              <AppIcon icon={ICON.removeMember} size="sm" /> Leave
-            </button>
-          ) : null}
-        </div>
+        ) : onLeave ? (
+          <button type="button" className={cn(BTN, "text-destructive")} onClick={() => onLeave(squad.id)}>
+            <AppIcon icon={ICON.removeMember} size="sm" />
+            <span>Leave squad</span>
+          </button>
+        ) : null}
       </div>
     </li>
   )
 }
 
 function MySquads({ loading, squads, unread, onLeave }: { loading: boolean; squads: BentoSquad[]; unread: SquadUnreadMap | null; onLeave?: (id: string) => void }) {
-  const paged = usePaged(squads, 3, 4)
+  const paged = usePaged(squads, 5, 4)
   return (
     <section aria-labelledby="dash-squads-title" aria-busy={loading || undefined} className="min-w-0">
       <SectionHead
@@ -569,10 +611,9 @@ function MySquads({ loading, squads, unread, onLeave }: { loading: boolean; squa
         }
       />
       {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 min-[901px]:grid-cols-3">
-          <CardSkeleton lines={3} />
-          <CardSkeleton lines={3} className="hidden sm:flex" />
-          <CardSkeleton lines={3} className="hidden min-[901px]:flex" />
+        <div className="flex flex-col gap-3">
+          <CardSkeleton lines={2} />
+          <CardSkeleton lines={2} />
         </div>
       ) : squads.length === 0 ? (
         <Empty className="rounded-2xl border-border bg-card">
@@ -580,13 +621,13 @@ function MySquads({ loading, squads, unread, onLeave }: { loading: boolean; squa
             <EmptyMedia variant="icon">
               <UsersRound />
             </EmptyMedia>
-            <EmptyTitle>You are not in a squad yet</EmptyTitle>
-            <EmptyDescription>Join a squad that needs your role, or create your own.</EmptyDescription>
+            <EmptyTitle>No active squads yet</EmptyTitle>
+            <EmptyDescription>Join a squad for your next jam or start one of your own.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <div className="flex flex-wrap justify-center gap-2">
               <Link href="/teams" className={BTN_PRIMARY}>
-                Find a squad
+                Browse squads
               </Link>
               <Link href="/create-team" className={BTN}>
                 Create a squad
@@ -596,12 +637,12 @@ function MySquads({ loading, squads, unread, onLeave }: { loading: boolean; squa
         </Empty>
       ) : (
         <>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="flex flex-col gap-3">
             {paged.slice.map((squad) => (
-              <SquadCardDash key={squad.id} squad={squad} unread={unread} onLeave={onLeave} />
+              <SquadRowDash key={squad.id} squad={squad} unread={unread} onLeave={onLeave} />
             ))}
           </ul>
-          {paged.pageCount > 1 ? <PagerA page={paged.page} pageCount={paged.pageCount} onPageChange={paged.setPage} label="My squads" /> : null}
+          <PagerA page={paged.page} pageCount={paged.pageCount} onPageChange={paged.setPage} label="My squads pages" />
         </>
       )}
     </section>

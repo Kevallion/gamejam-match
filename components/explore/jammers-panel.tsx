@@ -171,11 +171,28 @@ export function JammersStateBlock({
   )
 }
 
+type JammerFacetCounts = {
+  all: number
+  roles: Record<string, number>
+  engines: Record<string, number>
+  languages: Record<string, number>
+}
+
+function JammerFilterCount({ value }: { value: number | null | undefined }) {
+  if (value == null) return null
+  return (
+    <span className="ml-auto shrink-0 text-base font-bold tabular-nums text-muted-foreground">
+      {value}
+    </span>
+  )
+}
+
 function ExploreJammersSidebar({
   role,
   engine,
   language,
   hasFilters,
+  counts,
   onRoleChange,
   onEngineChange,
   onLanguageChange,
@@ -186,6 +203,7 @@ function ExploreJammersSidebar({
   engine: string
   language: string
   hasFilters: boolean
+  counts?: JammerFacetCounts | null
   onRoleChange: (val: string) => void
   onEngineChange: (val: string) => void
   onLanguageChange: (val: string) => void
@@ -218,6 +236,7 @@ function ExploreJammersSidebar({
         >
           <Hand className="size-4 shrink-0 text-teal" aria-hidden />
           <span className="min-w-0 flex-1 truncate">Available now</span>
+          <JammerFilterCount value={counts?.all} />
         </button>
         <Link
           href="/find-members?view=directory"
@@ -252,6 +271,7 @@ function ExploreJammersSidebar({
             >
               <TagMark kind="role" value={opt.value} size="xs" />
               <span className="min-w-0 flex-1 truncate">{opt.label}</span>
+              <JammerFilterCount value={counts ? (counts.roles[opt.value] ?? 0) : null} />
             </button>
           )
         })}
@@ -283,6 +303,7 @@ function ExploreJammersSidebar({
                 <TagMark kind="engine" value={opt.value} size="xs" />
               )}
               <span className="min-w-0 flex-1 truncate">{opt.label}</span>
+              <JammerFilterCount value={counts ? (counts.engines[opt.value] ?? 0) : null} />
             </button>
           )
         })}
@@ -311,6 +332,7 @@ function ExploreJammersSidebar({
                 {code || opt.value.slice(0, 2).toUpperCase()}
               </span>
               <span className="min-w-0 flex-1 truncate">{opt.label}</span>
+              <JammerFilterCount value={counts ? (counts.languages[opt.value] ?? 0) : null} />
             </button>
           )
         })}
@@ -380,11 +402,29 @@ export function JammersPanel() {
 
   const paged = usePaged(filtered, 9, 4)
 
+  const counts = useMemo<JammerFacetCounts | null>(() => {
+    if (state !== "ready") return null
+    const roles: Record<string, number> = {}
+    for (const opt of ROLE_OPTIONS) {
+      roles[opt.value] = players.filter((pl) => (pl.role?.key || pl.role?.label || "").trim().toLowerCase() === opt.value.toLowerCase()).length
+    }
+    const engines: Record<string, number> = {}
+    for (const opt of ENGINE_OPTIONS) {
+      engines[opt.value] = players.filter((pl) => engineOptionKey(pl.engine) === opt.value).length
+    }
+    const languages: Record<string, number> = {}
+    for (const opt of LANGUAGE_OPTIONS) {
+      languages[opt.value] = players.filter((pl) => pl.language?.toLowerCase() === opt.value.toLowerCase()).length
+    }
+    return { all: players.length, roles, engines, languages }
+  }, [players, state])
+
   const sidebarProps = {
     role,
     engine,
     language,
     hasFilters,
+    counts,
     onRoleChange: setRole,
     onEngineChange: setEngine,
     onLanguageChange: setLanguage,

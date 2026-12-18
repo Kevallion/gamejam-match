@@ -5,7 +5,7 @@ import { Cpu, Flame, Hand, Radio, UsersRound } from "lucide-react"
 import { TagMark } from "@/components/tag-icon"
 import { shortLanguageCode } from "@/components/team-card"
 import { ENGINE_OPTIONS, LANGUAGE_OPTIONS, ROLE_OPTIONS } from "@/lib/constants"
-import type { TeamSort } from "@/components/team-grid"
+import type { ExploreFilterCounts, TeamSort } from "@/components/team-grid"
 import { cn } from "@/lib/utils"
 
 export type ExploreFiltersV4Props = {
@@ -14,6 +14,9 @@ export type ExploreFiltersV4Props = {
   language: string
   sort: TeamSort
   hasActiveFilters: boolean
+  counts?: ExploreFilterCounts | null
+  jammersCount?: number | null
+  jamsCount?: number | null
   onRoleChange: (val: string) => void
   onEngineChange: (val: string) => void
   onLanguageChange: (val: string) => void
@@ -25,9 +28,19 @@ export type ExploreFiltersV4Props = {
 const ITEM =
   "flex min-h-11 w-full items-center gap-3 rounded-xl border px-3 text-left text-base font-bold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 
+function FilterCount({ value }: { value: number | null | undefined }) {
+  if (value == null) return null
+  return (
+    <span className="ml-auto shrink-0 text-base font-bold tabular-nums text-muted-foreground">
+      {value}
+    </span>
+  )
+}
+
 /**
- * INT-8: v4 Explore left filter column (notes/itch-mockup/v4/explore.html).
+ * INT-8 / INT-10: v4 Explore left filter column (notes/itch-mockup/v4/explore.html).
  * Used in the desktop sidebar (>= 1024 px) and inside the mobile filter drawer (< 1024 px).
+ * Includes live dataset counts on every filter item.
  * DS-1: >= 16 px text, >= 44 px targets, thin borders, no shadows.
  */
 export function ExploreFiltersV4({
@@ -36,6 +49,9 @@ export function ExploreFiltersV4({
   language,
   sort,
   hasActiveFilters,
+  counts,
+  jammersCount,
+  jamsCount,
   onRoleChange,
   onEngineChange,
   onLanguageChange,
@@ -61,7 +77,7 @@ export function ExploreFiltersV4({
           aria-pressed={allSquadsActive}
           onClick={() => {
             onReset()
-            onSortChange("recent")
+            onSortChange("starting")
             onSelectDone?.()
           }}
           className={cn(
@@ -73,6 +89,7 @@ export function ExploreFiltersV4({
         >
           <UsersRound className="size-4 shrink-0 text-teal" aria-hidden />
           <span className="min-w-0 flex-1 truncate">All squads</span>
+          <FilterCount value={counts?.all} />
         </button>
         <button
           type="button"
@@ -91,6 +108,7 @@ export function ExploreFiltersV4({
         >
           <Flame className="size-4 shrink-0 text-amber-ink" aria-hidden />
           <span className="min-w-0 flex-1 truncate">Recruiting now</span>
+          <FilterCount value={counts?.recruiting} />
         </button>
         <Link
           href="/teams?tab=jams"
@@ -99,6 +117,7 @@ export function ExploreFiltersV4({
         >
           <Radio className="size-4 shrink-0 text-pink" aria-hidden />
           <span className="min-w-0 flex-1 truncate">Live jams</span>
+          <FilterCount value={jamsCount} />
         </Link>
         <Link
           href="/teams?tab=jammers"
@@ -107,6 +126,7 @@ export function ExploreFiltersV4({
         >
           <Hand className="size-4 shrink-0 text-lavender" aria-hidden />
           <span className="min-w-0 flex-1 truncate">Available jammers</span>
+          <FilterCount value={jammersCount} />
         </Link>
       </div>
 
@@ -130,6 +150,7 @@ export function ExploreFiltersV4({
             >
               <TagMark kind="role" value={opt.value} size="xs" />
               <span className="min-w-0 flex-1 truncate">{opt.label}</span>
+              <FilterCount value={counts ? (counts.roles[opt.value] ?? 0) : null} />
             </button>
           )
         })}
@@ -161,6 +182,7 @@ export function ExploreFiltersV4({
                 <TagMark kind="engine" value={opt.value} size="xs" />
               )}
               <span className="min-w-0 flex-1 truncate">{opt.label}</span>
+              <FilterCount value={counts ? (counts.engines[opt.value] ?? 0) : null} />
             </button>
           )
         })}
@@ -189,6 +211,7 @@ export function ExploreFiltersV4({
                 {code}
               </span>
               <span className="min-w-0 flex-1 truncate">{opt.label}</span>
+              <FilterCount value={counts ? (counts.languages[opt.value] ?? 0) : null} />
             </button>
           )
         })}

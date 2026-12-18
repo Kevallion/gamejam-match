@@ -2,38 +2,37 @@
 
 /* eslint-disable @next/next/no-img-element -- decorative static art from /public */
 
-import { Suspense, useEffect, useState } from "react"
+import { Suspense, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
-import { ArrowRight, CalendarDays, Hand, Inbox } from "lucide-react"
+import { ArrowRight, CalendarDays, Hand, Inbox, UsersRound } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { TeamGrid } from "@/components/team-grid"
-import { MySquadsRow } from "@/components/teams/my-squads-row"
-import { StickyPageTabs, stickyPagePanelId, stickyPageTabId } from "@/components/app-shell/sticky-page-tabs"
 import { COMPOSE_AVAILABILITY_HREF, dashboardHref } from "@/components/app-shell/nav-config"
-import { useViewParam } from "@/components/account/account-v4"
 import { PagerA } from "@/components/ui/pager-a"
 import { Skeleton } from "@/components/ui/skeleton"
 import { usePaged } from "@/components/explore/use-paged"
 import { JamRows, JamsStateBlock, useJams, type JamRow } from "@/components/explore/jams-list"
 import { JammerGrid, JammersStateBlock, useAvailableJammers, useMySquadOptions } from "@/components/explore/jammers-panel"
 import { useNotificationsContext } from "@/hooks/use-notifications"
+import { useMyActiveSquads } from "@/hooks/use-my-squads"
+import { useSquadUnread } from "@/hooks/use-squad-unread"
+import { squadTileSrc } from "@/lib/v4-art"
 import { cn } from "@/lib/utils"
 
 /**
- * INT-7: signed-in home on `/` (v4 mockup home.html), inside the signed-in shell.
- * Reworked from the INT-2 draft (.ds20-pw/int2-home-v4.patch) on top of INT-6:
- * featured jam + "Your availability" + "Inbox", then Squads / Jammers / Jams as tabs at every width
- * (one list at a time, no long scroll), each list with pager A and its loading, error and empty states.
- * Read-only: existing tables and hooks only. The tab is kept in `?view=`.
+ * INT-10: signed-in home on `/` (v4 mockup home.html), inside the signed-in shell.
+ * Restores the v4 layout: featured jam + "Your availability" + "Inbox" at the top,
+ * then the left "My squads" sidebar column beside three stacked capped sections
+ * (Squads recruiting now, Jammers available this week, Jams), each with Pager A.
+ * Read-only: existing tables and hooks only.
  */
-
-type HomeTab = "squads" | "jammers" | "jams"
-const HOME_TABS: readonly HomeTab[] = ["squads", "jammers", "jams"]
 
 const BTN =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 text-base font-extrabold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 const BTN_PRIMARY = cn(BTN, "border-teal bg-teal text-teal-foreground hover:bg-teal/90")
 const BTN_SECONDARY = cn(BTN, "border-control-border bg-card text-foreground hover:border-teal")
+const LINK_MORE =
+  "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-1 text-base font-bold text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 
 const fmt = new Intl.DateTimeFormat("en", { month: "short", day: "numeric" })
 
@@ -119,35 +118,24 @@ function FeaturedJam({ jams, state, reload }: { jams: JamRow[]; state: "loading"
             pill?.live ? "border-pink/60 text-pink-text" : "border-teal/60 text-teal",
           )}
         >
-          <CalendarDays className="size-4" aria-hidden />
-          {pill?.label ?? "No jam scheduled"}
+          <CalendarDays className="size-4 shrink-0" aria-hidden />
+          {pill?.label ?? "Next jam"}
         </span>
-        <h2
-          id="home-featured-title"
-          className="text-balance text-[clamp(1.75rem,3vw,2.5rem)] font-extrabold leading-tight tracking-tight text-foreground"
-        >
-          {jam?.title?.trim() || "Find your squad for the next jam"}
+        <h2 id="home-featured-title" className="text-2xl font-extrabold leading-tight text-foreground sm:text-3xl [overflow-wrap:anywhere]">
+          {jam ? jam.title : "Ready for your next jam"}
         </h2>
-        <p className="max-w-prose text-base text-muted-foreground min-[901px]:text-lg">
+        <p className="text-base text-muted-foreground [overflow-wrap:anywhere]">
           {jam
-            ? "Find your squad before it starts, or post your availability so squads can find you."
-            : "No jam is on the calendar right now. Form a squad for your own project or browse the squads recruiting."}
+            ? [dates].filter(Boolean).join(" · ") || "Browse recruiting squads or post your availability."
+            : "Browse recruiting squads or post your availability so captains can find you."}
         </p>
-        {dates ? <p className="text-base font-bold text-foreground">{dates}</p> : null}
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link href="/teams" className={BTN_PRIMARY}>
             Find a squad
           </Link>
-          {jam?.url ? (
-            <a href={jam.url} target="_blank" rel="noopener noreferrer" className={BTN_SECONDARY}>
-              See the jam
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          ) : (
-            <Link href="/teams?tab=jams" className={BTN_SECONDARY}>
-              See the jams
-            </Link>
-          )}
+          <Link href="/create-team" className={BTN_SECONDARY}>
+            Create a squad
+          </Link>
         </div>
       </div>
     )
@@ -155,229 +143,303 @@ function FeaturedJam({ jams, state, reload }: { jams: JamRow[]; state: "loading"
 
   return (
     <section
-      aria-labelledby={state === "loading" ? undefined : "home-featured-title"}
-      aria-label={state === "loading" ? "Featured jam" : undefined}
-      className="grid min-w-0 overflow-hidden rounded-3xl border border-border bg-card min-[701px]:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)]"
+      aria-labelledby="home-featured-title"
+      className="grid min-w-0 grid-cols-1 items-center gap-6 rounded-2xl border border-border bg-card p-6 max-[900px]:p-4 md:grid-cols-[minmax(0,1fr)_220px]"
     >
-      <div className="min-w-0 p-6 max-[900px]:p-4">{body}</div>
-      <img src="/landing/hero-art.svg" alt="" width={760} height={520} className="h-full min-h-56 w-full object-cover max-[700px]:hidden" />
-    </section>
-  )
-}
-
-type AvailabilityState = { status: "loading" } | { status: "error" } | { status: "ready"; text: string | null }
-
-/** The user's newest active availability post (read only). */
-function useMyAvailability(uid: string | null) {
-  const [state, setState] = useState<AvailabilityState>({ status: "loading" })
-  useEffect(() => {
-    if (!uid) return
-    let cancelled = false
-    supabase
-      .from("availability_posts")
-      .select("id, availability, expires_at")
-      .eq("user_id", uid)
-      .gte("expires_at", new Date().toISOString())
-      .order("updated_at", { ascending: false })
-      .limit(1)
-      .then(({ data, error }) => {
-        if (cancelled) return
-        if (error) setState({ status: "error" })
-        else setState({ status: "ready", text: ((data?.[0]?.availability as string | null | undefined) ?? "").trim() || null })
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [uid])
-  return state
-}
-
-function SideCard({ title, icon, tone, children }: { title: string; icon: React.ReactNode; tone: string; children: React.ReactNode }) {
-  return (
-    <section aria-label={title} className="grid min-w-0 content-start justify-items-start gap-2 rounded-2xl border border-border bg-card p-4 min-[901px]:p-6">
-      <h2 className="flex items-center gap-2 text-lg font-extrabold text-foreground">
-        <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg border", tone)} aria-hidden>
-          {icon}
-        </span>
-        {title}
-      </h2>
-      {children}
+      <div className="min-w-0">{body}</div>
+      <div className="hidden aspect-[4/3] w-full overflow-hidden rounded-xl border border-border bg-muted/40 md:block">
+        <img src="/art/hero.svg" alt="" aria-hidden="true" className="size-full object-cover" />
+      </div>
     </section>
   )
 }
 
 function SidePanels({ uid }: { uid: string | null }) {
-  const availability = useMyAvailability(uid)
-  const notifications = useNotificationsContext()
-  const unread = notifications?.unreadCount ?? 0
-  const inboxLoading = notifications ? notifications.loading && notifications.notifications.length === 0 : false
+  const unreadCount = useNotificationsContext()?.unreadCount ?? 0
+  const [postCount, setPostCount] = useState<number | null>(null)
+  const [postState, setPostState] = useState<"loading" | "ready" | "error">("loading")
+
+  useEffect(() => {
+    if (!uid) return
+    let cancelled = false
+    const nowIso = new Date().toISOString()
+    Promise.resolve(
+      supabase
+        .from("availability_posts")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", uid)
+        .gt("expires_at", nowIso),
+    )
+      .then(({ count, error }) => {
+        if (cancelled) return
+        if (error) {
+          setPostState("error")
+          return
+        }
+        setPostCount(count ?? 0)
+        setPostState("ready")
+      })
+      .catch(() => {
+        if (!cancelled) setPostState("error")
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [uid])
 
   return (
-    <div className="grid min-w-0 content-start gap-4 min-[561px]:max-[900px]:grid-cols-2">
-      <SideCard title="Your availability" icon={<Hand className="size-4" />} tone="border-teal/60 text-teal">
-        <p className="text-base text-muted-foreground" aria-live="polite">
-          {availability.status === "loading"
-            ? "Loading your posts…"
-            : availability.status === "error"
-              ? "Your availability did not load. Open My posts to check it."
-              : availability.text
-                ? availability.text
-                : "You have no active availability post."}
-        </p>
-        <Link
-          href={availability.status === "ready" && !availability.text ? COMPOSE_AVAILABILITY_HREF : dashboardHref("availability")}
-          className={cn(BTN_SECONDARY, "mt-2")}
-        >
-          {availability.status === "ready" && !availability.text ? "Post availability" : "Edit availability"}
+    <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
+      <section aria-label="Your availability" className="flex min-w-0 flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-4">
+        <div className="flex items-start gap-2">
+          <Hand className="mt-1 size-5 shrink-0 text-teal" aria-hidden />
+          <div className="min-w-0">
+            <h2 className="text-base font-extrabold text-foreground">Your availability</h2>
+            {postState === "loading" ? (
+              <Skeleton className="mt-1 h-5 w-44 rounded" />
+            ) : postState === "error" ? (
+              <p className="text-base text-muted-foreground">Could not check your posts.</p>
+            ) : postCount && postCount > 0 ? (
+              <p className="text-base text-muted-foreground">
+                {postCount === 1 ? "1 active post — squads can invite you." : `${postCount} active posts — squads can invite you.`}
+              </p>
+            ) : (
+              <p className="text-base text-muted-foreground">No active post. Let captains know your role and engine.</p>
+            )}
+          </div>
+        </div>
+        <Link href={postCount && postCount > 0 ? dashboardHref("availability") : COMPOSE_AVAILABILITY_HREF} className={cn(BTN_SECONDARY, "w-full")}>
+          {postCount && postCount > 0 ? "Manage my posts" : "Post availability"}
         </Link>
-      </SideCard>
-      <SideCard title="Inbox" icon={<Inbox className="size-4" />} tone="border-pink/60 text-pink-text">
-        <p className="text-base text-muted-foreground" aria-live="polite">
-          {inboxLoading
-            ? "Loading your inbox…"
-            : unread > 0
-              ? `${unread > 99 ? "99+" : unread} unread ${unread === 1 ? "notification" : "notifications"}.`
-              : "You're all caught up."}
-        </p>
-        <Link href={dashboardHref("inbox")} className={cn(BTN_SECONDARY, "mt-2")}>
+      </section>
+
+      <section aria-label="Inbox" className="flex min-w-0 flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-4">
+        <div className="flex items-start gap-2">
+          <Inbox className="mt-1 size-5 shrink-0 text-teal" aria-hidden />
+          <div className="min-w-0">
+            <h2 className="text-base font-extrabold text-foreground">Inbox</h2>
+            <p className="text-base text-muted-foreground">
+              {unreadCount > 0
+                ? `${unreadCount > 99 ? "99+" : unreadCount} waiting for you — applications, invitations or squad updates.`
+                : "You are all caught up."}
+            </p>
+          </div>
+        </div>
+        <Link href={dashboardHref("inbox")} className={cn(BTN_SECONDARY, "w-full")}>
           Open inbox
+          {unreadCount > 0 ? (
+            <span className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-full bg-pink px-2 text-base font-bold text-pink-foreground">
+              {unreadCount > 99 ? "99+" : unreadCount}
+            </span>
+          ) : null}
         </Link>
-      </SideCard>
+      </section>
     </div>
   )
 }
 
-function SectionHead({ id, title, href, more }: { id: string; title: string; href: string; more: string }) {
+function MySquadsSidebar({ uid }: { uid: string | null }) {
+  const squads = useMyActiveSquads(uid ?? undefined)
+  const squadIds = useMemo(() => (squads ?? []).map((s) => s.id), [squads])
+  const unread = useSquadUnread(squadIds)
+
   return (
-    <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-0">
-      <h2 id={id} className="text-2xl font-extrabold text-foreground">
-        {title}
-      </h2>
-      <Link href={href} className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-lg text-base font-extrabold text-teal hover:text-foreground">
-        {more}
-        <ArrowRight className="size-4" aria-hidden />
+    <aside aria-label="My squads" className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-4">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-lg font-extrabold text-foreground">
+          <UsersRound className="size-4 shrink-0 text-teal" aria-hidden />
+          <span>My squads</span>
+        </h2>
+        {squads && squads.length > 0 ? (
+          <span className="text-base font-bold tabular-nums text-muted-foreground">{squads.length}</span>
+        ) : null}
+      </div>
+
+      {uid && squads === null ? (
+        <div className="flex flex-col gap-2" aria-busy="true" aria-label="Loading your squads">
+          <Skeleton className="h-11 w-full rounded-xl" />
+          <Skeleton className="h-11 w-full rounded-xl" />
+        </div>
+      ) : !squads || squads.length === 0 ? (
+        <div className="flex flex-col gap-2">
+          <p className="text-base text-muted-foreground">You&apos;re not in a squad yet.</p>
+          <Link href="/teams" className={cn(BTN_SECONDARY, "w-full")}>
+            Browse squads
+          </Link>
+        </div>
+      ) : (
+        <ul className="flex flex-col gap-1.5">
+          {squads.slice(0, 6).map((squad) => {
+            const entry = unread?.get(squad.id.toLowerCase())
+            const n = entry?.unread ?? 0
+            return (
+              <li key={squad.id} className="min-w-0">
+                <Link
+                  prefetch={false}
+                  href={`/teams/${squad.id}`}
+                  className="flex min-h-11 w-full items-center gap-2.5 rounded-xl border border-transparent px-2 py-1.5 text-base font-bold text-foreground transition-colors hover:border-border hover:bg-muted/40 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                >
+                  <img
+                    src={squadTileSrc(squad.id)}
+                    alt=""
+                    aria-hidden="true"
+                    className="size-8 shrink-0 rounded-lg border border-border object-cover"
+                  />
+                  <span className="min-w-0 flex-1 truncate">{squad.name}</span>
+                  {n > 0 ? (
+                    <span
+                      className="inline-flex min-h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-pink px-1.5 text-base font-bold leading-none text-pink-foreground tabular-nums"
+                      aria-label={`${entry?.capped || n > 99 ? "99+" : n} unread`}
+                    >
+                      {entry?.capped || n > 99 ? "99+" : n}
+                    </span>
+                  ) : null}
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+
+      <Link href="/dashboard" className={cn(LINK_MORE, "justify-between border-t border-border pt-2")}>
+        <span>All my squads</span>
+        <ArrowRight className="size-4 shrink-0" aria-hidden />
+      </Link>
+    </aside>
+  )
+}
+
+function HomeSectionHead({
+  id,
+  title,
+  count,
+  href,
+  linkLabel = "See all",
+}: {
+  id: string
+  title: string
+  count?: number | null
+  href: string
+  linkLabel?: string
+}) {
+  return (
+    <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+      <div className="flex min-w-0 items-baseline gap-2">
+        <h2 id={id} className="text-xl font-extrabold text-foreground">
+          {title}
+        </h2>
+        {count != null ? (
+          <span className="text-base font-bold tabular-nums text-muted-foreground">{count}</span>
+        ) : null}
+      </div>
+      <Link href={href} className={LINK_MORE}>
+        <span>{linkLabel}</span>
+        <ArrowRight className="size-4 shrink-0" aria-hidden />
       </Link>
     </div>
   )
 }
 
-function HomeSquads() {
-  return (
-    <>
-      <SectionHead id="home-squads-title" title="Squads recruiting now" href="/teams" more="Browse all" />
-      <MySquadsRow />
-      <div className="mt-2 [&>section]:px-0 [&>section]:pb-0 [&>section]:pt-0 lg:[&>section]:px-0 lg:[&>section]:pb-0">
-        <TeamGrid searchQuery="" engineFilter="all" roleFilter="all" levelFilter="all" languageFilter="all" scrollRestoreKey="home-squads" columns={4} embedded />
-      </div>
-    </>
-  )
-}
-
-function HomeJammers() {
-  const { players, state, reload } = useAvailableJammers()
-  const mySquads = useMySquadOptions()
-  const paged = usePaged(players, 8, 4)
-  return (
-    <>
-      <SectionHead id="home-jammers-title" title="Jammers available this week" href="/teams?tab=jammers" more="Browse all" />
-      {state !== "ready" || players.length === 0 ? (
-        <JammersStateBlock state={state} onRetry={reload} />
-      ) : (
-        <>
-          <JammerGrid players={paged.slice} mySquads={mySquads} />
-          <PagerA className="mt-4" page={paged.page} pageCount={paged.pageCount} onPageChange={paged.setPage} label="Jammers available this week" />
-        </>
-      )}
-    </>
-  )
-}
-
-function HomeJams({ jams, state, reload }: { jams: JamRow[]; state: "loading" | "ready" | "error"; reload: () => void }) {
-  const now = useNow()
-  const upcoming = jams.filter((j) => !j.ends_at || Date.parse(j.ends_at) >= now)
-  const paged = usePaged(upcoming, 4, 4)
-  return (
-    <>
-      <SectionHead id="home-jams-title" title="Jams" href="/teams?tab=jams" more="Calendar" />
-      {state !== "ready" || upcoming.length === 0 ? (
-        <JamsStateBlock state={state} onRetry={reload} emptyText="No jams on the calendar yet" />
-      ) : (
-        <>
-          <JamRows jams={paged.slice} />
-          <PagerA className="mt-4" page={paged.page} pageCount={paged.pageCount} onPageChange={paged.setPage} label="Jams" />
-        </>
-      )}
-    </>
-  )
-}
-
 function HomeV4Inner() {
   const uid = useSignedInUserId()
-  const [tab, setTab] = useViewParam(HOME_TABS, "squads")
-  const { jams, state: jamsState, reload } = useJams()
+  const { jams, state: jamsState, reload: reloadJams } = useJams()
+  const { players, state: jammersState, reload: reloadJammers } = useAvailableJammers()
+  const mySquads = useMySquadOptions()
+  const [squadsCount, setSquadsCount] = useState<number | null>(null)
+
+  const jammersPaged = usePaged(players, 6, 4)
+  const jamsPaged = usePaged(jams, 4, 4)
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 pb-8 pt-6 lg:px-6">
+    <div className="mx-auto w-full max-w-7xl px-4 pb-16 pt-6 max-[900px]:pb-10 max-[900px]:pt-4 lg:px-6">
       <h1 className="sr-only">Home</h1>
-      <div className="grid gap-4 min-[901px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] min-[901px]:gap-6">
-        <FeaturedJam jams={jams} state={jamsState} reload={reload} />
+
+      <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <FeaturedJam jams={jams} state={jamsState} reload={reloadJams} />
         <SidePanels uid={uid} />
       </div>
 
-      <StickyPageTabs
-        className="mt-6"
-        label="Home sections"
-        idPrefix="home"
-        tabs={[
-          { id: "squads", label: "Squads" },
-          { id: "jammers", label: "Jammers" },
-          { id: "jams", label: "Jams" },
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
+      {/* INT-10: v4 two-column body — left "My squads" sidebar + stacked capped sections with Pager A */}
+      <div className="mt-8 grid min-w-0 items-start gap-8 lg:grid-cols-[220px_minmax(0,1fr)]">
+        <MySquadsSidebar uid={uid} />
 
-      {HOME_TABS.map((id) => (
-        <section
-          key={id}
-          role="tabpanel"
-          id={stickyPagePanelId("home", id)}
-          aria-labelledby={stickyPageTabId("home", id)}
-          hidden={id !== tab}
-          className="min-w-0 pt-4"
-        >
-          {id !== tab ? null : id === "squads" ? (
-            <HomeSquads />
-          ) : id === "jammers" ? (
-            <HomeJammers />
-          ) : (
-            <HomeJams jams={jams} state={jamsState} reload={reload} />
-          )}
-        </section>
-      ))}
-    </div>
-  )
-}
+        <div className="flex min-w-0 flex-col gap-10">
+          {/* 1. Squads recruiting now */}
+          <section aria-labelledby="home-squads-title" className="min-w-0">
+            <HomeSectionHead
+              id="home-squads-title"
+              title="Squads recruiting now"
+              count={squadsCount}
+              href="/teams"
+            />
+            <TeamGrid
+              searchQuery=""
+              engineFilter="all"
+              roleFilter="all"
+              levelFilter="all"
+              languageFilter="all"
+              styleFilter="all"
+              sort="starting"
+              scrollRestoreKey="home-squads"
+              embedded
+              columns={3}
+              onResultsCountChange={setSquadsCount}
+            />
+          </section>
 
-function HomeV4Fallback() {
-  return (
-    <div className="mx-auto w-full max-w-7xl px-4 pb-8 pt-6 lg:px-6" aria-busy="true" aria-label="Loading home">
-      <h1 className="sr-only">Home</h1>
-      <div className="grid gap-4 min-[901px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] min-[901px]:gap-6">
-        <Skeleton className="h-72 rounded-3xl" />
-        <div className="grid gap-4">
-          <Skeleton className="h-32 rounded-2xl" />
-          <Skeleton className="h-32 rounded-2xl" />
+          {/* 2. Jammers available this week */}
+          <section aria-labelledby="home-jammers-title" className="min-w-0">
+            <HomeSectionHead
+              id="home-jammers-title"
+              title="Jammers available this week"
+              count={jammersState === "ready" ? players.length : null}
+              href="/teams?tab=jammers"
+            />
+            {jammersState === "ready" && players.length > 0 ? (
+              <>
+                <JammerGrid players={jammersPaged.slice} mySquads={mySquads} columns={3} />
+                <PagerA
+                  page={jammersPaged.page}
+                  pageCount={jammersPaged.pageCount}
+                  onPageChange={jammersPaged.setPage}
+                  label="Available jammers pages"
+                />
+              </>
+            ) : (
+              <JammersStateBlock state={jammersState} hasFilters={false} onRetry={reloadJammers} />
+            )}
+          </section>
+
+          {/* 3. Jams */}
+          <section aria-labelledby="home-jams-title" className="min-w-0">
+            <HomeSectionHead
+              id="home-jams-title"
+              title="Jams"
+              count={jamsState === "ready" ? jams.length : null}
+              href="/teams?tab=jams"
+            />
+            {jamsState === "ready" && jams.length > 0 ? (
+              <>
+                <JamRows jams={jamsPaged.slice} />
+                <PagerA
+                  page={jamsPaged.page}
+                  pageCount={jamsPaged.pageCount}
+                  onPageChange={jamsPaged.setPage}
+                  label="Jams pages"
+                />
+              </>
+            ) : (
+              <JamsStateBlock state={jamsState} emptyText="No jams are scheduled right now." onRetry={reloadJams} />
+            )}
+          </section>
         </div>
       </div>
     </div>
   )
 }
 
-/** INT-7: v4 signed-in home. */
 export function HomeV4() {
   return (
-    <Suspense fallback={<HomeV4Fallback />}>
+    <Suspense fallback={<div className="mx-auto w-full max-w-7xl px-4 py-8 lg:px-6" aria-busy="true" />}>
       <HomeV4Inner />
     </Suspense>
   )

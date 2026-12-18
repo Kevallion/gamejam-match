@@ -25,11 +25,19 @@ import { UsersRound } from "lucide-react"
 import { PagerA } from "@/components/ui/pager-a"
 import { usePaged } from "@/components/explore/use-paged"
 import { toast } from "sonner"
-import { EXPERIENCE_STYLES, JAM_STYLE_STYLES, ROLE_STYLES } from "@/lib/constants"
+import { ENGINE_OPTIONS, EXPERIENCE_STYLES, JAM_STYLE_STYLES, LANGUAGE_OPTIONS, ROLE_OPTIONS, ROLE_STYLES } from "@/lib/constants"
 
 const PAGE_SIZE = 24
 
 export type TeamSort = "recent" | "starting" | "spots"
+
+export type ExploreFilterCounts = {
+  all: number
+  recruiting: number
+  roles: Record<string, number>
+  engines: Record<string, number>
+  languages: Record<string, number>
+}
 
 interface TeamGridProps {
   searchQuery: string
@@ -41,6 +49,8 @@ interface TeamGridProps {
   sort?: TeamSort
   onReset?: () => void
   onResultsCountChange?: (count: number) => void
+  /** INT-10: live counts for the Explore left filter column (computed from the loaded dataset). */
+  onFacetCountsChange?: (counts: ExploreFilterCounts) => void
   /** INT-7: key for the saved scroll position (the home Squads tab must not reuse the /teams one). */
   scrollRestoreKey?: string
   /** INT-8: omit outer container gutters when embedded inside Explore's two-column layout. */
@@ -207,9 +217,10 @@ export function TeamGrid({
   levelFilter = "all",
   languageFilter = "all",
   styleFilter = "all",
-  sort = "recent",
+  sort = "starting",
   onReset,
   onResultsCountChange,
+  onFacetCountsChange,
   scrollRestoreKey = "teams",
   embedded = false,
   columns = 3,
@@ -400,14 +411,51 @@ export function TeamGrid({
     return [...recFiltered, ...sortedRegular]
   }, [teams, recommendedTeams, filterOpts, sort])
 
+  const facetCounts = useMemo<ExploreFilterCounts>(() => {
+    const recommendedIds = new Set(recommendedTeams.map((t) => t.id))
+    const allTeams = [...recommendedTeams, ...teams.filter((t) => !recommendedIds.has(t.id))]
+    const baseOpts: GridFilterOpts = {
+      debouncedSearch: "",
+      engineFilter: "all",
+      roleFilter: "all",
+      levelFilter: "all",
+      languageFilter: "all",
+      styleFilter: "all",
+    }
+    const roles: Record<string, number> = {}
+    for (const opt of ROLE_OPTIONS) {
+      roles[opt.value] = allTeams.filter((t) => teamPassesGridFilters(t, { ...baseOpts, roleFilter: opt.value })).length
+    }
+    const engines: Record<string, number> = {}
+    for (const opt of ENGINE_OPTIONS) {
+      engines[opt.value] = allTeams.filter((t) => teamPassesGridFilters(t, { ...baseOpts, engineFilter: opt.value })).length
+    }
+    const languages: Record<string, number> = {}
+    for (const opt of LANGUAGE_OPTIONS) {
+      languages[opt.value] = allTeams.filter((t) => teamPassesGridFilters(t, { ...baseOpts, languageFilter: opt.value })).length
+    }
+    return {
+      all: allTeams.length,
+      recruiting: allTeams.filter((t) => t.maxMembers > t.members).length,
+      roles,
+      engines,
+      languages,
+    }
+  }, [teams, recommendedTeams])
+
+  useEffect(() => {
+    if (loaded) onFacetCountsChange?.(facetCounts)
+  }, [loaded, facetCounts, onFacetCountsChange])
+
   useEffect(() => {
     onResultsCountChange?.(displayedTeams.length)
   }, [displayedTeams.length, onResultsCountChange])
 
   useListScrollRestoration(scrollRestoreKey, displayedTeams.length > 0)
 
-  // INT-2: pager A, 8 squads per page on desktop, 4 on mobile.
-  const paged = usePaged(displayedTeams, 8, 4, `${JSON.stringify(filterOpts)}|${sort}`)
+  // INT-2 / INT-10: pager A, 6 squads per page in 3-col layout (2 full rows), 8 in 4-col, 4 on mobile.
+  const desktopPageSize = columns === 3 ? 6 : 8
+  const paged = usePaged(displayedTeams, desktopPageSize, 4, `${JSON.stringify(filterOpts)}|${sort}`)
 
   if (!loaded) {
     return (

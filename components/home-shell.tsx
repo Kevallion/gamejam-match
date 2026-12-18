@@ -2,13 +2,14 @@
 
 /* eslint-disable react-hooks/set-state-in-effect */
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
+import Link from "next/link"
 import { useSearchParams } from "next/navigation"
-import { SlidersHorizontal } from "lucide-react"
+import { ArrowRight, SlidersHorizontal } from "lucide-react"
 import { Hero } from "@/components/hero"
 import { Search } from "@/components/search"
 import { ActiveFilterChips, type ActiveFilterChip } from "@/components/active-filter-chips"
-import { TeamGrid, type TeamSort } from "@/components/team-grid"
+import { TeamGrid, type ExploreFilterCounts, type TeamSort } from "@/components/team-grid"
 import {
   Select,
   SelectContent,
@@ -23,19 +24,28 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import { PagerA } from "@/components/ui/pager-a"
 import { useIsInAppShell } from "@/components/app-shell/app-shell-context"
 import { MySquadsRow } from "@/components/teams/my-squads-row"
 import { ExploreHeader, type ExploreTabId } from "@/components/explore/explore-tabs"
 import { ExploreFiltersV4 } from "@/components/explore/explore-filters-v4"
-import { JammersPanel } from "@/components/explore/jammers-panel"
+import {
+  JammerGrid,
+  JammersPanel,
+  JammersStateBlock,
+  useAvailableJammers,
+  useMySquadOptions,
+} from "@/components/explore/jammers-panel"
 import { JamsPanel } from "@/components/explore/jams-panel"
+import { useJams } from "@/components/explore/jams-list"
+import { usePaged } from "@/components/explore/use-paged"
 import { ENGINE_OPTIONS, EXPERIENCE_OPTIONS, JAM_STYLE_OPTIONS, LANGUAGE_OPTIONS, ROLE_OPTIONS } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 
-const TEAM_SORTS: TeamSort[] = ["recent", "starting", "spots"]
+const TEAM_SORTS: TeamSort[] = ["starting", "recent", "spots"]
 
 function parseTeamSort(raw: string | null): TeamSort {
-  return TEAM_SORTS.includes(raw as TeamSort) ? (raw as TeamSort) : "recent"
+  return TEAM_SORTS.includes(raw as TeamSort) ? (raw as TeamSort) : "starting"
 }
 
 export function HomeShell() {
@@ -49,9 +59,25 @@ export function HomeShell() {
   const [levelFilter, setLevelFilter] = useState("all")
   const [languageFilter, setLanguageFilter] = useState("all")
   const [styleFilter, setStyleFilter] = useState("all")
-  const [sort, setSort] = useState<TeamSort>("recent")
+  const [sort, setSort] = useState<TeamSort>("starting")
   const [resultsCount, setResultsCount] = useState<number | null>(null)
+  const [facetCounts, setFacetCounts] = useState<ExploreFilterCounts | null>(null)
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
+
+  // INT-10: datasets for Explore sidebar live counts and the "Jammers looking for a squad" block below squads.
+  const { players: availableJammers, state: jammersState, reload: reloadJammers } = useAvailableJammers()
+  const mySquads = useMySquadOptions()
+  const { jams, state: jamsState } = useJams()
+  const [nowMs] = useState(() => Date.now())
+  const liveJamsCount = useMemo(() => {
+    if (jamsState !== "ready") return null
+    return jams.filter((j) => {
+      const s = j.starts_at ? Date.parse(j.starts_at) : NaN
+      const e = j.ends_at ? Date.parse(j.ends_at) : NaN
+      return Number.isFinite(s) && Number.isFinite(e) && s <= nowMs && e >= nowMs
+    }).length
+  }, [jams, jamsState, nowMs])
+  const jammersPaged = usePaged(availableJammers, 6, 4)
 
   // Sync URL to state on load and when URL changes
   useEffect(() => {
@@ -89,7 +115,7 @@ export function HomeShell() {
       if (updates.language !== undefined) set("language", updates.language)
       if (updates.style !== undefined) set("style", updates.style)
       if (updates.sort !== undefined) {
-        if (updates.sort && updates.sort !== "recent") params.set("sort", updates.sort)
+        if (updates.sort && updates.sort !== "starting") params.set("sort", updates.sort)
         else params.delete("sort")
       }
       const qs = params.toString()
@@ -149,7 +175,7 @@ export function HomeShell() {
     setLanguageFilter("all")
     setStyleFilter("all")
     const params = new URLSearchParams()
-    if (sort !== "recent") params.set("sort", sort)
+    if (sort !== "starting") params.set("sort", sort)
     const qs = params.toString()
     window.history.replaceState(null, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname)
   }
@@ -195,6 +221,9 @@ export function HomeShell() {
     language: languageFilter,
     sort,
     hasActiveFilters,
+    counts: facetCounts,
+    jammersCount: jammersState === "ready" ? availableJammers.length : null,
+    jamsCount: liveJamsCount,
     onRoleChange: handleRoleChange,
     onEngineChange: handleEngineChange,
     onLanguageChange: handleLanguageChange,
@@ -215,14 +244,14 @@ export function HomeShell() {
           <div role="tabpanel" id="explore-panel-squads" aria-labelledby="explore-tab-squads">
             <MySquadsRow />
 
-            {/* INT-8: v4 two-column Explore (left filter column on desktop, filter drawer on mobile). */}
+            {/* INT-8 / INT-10: v4 two-column Explore (left filter column with live counts on desktop, drawer on mobile). */}
             <div className="mx-auto w-full max-w-7xl px-4 pb-16 pt-6 lg:px-6">
               <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
                 <aside aria-label="Squad filters" className="hidden min-w-0 lg:block">
                   <ExploreFiltersV4 {...filterProps} />
                 </aside>
 
-                <div className="flex min-w-0 flex-col gap-4">
+                <div className="flex min-w-0 flex-col gap-6">
                   {/* Top bar: search, sort, and mobile filters button */}
                   <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0 flex-1 sm:max-w-md">
@@ -277,13 +306,13 @@ export function HomeShell() {
                       <Select value={sort} onValueChange={(value) => handleSortChange(value as TeamSort)}>
                         <SelectTrigger
                           aria-label="Sort squads"
-                          className="min-h-11 w-full rounded-xl border-border bg-card px-3 text-base font-bold sm:w-[210px]"
+                          className="min-h-11 w-full rounded-xl border-border bg-card px-3 text-base font-bold sm:w-[220px]"
                         >
                           <SelectValue placeholder="Sort" />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl">
-                          <SelectItem value="recent">Sort: Recent</SelectItem>
                           <SelectItem value="starting">Sort: Starting soon</SelectItem>
+                          <SelectItem value="recent">Sort: Recent</SelectItem>
                           <SelectItem value="spots">Sort: Open spots</SelectItem>
                         </SelectContent>
                       </Select>
@@ -316,7 +345,45 @@ export function HomeShell() {
                     columns={3}
                     onReset={handleResetFilters}
                     onResultsCountChange={setResultsCount}
+                    onFacetCountsChange={setFacetCounts}
                   />
+
+                  {/* INT-10: v4 "Jammers looking for a squad" block below the squads grid (flat v4 JammerCard, no level/title). */}
+                  <section aria-labelledby="explore-jammers-block-title" className="mt-4 min-w-0 border-t border-border pt-8">
+                    <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                      <div className="flex min-w-0 items-baseline gap-2">
+                        <h2 id="explore-jammers-block-title" className="text-xl font-extrabold text-foreground">
+                          Jammers looking for a squad
+                        </h2>
+                        {jammersState === "ready" ? (
+                          <span className="text-base font-bold tabular-nums text-muted-foreground">
+                            {availableJammers.length}
+                          </span>
+                        ) : null}
+                      </div>
+                      <Link
+                        href="/teams?tab=jammers"
+                        className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-1 text-base font-bold text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                      >
+                        <span>Browse all</span>
+                        <ArrowRight className="size-4 shrink-0" aria-hidden />
+                      </Link>
+                    </div>
+
+                    {jammersState === "ready" && availableJammers.length > 0 ? (
+                      <>
+                        <JammerGrid players={jammersPaged.slice} mySquads={mySquads} columns={3} />
+                        <PagerA
+                          page={jammersPaged.page}
+                          pageCount={jammersPaged.pageCount}
+                          onPageChange={jammersPaged.setPage}
+                          label="Jammers looking for a squad pages"
+                        />
+                      </>
+                    ) : (
+                      <JammersStateBlock state={jammersState} hasFilters={false} onRetry={reloadJammers} />
+                    )}
+                  </section>
                 </div>
               </div>
             </div>
