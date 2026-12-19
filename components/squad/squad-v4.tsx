@@ -130,7 +130,7 @@ export function SquadTitleV4({
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 pt-2">
             {status && status.phase !== "dates_pending" ? <JamStatusBadge status={squadStatus(status)} /> : null}
             {team && totalSeats !== null ? (
-              <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-base font-extrabold tabular-nums text-foreground">
+              <span className="inline-flex items-center gap-1.5 text-base font-extrabold tabular-nums text-foreground">
                 <UsersRound className="size-4 text-teal" aria-hidden />
                 {team.members}/{totalSeats}
                 <span className="sr-only"> seats filled</span>
@@ -281,7 +281,7 @@ function MemberRow({ member, isYou, showKudos }: { member: SquadSeatMember; isYo
         </p>
         <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-base font-bold text-muted-foreground">
           {member.isLeader ? (
-            <span className="inline-flex min-h-8 items-center gap-1 rounded-full border border-amber/40 bg-amber/10 px-3 text-amber-ink">
+            <span className="inline-flex items-center gap-1.5 font-extrabold text-amber-ink">
               <Crown className="size-4" aria-hidden />
               Captain
             </span>

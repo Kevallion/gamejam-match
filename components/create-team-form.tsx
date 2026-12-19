@@ -1,7 +1,7 @@
 "use client"
 
 import { cn } from "@/lib/utils"
-import { useState, useEffect, useRef, useCallback } from "react"
+import { useState, useEffect, useMemo, useRef, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { unsavedChangesSnapshot, useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard"
 import { useSearchParams } from "next/navigation"
@@ -131,14 +131,17 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
   const queryInviteeId = searchParams.get("inviteeId")?.trim() ?? ""
   const queryInviteeUsername = searchParams.get("inviteeUsername")?.trim() ?? ""
   const queryTargetRole = searchParams.get("targetRole")?.trim() ?? ""
-  const inviteContext = embeddedInvite ?? (
-    queryInviteeId && queryInviteeUsername
-      ? {
-          inviteeId: queryInviteeId,
-          inviteeUsername: queryInviteeUsername,
-          targetRole: queryTargetRole || null,
-        }
-      : null
+  const inviteContext = useMemo(
+    () =>
+      embeddedInvite ??
+      (queryInviteeId && queryInviteeUsername
+        ? {
+            inviteeId: queryInviteeId,
+            inviteeUsername: queryInviteeUsername,
+            targetRole: queryTargetRole || null,
+          }
+        : null),
+    [embeddedInvite, queryInviteeId, queryInviteeUsername, queryTargetRole]
   )
   const requestedTargetRole = inviteContext?.targetRole?.trim().toLowerCase() ?? ""
   const isEmbeddedInvite = Boolean(inviteContext)
@@ -1135,29 +1138,29 @@ function SquadPreviewCard({
           </div>
           {pitch ? <p className="line-clamp-2 text-base text-muted-foreground [overflow-wrap:anywhere]">{pitch}</p> : null}
           {engine || language ? (
-            <div className="flex flex-wrap items-center gap-2 text-base font-bold text-foreground">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-base font-bold text-foreground">
               {engine ? (
-                <span className="inline-flex min-h-8 items-center gap-2 rounded-full border border-border px-3">
+                <span className="inline-flex items-center gap-1.5">
                   <TagMark kind="engine" value={engine} size="xs" />
-                  {engineOptionLabel(engine)}
+                  <span>{engineOptionLabel(engine)}</span>
                 </span>
               ) : null}
               {language ? (
-                <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border px-3">
+                <span className="inline-flex items-center gap-1.5">
                   {langCode ? <span className="font-extrabold text-teal">{langCode}</span> : null}
-                  {languageOptionLabel(language)}
+                  <span>{languageOptionLabel(language)}</span>
                 </span>
               ) : null}
             </div>
           ) : null}
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1.5">
             <p className="text-base font-bold text-muted-foreground">Needs</p>
             {roles.length > 0 ? (
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                 {roles.map((role, i) => (
-                  <span key={`${role}-${i}`} className="inline-flex min-h-8 items-center gap-2 rounded-full border border-border px-3 text-base font-bold text-foreground">
+                  <span key={`${role}-${i}`} className="inline-flex items-center gap-1.5 text-base font-bold text-foreground">
                     <TagMark kind="role" value={role} size="xs" />
-                    {ROLE_OPTIONS.find((o) => o.value === role)?.label ?? role}
+                    <span>{ROLE_OPTIONS.find((o) => o.value === role)?.label ?? role}</span>
                   </span>
                 ))}
               </div>

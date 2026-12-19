@@ -255,20 +255,20 @@ function ProgressStatsV4({ level, kpis }: { level: BentoLevel; kpis: BentoKpis }
         <div className="h-full rounded-full bg-teal" style={{ width: `${pct}%` }} />
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        <span className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-border bg-background/60 px-3 text-base font-bold text-foreground">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-base font-bold text-foreground">
+        <span className="inline-flex items-center gap-1.5">
           <AppIcon icon={ICON.dates} size="sm" tone="peach" />
-          {level.streakDays}-day streak
+          <span>{level.streakDays}-day streak</span>
         </span>
         {level.xpThisWeek != null ? (
-          <span className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-teal/40 bg-teal/10 px-3 text-base font-bold text-teal">
+          <span className="inline-flex items-center gap-1.5 text-teal">
             <AppIcon icon={ICON.xp} size="sm" tone="teal" />
-            +{formatNumber(level.xpThisWeek)} XP this week
+            <span>+{formatNumber(level.xpThisWeek)} XP this week</span>
           </span>
         ) : null}
-        <span className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-border bg-background/60 px-3 text-base font-bold text-foreground">
+        <span className="inline-flex items-center gap-1.5">
           <AppIcon icon={ICON.kudos} size="sm" tone="pink" />
-          {level.kudos} kudos
+          <span>{level.kudos} kudos</span>
         </span>
       </div>
 
@@ -544,14 +544,16 @@ function SquadRowDash({ squad, unread, onLeave }: { squad: BentoSquad; unread: S
               {squad.name}
             </Link>
             {squad.status ? (
-              <span className="inline-flex min-h-7 items-center rounded-full border border-border px-2.5 text-base font-bold text-muted-foreground">
-                {squad.status}
-              </span>
+              <>
+                <span aria-hidden className="text-muted-foreground">·</span>
+                <span className="text-base font-bold text-muted-foreground">{squad.status}</span>
+              </>
             ) : null}
             {squad.isOwner ? (
-              <span className="inline-flex min-h-7 items-center rounded-full border border-teal/50 bg-teal/10 px-2.5 text-base font-bold text-teal">
-                Captain
-              </span>
+              <>
+                <span aria-hidden className="text-muted-foreground">·</span>
+                <span className="text-base font-extrabold text-teal">Captain</span>
+              </>
             ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base text-muted-foreground">
@@ -738,13 +740,11 @@ function MyAvailability({ loading, posts }: { loading: boolean; posts: Availabil
         </div>
       ) : (
         <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap gap-2">
-            {[post.role, post.engine, post.language].filter((v): v is string => !!v && !!v.trim()).map((v) => (
-              <span key={v} className="inline-flex min-h-8 items-center rounded-full border border-border px-3 text-base font-bold text-foreground">
-                {v}
-              </span>
-            ))}
-          </div>
+          {[post.role, post.engine, post.language].some((v) => !!v && !!v.trim()) ? (
+            <p className="text-base font-bold text-foreground">
+              {[post.role, post.engine, post.language].filter((v): v is string => !!v && !!v.trim()).join(" · ")}
+            </p>
+          ) : null}
           <p className="text-base font-bold text-foreground">
             {[formatAvailabilityLabel(post.availability), post.jam?.title, daysUntil(post.expires_at) != null ? `expires in ${daysUntil(post.expires_at)} ${daysUntil(post.expires_at) === 1 ? "day" : "days"}` : null]
               .filter(Boolean)
@@ -805,9 +805,9 @@ export function DashboardV4({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {data && data.level.streakDays > 0 ? (
-            <span className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold">
+            <span className="inline-flex items-center gap-1.5 px-1 text-base font-bold text-foreground">
               <AppIcon icon={ICON.xp} size="sm" tone="peach" />
-              {data.level.streakDays}-day streak
+              <span>{data.level.streakDays}-day streak</span>
             </span>
           ) : null}
           <Link href="/dashboard?tab=availability&new=1" className={BTN_PRIMARY}>

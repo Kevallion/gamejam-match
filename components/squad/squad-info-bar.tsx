@@ -71,7 +71,7 @@ function languageCode(value: string): string {
   return LANGUAGE_ISO[canonical] ?? canonical.slice(0, 2).toUpperCase()
 }
 
-const CHIP = "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-border bg-card px-3 text-base font-semibold text-foreground"
+const FACT = "inline-flex shrink-0 items-center gap-1.5 text-base font-semibold text-foreground"
 
 export type SquadInfoBarProps = {
   team: TeamCardData | null
@@ -99,38 +99,37 @@ export function SquadInfoBar({ team, engine, language, jamStartDate, jamEndDate,
   return (
     <ul
       aria-label="Squad facts"
-      className={cn("flex min-w-0 flex-wrap items-center gap-2", className)}
+      className={cn("flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2", className)}
     >
-      <li className={CHIP}>
+      <li className={FACT}>
         <CalendarDays className="size-4 shrink-0 text-teal" aria-hidden />
         <span className="sr-only">Dates: </span>
         <span className="min-w-0 [overflow-wrap:anywhere]">{datesLabel}</span>
       </li>
       {engine ? (
-        <li className="flex">
-          <TouchTooltip label={`Engine: ${engineLabel}`}>
+        <li className={FACT}>
+          <TouchTooltip label={`Engine: ${engineLabel}`} className="min-h-11 min-w-0 gap-1.5 rounded-lg px-1">
             {engineHasMark(engine) ? (
-              <TagMark kind="engine" value={engine} size="sm" />
+              <TagMark kind="engine" value={engine} size="xs" />
             ) : (
-              <span
-                aria-hidden
-                className="inline-flex h-8 min-w-8 items-center justify-center rounded-full border border-border bg-muted px-2 text-base font-bold text-foreground"
-              >
+              <span aria-hidden className="text-base font-extrabold text-muted-foreground">
                 {engineInitials(engineLabel)}
               </span>
             )}
+            <span className="text-base font-semibold text-foreground">{engineLabel}</span>
           </TouchTooltip>
         </li>
       ) : null}
       {language ? (
-        <li className="flex">
-          <TouchTooltip label={`Language: ${languageLabel}`} className="border border-border bg-secondary px-3 text-base font-bold tabular-nums text-foreground">
-            <span aria-hidden>{languageCode(language)}</span>
+        <li className={FACT}>
+          <TouchTooltip label={`Language: ${languageLabel}`} className="min-h-11 min-w-0 gap-1.5 rounded-lg px-1 text-base font-semibold text-foreground">
+            <span aria-hidden className="font-extrabold text-teal">{languageCode(language)}</span>
+            <span>{languageLabel}</span>
           </TouchTooltip>
         </li>
       ) : null}
       {team ? (
-        <li className={CHIP}>
+        <li className={FACT}>
           <UsersRound className="size-4 shrink-0 text-teal" aria-hidden />
           <span className="tabular-nums">
             {seatsTotal !== null ? `${filled}/${seatsTotal}` : filled}

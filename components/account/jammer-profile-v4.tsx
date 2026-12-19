@@ -220,20 +220,17 @@ export function JammerProfileV4({
               </p>
             </div>
 
-            {/* Role, engine, language & jam-style badges */}
+            {/* Role, engine, language & jam-style metadata (flat inline, no boxed pills) */}
             {roleKeys.length > 0 || engineLabel || languageLabel || jamStyleLabel || card.badges ? (
-              <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1.5 text-base font-bold text-foreground">
                 {roleKeys.map((roleKey, idx) => (
-                  <span
-                    key={`${roleKey}-${idx}`}
-                    className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-background/60 px-3 text-base font-bold text-foreground"
-                  >
+                  <span key={`${roleKey}-${idx}`} className="inline-flex items-center gap-1.5">
                     <TagMark kind="role" value={roleKey} size="xs" />
                     <span>{labelOf(ROLE_OPTIONS, roleKey) ?? roleKey}</span>
                   </span>
                 ))}
                 {engineLabel && card.defaultEngine ? (
-                  <span className="inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-full border border-border bg-background/60 px-3 text-base font-bold text-foreground">
+                  <span className="inline-flex max-w-full items-center gap-1.5">
                     {hasEngineIcon ? (
                       <TagMark kind="engine" value={card.defaultEngine} size="xs" />
                     ) : (
@@ -243,15 +240,13 @@ export function JammerProfileV4({
                   </span>
                 ) : null}
                 {languageLabel ? (
-                  <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-background/60 px-3 text-base font-bold text-foreground">
+                  <span className="inline-flex items-center gap-1.5">
                     {languageCode ? <span className="font-extrabold text-teal">{languageCode}</span> : null}
                     <span>{languageLabel}</span>
                   </span>
                 ) : null}
                 {jamStyleLabel ? (
-                  <span className="inline-flex min-h-8 items-center rounded-full border border-border bg-background/60 px-3 text-base font-bold text-muted-foreground">
-                    {jamStyleLabel}
-                  </span>
+                  <span className="text-muted-foreground">{jamStyleLabel}</span>
                 ) : null}
                 {card.badges}
               </div>
