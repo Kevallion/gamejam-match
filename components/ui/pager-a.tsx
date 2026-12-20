@@ -46,7 +46,7 @@ export type PagerAProps = {
 }
 
 const CELL =
-  "relative inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-lg px-2 text-base font-bold tabular-nums"
+  "relative inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-lg px-2 text-base font-bold tabular-nums transition-[color,transform] duration-150 active:scale-[0.96] motion-reduce:transition-none motion-reduce:active:scale-100"
 
 /**
  * INT-1: pager A from the v3.4 / v4 mockup.

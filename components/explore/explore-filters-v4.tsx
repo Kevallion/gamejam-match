@@ -26,7 +26,7 @@ export type ExploreFiltersV4Props = {
 }
 
 const ITEM =
-  "flex min-h-11 w-full items-center gap-3 rounded-xl border px-3 text-left text-base font-bold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+  "flex min-h-11 w-full items-center gap-3 rounded-xl border px-3 text-left text-base font-bold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 
 function FilterCount({ value }: { value: number | null | undefined }) {
   if (value == null) return null
@@ -70,7 +70,7 @@ export function ExploreFiltersV4({
   return (
     <div className="flex min-w-0 flex-col gap-6">
       {/* Browse */}
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-1">
         <p className="px-1 text-base font-extrabold text-muted-foreground">Browse</p>
         <button
           type="button"
@@ -131,7 +131,7 @@ export function ExploreFiltersV4({
       </div>
 
       {/* Role needed */}
-      <div className="flex flex-col gap-1.5" role="group" aria-label="Role needed">
+      <div className="flex flex-col gap-1" role="group" aria-label="Role needed">
         <p className="px-1 text-base font-extrabold text-muted-foreground">Role needed</p>
         {ROLE_OPTIONS.map((opt) => {
           const active = role === opt.value
@@ -157,7 +157,7 @@ export function ExploreFiltersV4({
       </div>
 
       {/* Engine */}
-      <div className="flex flex-col gap-1.5" role="group" aria-label="Engine">
+      <div className="flex flex-col gap-1" role="group" aria-label="Engine">
         <p className="px-1 text-base font-extrabold text-muted-foreground">Engine</p>
         {ENGINE_OPTIONS.map((opt) => {
           const active = engine === opt.value
@@ -189,7 +189,7 @@ export function ExploreFiltersV4({
       </div>
 
       {/* Language */}
-      <div className="flex flex-col gap-1.5" role="group" aria-label="Language">
+      <div className="flex flex-col gap-1" role="group" aria-label="Language">
         <p className="px-1 text-base font-extrabold text-muted-foreground">Language</p>
         {LANGUAGE_OPTIONS.map((opt) => {
           const active = language === opt.value

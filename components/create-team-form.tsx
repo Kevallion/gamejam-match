@@ -705,7 +705,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                               <Select value={entry.role} onValueChange={(v) => updateRole(entry.id, "role", v)}>
                                 <SelectTrigger aria-label="Role"
                             aria-invalid={rolesError && !entry.role ? true : undefined}
-                            className="h-11 w-full min-w-0 flex-1 rounded-xl border-border/50 bg-card text-foreground"
+                            className="h-11 w-full min-w-0 flex-1 rounded-xl border-border/70 bg-background/70 text-foreground"
                                   disabled={isLockedInviteRole}
                                 >
                                   <SelectValue placeholder="Select role" />
@@ -723,7 +723,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                               </Select>
 
                               <Select value={entry.level} onValueChange={(v) => updateRole(entry.id, "level", v)}>
-                                <SelectTrigger aria-label="Role experience" aria-invalid={rolesError && entry.role && !entry.level ? true : undefined} className="h-11 w-full min-w-0 flex-1 rounded-xl border-border/50 bg-card text-foreground">
+                                <SelectTrigger aria-label="Role experience" aria-invalid={rolesError && entry.role && !entry.level ? true : undefined} className="h-11 w-full min-w-0 flex-1 rounded-xl border-border/70 bg-background/70 text-foreground">
                                   <SelectValue placeholder="Experience" />
                                 </SelectTrigger>
                                 <SelectContent className="rounded-xl">
@@ -1123,7 +1123,7 @@ function SquadPreviewCard({
   return (
     <aside aria-label="Listing preview" className="hidden min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-6 lg:sticky lg:top-24 lg:flex">
       <h2 className="text-base font-extrabold text-muted-foreground">Preview</h2>
-      <div className="overflow-hidden rounded-2xl border border-border bg-background/40">
+      <div className="overflow-hidden rounded-xl border border-border bg-background/50">
         <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-border bg-muted/30">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={coverSrc} alt="" aria-hidden="true" className="size-full object-cover" />

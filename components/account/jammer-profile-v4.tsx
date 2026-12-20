@@ -197,7 +197,7 @@ export function JammerProfileV4({
       {/* INT-8: v4 Profile Header (replaces old ProfileCard) */}
       <section
         aria-label={`${displayName}'s profile`}
-        className="mb-4 flex min-w-0 flex-col gap-5 rounded-2xl border border-border bg-card p-5 min-[901px]:mb-6 min-[901px]:flex-row min-[901px]:items-center min-[901px]:justify-between min-[901px]:p-6"
+        className="mb-4 flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-4 min-[901px]:mb-6 min-[901px]:flex-row min-[901px]:items-center min-[901px]:justify-between min-[901px]:p-6"
       >
         <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
           <div className="shrink-0">
@@ -215,7 +215,7 @@ export function JammerProfileV4({
               <p className="text-2xl font-extrabold tracking-tight text-foreground [overflow-wrap:anywhere] min-[901px]:text-3xl">
                 {displayName}
               </p>
-              <p className="mt-0.5 text-base font-bold text-muted-foreground [overflow-wrap:anywhere]">
+              <p className="mt-0.5 text-base font-bold tabular-nums text-muted-foreground [overflow-wrap:anywhere]">
                 {subtitleParts.join(" · ")}
               </p>
             </div>

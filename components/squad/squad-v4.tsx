@@ -33,9 +33,9 @@ import { formatTeamToCardData, type TeamRowDb } from "@/lib/team-utils"
  */
 
 export const SQUAD_BTN =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold text-foreground transition-colors hover:border-teal motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold text-foreground transition-[color,background-color,border-color,transform] duration-150 hover:border-teal active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 export const SQUAD_BTN_PRIMARY =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-base font-extrabold text-primary-foreground transition-colors hover:bg-primary/85 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-base font-extrabold text-primary-foreground transition-[color,background-color,transform] duration-150 hover:bg-primary/85 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 const LINK_MORE =
   "inline-flex min-h-11 items-center text-base font-bold text-teal underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal rounded"
 
@@ -357,7 +357,7 @@ export function SquadInfoBoxV4({
   return (
     <aside
       aria-label="Squad info"
-      className={cn("flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-4", className)}
+      className={cn("flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-4 min-[901px]:p-6", className)}
       {...rest}
     >
       {primary ? <div className="flex min-w-0 flex-col gap-2">{primary}</div> : null}
@@ -384,7 +384,7 @@ export function SquadInfoBoxV4({
         </div>
         <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <dt className="font-bold text-muted-foreground">Dates</dt>
-          <dd className="inline-flex min-w-0 items-center gap-2 font-extrabold text-foreground">
+          <dd className="inline-flex min-w-0 items-center gap-2 font-extrabold tabular-nums text-foreground">
             <CalendarDays className="size-4 shrink-0 text-teal" aria-hidden />
             <span className="[overflow-wrap:anywhere]">{datesLabel}</span>
           </dd>
@@ -393,7 +393,7 @@ export function SquadInfoBoxV4({
           <div className="flex min-w-0 flex-col gap-2">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <dt className="font-bold text-muted-foreground">Time left</dt>
-              <dd className="inline-flex items-center gap-2 font-extrabold text-foreground">
+              <dd className="inline-flex items-center gap-2 font-extrabold tabular-nums text-foreground">
                 <Clock className="size-4 shrink-0 text-teal" aria-hidden />
                 {timeLabel}
               </dd>

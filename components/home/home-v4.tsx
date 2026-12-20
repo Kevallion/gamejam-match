@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils"
  */
 
 const BTN =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 text-base font-extrabold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 text-base font-extrabold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 const BTN_PRIMARY = cn(BTN, "border-teal bg-teal text-teal-foreground hover:bg-teal/90 active:opacity-90")
 const BTN_SECONDARY = cn(BTN, "border-control-border bg-card text-foreground hover:border-teal active:opacity-90")
 const LINK_MORE =
@@ -227,7 +227,7 @@ function SidePanels({ uid }: { uid: string | null }) {
         <Link href={dashboardHref("inbox")} className={cn(BTN_SECONDARY, "w-full")}>
           Open inbox
           {unreadCount > 0 ? (
-            <span className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-full bg-pink px-2 text-base font-bold text-pink-foreground">
+            <span className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-full bg-pink px-2 text-base font-bold tabular-nums text-pink-foreground">
               {unreadCount > 99 ? "99+" : unreadCount}
             </span>
           ) : null}
@@ -243,7 +243,7 @@ function MySquadsSidebar({ uid }: { uid: string | null }) {
   const unread = useSquadUnread(squadIds)
 
   return (
-    <aside aria-label="My squads" className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-4">
+    <aside aria-label="My squads" className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-background p-4">
       <div className="flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-lg font-extrabold text-foreground">
           <UsersRound className="size-4 shrink-0 text-teal" aria-hidden />

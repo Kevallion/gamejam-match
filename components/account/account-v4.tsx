@@ -11,11 +11,11 @@ import { cn } from "@/lib/utils"
  */
 
 export const ACC_BTN =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold text-foreground transition-colors hover:bg-muted motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:cursor-not-allowed disabled:opacity-60"
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold text-foreground transition-[color,background-color,border-color,transform] duration-150 hover:bg-muted active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:cursor-not-allowed disabled:opacity-60"
 export const ACC_BTN_PRIMARY =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-teal bg-teal px-4 text-base font-extrabold text-teal-foreground transition-opacity hover:opacity-90 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:cursor-not-allowed disabled:opacity-60"
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-teal bg-teal px-4 text-base font-extrabold text-teal-foreground transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:cursor-not-allowed disabled:opacity-60"
 export const ACC_BTN_DANGER =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-destructive/60 bg-transparent px-4 text-base font-bold text-destructive transition-colors hover:bg-destructive/10 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:cursor-not-allowed disabled:opacity-60"
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-destructive/60 bg-transparent px-4 text-base font-bold text-destructive transition-[color,background-color,transform] duration-150 hover:bg-destructive/10 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:cursor-not-allowed disabled:opacity-60"
 export const ACC_LINK =
   "inline-flex min-h-11 items-center rounded-lg text-base font-bold text-teal underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 
@@ -67,7 +67,7 @@ export function AccountCard({
           <h2 id={headingId} className={cn("text-xl font-extrabold text-foreground", tone === "danger" && "text-destructive")}>
             {title}
           </h2>
-          {meta ? <span className="text-base font-bold text-muted-foreground">{meta}</span> : null}
+          {meta ? <span className="text-base font-bold tabular-nums text-muted-foreground">{meta}</span> : null}
           {action ? <div className="ml-auto">{action}</div> : null}
         </div>
       ) : null}

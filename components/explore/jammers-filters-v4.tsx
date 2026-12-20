@@ -33,7 +33,7 @@ export type JammersFiltersV4Props = {
 }
 
 const ITEM =
-  "flex min-h-11 w-full items-center gap-3 rounded-xl border px-3 text-left text-base font-bold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+  "flex min-h-11 w-full items-center gap-3 rounded-xl border px-3 text-left text-base font-bold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 
 /**
  * INT-9: v4 left filter column for /find-members (Available & Directory),
@@ -64,7 +64,7 @@ export function JammersFiltersV4({
   return (
     <div className="flex min-w-0 flex-col gap-6">
       {/* Browse */}
-      <div className="flex flex-col gap-1.5" role="group" aria-label="Browse">
+      <div className="flex flex-col gap-1" role="group" aria-label="Browse">
         <p className="px-1 text-base font-extrabold text-muted-foreground">Browse</p>
         <button
           type="button"
@@ -103,7 +103,7 @@ export function JammersFiltersV4({
       </div>
 
       {/* Role */}
-      <div className="flex flex-col gap-1.5" role="group" aria-label="Role">
+      <div className="flex flex-col gap-1" role="group" aria-label="Role">
         <p className="px-1 text-base font-extrabold text-muted-foreground">Role</p>
         {ROLE_OPTIONS.map((opt) => {
           const active = role === opt.value
@@ -128,7 +128,7 @@ export function JammersFiltersV4({
       </div>
 
       {/* Engine */}
-      <div className="flex flex-col gap-1.5" role="group" aria-label="Engine">
+      <div className="flex flex-col gap-1" role="group" aria-label="Engine">
         <p className="px-1 text-base font-extrabold text-muted-foreground">Engine</p>
         {ENGINE_OPTIONS.map((opt) => {
           const active = engine === opt.value
@@ -159,7 +159,7 @@ export function JammersFiltersV4({
       </div>
 
       {/* Experience */}
-      <div className="flex flex-col gap-1.5" role="group" aria-label="Experience">
+      <div className="flex flex-col gap-1" role="group" aria-label="Experience">
         <p className="px-1 text-base font-extrabold text-muted-foreground">Experience</p>
         {EXPERIENCE_OPTIONS.map((opt) => {
           const active = level === opt.value
@@ -183,7 +183,7 @@ export function JammersFiltersV4({
       </div>
 
       {/* Language */}
-      <div className="flex flex-col gap-1.5" role="group" aria-label="Language">
+      <div className="flex flex-col gap-1" role="group" aria-label="Language">
         <p className="px-1 text-base font-extrabold text-muted-foreground">Language</p>
         {LANGUAGE_OPTIONS.map((opt) => {
           const active = language === opt.value
@@ -211,7 +211,7 @@ export function JammersFiltersV4({
       </div>
 
       {/* Code language */}
-      <div className="flex flex-col gap-1.5" role="group" aria-label="Code">
+      <div className="flex flex-col gap-1" role="group" aria-label="Code">
         <p className="px-1 text-base font-extrabold text-muted-foreground">Code</p>
         {PROGRAMMING_LANGUAGE_OPTIONS.map((opt) => {
           const active = programmingLanguage === opt.value

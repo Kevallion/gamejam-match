@@ -388,6 +388,10 @@ a,
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-size: 1rem;
@@ -405,16 +409,19 @@ a,
     font-size: 2rem;
     line-height: 1.2;
     font-weight: 800;
+    letter-spacing: -0.025em;
   }
   h2 {
     font-size: 1.5rem;
     line-height: 1.25;
     font-weight: 700;
+    letter-spacing: -0.015em;
   }
   h3 {
     font-size: 1.25rem;
     line-height: 1.3;
     font-weight: 700;
+    letter-spacing: -0.01em;
   }
   p, li, figcaption {
     text-wrap: pretty;

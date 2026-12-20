@@ -24,7 +24,7 @@ type LoadState = "loading" | "ready" | "error"
 const STEP = 48
 
 const FILTER_ITEM =
-  "flex min-h-11 w-full items-center gap-3 rounded-xl border px-3 text-left text-base font-bold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+  "flex min-h-11 w-full items-center gap-3 rounded-xl border px-3 text-left text-base font-bold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 
 /** Loads every available jammer through the existing public read action (no new data). */
 export function useAvailableJammers() {
@@ -218,7 +218,7 @@ function ExploreJammersSidebar({
   return (
     <div className="flex min-w-0 flex-col gap-6">
       {/* Availability */}
-      <div className="flex flex-col gap-1.5" role="group" aria-label="Availability">
+      <div className="flex flex-col gap-1" role="group" aria-label="Availability">
         <p className="px-1 text-base font-extrabold text-muted-foreground">Availability</p>
         <button
           type="button"
@@ -252,7 +252,7 @@ function ExploreJammersSidebar({
       </div>
 
       {/* Role */}
-      <div className="flex flex-col gap-1.5" role="group" aria-label="Role">
+      <div className="flex flex-col gap-1" role="group" aria-label="Role">
         <p className="px-1 text-base font-extrabold text-muted-foreground">Role</p>
         {ROLE_OPTIONS.map((opt) => {
           const active = role === opt.value
@@ -278,7 +278,7 @@ function ExploreJammersSidebar({
       </div>
 
       {/* Engine */}
-      <div className="flex flex-col gap-1.5" role="group" aria-label="Engine">
+      <div className="flex flex-col gap-1" role="group" aria-label="Engine">
         <p className="px-1 text-base font-extrabold text-muted-foreground">Engine</p>
         {ENGINE_OPTIONS.map((opt) => {
           const active = engine === opt.value
@@ -310,7 +310,7 @@ function ExploreJammersSidebar({
       </div>
 
       {/* Language */}
-      <div className="flex flex-col gap-1.5" role="group" aria-label="Language">
+      <div className="flex flex-col gap-1" role="group" aria-label="Language">
         <p className="px-1 text-base font-extrabold text-muted-foreground">Language</p>
         {LANGUAGE_OPTIONS.map((opt) => {
           const active = language === opt.value

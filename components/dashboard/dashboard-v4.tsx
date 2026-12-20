@@ -47,9 +47,9 @@ const DASH_TABS: { id: DashTab; label: string }[] = [
 const NEEDS_YOU_CAP = 6
 
 const BTN =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold text-foreground transition-colors hover:bg-muted active:opacity-85 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:cursor-not-allowed disabled:opacity-60"
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold text-foreground transition-[color,background-color,border-color,transform] duration-150 hover:bg-muted active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:cursor-not-allowed disabled:opacity-60"
 const BTN_PRIMARY =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-teal bg-teal px-4 text-base font-extrabold text-teal-foreground transition-opacity hover:opacity-90 active:opacity-80 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:cursor-not-allowed disabled:opacity-60"
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-teal bg-teal px-4 text-base font-extrabold text-teal-foreground transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:cursor-not-allowed disabled:opacity-60"
 const LINK_MORE =
   "inline-flex min-h-11 items-center rounded-lg text-base font-bold text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 
@@ -83,7 +83,7 @@ function SectionHead({ id, title, meta, action }: { id: string; title: string; m
       <h2 id={id} className="text-2xl font-extrabold tracking-tight text-foreground">
         {title}
       </h2>
-      {meta ? <span className="text-base font-bold text-muted-foreground">{meta}</span> : null}
+      {meta ? <span className="text-base font-bold tabular-nums text-muted-foreground">{meta}</span> : null}
       {action ? <div className="ml-auto">{action}</div> : null}
     </div>
   )
@@ -91,7 +91,7 @@ function SectionHead({ id, title, meta, action }: { id: string; title: string; m
 
 function Panel({ title, id, children, className }: { title?: string; id?: string; children: ReactNode; className?: string }) {
   return (
-    <section aria-labelledby={title ? id : undefined} className={cn("min-w-0 rounded-2xl border border-border bg-card p-4 min-[901px]:p-5", className)}>
+    <section aria-labelledby={title ? id : undefined} className={cn("min-w-0 rounded-2xl border border-border bg-card p-4 min-[901px]:p-6", className)}>
       {title ? (
         <h2 id={id} className="mb-3 text-xl font-extrabold text-foreground">
           {title}
