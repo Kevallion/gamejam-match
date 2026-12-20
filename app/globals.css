@@ -423,6 +423,12 @@ a,
     background: var(--primary);
     color: var(--primary-foreground);
   }
+  input, textarea {
+    caret-color: var(--primary);
+  }
+  a {
+    text-underline-offset: 0.2em;
+  }
 }
 
 /* Stats, counters, XP, team size — Nunito + fixed-width figures. */

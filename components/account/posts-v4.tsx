@@ -127,20 +127,20 @@ export function MyPostsV4({ posts, loading, loadError, onRetry, renewingPostId, 
       ) : (
         <div className="grid min-w-0 gap-6 min-[901px]:grid-cols-12 min-[901px]:items-start">
           <AccountCard title="Active" headingId="posts-active" meta={`${posts.length} of ${QUOTA}`} className="min-[901px]:col-span-8">
-            <ul className="flex min-w-0 flex-col gap-3" aria-labelledby="posts-active">
+            <ul className="flex min-w-0 flex-col divide-y divide-border" aria-labelledby="posts-active">
               {posts.map((post) => {
                 const renewing = renewingPostId === post.id
                 const days = daysUntil(post.expires_at)
                 const kudos = kudosTotal(post.kudosCounts)
                 const facts = [post.experience, post.engine, post.language].filter((v): v is string => Boolean(v?.trim()))
                 return (
-                  <li key={post.id} className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-background/40 p-4">
+                  <li key={post.id} className="flex min-w-0 flex-col gap-3 py-4 first:pt-0 last:pb-0">
                     <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
                       <h3 className="min-w-0 text-lg font-extrabold text-foreground [overflow-wrap:anywhere]">{post.jam?.title?.trim() || "Any jam"}</h3>
                       <span
                         className={cn(
-                          "inline-flex min-h-8 shrink-0 items-center rounded-full border px-3 text-base font-bold",
-                          days <= 3 ? "border-peach/50 text-peach" : "border-border text-muted-foreground",
+                          "shrink-0 text-base font-bold tabular-nums",
+                          days <= 3 ? "text-peach" : "text-muted-foreground",
                         )}
                       >
                         {days === 0 ? "Expires today" : `Expires in ${days} d`}

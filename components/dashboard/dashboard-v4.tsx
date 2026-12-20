@@ -415,7 +415,7 @@ function NeedsYou({
               <div key={g.key} className="flex flex-col gap-2">
                 <p className="flex items-center gap-2 text-base font-extrabold text-muted-foreground">
                   {g.label}
-                  <span className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-full border border-border px-2 text-base font-bold text-foreground">
+                  <span className="font-bold tabular-nums text-foreground">
                     {g.key === "message" && messages.some((m) => m.entry?.capped) ? "99+" : g.count}
                   </span>
                 </p>
@@ -691,9 +691,6 @@ function Recommended({ ready, teams }: { ready: boolean; teams: SmartRecommended
                 >
                   <div className="relative w-24 shrink-0 overflow-hidden border-r border-border bg-muted/30 min-[380px]:w-28 sm:aspect-[16/9] sm:w-full sm:border-b sm:border-r-0">
                     <img src={squadCoverSrc(team.id)} alt="" aria-hidden="true" className="size-full object-cover" />
-                    <span className="pointer-events-none absolute left-2.5 top-2.5 hidden rounded-full border border-teal/50 bg-background/90 px-2.5 py-0.5 text-base font-extrabold text-teal sm:inline-flex">
-                      Match
-                    </span>
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-3.5 sm:p-4">
                     <span className="text-lg font-extrabold text-foreground [overflow-wrap:anywhere]">{team.team_name}</span>

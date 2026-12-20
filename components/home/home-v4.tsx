@@ -29,8 +29,8 @@ import { cn } from "@/lib/utils"
 
 const BTN =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 text-base font-extrabold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-const BTN_PRIMARY = cn(BTN, "border-teal bg-teal text-teal-foreground hover:bg-teal/90")
-const BTN_SECONDARY = cn(BTN, "border-control-border bg-card text-foreground hover:border-teal")
+const BTN_PRIMARY = cn(BTN, "border-teal bg-teal text-teal-foreground hover:bg-teal/90 active:opacity-90")
+const BTN_SECONDARY = cn(BTN, "border-control-border bg-card text-foreground hover:border-teal active:opacity-90")
 const LINK_MORE =
   "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-1 text-base font-bold text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 
@@ -114,8 +114,8 @@ function FeaturedJam({ jams, state, reload }: { jams: JamRow[]; state: "loading"
       <div className="grid justify-items-start gap-4 max-[900px]:gap-2">
         <span
           className={cn(
-            "inline-flex min-h-8 items-center gap-2 rounded-full border px-3 text-base font-bold",
-            pill?.live ? "border-pink/60 text-pink-text" : "border-teal/60 text-teal",
+            "inline-flex items-center gap-2 text-base font-bold",
+            pill?.live ? "min-h-8 rounded-full border border-pink/60 px-3 text-pink-text" : "text-teal",
           )}
         >
           <CalendarDays className="size-4 shrink-0" aria-hidden />

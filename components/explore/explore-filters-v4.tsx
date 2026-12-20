@@ -175,7 +175,7 @@ export function ExploreFiltersV4({
               )}
             >
               {opt.value === "pico8" || opt.value === "custom" ? (
-                <span aria-hidden="true" className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-background text-muted-foreground">
+                <span aria-hidden="true" className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-muted/40 text-muted-foreground">
                   <Cpu className="size-3.5" />
                 </span>
               ) : (
@@ -207,7 +207,7 @@ export function ExploreFiltersV4({
                   : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
               )}
             >
-              <span className="inline-flex min-w-7 items-center justify-center rounded-md border border-border px-1 text-base font-extrabold text-foreground">
+              <span className="inline-flex w-7 shrink-0 items-center justify-center text-base font-extrabold text-teal">
                 {code}
               </span>
               <span className="min-w-0 flex-1 truncate">{opt.label}</span>

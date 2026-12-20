@@ -91,7 +91,7 @@ function ShotFrame({ shot, eager = false }: { shot: Shot; eager?: boolean }) {
         <i className="size-3 shrink-0 rounded-full border border-control-border" />
         <i className="size-3 shrink-0 rounded-full border border-control-border" />
         <i className="size-3 shrink-0 rounded-full border border-control-border" />
-        <span className="ml-2 min-w-0 flex-1 truncate rounded-full border border-border bg-background px-4 py-1 text-base font-bold text-muted-foreground">
+        <span className="ml-2 min-w-0 flex-1 truncate text-base font-bold text-muted-foreground">
           {shot.url}
         </span>
       </div>
@@ -167,9 +167,9 @@ type TourId = "dashboard" | "squad" | "explore" | "profile" | "messages" | "badg
 type TagTone = "teal" | "lavender" | "pink"
 
 const TAG_TONE: Record<TagTone, string> = {
-  teal: "border-teal/60 text-teal",
-  lavender: "border-lavender/60 text-lavender-text",
-  pink: "border-pink/60 text-pink-text",
+  teal: "bg-teal",
+  lavender: "bg-lavender",
+  pink: "bg-pink",
 }
 
 const TOUR: { id: TourId; label: string; title: string; body: string; tags: [string, string, string]; shot: Shot }[] = [
@@ -311,15 +311,13 @@ function Tour() {
           <div className="grid min-w-0 content-center justify-items-start gap-4 max-[900px]:gap-2">
             <h3 className="text-[1.75rem] font-extrabold leading-tight tracking-tight text-foreground max-[900px]:text-2xl">{t.title}</h3>
             <p className="max-w-[44ch] text-lg text-muted-foreground max-[900px]:text-base">{t.body}</p>
-            <ul aria-label="Highlights" className="flex list-none flex-wrap gap-2 p-0 max-[560px]:hidden">
+            <ul aria-label="Highlights" className="flex list-none flex-wrap items-center gap-x-4 gap-y-2 p-0 max-[560px]:hidden">
               {t.tags.map((tag, i) => (
                 <li
                   key={tag}
-                  className={cn(
-                    "inline-flex min-h-8 items-center rounded-full border px-3 text-base font-bold",
-                    TAG_TONE[(["teal", "lavender", "pink"] as const)[i]],
-                  )}
+                  className="inline-flex items-center gap-2 text-base font-bold text-foreground"
                 >
+                  <span className={cn("size-2 shrink-0 rounded-full", TAG_TONE[(["teal", "lavender", "pink"] as const)[i]])} aria-hidden />
                   {tag}
                 </li>
               ))}

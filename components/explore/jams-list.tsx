@@ -88,8 +88,12 @@ export function JamRows({ jams, now = Date.now() }: { jams: JamRow[]; now?: numb
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-muted-foreground">
                 <span
                   className={cn(
-                    "inline-flex min-h-7 items-center rounded-full border px-2 font-bold",
-                    status.tone === "live" ? "border-pink/60 text-pink" : status.tone === "soon" ? "border-teal/60 text-teal" : "border-border",
+                    "inline-flex items-center font-bold",
+                    status.tone === "live"
+                      ? "min-h-7 rounded-full border border-pink/60 px-2.5 text-pink"
+                      : status.tone === "soon"
+                        ? "text-teal"
+                        : "text-muted-foreground",
                   )}
                 >
                   {status.label}

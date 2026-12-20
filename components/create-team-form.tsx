@@ -1122,7 +1122,7 @@ function SquadPreviewCard({
   const timing = formatSquadCardTiming(jamStartDate ?? null, jamEndDate ?? null, previewStatus)
   return (
     <aside aria-label="Listing preview" className="hidden min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-6 lg:sticky lg:top-24 lg:flex">
-      <h2 className="text-base font-extrabold uppercase tracking-wide text-muted-foreground">Preview</h2>
+      <h2 className="text-base font-extrabold text-muted-foreground">Preview</h2>
       <div className="overflow-hidden rounded-2xl border border-border bg-background/40">
         <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-border bg-muted/30">
           {/* eslint-disable-next-line @next/next/no-img-element */}
