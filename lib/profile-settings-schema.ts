@@ -5,6 +5,7 @@ import {
   PROGRAMMING_LANGUAGE_OPTIONS,
   ROLE_OPTIONS,
 } from "@/lib/constants"
+import { PORTFOLIO_URL_ERROR, PORTFOLIO_URL_MAX_LENGTH, normalizePortfolioUrl } from "@/lib/portfolio-url"
 
 const ROLE_VALUES = ROLE_OPTIONS.map((option) => option.value)
 const EXPERIENCE_VALUES = EXPERIENCE_OPTIONS.map((option) => option.value)
@@ -29,7 +30,21 @@ export const saveProfileSettingsSchema = z
       .array(z.enum(PROGRAMMING_LANGUAGE_VALUES as [string, ...string[]]))
       .max(10)
       .optional(),
-    portfolioUrl: z.string().trim().max(500).nullable().optional(),
+    portfolioUrl: z
+      .string()
+      .trim()
+      .max(PORTFOLIO_URL_MAX_LENGTH, `Portfolio link must be ${PORTFOLIO_URL_MAX_LENGTH} characters or fewer.`)
+      .superRefine((value, ctx) => {
+        if (!value) return
+        if (!normalizePortfolioUrl(value)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: PORTFOLIO_URL_ERROR,
+          })
+        }
+      })
+      .nullable()
+      .optional(),
     jamStyle: z.enum(JAM_STYLE_VALUES as [string, ...string[]]).nullable().optional(),
     roles: z.array(profileRoleSchema).max(2, "You can only keep up to 2 roles."),
   })

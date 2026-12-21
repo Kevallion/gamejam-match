@@ -9,6 +9,7 @@ import type { GamificationRewardSummary } from "@/lib/gamification-reward-types"
 import { gamificationRewardHasToast } from "@/lib/gamification-reward-types"
 import { readOwnDiscordUsername, upsertOwnDiscordUsername } from "@/lib/profile-discord"
 import { resolveUsernameSubmission } from "@/lib/name-limits"
+import { normalizePortfolioUrl, validatePortfolioUrl } from "@/lib/portfolio-url"
 
 export type OnboardingGamificationStep = {
   action: string
@@ -56,7 +57,11 @@ export async function completeOnboarding(
   const pickedDefaultEngine = input.defaultEngine?.trim() || null
   const pickedDefaultLanguage = input.defaultLanguage?.trim() || null
   const pickedDiscord = input.discordUsername?.trim() || null
-  const pickedPortfolio = input.portfolioUrl?.trim() || null
+  const portfolioCheck = validatePortfolioUrl(input.portfolioUrl)
+  if (!portfolioCheck.ok) {
+    return { success: false, error: portfolioCheck.error }
+  }
+  const pickedPortfolio = portfolioCheck.value
   // Only insert when the client explicitly sends true (avoids accidental defaults).
   const publishImmediately = input.publishImmediately === true
 
@@ -109,11 +114,11 @@ export async function completeOnboarding(
   )
   const storedDiscord = await readOwnDiscordUsername(supabase, user.id)
   const mergedDiscord = firstNonEmpty(pickedDiscord, storedDiscord)
-  const mergedPortfolio = firstNonEmpty(
-    pickedPortfolio,
-    existingProfile?.portfolio_link,
-    existingProfile?.portfolio_url,
-  )
+  const mergedPortfolio =
+    pickedPortfolio ??
+    normalizePortfolioUrl(existingProfile?.portfolio_link) ??
+    normalizePortfolioUrl(existingProfile?.portfolio_url) ??
+    null
 
   // Prefer UPDATE on the existing signup row (same path as Settings).
   // Upsert/INSERT can fail or skip columns when the profile already exists.
