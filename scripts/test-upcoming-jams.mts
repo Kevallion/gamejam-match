@@ -1,4 +1,4 @@
-import assert from "node:assert/strict"
+﻿import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -242,8 +242,8 @@ await test("cron and public routes keep the expected wiring", () => {
   assert.match(publicRoute, /s-maxage=300/)
   assert.match(publicRoute, /stale-while-revalidate/)
   assert.match(publicRoute, /\.gt\("end_at"/)
-  assert.match(publicRoute, /\.order\("joined_count"/)
-  assert.match(publicRoute, /\.limit\(10\)/)
+  assert.match(publicRoute, /buildUpcomingJamsApiResponse/)
+  assert.match(publicRoute, /\.gt\("expires_at"/)
   assert.doesNotMatch(publicRoute, /ITCH_JAMS_LISTING_URL|fetchItchJamsListingHtml|fetch\(/)
 
   const vercelJson = JSON.parse(vercel) as { crons: { path: string; schedule: string }[] }
