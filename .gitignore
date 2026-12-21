@@ -45,3 +45,7 @@ supabase/.temp/
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local Cursor config (never commit)
+.cursor/mcp.json
+.cursor/settings.json

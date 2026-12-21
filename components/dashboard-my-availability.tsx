@@ -1,6 +1,7 @@
 "use client"
 
 import { cn } from "@/lib/utils"
+import { toSafeExternalUrl } from "@/lib/safe-url"
 import { UserAvatar } from "@/components/user-avatar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter } from "@/components/ui/card"
@@ -102,9 +103,9 @@ function AnnouncementCard({ post, onDelete, onRenew, isRenewing, profileAvatarUr
         {post.jam?.title && (
           <div className="flex items-center gap-2 rounded-xl border border-border/50 bg-secondary/20 px-3 py-2">
             <Target className="size-4 shrink-0 text-lavender" />
-            {post.jam.url ? (
+            {toSafeExternalUrl(post.jam.url) ? (
               <a
-                href={post.jam.url}
+                href={toSafeExternalUrl(post.jam.url) ?? undefined}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-sm font-medium text-lavender hover:underline"
@@ -123,9 +124,9 @@ function AnnouncementCard({ post, onDelete, onRenew, isRenewing, profileAvatarUr
         ) : null}
 
         {/* Portfolio */}
-        {post.portfolio_link ? (
+        {toSafeExternalUrl(post.portfolio_link) ? (
           <a
-            href={post.portfolio_link}
+            href={toSafeExternalUrl(post.portfolio_link) ?? undefined}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 text-sm text-lavender hover:underline"

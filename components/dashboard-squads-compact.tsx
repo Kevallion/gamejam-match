@@ -16,6 +16,7 @@ import { UserAvatar } from "@/components/user-avatar"
 import type { TeamData } from "@/components/dashboard-my-teams"
 import { ICON } from "@/lib/icons"
 import { cn } from "@/lib/utils"
+import { toSafeExternalUrl } from "@/lib/safe-url"
 
 function isExpiringSoon(expiresAt: string | null | undefined): boolean {
   if (!expiresAt) return false
@@ -150,9 +151,9 @@ function SquadCardCompact({
               <DropdownMenuItem asChild>
                 <Link prefetch={false} href={`/teams/${team.id}`}>View squad</Link>
               </DropdownMenuItem>
-              {team.discord_link ? (
+              {toSafeExternalUrl(team.discord_link) ? (
                 <DropdownMenuItem asChild>
-                  <a href={team.discord_link} target="_blank" rel="noopener noreferrer">
+                  <a href={toSafeExternalUrl(team.discord_link) ?? undefined} target="_blank" rel="noopener noreferrer">
                     Discord
                   <span className="sr-only"> (opens in a new tab)</span></a>
                 </DropdownMenuItem>

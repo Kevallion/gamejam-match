@@ -5,6 +5,7 @@
 import Link from "next/link"
 import { CalendarDays, Check, Clock, Sparkles, Timer, UsersRound } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { toSafeExternalUrl } from "@/lib/safe-url"
 import { engineOptionKey, languageOptionLabel } from "@/lib/constants"
 import { TagIconRow, TagMark } from "@/components/tag-icon"
 import { getJamListingStatus, type JamListingStatus } from "@/lib/jam-calendar-status"
@@ -76,7 +77,7 @@ export function JamTitleBlock({
   const baseClassName = "block min-w-0 max-w-full break-words"
   const label = (team.itchJam?.title?.trim() || team.jam || "").trim()
   if (!label) return null
-  const url = team.itchJam?.url?.trim()
+  const url = toSafeExternalUrl(team.itchJam?.url)
   if (url) {
     return (
       <a

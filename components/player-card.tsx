@@ -26,6 +26,7 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import { supabase } from "@/lib/supabase"
 import { cn } from "@/lib/utils"
+import { toSafeExternalUrl } from "@/lib/safe-url"
 import { EXPERIENCE_RANK, engineOptionKey } from "@/lib/constants"
 import { jammerAvatarTransitionName } from "@/lib/view-transition-names"
 import {
@@ -533,9 +534,9 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
               {player.jam?.title && (
                 <div className="flex items-center gap-2 rounded-xl border border-border/60 bg-muted/30 px-3 py-2 text-base">
                   <Target className="size-4 shrink-0 text-lavender" />
-                  {player.jam.url ? (
+                  {toSafeExternalUrl(player.jam.url) ? (
                     <a
-                      href={player.jam.url}
+                      href={toSafeExternalUrl(player.jam.url) ?? undefined}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex cursor-pointer items-center gap-2 font-medium text-lavender hover:underline"
@@ -560,9 +561,9 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
               </div>
 
               {/* Portfolio */}
-              {player.portfolio_link && (
+              {toSafeExternalUrl(player.portfolio_link) && (
                 <a
-                  href={player.portfolio_link}
+                  href={toSafeExternalUrl(player.portfolio_link) ?? undefined}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border/60 px-4 py-3 text-base font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"

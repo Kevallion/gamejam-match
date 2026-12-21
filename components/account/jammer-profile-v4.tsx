@@ -4,6 +4,7 @@ import { ViewTransition, type ComponentProps, type ReactNode } from "react"
 import Link from "next/link"
 import { Cpu, ExternalLink, Eye, Pencil, Share2 } from "lucide-react"
 import { toast } from "sonner"
+import { toSafeExternalUrl } from "@/lib/safe-url"
 import type { ProfileCard } from "@/components/profile-card"
 import { UserAvatar } from "@/components/user-avatar"
 import { TagMark } from "@/components/tag-icon"
@@ -281,8 +282,8 @@ export function JammerProfileV4({
               </button>
             </>
           )}
-          {portfolioUrl ? (
-            <a href={portfolioUrl} target="_blank" rel="noopener noreferrer" className={ACC_BTN}>
+          {toSafeExternalUrl(portfolioUrl) ? (
+            <a href={toSafeExternalUrl(portfolioUrl) ?? undefined} target="_blank" rel="noopener noreferrer" className={ACC_BTN}>
               Portfolio
               <ExternalLink className="size-4" aria-hidden />
               <span className="sr-only"> (opens in a new tab)</span>

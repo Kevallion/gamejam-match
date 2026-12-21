@@ -38,6 +38,16 @@ const SECTIONS: LegalSection[] = [
             channels indicated on the site or the associated Discord
             community.
           </p>
+          <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+            Contact, including personal data (GDPR) requests:{" "}
+            <a
+              href="mailto:contact@gamejamcrew.com"
+              className="font-medium text-primary underline underline-offset-4 [overflow-wrap:anywhere] hover:text-primary/80"
+            >
+              contact@gamejamcrew.com
+            </a>
+            .
+          </p>
         </>
       ),
     },

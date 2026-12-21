@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { TagLabel } from "@/components/tag-icon"
 import { ROLE_STYLES } from "@/lib/constants"
+import { toSafeExternalUrl } from "@/lib/safe-url"
 import { MessageCircle, Send, UserRoundPlus, CircleX } from "lucide-react"
 import { IconTile } from "@/components/ui/app-icon"
 
@@ -126,9 +127,9 @@ export function DashboardSentOutbox({
                       <span className={st.className}>{st.label}</span>
                     </div>
                     <div className="flex shrink-0 flex-wrap items-center gap-2">
-                      {app.status === "accepted" && app.discord_link ? (
+                      {app.status === "accepted" && toSafeExternalUrl(app.discord_link) ? (
                         <a
-                          href={app.discord_link}
+                          href={toSafeExternalUrl(app.discord_link) ?? undefined}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-2 rounded-xl bg-[#5865F2]/90 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-[#4752C4]"

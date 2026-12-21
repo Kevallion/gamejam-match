@@ -1,6 +1,7 @@
 "use client"
 
 import { cn } from "@/lib/utils"
+import { toSafeExternalUrl } from "@/lib/safe-url"
 import { useEffect, useMemo, useState } from "react"
 import { sendTeamInvitation } from "@/app/actions/invite-actions"
 import { showGamificationRewards } from "@/components/gamification-reward-toasts"
@@ -406,7 +407,7 @@ export function DashboardMyTeams({
                       </Link>
                     </Button>
                     <div className="flex w-full gap-2">
-                      {team.discord_link ? (
+                      {toSafeExternalUrl(team.discord_link) ? (
                         <Button
                           asChild
                           variant="outline"
@@ -414,7 +415,7 @@ export function DashboardMyTeams({
                           className="flex-1 gap-2 rounded-xl border-primary/30 text-primary hover:bg-primary/10 hover:text-primary text-xs"
                         >
                           <a
-                            href={team.discord_link}
+                            href={toSafeExternalUrl(team.discord_link) ?? undefined}
                             target="_blank"
                             rel="noopener noreferrer"
                           >

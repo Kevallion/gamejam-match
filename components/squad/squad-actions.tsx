@@ -26,6 +26,7 @@ import { JoinSquadDiscordButton } from "@/components/join-squad-discord-button"
 import { leaveTeam } from "@/app/actions/team-membership-actions"
 import { shareLink } from "@/lib/share-link"
 import { cn } from "@/lib/utils"
+import { toSafeExternalUrl } from "@/lib/safe-url"
 
 type SquadActionsProps = {
   teamId: string
@@ -46,7 +47,8 @@ const SECONDARY = "min-h-11 flex-1 basis-28 gap-2 rounded-xl px-3 text-base lg:f
  * Squad space action bar. Manage and Invite are owner-only; other members get Leave,
  * which calls the existing leaveTeam server action (it keeps its own session and owner checks).
  */
-export function SquadActions({ teamId, teamName, isOwner, discordLink, variant = "inline" }: SquadActionsProps) {
+export function SquadActions({ teamId, teamName, isOwner, discordLink: rawDiscordLink, variant = "inline" }: SquadActionsProps) {
+  const discordLink = toSafeExternalUrl(rawDiscordLink)
   const router = useRouter()
   const [leaveOpen, setLeaveOpen] = useState(false)
   const [leaving, setLeaving] = useState(false)

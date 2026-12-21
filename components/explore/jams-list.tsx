@@ -11,6 +11,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { PagerA } from "@/components/ui/pager-a"
 import { usePaged } from "@/components/explore/use-paged"
 import { cn } from "@/lib/utils"
+import { toSafeExternalUrl } from "@/lib/safe-url"
 import { jamCoverSrc } from "@/lib/v4-art"
 
 type JamRow = {
@@ -107,8 +108,8 @@ export function JamRows({ jams, now = Date.now() }: { jams: JamRow[]; now?: numb
         const cls = "flex min-h-16 w-full items-center gap-3 rounded-2xl border border-border bg-card p-3 text-left transition-colors hover:border-teal/60 motion-reduce:transition-none"
         return (
           <li key={jam.id} className="min-w-0">
-            {jam.url ? (
-              <a href={jam.url} target="_blank" rel="noopener noreferrer" className={cls} aria-label={`${title} (opens itch.io in a new tab)`}>
+            {toSafeExternalUrl(jam.url) ? (
+              <a href={toSafeExternalUrl(jam.url) ?? undefined} target="_blank" rel="noopener noreferrer" className={cls} aria-label={`${title} (opens itch.io in a new tab)`}>
                 {body}
               </a>
             ) : (
