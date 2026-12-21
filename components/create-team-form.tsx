@@ -92,14 +92,22 @@ function nextRoleId() {
   return roleIdCounter++
 }
 
+function clampQueryJamName(raw: string | null | undefined): string {
+  const trimmed = typeof raw === "string" ? raw.trim() : ""
+  if (!trimmed) return ""
+  return [...trimmed].slice(0, JAM_NAME_LIMITS.max).join("").trim()
+}
+
 export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTeamFormProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const totalSteps = 4
   const [step, setStep] = useState(1)
   const [loading, setLoading] = useState(false)
+  const queryJamName = clampQueryJamName(searchParams.get("jam"))
+  const appliedQueryJamRef = useRef(queryJamName)
   const [teamName, setTeamName] = useState("")
-  const [jamName, setJamName] = useState("")
+  const [jamName, setJamName] = useState(() => queryJamName)
   const [engine, setEngine] = useState("")
   const [language, setLanguage] = useState("")
   const [teamVibe, setTeamVibe] = useState("")
@@ -150,6 +158,12 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
       ? ROLE_OPTIONS.find((opt) => opt.value === requestedTargetRole) ?? null
       : null
   const [inviteMessage, setInviteMessage] = useState("")
+
+  useEffect(() => {
+    if (!queryJamName || appliedQueryJamRef.current === queryJamName) return
+    appliedQueryJamRef.current = queryJamName
+    setJamName((prev) => (prev.trim() ? prev : queryJamName))
+  }, [queryJamName])
 
   useEffect(() => {
     if (!inviteContext) return

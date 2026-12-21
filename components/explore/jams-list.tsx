@@ -1,10 +1,8 @@
 "use client"
 
-/* eslint-disable @next/next/no-img-element, react-hooks/set-state-in-effect, react-hooks/purity */
-
 import { useCallback, useEffect, useState } from "react"
-import { CalendarDays, ExternalLink } from "lucide-react"
-import { supabase } from "@/lib/supabase"
+import Link from "next/link"
+import { CalendarDays, ExternalLink, UsersRound } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
@@ -12,109 +10,237 @@ import { PagerA } from "@/components/ui/pager-a"
 import { usePaged } from "@/components/explore/use-paged"
 import { cn } from "@/lib/utils"
 import { toSafeExternalUrl } from "@/lib/safe-url"
-import { jamCoverSrc } from "@/lib/v4-art"
 
-type JamRow = {
+export type JamRow = {
   id: string
-  title: string | null
+  slug: string | null
+  title: string
   url: string | null
   starts_at: string | null
   ends_at: string | null
+  is_live: boolean
+  recruiting_squads_count: number
 }
 
 type LoadState = "loading" | "ready" | "error"
 
-const fmt = new Intl.DateTimeFormat("en", { month: "short", day: "numeric" })
+const SHORT_DATE_FMT = new Intl.DateTimeFormat("en", { month: "short", day: "numeric" })
 
-function jamStatus(jam: JamRow, now: number): { label: string; tone: "live" | "soon" | "ended" } {
-  const start = jam.starts_at ? Date.parse(jam.starts_at) : NaN
-  const end = jam.ends_at ? Date.parse(jam.ends_at) : NaN
-  if (Number.isFinite(end) && end < now) return { label: "Ended", tone: "ended" }
-  if (Number.isFinite(start) && start <= now) return { label: "Live now", tone: "live" }
-  if (Number.isFinite(start)) {
-    const days = Math.max(1, Math.ceil((start - now) / 86400000))
-    return { label: days === 1 ? "Starts in 1 day" : `Starts in ${days} days`, tone: "soon" }
-  }
-  return { label: "Dates to be announced", tone: "soon" }
+const BTN_BASE =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 text-base font-extrabold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+const BTN_PRIMARY = cn(BTN_BASE, "border-teal bg-teal text-teal-foreground hover:bg-teal/90 active:opacity-90")
+const BTN_SECONDARY = cn(BTN_BASE, "border-control-border bg-card text-foreground hover:border-teal active:opacity-90")
+const LINK_ITCH =
+  "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-base font-bold text-muted-foreground transition-colors hover:text-foreground motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+
+const CACHE_TTL_MS = 30_000
+const jamsCache = new Map<number, { data: JamRow[]; fetchedAt: number }>()
+const jamsInFlight = new Map<number, Promise<JamRow[]>>()
+
+export function jamSeeSquadsHref(title: string): string {
+  return `/teams?q=${encodeURIComponent(title)}`
 }
 
-function jamDates(jam: JamRow): string | null {
-  const start = jam.starts_at ? new Date(jam.starts_at) : null
-  const end = jam.ends_at ? new Date(jam.ends_at) : null
-  if (start && end && Number.isFinite(start.getTime()) && Number.isFinite(end.getTime())) {
-    return `${fmt.format(start)} – ${fmt.format(end)}`
-  }
-  if (start && Number.isFinite(start.getTime())) return `Starts ${fmt.format(start)}`
-  return null
+export function jamCreateSquadHref(title: string): string {
+  return `/create-team?jam=${encodeURIComponent(title)}`
 }
 
-/** Public read of external_jams (readable by everyone): jams that have not ended, soonest first. */
-export function useJams() {
+export function formatRecruitingSquads(count: number): string {
+  if (count === 1) return "1 squad recruiting"
+  if (count > 1) return `${count} squads recruiting`
+  return "No squads recruiting yet"
+}
+
+function normalizeUpcomingJams(raw: unknown, nowMs: number): JamRow[] {
+  if (!Array.isArray(raw)) return []
+  const items: JamRow[] = []
+  for (const entry of raw) {
+    if (!entry || typeof entry !== "object") continue
+    const row = entry as Record<string, unknown>
+    const id = typeof row.id === "string" || typeof row.id === "number" ? String(row.id) : ""
+    const title = typeof row.title === "string" ? row.title.trim() : ""
+    if (!id || !title) continue
+
+    const startsAt =
+      typeof row.starts_at === "string"
+        ? row.starts_at
+        : typeof row.startAt === "string"
+          ? row.startAt
+          : null
+    const endsAt =
+      typeof row.ends_at === "string"
+        ? row.ends_at
+        : typeof row.endAt === "string"
+          ? row.endAt
+          : null
+
+    const endMs = endsAt ? Date.parse(endsAt) : NaN
+    if (Number.isFinite(endMs) && endMs <= nowMs) continue
+
+    const startMs = startsAt ? Date.parse(startsAt) : NaN
+    const isLive =
+      typeof row.is_live === "boolean"
+        ? row.is_live
+        : Number.isFinite(startMs) && startMs <= nowMs && (!Number.isFinite(endMs) || endMs > nowMs)
+
+    const countRaw = typeof row.recruiting_squads_count === "number" ? row.recruiting_squads_count : 0
+    const recruitingSquadsCount = Number.isFinite(countRaw) && countRaw > 0 ? Math.floor(countRaw) : 0
+
+    items.push({
+      id,
+      slug: typeof row.slug === "string" ? row.slug : null,
+      title,
+      url: toSafeExternalUrl(typeof row.url === "string" ? row.url : null),
+      starts_at: startsAt,
+      ends_at: endsAt,
+      is_live: isLive,
+      recruiting_squads_count: recruitingSquadsCount,
+    })
+  }
+  return items
+}
+
+async function fetchUpcomingJams(limit: number, bypassCache: boolean): Promise<JamRow[]> {
+  const clamped = Math.max(1, Math.min(100, Math.floor(limit)))
+  const nowMs = Date.now()
+  if (!bypassCache) {
+    const cached = jamsCache.get(clamped)
+    if (cached && nowMs - cached.fetchedAt < CACHE_TTL_MS) {
+      return cached.data
+    }
+    const pending = jamsInFlight.get(clamped)
+    if (pending) return pending
+  }
+
+  const request = (async () => {
+    const res = await fetch(`/api/jams/upcoming?limit=${clamped}`, {
+      headers: { Accept: "application/json" },
+    })
+    if (!res.ok) {
+      throw new Error(`Failed to load upcoming jams (${res.status})`)
+    }
+    const json: unknown = await res.json()
+    const normalized = normalizeUpcomingJams(json, Date.now())
+    jamsCache.set(clamped, { data: normalized, fetchedAt: Date.now() })
+    return normalized
+  })()
+
+  jamsInFlight.set(clamped, request)
+  try {
+    return await request
+  } finally {
+    if (jamsInFlight.get(clamped) === request) {
+      jamsInFlight.delete(clamped)
+    }
+  }
+}
+
+function jamStatus(jam: JamRow, nowMs: number): { label: string; live: boolean } {
+  if (jam.is_live) return { label: "Live now", live: true }
+  const startMs = jam.starts_at ? Date.parse(jam.starts_at) : NaN
+  const endMs = jam.ends_at ? Date.parse(jam.ends_at) : NaN
+  if (Number.isFinite(startMs) && startMs <= nowMs && (!Number.isFinite(endMs) || endMs > nowMs)) {
+    return { label: "Live now", live: true }
+  }
+  if (Number.isFinite(startMs) && startMs > nowMs) {
+    const days = Math.max(1, Math.ceil((startMs - nowMs) / 86_400_000))
+    if (days <= 30) {
+      return { label: days === 1 ? "Starts in 1 day" : `Starts in ${days} days`, live: false }
+    }
+    return { label: `Starts ${SHORT_DATE_FMT.format(new Date(startMs))}`, live: false }
+  }
+  return { label: "Upcoming", live: false }
+}
+
+/** Public read of GET /api/jams/upcoming: active & upcoming jams only (live first, then soonest). */
+export function useJams(limit = 50) {
   const [jams, setJams] = useState<JamRow[]>([])
   const [state, setState] = useState<LoadState>("loading")
-  const load = useCallback(async () => {
-    setState("loading")
-    const { data, error } = await supabase
-      .from("external_jams")
-      .select("id, title, url, starts_at, ends_at")
-      .order("starts_at", { ascending: true, nullsFirst: false })
-      .limit(120)
-    if (error) {
-      setState("error")
-      return
-    }
-    setJams((data ?? []) as JamRow[])
-    setState("ready")
-  }, [])
+  const [reloadTick, setReloadTick] = useState(0)
+
   useEffect(() => {
-    void load()
-  }, [load])
-  return { jams, state, reload: load }
+    let cancelled = false
+    fetchUpcomingJams(limit, reloadTick > 0)
+      .then((items) => {
+        if (cancelled) return
+        setJams(items)
+        setState("ready")
+      })
+      .catch(() => {
+        if (cancelled) return
+        setState("error")
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [limit, reloadTick])
+
+  const reload = useCallback(() => {
+    setState("loading")
+    setReloadTick((n) => n + 1)
+  }, [])
+
+  return { jams, state, reload }
 }
 
-export function JamRows({ jams, now = Date.now() }: { jams: JamRow[]; now?: number }) {
+export function JamRows({ jams, now }: { jams: JamRow[]; now?: number }) {
+  const [mountNow] = useState(() => Date.now())
+  const nowMs = now ?? mountNow
+
   return (
     <ul className="flex list-none flex-col gap-3 p-0">
       {jams.map((jam) => {
-        const status = jamStatus(jam, now)
-        const dates = jamDates(jam)
-        const title = jam.title?.trim() || "Untitled jam"
-        const body = (
-          <>
-            <span className="relative h-14 w-24 shrink-0 overflow-hidden rounded-xl border border-border bg-muted/30 sm:h-16 sm:w-28" aria-hidden="true">
-              <img src={jamCoverSrc(jam.id || title)} alt="" className="size-full object-cover" />
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="truncate text-lg font-extrabold text-foreground">{title}</span>
-              <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-muted-foreground">
-                <span
-                  className={cn(
-                    "inline-flex items-center font-bold",
-                    status.tone === "live"
-                      ? "min-h-7 rounded-full border border-pink/60 px-2.5 text-pink"
-                      : status.tone === "soon"
-                        ? "text-teal"
-                        : "text-muted-foreground",
-                  )}
-                >
-                  {status.label}
-                </span>
-                {dates ? <span>{dates}</span> : null}
-              </span>
-            </span>
-            {jam.url ? <ExternalLink className="size-5 shrink-0 text-muted-foreground" aria-hidden /> : null}
-          </>
-        )
-        const cls = "flex min-h-16 w-full items-center gap-3 rounded-2xl border border-border bg-card p-3 text-left transition-colors hover:border-teal/60 motion-reduce:transition-none"
+        const status = jamStatus(jam, nowMs)
+        const title = jam.title.trim() || "Untitled jam"
+        const safeUrl = toSafeExternalUrl(jam.url)
+        const recruitingLabel = formatRecruitingSquads(jam.recruiting_squads_count)
+
         return (
           <li key={jam.id} className="min-w-0">
-            {toSafeExternalUrl(jam.url) ? (
-              <a href={toSafeExternalUrl(jam.url) ?? undefined} target="_blank" rel="noopener noreferrer" className={cls} aria-label={`${title} (opens itch.io in a new tab)`}>
-                {body}
-              </a>
-            ) : (
-              <div className={cls}>{body}</div>
-            )}
+            <article className="flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <h3 className="text-balance text-lg font-extrabold leading-snug text-foreground [overflow-wrap:anywhere]">
+                  {title}
+                </h3>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-base">
+                  {status.live ? (
+                    <span className="inline-flex min-h-7 items-center rounded-full border border-pink/60 px-2.5 text-base font-bold text-pink-text">
+                      {status.label}
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 font-bold tabular-nums text-teal">
+                      <CalendarDays className="size-4 shrink-0" aria-hidden />
+                      {status.label}
+                    </span>
+                  )}
+                  <span className="inline-flex items-center gap-1.5 tabular-nums text-muted-foreground">
+                    <UsersRound className="size-4 shrink-0" aria-hidden />
+                    {recruitingLabel}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <Link href={jamSeeSquadsHref(title)} className={BTN_PRIMARY}>
+                  See squads
+                </Link>
+                <Link href={jamCreateSquadHref(title)} className={BTN_SECONDARY}>
+                  Create a squad
+                </Link>
+                {safeUrl ? (
+                  <a
+                    href={safeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={LINK_ITCH}
+                    aria-label={`${title} on itch.io (opens in a new tab)`}
+                  >
+                    itch.io
+                    <ExternalLink className="size-4 shrink-0" aria-hidden />
+                  </a>
+                ) : null}
+              </div>
+            </article>
           </li>
         )
       })}
@@ -127,7 +253,7 @@ export function JamsStateBlock({ state, onRetry, emptyText }: { state: LoadState
     return (
       <div className="flex flex-col gap-3" aria-busy="true" aria-label="Loading jams">
         {Array.from({ length: 3 }).map((_, i) => (
-          <Skeleton key={i} className="h-20 rounded-2xl" />
+          <Skeleton key={i} className="h-24 rounded-2xl" />
         ))}
       </div>
     )
@@ -157,8 +283,15 @@ export function JamsStateBlock({ state, onRetry, emptyText }: { state: LoadState
           <CalendarDays />
         </EmptyMedia>
         <EmptyTitle>{emptyText}</EmptyTitle>
-        <EmptyDescription>New jams show up here as soon as they are listed.</EmptyDescription>
+        <EmptyDescription>
+          Active and upcoming jams appear here automatically. You can still browse squads or start one for any jam.
+        </EmptyDescription>
       </EmptyHeader>
+      <EmptyContent>
+        <Link href="/create-team" className={BTN_SECONDARY}>
+          Create a squad
+        </Link>
+      </EmptyContent>
     </Empty>
   )
 }
@@ -173,10 +306,12 @@ export function JamsPaged({ heading = "Jams" }: { heading?: string }) {
         <h2 id="explore-jams-title" className="text-2xl font-extrabold text-foreground">
           {heading}
         </h2>
-        {state === "ready" ? <span className="text-base font-bold text-muted-foreground">{jams.length}</span> : null}
+        {state === "ready" ? (
+          <span className="text-base font-bold tabular-nums text-muted-foreground">{jams.length}</span>
+        ) : null}
       </div>
       {state !== "ready" || jams.length === 0 ? (
-        <JamsStateBlock state={state} onRetry={reload} emptyText="No jams on the calendar yet" />
+        <JamsStateBlock state={state} onRetry={reload} emptyText="No upcoming jams on the calendar yet" />
       ) : (
         <>
           <JamRows jams={paged.slice} />
@@ -186,5 +321,3 @@ export function JamsPaged({ heading = "Jams" }: { heading?: string }) {
     </section>
   )
 }
-
-export type { JamRow }

@@ -4,14 +4,23 @@
 
 import { Suspense, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
-import { ArrowRight, CalendarDays, Hand, Inbox, UsersRound } from "lucide-react"
+import { ArrowRight, CalendarDays, ExternalLink, Hand, Inbox, UsersRound } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { TeamGrid } from "@/components/team-grid"
 import { COMPOSE_AVAILABILITY_HREF, dashboardHref } from "@/components/app-shell/nav-config"
 import { PagerA } from "@/components/ui/pager-a"
 import { Skeleton } from "@/components/ui/skeleton"
 import { usePaged } from "@/components/explore/use-paged"
-import { JamRows, JamsStateBlock, useJams, type JamRow } from "@/components/explore/jams-list"
+import {
+  JamRows,
+  JamsStateBlock,
+  formatRecruitingSquads,
+  jamCreateSquadHref,
+  jamSeeSquadsHref,
+  useJams,
+  type JamRow,
+} from "@/components/explore/jams-list"
+import { toSafeExternalUrl } from "@/lib/safe-url"
 import { JammerGrid, JammersStateBlock, useAvailableJammers, useMySquadOptions } from "@/components/explore/jammers-panel"
 import { useNotificationsContext } from "@/hooks/use-notifications"
 import { useMyActiveSquads } from "@/hooks/use-my-squads"
@@ -34,8 +43,6 @@ const BTN_SECONDARY = cn(BTN, "border-control-border bg-card text-foreground hov
 const LINK_MORE =
   "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-1 text-base font-bold text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 
-const fmt = new Intl.DateTimeFormat("en", { month: "short", day: "numeric" })
-
 function useSignedInUserId() {
   const [uid, setUid] = useState<string | null>(null)
   useEffect(() => {
@@ -54,22 +61,27 @@ function useSignedInUserId() {
   return uid
 }
 
-/** Featured jam: the live jam, otherwise the next one to start. */
+/** Featured jam: the live jam, otherwise the next active/upcoming one. */
 function pickFeatured(jams: JamRow[], now: number): JamRow | null {
-  const live = jams.find((j) => j.starts_at && j.ends_at && Date.parse(j.starts_at) <= now && Date.parse(j.ends_at) >= now)
+  const active = jams.filter((j) => {
+    const e = j.ends_at ? Date.parse(j.ends_at) : NaN
+    return !Number.isFinite(e) || e > now
+  })
+  const live = active.find((j) => j.is_live || (j.starts_at && Date.parse(j.starts_at) <= now))
   if (live) return live
-  return jams.find((j) => j.starts_at && Date.parse(j.starts_at) > now) ?? null
+  return active[0] ?? null
 }
 
 function jamPill(jam: JamRow, now: number): { label: string; live: boolean } {
+  if (jam.is_live) return { label: "Live now", live: true }
   const s = jam.starts_at ? Date.parse(jam.starts_at) : NaN
   const e = jam.ends_at ? Date.parse(jam.ends_at) : NaN
-  if (Number.isFinite(s) && Number.isFinite(e) && s <= now && e >= now) return { label: "Live now", live: true }
+  if (Number.isFinite(s) && s <= now && (!Number.isFinite(e) || e > now)) return { label: "Live now", live: true }
   if (Number.isFinite(s) && s > now) {
     const d = Math.max(1, Math.ceil((s - now) / 86400000))
     return { label: d === 1 ? "Starts in 1 day" : `Starts in ${d} days`, live: false }
   }
-  return { label: "On the calendar", live: false }
+  return { label: "Upcoming", live: false }
 }
 
 /** Render-stable "now" (captured once per mount, keeps render pure). */
@@ -82,7 +94,8 @@ function FeaturedJam({ jams, state, reload }: { jams: JamRow[]; state: "loading"
   const now = useNow()
   const jam = state === "ready" ? pickFeatured(jams, now) : null
   const pill = jam ? jamPill(jam, now) : null
-  const dates = jam?.starts_at && jam.ends_at ? `${fmt.format(new Date(jam.starts_at))} – ${fmt.format(new Date(jam.ends_at))}` : null
+  const safeJamUrl = jam ? toSafeExternalUrl(jam.url) : null
+  const recruitingLabel = jam ? formatRecruitingSquads(jam.recruiting_squads_count) : null
 
   let body: React.ReactNode
   if (state === "loading") {
@@ -124,18 +137,35 @@ function FeaturedJam({ jams, state, reload }: { jams: JamRow[]; state: "loading"
         <h2 id="home-featured-title" className="text-2xl font-extrabold leading-tight text-foreground sm:text-3xl [overflow-wrap:anywhere]">
           {jam ? jam.title : "Ready for your next jam"}
         </h2>
-        <p className="text-base text-muted-foreground [overflow-wrap:anywhere]">
-          {jam
-            ? [dates].filter(Boolean).join(" · ") || "Browse recruiting squads or post your availability."
-            : "Browse recruiting squads or post your availability so captains can find you."}
+        <p className="inline-flex items-center gap-1.5 text-base tabular-nums text-muted-foreground [overflow-wrap:anywhere]">
+          {jam && recruitingLabel ? (
+            <>
+              <UsersRound className="size-4 shrink-0" aria-hidden />
+              <span>{recruitingLabel}</span>
+            </>
+          ) : (
+            "Browse recruiting squads or post your availability so captains can find you."
+          )}
         </p>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/teams" className={BTN_PRIMARY}>
-            Find a squad
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href={jam ? jamSeeSquadsHref(jam.title) : "/teams"} className={BTN_PRIMARY}>
+            {jam ? "See squads" : "Find a squad"}
           </Link>
-          <Link href="/create-team" className={BTN_SECONDARY}>
+          <Link href={jam ? jamCreateSquadHref(jam.title) : "/create-team"} className={BTN_SECONDARY}>
             Create a squad
           </Link>
+          {jam && safeJamUrl ? (
+            <a
+              href={safeJamUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-base font-bold text-muted-foreground transition-colors hover:text-foreground motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+              aria-label={`${jam.title} on itch.io (opens in a new tab)`}
+            >
+              itch.io
+              <ExternalLink className="size-4 shrink-0" aria-hidden />
+            </a>
+          ) : null}
         </div>
       </div>
     )

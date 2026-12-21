@@ -68,15 +68,10 @@ export function HomeShell() {
   const { players: availableJammers, state: jammersState, reload: reloadJammers } = useAvailableJammers()
   const mySquads = useMySquadOptions()
   const { jams, state: jamsState } = useJams()
-  const [nowMs] = useState(() => Date.now())
   const liveJamsCount = useMemo(() => {
     if (jamsState !== "ready") return null
-    return jams.filter((j) => {
-      const s = j.starts_at ? Date.parse(j.starts_at) : NaN
-      const e = j.ends_at ? Date.parse(j.ends_at) : NaN
-      return Number.isFinite(s) && Number.isFinite(e) && s <= nowMs && e >= nowMs
-    }).length
-  }, [jams, jamsState, nowMs])
+    return jams.filter((j) => j.is_live).length
+  }, [jams, jamsState])
   const jammersPaged = usePaged(availableJammers, 6, 4)
 
   // Sync URL to state on load and when URL changes
