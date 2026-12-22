@@ -1,13 +1,14 @@
 /**
- * Server-side contract & helpers for GET /api/jams/upcoming (JAM-A-BACK).
+ * Server-side contract & helpers for GET /api/jams/upcoming (JAM-A-BACK / JAM-B-BACK).
  *
  * Preserves all legacy UpcomingJam fields for the landing carousel
  * (`id`, `title`, `url`, `imageUrl`, `host`, `startAt`, `endAt`, `joinedCount`)
  * while exposing the clean v4 fields (`slug`, `starts_at`, `ends_at`, `is_live`,
- * `recruiting_squads_count`).
+ * `recruiting_squads_count`) with a guaranteed deterministic non-empty `slug`.
  */
 
 export type UpcomingJamDbRow = {
+  id?: string | null
   itch_id: number | string
   title: string
   url: string
@@ -27,9 +28,9 @@ export type ActiveRecruitingSquad = {
 }
 
 export type UpcomingJamApiItem = {
-  // Canonical v4 / JAM-A-BACK fields
+  // Canonical v4 / JAM-A-BACK / JAM-B-BACK fields
   id: string
-  slug: string | null
+  slug: string
   title: string
   url: string
   starts_at: string
@@ -75,6 +76,31 @@ export function extractItchJamSlug(url: string | null | undefined): string | nul
   }
 }
 
+export function normalizeJamId(raw: number | string | null | undefined): string | null {
+  if (typeof raw === "number") {
+    return Number.isInteger(raw) && raw > 0 ? String(raw) : null
+  }
+  if (typeof raw === "string") {
+    const trimmed = raw.trim()
+    return trimmed ? trimmed : null
+  }
+  return null
+}
+
+/**
+ * Deterministic, always-non-empty URL slug for a jam row.
+ * Uses lowercase `/jam/<slug>` extracted from `url`, falling back to `jam-<itch_id>`.
+ */
+export function resolveJamSlug(row: {
+  itch_id: number | string
+  url?: string | null
+}): string {
+  const extracted = extractItchJamSlug(row.url)
+  if (extracted) return extracted
+  const id = normalizeJamId(row.itch_id) ?? "unknown"
+  return `jam-${id.toLowerCase()}`
+}
+
 /** Case-insensitive, whitespace-collapsed key for matching jam titles and squad `game_name`. */
 export function normalizeJamMatchKey(value: string | null | undefined): string {
   if (typeof value !== "string") return ""
@@ -88,26 +114,38 @@ export function parseUpcomingJamsLimit(raw: string | null, defaultLimit = DEFAUL
   return Math.min(MAX_LIMIT, parsed)
 }
 
-function normalizeId(raw: number | string | null | undefined): string | null {
-  if (typeof raw === "number") {
-    return Number.isInteger(raw) && raw > 0 ? String(raw) : null
-  }
-  if (typeof raw === "string") {
-    const trimmed = raw.trim()
-    return trimmed ? trimmed : null
-  }
-  return null
-}
-
 /**
- * Count active recruiting squads (`teams` with `expires_at > now()`) per jam.
- * Matches each squad at most once per jam by:
+ * Canonical single-source-of-truth predicate for matching an active squad
+ * (`teams` with `expires_at > now()`) to an `upcoming_jams` entry:
  *   1. linked `external_jams.itch_id === jam.id`, OR
  *   2. linked `external_jams.url` slug === `jam.slug`, OR
  *   3. normalized `teams.game_name` or `external_jams.title` === normalized `jam.title`.
  */
+export function squadMatchesJam(
+  jam: { id: string; slug: string; title: string },
+  squad: ActiveRecruitingSquad,
+): boolean {
+  const itchKey = normalizeJamId(squad.external_jam_itch_id)
+  if (itchKey && itchKey === jam.id) return true
+
+  const slugKey = extractItchJamSlug(squad.external_jam_url)
+  if (slugKey && jam.slug && slugKey === jam.slug) return true
+
+  const jamTitleKey = normalizeJamMatchKey(jam.title)
+  if (!jamTitleKey) return false
+
+  for (const candidate of [squad.game_name, squad.external_jam_title]) {
+    if (normalizeJamMatchKey(candidate) === jamTitleKey) return true
+  }
+  return false
+}
+
+/**
+ * Count active recruiting squads (`teams` with `expires_at > now()`) per jam.
+ * Uses the exact same matching rule as `squadMatchesJam`, counting each squad at most once per jam.
+ */
 export function countRecruitingSquadsByJam(
-  jams: ReadonlyArray<{ id: string; slug: string | null; title: string }>,
+  jams: ReadonlyArray<{ id: string; slug: string; title: string }>,
   activeSquads: ReadonlyArray<ActiveRecruitingSquad>,
 ): Map<string, number> {
   const counts = new Map<string, number>()
@@ -123,7 +161,7 @@ export function countRecruitingSquadsByJam(
     const squadId = squad.id?.trim()
     if (!squadId) continue
 
-    const itchKey = normalizeId(squad.external_jam_itch_id)
+    const itchKey = normalizeJamId(squad.external_jam_itch_id)
     if (itchKey) {
       let set = byItchId.get(itchKey)
       if (!set) {
@@ -201,7 +239,7 @@ export function buildUpcomingJamsApiResponse(
   const prepared: Prepared[] = []
 
   for (const row of rows) {
-    const id = normalizeId(row.itch_id)
+    const id = normalizeJamId(row.itch_id)
     const title = typeof row.title === "string" ? row.title.trim() : ""
     const url = validateHttpUrl(row.url)
     const startMs = typeof row.start_at === "string" ? Date.parse(row.start_at) : NaN
@@ -228,7 +266,7 @@ export function buildUpcomingJamsApiResponse(
       startMs,
       item: {
         id,
-        slug: extractItchJamSlug(url),
+        slug: resolveJamSlug({ itch_id: id, url }),
         title,
         url,
         starts_at: startsAtIso,
@@ -264,6 +302,13 @@ export function buildUpcomingJamsApiResponse(
     ...entry.item,
     recruiting_squads_count: squadCounts.get(entry.item.id) ?? 0,
   }))
+}
+
+/** Internal detail page href for a jam card (`/jams/<slug>`). */
+export function buildJamDetailHref(slug: string): string {
+  const trimmed = slug.trim()
+  if (!trimmed) return "/teams?tab=jams"
+  return `/jams/${encodeURIComponent(trimmed)}`
 }
 
 /** Internal CTA target for "See squads" on a jam card. */

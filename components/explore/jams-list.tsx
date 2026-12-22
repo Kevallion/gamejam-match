@@ -10,6 +10,7 @@ import { PagerA } from "@/components/ui/pager-a"
 import { usePaged } from "@/components/explore/use-paged"
 import { cn } from "@/lib/utils"
 import { toSafeExternalUrl } from "@/lib/safe-url"
+import { buildJamDetailHref } from "@/lib/upcoming-jams-api"
 
 export type JamRow = {
   id: string
@@ -36,6 +37,12 @@ const LINK_ITCH =
 const CACHE_TTL_MS = 30_000
 const jamsCache = new Map<number, { data: JamRow[]; fetchedAt: number }>()
 const jamsInFlight = new Map<number, Promise<JamRow[]>>()
+
+export function jamDetailHref(jam: Pick<JamRow, "slug" | "id" | "title">): string {
+  const key = jam.slug?.trim() || jam.id.trim()
+  if (key) return buildJamDetailHref(key)
+  return jamSeeSquadsHref(jam.title)
+}
 
 export function jamSeeSquadsHref(title: string): string {
   return `/teams?q=${encodeURIComponent(title)}`
@@ -194,13 +201,19 @@ export function JamRows({ jams, now }: { jams: JamRow[]; now?: number }) {
         const title = jam.title.trim() || "Untitled jam"
         const safeUrl = toSafeExternalUrl(jam.url)
         const recruitingLabel = formatRecruitingSquads(jam.recruiting_squads_count)
+        const detailHref = jamDetailHref(jam)
 
         return (
           <li key={jam.id} className="min-w-0">
             <article className="flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <h3 className="text-balance text-lg font-extrabold leading-snug text-foreground [overflow-wrap:anywhere]">
-                  {title}
+                  <Link
+                    href={detailHref}
+                    className="rounded-md transition-colors hover:text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                  >
+                    {title}
+                  </Link>
                 </h3>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-base">
                   {status.live ? (
@@ -222,8 +235,8 @@ export function JamRows({ jams, now }: { jams: JamRow[]; now?: number }) {
               </div>
 
               <div className="flex shrink-0 flex-wrap items-center gap-2">
-                <Link href={jamSeeSquadsHref(title)} className={BTN_PRIMARY}>
-                  See squads
+                <Link href={detailHref} className={BTN_PRIMARY}>
+                  View jam
                 </Link>
                 <Link href={jamCreateSquadHref(title)} className={BTN_SECONDARY}>
                   Create a squad
