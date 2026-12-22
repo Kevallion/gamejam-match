@@ -35,6 +35,7 @@ export type BentoSquadInput = {
   isOwner: boolean
   jamStartDate: string | null
   jamEndDate: string | null
+  engine?: string | null
 }
 
 export type BentoRealInput = {
@@ -200,6 +201,7 @@ export function buildBentoDashboardData(input: BentoRealInput): BentoDashboardDa
     status: squadStatus(sq, now),
     tone: TONES[i % TONES.length],
     isOwner: sq.isOwner,
+    engine: sq.engine ?? null,
   }))
 
   let liveJam: BentoLiveJam | null = null
@@ -225,6 +227,7 @@ export function buildBentoDashboardData(input: BentoRealInput): BentoDashboardDa
         squadMembers: sq.members,
         squadMax: Math.max(sq.maxMembers, sq.members),
         entries: null,
+        engine: sq.engine ?? null,
       }
     } else if (start.getTime() > nowMs && upcoming.length < 3) {
       const stamp = jamCalendarMonthDay(sq.jamStartDate)

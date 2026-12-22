@@ -322,7 +322,7 @@ function MySquadsSidebar({ uid }: { uid: string | null }) {
                   className="flex min-h-11 w-full items-center gap-2.5 rounded-xl border border-transparent px-2 py-1.5 text-base font-bold text-foreground transition-colors hover:border-border hover:bg-muted/40 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
                 >
                   <img
-                    src={squadTileSrc(squad.id)}
+                    src={squadTileSrc(squad.id, squad.engine)}
                     alt=""
                     aria-hidden="true"
                     className="size-8 shrink-0 rounded-lg border border-border object-cover"

@@ -260,6 +260,8 @@ export type SmartRecommendedTeam = {
   role_label: string
   /** Moteur indiqué sur l’annonce d’équipe (`teams.engine`). */
   team_engine_label: string
+  /** Raw `teams.engine` key, used to pick a matching cover/tile pair. */
+  engine: string | null
   /** Vrai seulement si le moteur du profil et celui de l’annonce sont identiques (hors « any » / vide). */
   matches_your_engine: boolean
 }
@@ -419,6 +421,7 @@ export async function getRecommendedTeams(
       matched_role: matchedRole,
       role_label: roleLabel(matchedRole),
       team_engine_label: engineLabel(row.engine ?? ""),
+      engine: row.engine ?? null,
       matches_your_engine: enginesMatchProfileDisplay(userEngineKey, row.engine),
     }
   })

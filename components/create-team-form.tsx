@@ -1128,7 +1128,7 @@ function SquadPreviewCard({
   jamEndDate?: string | null
 }) {
   const pitch = description.trim().split("\n")[0] ?? ""
-  const coverSrc = squadCoverSrc(teamName.trim() || jamName.trim() || "tide-pool-club")
+  const coverSrc = squadCoverSrc(teamName.trim() || jamName.trim() || "tide-pool-club", engine)
   const totalSeats = Math.max(1, 1 + roles.length)
   const fillPct = Math.round((1 / totalSeats) * 100)
   const langCode = language ? shortLanguageCode(language) : ""

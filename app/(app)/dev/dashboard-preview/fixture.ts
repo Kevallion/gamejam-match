@@ -120,6 +120,7 @@ export const dashboardFixture: DashboardFixture = {
       matched_role: "sound",
       role_label: "Sound designer",
       team_engine_label: "Godot",
+      engine: "godot",
       matches_your_engine: true,
     },
   ],
