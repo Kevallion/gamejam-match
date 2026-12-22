@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server"
 import { NextResponse } from "next/server"
+import { safeRelativeNextPath } from "@/lib/safe-next-path"
 import { extractProviderAvatarFromAuthUser } from "@/lib/profile-provider-avatar"
 import { shouldSyncProviderAvatarOnLogin } from "@/lib/avatar-gallery"
 
@@ -8,8 +9,8 @@ const AUTH_FAILED_REASON = "auth_failed"
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
   const code = searchParams.get("code")
-  const next = searchParams.get("next") ?? "/dashboard"
-  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard"
+  // Hardened: rejects "/\\evil.com", backslashes and control chars; keeps relative query strings.
+  const safeNext = safeRelativeNextPath(searchParams.get("next"), "/dashboard")
   const origin = request.headers.get("origin") ?? request.url.split("/auth/callback")[0]
   const errorUrl = `${origin}/auth/auth-code-error`
 

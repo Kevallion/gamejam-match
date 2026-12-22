@@ -7,6 +7,7 @@ import {
   buildItchAuthorizeUrl,
   generateOAuthState,
   generatePkcePair,
+  parseForceNewFlag,
   sanitizeReturnTo,
   sealOAuthStateCookie,
   type ItchOAuthMode,
@@ -23,7 +24,11 @@ export async function GET(request: Request) {
   const reqUrl = new URL(request.url)
   const rawMode = reqUrl.searchParams.get("mode")
   const mode: ItchOAuthMode = rawMode === "link" ? "link" : "login"
-  const returnTo = sanitizeReturnTo(reqUrl.searchParams.get("next"), "/dashboard")
+  const returnTo = sanitizeReturnTo(
+    reqUrl.searchParams.get("next") ?? reqUrl.searchParams.get("returnTo"),
+    "/dashboard",
+  )
+  const forceNew = parseForceNewFlag(reqUrl.searchParams.get("force_new"), mode)
   const baseUrl = getPublicSiteUrl()
 
   let config: ReturnType<typeof getItchOAuthConfig>
@@ -54,6 +59,7 @@ export async function GET(request: Request) {
       expectedUserId: user?.id ?? null,
       returnTo,
       exp,
+      forceNew,
     },
     config.encryptionKey,
   )

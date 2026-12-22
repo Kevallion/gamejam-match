@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { DiscordIcon, GoogleIcon, ItchIoIcon } from "@/components/brand-icons"
 import { buildItchOAuthStartUrl } from "@/lib/itch-oauth-errors"
-import { LoaderCircle, Mail } from "lucide-react"
+import { safeRelativeNextPath } from "@/lib/safe-next-path"
+import { Link2, LoaderCircle, Mail } from "lucide-react"
 import { AppIcon } from "@/components/ui/app-icon"
 import { signInWithDiscord, signInWithGoogle } from "@/lib/auth-utils"
 import {
@@ -30,6 +31,10 @@ export type AuthFormProps = {
   onModeChange?: (mode: AuthOtpPurpose) => void
   /** Heading level of the form title: h1 on the /signup page, h2 inside the modal. */
   headingLevel?: "h1" | "h2"
+  /** Hide the itch.io sign-in button (e.g. when guiding an existing user to sign in & link itch.io). */
+  hideItchProvider?: boolean
+  /** Optional plain-text notice shown inside the form when itch.io will link automatically after sign-in. */
+  autoLinkNotice?: string
 }
 
 export function AuthForm({
@@ -38,9 +43,11 @@ export function AuthForm({
   mode: controlledMode,
   onModeChange,
   headingLevel = "h2",
+  hideItchProvider = false,
+  autoLinkNotice,
 }: AuthFormProps) {
   const Heading = headingLevel
-  const returnTo = next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard"
+  const returnTo = safeRelativeNextPath(next, "/dashboard")
   const [uncontrolledMode, setUncontrolledMode] = useState<AuthOtpPurpose>(initialMode)
   const mode = controlledMode ?? uncontrolledMode
   const setMode = (nextMode: AuthOtpPurpose) => {
@@ -73,7 +80,8 @@ export function AuthForm({
   const handleSignInItch = () => {
     if (isLoading) return
     setIsLoading(true)
-    window.location.assign(buildItchOAuthStartUrl("login", returnTo))
+    const itchNext = returnTo.startsWith("/api/auth/itch/") ? "/dashboard" : returnTo
+    window.location.assign(buildItchOAuthStartUrl("login", itchNext))
   }
 
   const handleSignInGoogle = async () => {
@@ -193,6 +201,13 @@ export function AuthForm({
           </TabsList>
         </Tabs>
 
+        {autoLinkNotice ? (
+          <p role="status" className="flex items-start gap-2 text-base font-bold text-teal">
+            <AppIcon icon={Link2} size="md" className="mt-0.5 shrink-0" />
+            <span>{autoLinkNotice}</span>
+          </p>
+        ) : null}
+
         <div className="flex flex-col gap-2">
           <Button onClick={handleSignInDiscord} disabled={isLoading} variant="outline" className={providerBtn}>
             {isLoading ? (
@@ -210,14 +225,16 @@ export function AuthForm({
             )}
             Continue with Google
           </Button>
-          <Button onClick={handleSignInItch} disabled={isLoading} variant="outline" className={providerBtn}>
-            {isLoading ? (
-              <AppIcon icon={LoaderCircle} size="md" className="animate-spin" />
-            ) : (
-              <ItchIoIcon className="size-5 text-[#FA5C5C]" />
-            )}
-            Continue with itch.io
-          </Button>
+          {!hideItchProvider ? (
+            <Button onClick={handleSignInItch} disabled={isLoading} variant="outline" className={providerBtn}>
+              {isLoading ? (
+                <AppIcon icon={LoaderCircle} size="md" className="animate-spin" />
+              ) : (
+                <ItchIoIcon className="size-5 text-[#FA5C5C]" />
+              )}
+              Continue with itch.io
+            </Button>
+          ) : null}
         </div>
 
         <p className="flex items-center gap-3 text-base font-bold text-muted-foreground before:flex-1 before:border-t before:border-border before:content-[''] after:flex-1 after:border-t after:border-border after:content-['']">
@@ -294,3 +311,4 @@ export function AuthForm({
     </div>
   )
 }
+

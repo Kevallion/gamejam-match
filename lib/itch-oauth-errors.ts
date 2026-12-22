@@ -49,6 +49,31 @@ const ERROR_COPY: Record<string, ItchOAuthErrorMessage> = {
     title: "Feature rolling out",
     description: "itch.io account integration is finishing setup on the server. Please try again shortly.",
   },
+  ITCH_OAUTH_ERROR: {
+    title: "itch.io authorization failed",
+    description: "itch.io returned an error during authorization. Please try again.",
+  },
+  ITCH_INTERNAL_ERROR: {
+    title: "itch.io sign-in failed",
+    description: "We could not check your itch.io connection on our side. Please try again in a moment.",
+  },
+  ITCH_ACCOUNT_CREATE_FAILED: {
+    title: "Could not create your account",
+    description: "We could not create a GameJamCrew account from your itch.io profile. Please try again, or sign in another way and link itch.io from Settings.",
+  },
+  ITCH_SAVE_FAILED: {
+    title: "Could not save itch.io connection",
+    description: "Your itch.io account was authorized but we could not save the connection. Please try again.",
+  },
+  ITCH_SESSION_FAILED: {
+    title: "Could not sign you in",
+    description: "Your itch.io account is connected but we could not start your session. Please try again.",
+  },
+  ITCH_USERNAME_TAKEN: {
+    title: "This username already has a GameJamCrew account",
+    description:
+      "An account with your itch.io username already exists. Sign in to that account to link itch.io automatically, or create a new account anyway.",
+  },
   LAST_LOGIN_METHOD: {
     title: "Cannot unlink itch.io",
     description:

@@ -35,6 +35,8 @@ export type ItchOAuthStatePayload = {
   expectedUserId: string | null
   returnTo: string
   exp: number
+  /** login mode only: user explicitly chose "Create a new account anyway". */
+  forceNew?: boolean
 }
 
 export type PkcePair = {
@@ -191,7 +193,8 @@ export function unsealOAuthStateCookie(
       (parsed.mode !== "login" && parsed.mode !== "link") ||
       (parsed.expectedUserId !== null && typeof parsed.expectedUserId !== "string") ||
       typeof parsed.returnTo !== "string" ||
-      typeof parsed.exp !== "number"
+      typeof parsed.exp !== "number" ||
+      (parsed.forceNew !== undefined && typeof parsed.forceNew !== "boolean")
     ) {
       return null
     }
@@ -205,6 +208,7 @@ export function unsealOAuthStateCookie(
       expectedUserId: parsed.expectedUserId,
       returnTo: sanitizeReturnTo(parsed.returnTo),
       exp: parsed.exp,
+      forceNew: parsed.mode === "login" && parsed.forceNew === true,
     }
   } catch {
     return null
@@ -586,4 +590,105 @@ export async function finalizeNewItchUserOrRollback(params: {
     console.error("[itch-oauth] Rollback of newly created auth user failed.")
   }
   return { ok: false, rolledBack }
+}
+
+const LONG_SECRET_LIKE_RE = /[A-Za-z0-9_\-+/=.]{24,}/g
+const EMAIL_RE = /[^\s@"']+@[^\s@"']+/g
+
+/**
+ * Reduces an error reason to a short, secret-free diagnostic string for logs:
+ * long token-like runs and email addresses are redacted, length is capped.
+ */
+export function sanitizeItchLogReason(raw: unknown): string | null {
+  if (raw === null || raw === undefined) return null
+  let text: string
+  if (typeof raw === "string") text = raw
+  else if (raw instanceof Error) text = raw.message
+  else if (typeof raw === "number" || typeof raw === "boolean") text = String(raw)
+  else return null
+  const cleaned = text
+    .replace(/[\u0000-\u001f\u007f]+/g, " ")
+    .replace(EMAIL_RE, "[email]")
+    .replace(LONG_SECRET_LIKE_RE, "[redacted]")
+    .trim()
+  return cleaned ? cleaned.slice(0, 160) : null
+}
+
+export type ItchOAuthLogEntry = {
+  step: string
+  code: string
+  status?: number | null
+  reason?: unknown
+}
+
+/** Structured, secret-free error log for the itch.io OAuth flow (visible in Vercel logs). */
+export function buildItchOAuthLogPayload(entry: ItchOAuthLogEntry) {
+  return {
+    step: entry.step,
+    code: entry.code,
+    status: typeof entry.status === "number" ? entry.status : null,
+    reason: sanitizeItchLogReason(entry.reason),
+  }
+}
+
+export function logItchOAuthError(entry: ItchOAuthLogEntry): void {
+  console.error("[itch-oauth]", buildItchOAuthLogPayload(entry))
+}
+
+/** Where an anonymous itch.io sign-in lands when its username is already taken. */
+export const ITCH_USERNAME_TAKEN_PATH = "/signup"
+
+/** Parses the optional force_new query flag; only honoured in login mode. */
+export function parseForceNewFlag(raw: string | null | undefined, mode: ItchOAuthMode): boolean {
+  if (mode !== "login" || typeof raw !== "string") return false
+  const v = raw.trim().toLowerCase()
+  return v === "1" || v === "true"
+}
+
+/**
+ * Mirrors public.handle_new_user(): btrim(full_name), left(…, 20), btrim again;
+ * null when under 3 chars (the trigger then assigns "Jammer_XXXXXX").
+ * profiles_username_key is an exact (case-sensitive) UNIQUE (username).
+ */
+export function deriveHandleNewUserUsername(raw: string | null | undefined): string | null {
+  if (typeof raw !== "string") return null
+  const first = raw.trim()
+  if (!first) return null
+  const clamped = Array.from(first).slice(0, 20).join("").trim()
+  if (Array.from(clamped).length < 3) return null
+  return clamped
+}
+
+export type NewItchAccountPlan =
+  | { action: "REJECT_USERNAME_TAKEN" }
+  | { action: "CREATE"; fullName: string | null }
+
+export function decideNewItchAccountPlan(input: {
+  candidateUsername: string | null
+  usernameTaken: boolean
+  forceNew: boolean
+}): NewItchAccountPlan {
+  if (input.forceNew) return { action: "CREATE", fullName: null }
+  if (input.candidateUsername && input.usernameTaken) {
+    return { action: "REJECT_USERNAME_TAKEN" }
+  }
+  return { action: "CREATE", fullName: input.candidateUsername }
+}
+
+/**
+ * Creates the auth user with the candidate username; if that fails (e.g. a race on
+ * profiles_username_key makes GoTrue return 500), retries ONCE without a name so
+ * handle_new_user() assigns a unique "Jammer_XXXXXX" username.
+ */
+export async function createItchUserWithFallback<T extends { error: unknown }>(params: {
+  fullName: string | null
+  create: (fullName: string | null) => Promise<T>
+}): Promise<T & { usedFallback: boolean }> {
+  const first = await params.create(params.fullName)
+  if (!first.error || params.fullName === null) {
+    return Object.assign(first, { usedFallback: false })
+  }
+  logItchOAuthError({ step: "create_user_retry", code: "ITCH_USERNAME_RACE", status: 409, reason: "retry_without_username" })
+  const second = await params.create(null)
+  return Object.assign(second, { usedFallback: true })
 }

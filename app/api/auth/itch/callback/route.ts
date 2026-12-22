@@ -8,6 +8,11 @@ import {
   ITCH_OAUTH_STATE_COOKIE,
   buildSyntheticItchEmail,
   decideItchOAuthIdentityResolution,
+  ITCH_USERNAME_TAKEN_PATH,
+  createItchUserWithFallback,
+  decideNewItchAccountPlan,
+  deriveHandleNewUserUsername,
+  logItchOAuthError,
   finalizeNewItchUserOrRollback,
   sanitizeReturnTo,
   unsealOAuthStateCookie,
@@ -41,7 +46,18 @@ function clearStateCookie(response: NextResponse) {
   return response
 }
 
-function redirectError(baseUrl: string, returnTo: string, code: string) {
+function redirectError(
+  baseUrl: string,
+  returnTo: string,
+  code: string,
+  detail?: { step?: string; status?: number | null; reason?: unknown },
+) {
+  logItchOAuthError({
+    step: detail?.step ?? "callback",
+    code,
+    status: detail?.status ?? null,
+    reason: detail?.reason,
+  })
   const target = new URL(sanitizeReturnTo(returnTo, "/dashboard"), baseUrl)
   target.searchParams.set("itch_error", code)
   return clearStateCookie(NextResponse.redirect(target.toString()))
@@ -70,14 +86,17 @@ export async function GET(request: Request) {
   if (oauthError) {
     const code =
       oauthError === "access_denied" ? "ITCH_ACCESS_DENIED" : "ITCH_OAUTH_ERROR"
-    return redirectError(baseUrl, returnTo, code)
+    return redirectError(baseUrl, returnTo, code, { step: "itch_authorize", reason: oauthError })
   }
 
   const code = reqUrl.searchParams.get("code")?.trim() ?? ""
   const incomingState = reqUrl.searchParams.get("state")?.trim() ?? ""
 
   if (!statePayload || !code || !incomingState || !statesMatch(statePayload.state, incomingState)) {
-    return redirectError(baseUrl, returnTo, "ITCH_INVALID_STATE")
+    return redirectError(baseUrl, returnTo, "ITCH_INVALID_STATE", {
+      step: "state_check",
+      reason: !statePayload ? "missing_or_expired_cookie" : !code ? "missing_code" : !incomingState ? "missing_state" : "state_mismatch",
+    })
   }
 
   const supabase = await createClient()
@@ -100,7 +119,7 @@ export async function GET(request: Request) {
     clientId: config.clientId,
   })
   if (!tokenExchange.ok) {
-    return redirectError(baseUrl, returnTo, "ITCH_TOKEN_EXCHANGE_FAILED")
+    return redirectError(baseUrl, returnTo, "ITCH_TOKEN_EXCHANGE_FAILED", { step: "token_exchange", reason: tokenExchange.error })
   }
 
   const profileFetch = await fetchItchProfile(tokenExchange.accessToken)
@@ -109,7 +128,7 @@ export async function GET(request: Request) {
       token: tokenExchange.accessToken,
       clientId: config.clientId,
     })
-    return redirectError(baseUrl, returnTo, "ITCH_PROFILE_FETCH_FAILED")
+    return redirectError(baseUrl, returnTo, "ITCH_PROFILE_FETCH_FAILED", { step: "profile_fetch", reason: profileFetch.code })
   }
 
   const itchProfile = profileFetch.profile
@@ -130,7 +149,7 @@ export async function GET(request: Request) {
     const errCode = isMissingItchOAuthTableError(connByItchErr)
       ? "MIGRATION_PENDING"
       : "ITCH_INTERNAL_ERROR"
-    return redirectError(baseUrl, returnTo, errCode)
+    return redirectError(baseUrl, returnTo, errCode, { step: "lookup_connection", reason: connByItchErr.code })
   }
 
   let connBySession: { itch_user_id: number } | null = null
@@ -160,7 +179,7 @@ export async function GET(request: Request) {
       token: tokenExchange.accessToken,
       clientId: config.clientId,
     })
-    return redirectError(baseUrl, returnTo, resolution.code)
+    return redirectError(baseUrl, returnTo, resolution.code, { step: "identity_resolution" })
   }
 
   // Case A: Link or re-sync for an already signed-in user.
@@ -215,16 +234,59 @@ export async function GET(request: Request) {
 
   // Case C: Create a brand-new GameJamCrew user via itch.io (non-routable synthetic email).
   const syntheticEmail = buildSyntheticItchEmail(itchProfile.itchUserId)
-  const { data: created, error: createErr } = await admin.auth.admin.createUser({
-    email: syntheticEmail,
-    email_confirm: true,
-    user_metadata: {
-      full_name: itchProfile.displayName ?? itchProfile.username,
-      user_name: itchProfile.username,
-      avatar_url: itchProfile.coverUrl,
-      auth_provider: "itch",
-      itch_user_id: itchProfile.itchUserId,
-    },
+  // ITCH-OAUTH-FIX-2: never silently create a duplicate account when the itch.io name
+  // is already a GameJamCrew username (exact match, like profiles_username_key).
+  const candidateUsername = deriveHandleNewUserUsername(itchProfile.displayName ?? itchProfile.username)
+  let usernameTaken = false
+  if (candidateUsername && !statePayload.forceNew) {
+    const { data: takenRows, error: takenErr } = await admin
+      .from("profiles")
+      .select("id")
+      .eq("username", candidateUsername)
+      .limit(1)
+    if (takenErr) {
+      logItchOAuthError({ step: "username_check", code: "ITCH_INTERNAL_ERROR", reason: takenErr.code })
+    }
+    usernameTaken = !takenErr && (takenRows ?? []).length > 0
+  }
+
+  const plan = decideNewItchAccountPlan({
+    candidateUsername,
+    usernameTaken,
+    forceNew: statePayload.forceNew === true,
+  })
+
+  if (plan.action === "REJECT_USERNAME_TAKEN") {
+    await revokeItchAccessToken({
+      token: tokenExchange.accessToken,
+      clientId: config.clientId,
+    })
+    logItchOAuthError({
+      step: "username_collision",
+      code: "ITCH_USERNAME_TAKEN",
+      status: 409,
+      reason: "existing_profile_username",
+    })
+    const takenTarget = new URL(ITCH_USERNAME_TAKEN_PATH, baseUrl)
+    takenTarget.searchParams.set("itch_error", "ITCH_USERNAME_TAKEN")
+    return clearStateCookie(NextResponse.redirect(takenTarget.toString()))
+  }
+
+  const baseMetadata = {
+    itch_username: itchProfile.username,
+    itch_display_name: itchProfile.displayName,
+    auth_provider: "itch",
+    itch_user_id: itchProfile.itchUserId,
+  }
+  const { data: created, error: createErr } = await createItchUserWithFallback({
+    fullName: plan.fullName,
+    create: (fullName) =>
+      admin.auth.admin.createUser({
+        email: syntheticEmail,
+        email_confirm: true,
+        // full_name feeds handle_new_user() -> profiles.username; omitted => "Jammer_XXXXXX".
+        user_metadata: fullName ? { ...baseMetadata, full_name: fullName } : baseMetadata,
+      }),
   })
 
   if (createErr || !created?.user?.id) {
@@ -232,7 +294,11 @@ export async function GET(request: Request) {
       token: tokenExchange.accessToken,
       clientId: config.clientId,
     })
-    return redirectError(baseUrl, "/signup", "ITCH_ACCOUNT_CREATE_FAILED")
+    return redirectError(baseUrl, "/signup", "ITCH_ACCOUNT_CREATE_FAILED", {
+      step: "create_user",
+      status: createErr?.status ?? null,
+      reason: createErr?.code ?? createErr?.message ?? "no_user_returned",
+    })
   }
 
   const newUserId = created.user.id

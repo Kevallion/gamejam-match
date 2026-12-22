@@ -10,6 +10,7 @@ import {
   ITCH_OAUTH_SCOPES,
   ITCH_OAUTH_TOKEN_URL,
   decideCanUnlinkItch,
+  logItchOAuthError,
   normalizeItchApiGames,
   type ExistingImportedGameRef,
   type ItchSelectableGame,
@@ -113,7 +114,9 @@ export async function exchangeItchCodeForToken(params: {
   }
 
   if (!response.ok || typeof data?.access_token !== "string" || !data.access_token.trim()) {
-    return { ok: false, error: "itch.io authorization code exchange failed." }
+    const upstreamError = typeof data?.error === "string" ? data.error : "missing_access_token"
+    logItchOAuthError({ step: "token_exchange", code: "ITCH_TOKEN_EXCHANGE_FAILED", status: response.status, reason: upstreamError })
+    return { ok: false, error: "itch.io authorization code exchange failed (" + upstreamError + ")." }
   }
 
   const rawScope = typeof data.scope === "string" ? data.scope : ""
@@ -198,6 +201,7 @@ export async function fetchItchProfile(
   }
 
   if (response.status === 401 || response.status === 403) {
+    logItchOAuthError({ step: "profile_fetch", code: "TOKEN_REVOKED", status: response.status })
     return {
       ok: false,
       code: "TOKEN_REVOKED",
@@ -209,7 +213,7 @@ export async function fetchItchProfile(
     return {
       ok: false,
       code: "UPSTREAM_ERROR",
-      error: "Could not fetch your itch.io profile right now.",
+      error: "Could not fetch your itch.io profile right now. (HTTP " + response.status + ")",
     }
   }
 
@@ -379,6 +383,7 @@ export async function saveItchConnectionAndToken(params: {
   )
 
   if (connError) {
+    logItchOAuthError({ step: "save_connection", code: "ITCH_SAVE_FAILED", reason: connError.code })
     return { ok: false, error: "Could not save itch.io connection." }
   }
 
@@ -394,6 +399,7 @@ export async function saveItchConnectionAndToken(params: {
     )
 
   if (tokenError) {
+    logItchOAuthError({ step: "save_token", code: "ITCH_SAVE_FAILED", reason: tokenError.code })
     return { ok: false, error: "Could not store encrypted itch.io credentials." }
   }
 
@@ -592,6 +598,7 @@ export async function mintSupabaseSessionForUser(params: {
 
   const tokenHash = linkData?.properties?.hashed_token
   if (linkError || !tokenHash) {
+    logItchOAuthError({ step: "generate_link", code: "ITCH_SESSION_FAILED", status: linkError?.status ?? null, reason: linkError?.code ?? "missing_token_hash" })
     return { ok: false, error: "Could not initialize user session." }
   }
 
@@ -602,6 +609,7 @@ export async function mintSupabaseSessionForUser(params: {
   })
 
   if (verifyError) {
+    logItchOAuthError({ step: "verify_otp", code: "ITCH_SESSION_FAILED", status: verifyError.status ?? null, reason: verifyError.code })
     return { ok: false, error: "Could not verify user session." }
   }
 
