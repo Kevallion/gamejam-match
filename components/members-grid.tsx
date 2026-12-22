@@ -5,15 +5,7 @@ import { useListScrollRestoration } from "@/hooks/use-list-scroll-restoration"
 import Link from "next/link"
 import { JammerCard, type SquadOption } from "@/components/player-card"
 import { Button } from "@/components/ui/button"
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty"
-import { LoaderCircle, UserRoundSearch } from "lucide-react"
+import { LoaderCircle } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { toast } from "sonner"
 import { ROLE_STYLES } from "@/lib/constants"
@@ -55,7 +47,6 @@ export function MembersGrid({
   jamIdFilter = "",
   onResultsCountChange,
   isRefreshing = false,
-  onSwitchToDirectory,
   onReset,
   signedIn = false,
   embedded = false,
@@ -182,47 +173,43 @@ export function MembersGrid({
   return (
     <section className={cn(embedded ? "min-w-0" : "px-4 pb-16 pt-4 sm:px-6 lg:pb-24")}>
       <div className={cn(embedded ? "w-full" : "mx-auto w-full max-w-6xl")}>
-        <div className="mb-6 flex items-center justify-between">
-          <p className="text-base text-muted-foreground">
-            Showing <span className="font-semibold text-foreground">{members.length}</span> available jammers
+        <div className="mb-5 flex items-center justify-between">
+          <p className="text-base text-muted-foreground" aria-live="polite">
+            Showing <span className="font-bold tabular-nums text-foreground">{members.length}</span> available{" "}
+            {members.length === 1 ? "jammer" : "jammers"}
           </p>
           {isRefreshing ? (
-            <span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
-              <LoaderCircle className="size-3 animate-spin" />
+            <span className="inline-flex items-center gap-2 text-base text-muted-foreground">
+              <LoaderCircle className="size-4 animate-spin" aria-hidden />
               Refreshing
             </span>
           ) : null}
         </div>
 
         {members.length === 0 ? (
-          <Empty className="rounded-2xl border-border bg-card">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <UserRoundSearch />
-              </EmptyMedia>
-              <EmptyTitle>
-                {hasActiveFilters ? "No available jammers match these filters" : "No jammers have posted availability yet"}
-              </EmptyTitle>
-              <EmptyDescription>
-                {hasActiveFilters
-                  ? "Reset the filters to see every available jammer."
-                  : "Post your own availability so squads can find you."}
-              </EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent>
-              <div className="flex flex-wrap justify-center gap-2">
-                {onReset && hasActiveFilters ? (
-                  <Button type="button" className="rounded-xl" onClick={onReset}>
-                    Reset filters
-                  </Button>
-                ) : (
-                  <Button asChild className="rounded-xl">
-                    <Link href={signedIn ? "/dashboard?tab=availability&new=1" : "/create-profile"}>Post availability</Link>
-                  </Button>
-                )}
-              </div>
-            </EmptyContent>
-          </Empty>
+          <div className="flex flex-col items-start gap-4 py-10">
+            <p className="text-base font-semibold text-muted-foreground">
+              {hasActiveFilters
+                ? "No available jammers match your current filters."
+                : "No jammers have posted availability yet. Post yours so squads can find you."}
+            </p>
+            {onReset && hasActiveFilters ? (
+              <button
+                type="button"
+                onClick={onReset}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-teal bg-teal px-5 text-base font-extrabold text-teal-foreground transition-colors hover:bg-teal/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+              >
+                Reset filters
+              </button>
+            ) : (
+              <Link
+                href={signedIn ? "/dashboard?tab=availability&new=1" : "/create-profile"}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-teal bg-teal px-5 text-base font-extrabold text-teal-foreground transition-colors hover:bg-teal/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+              >
+                Post availability
+              </Link>
+            )}
+          </div>
         ) : (
           <ul className="app-card-grid grid w-full list-none grid-cols-1 items-stretch gap-4 p-0 sm:grid-cols-2 xl:grid-cols-3">
             {paged.slice.map((jammer) => (
@@ -265,3 +252,4 @@ export function MembersGrid({
     </section>
   )
 }
+

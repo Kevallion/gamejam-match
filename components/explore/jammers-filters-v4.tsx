@@ -32,12 +32,12 @@ export type JammersFiltersV4Props = {
   onSelectDone?: () => void
 }
 
-const ITEM =
-  "flex min-h-11 w-full items-center gap-3 rounded-xl border px-3 text-left text-base font-bold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+const RAIL_ROW =
+  "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-base transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 
 /**
- * INT-9: v4 left filter column for /find-members (Available & Directory),
- * aligned with ExploreFiltersV4 (notes/itch-mockup/v4/explore.html).
+ * Unboxed left filter rail for /find-members (Available & Directory),
+ * aligned with JamsFilterRail and ExploreFiltersV4 (Anti-AI UI + DS-1).
  */
 export function JammersFiltersV4({
   mode,
@@ -62,10 +62,24 @@ export function JammersFiltersV4({
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-6">
+    <div className="flex min-w-0 flex-col divide-y divide-border/60 dark:divide-white/[0.07]">
       {/* Browse */}
-      <div className="flex flex-col gap-1" role="group" aria-label="Browse">
-        <p className="px-1 text-base font-extrabold text-muted-foreground">Browse</p>
+      <div className="flex flex-col gap-1 pb-5" role="group" aria-label="Browse">
+        <div className="mb-1 flex items-center justify-between px-3">
+          <p className="text-base font-extrabold text-foreground">Browse</p>
+          {hasActiveFilters ? (
+            <button
+              type="button"
+              onClick={() => {
+                onReset()
+                onSelectDone?.()
+              }}
+              className="inline-flex min-h-11 items-center rounded-lg px-2 text-base font-bold text-teal underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            >
+              Reset
+            </button>
+          ) : null}
+        </div>
         <button
           type="button"
           aria-pressed={mode === "available"}
@@ -74,10 +88,10 @@ export function JammersFiltersV4({
             onSelectDone?.()
           }}
           className={cn(
-            ITEM,
+            RAIL_ROW,
             mode === "available"
-              ? "border-teal bg-teal/15 text-foreground"
-              : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+              ? "bg-teal/15 font-extrabold text-foreground"
+              : "font-semibold text-muted-foreground hover:bg-muted/50 hover:text-foreground",
           )}
         >
           <Hand className="size-4 shrink-0 text-teal" aria-hidden />
@@ -91,10 +105,10 @@ export function JammersFiltersV4({
             onSelectDone?.()
           }}
           className={cn(
-            ITEM,
+            RAIL_ROW,
             mode === "directory"
-              ? "border-teal bg-teal/15 text-foreground"
-              : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+              ? "bg-teal/15 font-extrabold text-foreground"
+              : "font-semibold text-muted-foreground hover:bg-muted/50 hover:text-foreground",
           )}
         >
           <UsersRound className="size-4 shrink-0 text-teal" aria-hidden />
@@ -103,8 +117,8 @@ export function JammersFiltersV4({
       </div>
 
       {/* Role */}
-      <div className="flex flex-col gap-1" role="group" aria-label="Role">
-        <p className="px-1 text-base font-extrabold text-muted-foreground">Role</p>
+      <div className="flex flex-col gap-1 py-5" role="group" aria-label="Role">
+        <p className="mb-1 px-3 text-base font-extrabold text-foreground">Role</p>
         {ROLE_OPTIONS.map((opt) => {
           const active = role === opt.value
           return (
@@ -114,10 +128,10 @@ export function JammersFiltersV4({
               aria-pressed={active}
               onClick={() => toggle(role, opt.value, onRoleChange)}
               className={cn(
-                ITEM,
+                RAIL_ROW,
                 active
-                  ? "border-teal bg-teal/15 text-foreground"
-                  : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+                  ? "bg-teal/15 font-extrabold text-foreground"
+                  : "font-semibold text-muted-foreground hover:bg-muted/50 hover:text-foreground",
               )}
             >
               <TagMark kind="role" value={opt.value} size="xs" />
@@ -128,8 +142,8 @@ export function JammersFiltersV4({
       </div>
 
       {/* Engine */}
-      <div className="flex flex-col gap-1" role="group" aria-label="Engine">
-        <p className="px-1 text-base font-extrabold text-muted-foreground">Engine</p>
+      <div className="flex flex-col gap-1 py-5" role="group" aria-label="Engine">
+        <p className="mb-1 px-3 text-base font-extrabold text-foreground">Engine</p>
         {ENGINE_OPTIONS.map((opt) => {
           const active = engine === opt.value
           return (
@@ -139,10 +153,10 @@ export function JammersFiltersV4({
               aria-pressed={active}
               onClick={() => toggle(engine, opt.value, onEngineChange)}
               className={cn(
-                ITEM,
+                RAIL_ROW,
                 active
-                  ? "border-teal bg-teal/15 text-foreground"
-                  : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+                  ? "bg-teal/15 font-extrabold text-foreground"
+                  : "font-semibold text-muted-foreground hover:bg-muted/50 hover:text-foreground",
               )}
             >
               {opt.value === "pico8" || opt.value === "custom" ? (
@@ -159,8 +173,8 @@ export function JammersFiltersV4({
       </div>
 
       {/* Experience */}
-      <div className="flex flex-col gap-1" role="group" aria-label="Experience">
-        <p className="px-1 text-base font-extrabold text-muted-foreground">Experience</p>
+      <div className="flex flex-col gap-1 py-5" role="group" aria-label="Experience">
+        <p className="mb-1 px-3 text-base font-extrabold text-foreground">Experience</p>
         {EXPERIENCE_OPTIONS.map((opt) => {
           const active = level === opt.value
           return (
@@ -170,10 +184,10 @@ export function JammersFiltersV4({
               aria-pressed={active}
               onClick={() => toggle(level, opt.value, onLevelChange)}
               className={cn(
-                ITEM,
+                RAIL_ROW,
                 active
-                  ? "border-teal bg-teal/15 text-foreground"
-                  : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+                  ? "bg-teal/15 font-extrabold text-foreground"
+                  : "font-semibold text-muted-foreground hover:bg-muted/50 hover:text-foreground",
               )}
             >
               <span className="min-w-0 flex-1 truncate">{opt.label}</span>
@@ -183,8 +197,8 @@ export function JammersFiltersV4({
       </div>
 
       {/* Language */}
-      <div className="flex flex-col gap-1" role="group" aria-label="Language">
-        <p className="px-1 text-base font-extrabold text-muted-foreground">Language</p>
+      <div className="flex flex-col gap-1 py-5" role="group" aria-label="Language">
+        <p className="mb-1 px-3 text-base font-extrabold text-foreground">Language</p>
         {LANGUAGE_OPTIONS.map((opt) => {
           const active = language === opt.value
           const code = shortLanguageCode(opt.value)
@@ -195,10 +209,10 @@ export function JammersFiltersV4({
               aria-pressed={active}
               onClick={() => toggle(language, opt.value, onLanguageChange)}
               className={cn(
-                ITEM,
+                RAIL_ROW,
                 active
-                  ? "border-teal bg-teal/15 text-foreground"
-                  : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+                  ? "bg-teal/15 font-extrabold text-foreground"
+                  : "font-semibold text-muted-foreground hover:bg-muted/50 hover:text-foreground",
               )}
             >
               <span className="inline-flex w-7 shrink-0 items-center justify-center text-base font-extrabold text-teal">
@@ -211,8 +225,8 @@ export function JammersFiltersV4({
       </div>
 
       {/* Code language */}
-      <div className="flex flex-col gap-1" role="group" aria-label="Code">
-        <p className="px-1 text-base font-extrabold text-muted-foreground">Code</p>
+      <div className="flex flex-col gap-1 pt-5" role="group" aria-label="Code">
+        <p className="mb-1 px-3 text-base font-extrabold text-foreground">Code</p>
         {PROGRAMMING_LANGUAGE_OPTIONS.map((opt) => {
           const active = programmingLanguage === opt.value
           return (
@@ -222,10 +236,10 @@ export function JammersFiltersV4({
               aria-pressed={active}
               onClick={() => toggle(programmingLanguage, opt.value, onProgrammingLanguageChange)}
               className={cn(
-                ITEM,
+                RAIL_ROW,
                 active
-                  ? "border-teal bg-teal/15 text-foreground"
-                  : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+                  ? "bg-teal/15 font-extrabold text-foreground"
+                  : "font-semibold text-muted-foreground hover:bg-muted/50 hover:text-foreground",
               )}
             >
               <span className="min-w-0 flex-1 truncate">{opt.label}</span>
@@ -233,19 +247,6 @@ export function JammersFiltersV4({
           )
         })}
       </div>
-
-      {hasActiveFilters ? (
-        <button
-          type="button"
-          onClick={() => {
-            onReset()
-            onSelectDone?.()
-          }}
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-border bg-card px-4 text-base font-bold text-foreground transition-colors hover:bg-muted motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-        >
-          Clear filters
-        </button>
-      ) : null}
     </div>
   )
 }

@@ -241,12 +241,12 @@ export function HomeShell() {
 
             {/* INT-8 / INT-10: v4 two-column Explore (left filter column with live counts on desktop, drawer on mobile). */}
             <div className="mx-auto w-full max-w-7xl px-4 pb-16 pt-6 lg:px-6">
-              <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
-                <aside aria-label="Squad filters" className="hidden min-w-0 lg:block">
+              <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-8">
+                <aside aria-label="Squad filters" className="hidden min-w-0 lg:sticky lg:top-20 lg:block">
                   <ExploreFiltersV4 {...filterProps} />
                 </aside>
 
-                <div className="flex min-w-0 flex-col gap-6">
+                <div className="flex min-w-0 flex-col gap-5">
                   {/* Top bar: search, sort, and mobile filters button */}
                   <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0 flex-1 sm:max-w-md">
@@ -257,24 +257,26 @@ export function HomeShell() {
                         <SheetTrigger asChild>
                           <button
                             type="button"
-                            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold text-foreground transition-colors hover:border-teal motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal lg:hidden"
+                            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border/70 bg-background px-4 text-base font-bold text-foreground transition-colors hover:bg-muted/60 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal dark:border-white/[0.1] lg:hidden"
                           >
                             <SlidersHorizontal className="size-4 text-teal" aria-hidden />
-                            <span>
-                              Filters
-                              {activeFilterChips.length > 0 ? ` · ${activeFilterChips.length} active` : ""}
-                            </span>
+                            <span>Filters</span>
+                            {activeFilterChips.length > 0 ? (
+                              <span className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-full bg-teal px-1.5 text-base font-extrabold tabular-nums text-teal-foreground">
+                                {activeFilterChips.length}
+                              </span>
+                            ) : null}
                           </button>
                         </SheetTrigger>
-                        <SheetContent side="left" className="flex w-[min(100vw-2rem,320px)] flex-col overflow-y-auto border-r border-border bg-card px-4 pt-12 pb-6">
-                          <SheetHeader className="mb-4 text-left">
-                            <SheetTitle className="text-xl font-extrabold text-foreground">Filters</SheetTitle>
+                        <SheetContent side="left" className="flex w-[min(100vw-2rem,320px)] flex-col overflow-y-auto border-r border-border/60 bg-background p-5 dark:border-white/[0.08]">
+                          <SheetHeader className="mb-4 p-0 text-left">
+                            <SheetTitle className="text-xl font-extrabold text-foreground">Filter squads</SheetTitle>
                           </SheetHeader>
                           <ExploreFiltersV4
                             {...filterProps}
                             onSelectDone={() => setMobileFiltersOpen(false)}
                           />
-                          <div className="mt-6 flex flex-col gap-2 border-t border-border pt-4">
+                          <div className="mt-6 flex flex-col gap-2 border-t border-border/60 pt-4 dark:border-white/[0.07]">
                             {hasActiveFilters ? (
                               <button
                                 type="button"
@@ -282,9 +284,9 @@ export function HomeShell() {
                                   handleResetFilters()
                                   setMobileFiltersOpen(false)
                                 }}
-                                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-border bg-background px-4 text-base font-bold text-foreground"
+                                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-border/70 bg-background px-4 text-base font-bold text-foreground dark:border-white/[0.1]"
                               >
-                                Clear filters
+                                Reset filters
                               </button>
                             ) : null}
                             <button
@@ -301,7 +303,7 @@ export function HomeShell() {
                       <Select value={sort} onValueChange={(value) => handleSortChange(value as TeamSort)}>
                         <SelectTrigger
                           aria-label="Sort squads"
-                          className="min-h-11 w-full rounded-xl border-border bg-card px-3 text-base font-bold sm:w-[220px]"
+                          className="min-h-11 w-full rounded-xl border-border/70 bg-background px-3 text-base font-bold dark:border-white/[0.1] sm:w-[220px]"
                         >
                           <SelectValue placeholder="Sort" />
                         </SelectTrigger>
@@ -321,9 +323,9 @@ export function HomeShell() {
                       <button
                         type="button"
                         onClick={handleResetFilters}
-                        className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4 text-base font-bold text-foreground transition-colors hover:border-teal motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                        className="inline-flex min-h-11 items-center rounded-xl px-3 text-base font-bold text-teal underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
                       >
-                        Clear filters
+                        Reset filters
                       </button>
                     </div>
                   ) : null}
@@ -344,7 +346,7 @@ export function HomeShell() {
                   />
 
                   {/* INT-10: v4 "Jammers looking for a squad" block below the squads grid (flat v4 JammerCard, no level/title). */}
-                  <section aria-labelledby="explore-jammers-block-title" className="mt-4 min-w-0 border-t border-border pt-8">
+                  <section aria-labelledby="explore-jammers-block-title" className="mt-6 min-w-0 border-t border-border/60 pt-8 dark:border-white/[0.07]">
                     <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
                       <div className="flex min-w-0 items-baseline gap-2">
                         <h2 id="explore-jammers-block-title" className="text-xl font-extrabold text-foreground">
@@ -388,3 +390,4 @@ export function HomeShell() {
     </div>
   )
 }
+

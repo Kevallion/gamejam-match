@@ -346,7 +346,7 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
         <DialogTrigger asChild>
           <article
             className={cn(
-              "group relative flex h-full min-w-0 w-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-teal motion-reduce:transition-none",
+              "group relative flex h-full min-w-0 w-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-border/70 bg-card transition-colors hover:border-teal motion-reduce:transition-none dark:border-white/[0.08]",
               cardClassName,
             )}
           >
@@ -864,3 +864,4 @@ export function JammerCardPreview({ player, className }: { player: JammerCardDat
 export { JammerCard as PlayerCard }
 export type { JammerCardData as PlayerCardData }
 export type { SquadOption as TeamOption }
+

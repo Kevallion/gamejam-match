@@ -2,15 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
-import { Cpu, Hand, SlidersHorizontal, UserRoundSearch, UsersRound } from "lucide-react"
+import { Cpu, Hand, SlidersHorizontal, UsersRound } from "lucide-react"
 import { JammerCard, type SquadOption } from "@/components/player-card"
 import { TagMark } from "@/components/tag-icon"
 import { shortLanguageCode } from "@/components/team-card"
 import { ActiveFilterChips, type ActiveFilterChip } from "@/components/active-filter-chips"
-import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { PagerA } from "@/components/ui/pager-a"
 import { usePaged } from "@/components/explore/use-paged"
 import { ENGINE_OPTIONS, LANGUAGE_OPTIONS, ROLE_OPTIONS, engineOptionKey } from "@/lib/constants"
@@ -24,7 +22,7 @@ type LoadState = "loading" | "ready" | "error"
 const STEP = 48
 
 const FILTER_ITEM =
-  "flex min-h-11 w-full items-center gap-3 rounded-xl border px-3 text-left text-base font-bold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+  "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-base transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 
 /** Loads every available jammer through the existing public read action (no new data). */
 export function useAvailableJammers() {
@@ -132,42 +130,39 @@ export function JammersStateBlock({
   }
   const error = state === "error"
   return (
-    <Empty className="rounded-2xl border border-border bg-card">
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <UserRoundSearch />
-        </EmptyMedia>
-        <EmptyTitle>
-          {error
-            ? "We couldn't load jammers right now"
-            : hasFilters
-              ? "No jammers match these filters"
-              : "No jammers are available right now"}
-        </EmptyTitle>
-        <EmptyDescription>
-          {error
-            ? "Check your connection and try again."
-            : hasFilters
-              ? "Clear the active filters to see all available jammers."
-              : "Post your availability so squads can find you."}
-        </EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent>
-        {error ? (
-          <Button type="button" className="min-h-11 rounded-xl" onClick={onRetry}>
-            Try again
-          </Button>
-        ) : hasFilters && onResetFilters ? (
-          <Button type="button" className="min-h-11 rounded-xl" onClick={onResetFilters}>
-            Clear filters
-          </Button>
-        ) : (
-          <Button asChild className="min-h-11 rounded-xl">
-            <Link href="/dashboard?tab=availability">Post availability</Link>
-          </Button>
-        )}
-      </EmptyContent>
-    </Empty>
+    <div className="flex flex-col items-start gap-4 py-10">
+      <p className="text-base font-semibold text-muted-foreground">
+        {error
+          ? "We couldn't load jammers right now. Check your connection and try again."
+          : hasFilters
+            ? "No jammers match your current filters."
+            : "No jammers are available right now. Post your availability so squads can find you."}
+      </p>
+      {error ? (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-teal bg-teal px-5 text-base font-extrabold text-teal-foreground transition-colors hover:bg-teal/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+        >
+          Try again
+        </button>
+      ) : hasFilters && onResetFilters ? (
+        <button
+          type="button"
+          onClick={onResetFilters}
+          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-teal bg-teal px-5 text-base font-extrabold text-teal-foreground transition-colors hover:bg-teal/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+        >
+          Reset filters
+        </button>
+      ) : (
+        <Link
+          href="/dashboard?tab=availability"
+          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border/70 bg-background px-5 text-base font-extrabold text-foreground transition-colors hover:border-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal dark:border-white/[0.1]"
+        >
+          Post availability
+        </Link>
+      )}
+    </div>
   )
 }
 
@@ -216,10 +211,24 @@ function ExploreJammersSidebar({
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-6">
+    <div className="flex min-w-0 flex-col divide-y divide-border/60 dark:divide-white/[0.07]">
       {/* Availability */}
-      <div className="flex flex-col gap-1" role="group" aria-label="Availability">
-        <p className="px-1 text-base font-extrabold text-muted-foreground">Availability</p>
+      <div className="flex flex-col gap-1 pb-5" role="group" aria-label="Availability">
+        <div className="mb-1 flex items-center justify-between px-3">
+          <p className="text-base font-extrabold text-foreground">Availability</p>
+          {hasFilters ? (
+            <button
+              type="button"
+              onClick={() => {
+                onReset()
+                onSelectDone?.()
+              }}
+              className="inline-flex min-h-11 items-center rounded-lg px-2 text-base font-bold text-teal underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            >
+              Reset
+            </button>
+          ) : null}
+        </div>
         <button
           type="button"
           aria-pressed={!hasFilters}
@@ -230,8 +239,8 @@ function ExploreJammersSidebar({
           className={cn(
             FILTER_ITEM,
             !hasFilters
-              ? "border-teal bg-teal/15 text-foreground"
-              : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+              ? "bg-teal/15 font-extrabold text-foreground"
+              : "font-semibold text-muted-foreground hover:bg-muted/50 hover:text-foreground",
           )}
         >
           <Hand className="size-4 shrink-0 text-teal" aria-hidden />
@@ -243,7 +252,7 @@ function ExploreJammersSidebar({
           onClick={onSelectDone}
           className={cn(
             FILTER_ITEM,
-            "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+            "font-semibold text-muted-foreground hover:bg-muted/50 hover:text-foreground",
           )}
         >
           <UsersRound className="size-4 shrink-0 text-teal" aria-hidden />
@@ -252,8 +261,8 @@ function ExploreJammersSidebar({
       </div>
 
       {/* Role */}
-      <div className="flex flex-col gap-1" role="group" aria-label="Role">
-        <p className="px-1 text-base font-extrabold text-muted-foreground">Role</p>
+      <div className="flex flex-col gap-1 py-5" role="group" aria-label="Role">
+        <p className="mb-1 px-3 text-base font-extrabold text-foreground">Role</p>
         {ROLE_OPTIONS.map((opt) => {
           const active = role === opt.value
           return (
@@ -265,8 +274,8 @@ function ExploreJammersSidebar({
               className={cn(
                 FILTER_ITEM,
                 active
-                  ? "border-teal bg-teal/15 text-foreground"
-                  : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+                  ? "bg-teal/15 font-extrabold text-foreground"
+                  : "font-semibold text-muted-foreground hover:bg-muted/50 hover:text-foreground",
               )}
             >
               <TagMark kind="role" value={opt.value} size="xs" />
@@ -278,8 +287,8 @@ function ExploreJammersSidebar({
       </div>
 
       {/* Engine */}
-      <div className="flex flex-col gap-1" role="group" aria-label="Engine">
-        <p className="px-1 text-base font-extrabold text-muted-foreground">Engine</p>
+      <div className="flex flex-col gap-1 py-5" role="group" aria-label="Engine">
+        <p className="mb-1 px-3 text-base font-extrabold text-foreground">Engine</p>
         {ENGINE_OPTIONS.map((opt) => {
           const active = engine === opt.value
           return (
@@ -291,8 +300,8 @@ function ExploreJammersSidebar({
               className={cn(
                 FILTER_ITEM,
                 active
-                  ? "border-teal bg-teal/15 text-foreground"
-                  : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+                  ? "bg-teal/15 font-extrabold text-foreground"
+                  : "font-semibold text-muted-foreground hover:bg-muted/50 hover:text-foreground",
               )}
             >
               {opt.value === "pico8" || opt.value === "custom" ? (
@@ -310,8 +319,8 @@ function ExploreJammersSidebar({
       </div>
 
       {/* Language */}
-      <div className="flex flex-col gap-1" role="group" aria-label="Language">
-        <p className="px-1 text-base font-extrabold text-muted-foreground">Language</p>
+      <div className="flex flex-col gap-1 pt-5" role="group" aria-label="Language">
+        <p className="mb-1 px-3 text-base font-extrabold text-foreground">Language</p>
         {LANGUAGE_OPTIONS.map((opt) => {
           const active = language === opt.value
           const code = shortLanguageCode(opt.value)
@@ -324,8 +333,8 @@ function ExploreJammersSidebar({
               className={cn(
                 FILTER_ITEM,
                 active
-                  ? "border-teal bg-teal/15 text-foreground"
-                  : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+                  ? "bg-teal/15 font-extrabold text-foreground"
+                  : "font-semibold text-muted-foreground hover:bg-muted/50 hover:text-foreground",
               )}
             >
               <span className="inline-flex w-7 shrink-0 items-center justify-center text-base font-extrabold text-teal">
@@ -337,19 +346,6 @@ function ExploreJammersSidebar({
           )
         })}
       </div>
-
-      {hasFilters ? (
-        <button
-          type="button"
-          onClick={() => {
-            onReset()
-            onSelectDone?.()
-          }}
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-border bg-card px-4 text-base font-bold text-foreground transition-colors hover:bg-muted motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-        >
-          Clear filters
-        </button>
-      ) : null}
     </div>
   )
 }
@@ -439,15 +435,17 @@ export function JammersPanel() {
       className="mx-auto w-full max-w-7xl px-4 pb-16 pt-6 lg:px-6"
     >
       <div className="grid min-w-0 gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start lg:gap-8">
-        <aside aria-label="Jammer filters" className="hidden min-w-0 lg:block">
+        <aside aria-label="Jammer filters" className="hidden min-w-0 lg:sticky lg:top-20 lg:block">
           <ExploreJammersSidebar {...sidebarProps} />
         </aside>
 
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-5">
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="text-2xl font-extrabold text-foreground">Jammers looking for a squad</h2>
             {state === "ready" ? (
-              <span className="text-base font-bold text-muted-foreground">{filtered.length}</span>
+              <span className="text-base font-bold tabular-nums text-muted-foreground" aria-live="polite">
+                {filtered.length}
+              </span>
             ) : null}
 
             <div className="ml-auto flex items-center gap-3">
@@ -455,20 +453,20 @@ export function JammersPanel() {
                 <SheetTrigger asChild>
                   <button
                     type="button"
-                    className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold text-foreground transition-colors hover:bg-muted active:opacity-85 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal lg:hidden"
+                    className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-border/70 bg-background px-4 text-base font-bold text-foreground transition-colors hover:bg-muted/60 active:opacity-85 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal dark:border-white/[0.1] lg:hidden"
                   >
                     <SlidersHorizontal className="size-4 text-teal" aria-hidden />
                     <span>Filters</span>
                     {activeCount > 0 ? (
-                      <span className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-full bg-teal px-1.5 text-base font-extrabold text-teal-foreground">
+                      <span className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-full bg-teal px-1.5 text-base font-extrabold tabular-nums text-teal-foreground">
                         {activeCount}
                       </span>
                     ) : null}
                   </button>
                 </SheetTrigger>
-                <SheetContent side="left" className="w-[300px] overflow-y-auto border-r border-border bg-background p-5 sm:w-[340px]">
+                <SheetContent side="left" className="w-[300px] overflow-y-auto border-r border-border/60 bg-background p-5 sm:w-[340px] dark:border-white/[0.08]">
                   <SheetHeader className="mb-4 p-0 text-left">
-                    <SheetTitle className="text-xl font-extrabold text-foreground">Filters</SheetTitle>
+                    <SheetTitle className="text-xl font-extrabold text-foreground">Filter jammers</SheetTitle>
                   </SheetHeader>
                   <ExploreJammersSidebar {...sidebarProps} onSelectDone={() => setDrawerOpen(false)} />
                 </SheetContent>
@@ -496,9 +494,9 @@ export function JammersPanel() {
               <button
                 type="button"
                 onClick={reset}
-                className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-3.5 text-base font-bold text-foreground transition-colors hover:bg-muted active:opacity-85 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                className="inline-flex min-h-11 items-center rounded-xl px-3 text-base font-bold text-teal underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
               >
-                Clear filters
+                Reset filters
               </button>
             </div>
           ) : null}
@@ -516,3 +514,4 @@ export function JammersPanel() {
     </section>
   )
 }
+

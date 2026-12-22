@@ -6,22 +6,12 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { useListScrollRestoration } from "@/hooks/use-list-scroll-restoration"
 import Link from "next/link"
 import { TeamCard, type TeamCardData } from "@/components/team-card"
-import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty"
 import { getRecommendedTeams } from "@/lib/matchmaking"
 import { supabase } from "@/lib/supabase"
 import { fetchPublicProfileDisplays } from "@/lib/public-profile-displays"
 import { TEAMS_READABLE_COLUMNS } from "@/lib/team-discord"
 import { anonymousMemberRows, fetchTeamMemberCounts } from "@/lib/team-member-counts"
-import { UsersRound } from "lucide-react"
 import { PagerA } from "@/components/ui/pager-a"
 import { usePaged } from "@/components/explore/use-paged"
 import { toast } from "sonner"
@@ -157,7 +147,11 @@ function formatTeam(t: TeamRowDb): TeamWithMeta {
 async function enrichTeamsWithItchJam(teams: TeamWithMeta[]): Promise<TeamWithMeta[]> {
   const jamIds = [...new Set(teams.map((t) => t.jam_id).filter(Boolean))] as string[]
   if (jamIds.length === 0) {
-    return teams.map(({ jam_id: _j, ...rest }) => rest)
+    return teams.map((t) => {
+      const copy = { ...t }
+      delete copy.jam_id
+      return copy
+    })
   }
   const { data: jamsData } = await supabase
     .from("external_jams")
@@ -472,62 +466,51 @@ export function TeamGrid({
   return (
     <section className={embedded ? "min-w-0 pb-12" : "px-4 pb-16 pt-4 lg:px-6 lg:pb-24"}>
       <div className={embedded ? "min-w-0" : "mx-auto max-w-7xl"}>
-        <div className="mb-6 flex items-center justify-between">
-          <p className="text-base text-muted-foreground">
+        <div className="mb-5 flex items-center justify-between">
+          <p className="text-base text-muted-foreground" aria-live="polite">
             Showing{" "}
-            <span className="font-semibold text-foreground">{displayedTeams.length}</span>{" "}
-            squads
+            <span className="font-bold tabular-nums text-foreground">{displayedTeams.length}</span>{" "}
+            {displayedTeams.length === 1 ? "squad" : "squads"}
           </p>
         </div>
 
         {loadError && teams.length === 0 ? (
-          <Empty className="rounded-2xl border-border bg-card">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <UsersRound />
-              </EmptyMedia>
-              <EmptyTitle>We couldn&apos;t load squads right now</EmptyTitle>
-              <EmptyDescription>
-                Check your connection and try again.
-              </EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent>
-              <div className="flex flex-wrap justify-center gap-2">
-                <Button type="button" className="rounded-xl" onClick={handleRetry}>
-                  Retry
-                </Button>
-              </div>
-            </EmptyContent>
-          </Empty>
+          <div className="flex flex-col items-start gap-4 py-10">
+            <p className="text-base font-semibold text-muted-foreground">
+              We couldn&apos;t load squads right now. Check your connection and try again.
+            </p>
+            <button
+              type="button"
+              onClick={handleRetry}
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-teal bg-teal px-5 text-base font-extrabold text-teal-foreground transition-colors hover:bg-teal/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            >
+              Try again
+            </button>
+          </div>
         ) : displayedTeams.length === 0 ? (
-          <Empty className="rounded-2xl border-border bg-card">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <UsersRound />
-              </EmptyMedia>
-              <EmptyTitle>
-                {hasActiveFilters ? "No squads match these filters" : "No squads are recruiting right now"}
-              </EmptyTitle>
-              <EmptyDescription>
-                {hasActiveFilters
-                  ? "Reset the filters to see every squad."
-                  : "Create a squad for the jam you have in mind."}
-              </EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent>
-              <div className="flex flex-wrap justify-center gap-2">
-                {onReset && hasActiveFilters ? (
-                  <Button type="button" className="rounded-xl" onClick={onReset}>
-                    Reset filters
-                  </Button>
-                ) : (
-                  <Button asChild className="rounded-xl">
-                    <Link href="/create-team">Create a Squad</Link>
-                  </Button>
-                )}
-              </div>
-            </EmptyContent>
-          </Empty>
+          <div className="flex flex-col items-start gap-4 py-10">
+            <p className="text-base font-semibold text-muted-foreground">
+              {hasActiveFilters
+                ? "No squads match your current filters."
+                : "No squads are recruiting right now. Create one for the jam you have in mind."}
+            </p>
+            {onReset && hasActiveFilters ? (
+              <button
+                type="button"
+                onClick={onReset}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-teal bg-teal px-5 text-base font-extrabold text-teal-foreground transition-colors hover:bg-teal/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+              >
+                Reset filters
+              </button>
+            ) : (
+              <Link
+                href="/create-team"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-teal bg-teal px-5 text-base font-extrabold text-teal-foreground transition-colors hover:bg-teal/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+              >
+                Create a squad
+              </Link>
+            )}
+          </div>
         ) : (
           <ul className={columns === 4
             ? "app-card-grid grid list-none items-stretch gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
@@ -547,3 +530,4 @@ export function TeamGrid({
     </section>
   )
 }
+

@@ -11,8 +11,6 @@ import { formatRecruitingSquads, jamCreateSquadHref } from "@/components/explore
 import { usePaged } from "@/components/explore/use-paged"
 import { PagerA } from "@/components/ui/pager-a"
 import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import type { JamDetailData } from "@/lib/jams/jam-detail-helpers"
 import { toSafeExternalUrl } from "@/lib/safe-url"
 import { cn } from "@/lib/utils"
@@ -25,7 +23,7 @@ const NUM_FMT = new Intl.NumberFormat("en-US")
 const BTN_BASE =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 text-base font-extrabold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 const BTN_PRIMARY = cn(BTN_BASE, "border-teal bg-teal text-teal-foreground hover:bg-teal/90 active:opacity-90")
-const BTN_SECONDARY = cn(BTN_BASE, "border-control-border bg-card text-foreground hover:border-teal active:opacity-90")
+const BTN_SECONDARY = cn(BTN_BASE, "border-border/70 bg-background text-foreground hover:border-teal active:opacity-90 dark:border-white/[0.1]")
 const LINK_ITCH =
   "inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg px-2 text-base font-bold text-muted-foreground transition-colors hover:text-foreground motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 
@@ -176,8 +174,8 @@ export function JamDetailClient({ data }: { data: JamDetailData }) {
             </Link>
           </div>
 
-          <section className="overflow-hidden rounded-2xl border border-border bg-card">
-            <div className="h-24 w-full border-b border-border bg-muted/40 lg:h-28">
+          <section className="overflow-hidden rounded-2xl border border-border/70 bg-card dark:border-white/[0.08]">
+            <div className="h-24 w-full border-b border-border/60 bg-muted/40 dark:border-white/[0.07] lg:h-28">
               {safeImageUrl && !imageFailed ? (
                 <img
                   src={safeImageUrl}
@@ -232,7 +230,7 @@ export function JamDetailClient({ data }: { data: JamDetailData }) {
                 ) : null}
               </div>
 
-              <div className="flex w-full flex-col gap-2 border-t border-border pt-4">
+              <div className="flex w-full flex-col gap-2 border-t border-border/60 pt-4 dark:border-white/[0.07]">
                 <Link href={createSquadHref} className={cn(BTN_PRIMARY, "w-full")}>
                   Create a squad
                 </Link>
@@ -259,7 +257,7 @@ export function JamDetailClient({ data }: { data: JamDetailData }) {
             role="tablist"
             aria-label="Jam participants"
             onKeyDown={handleTabKeyDown}
-            className="flex items-center gap-2 border-b border-border"
+            className="flex items-center gap-2 border-b border-border/60 dark:border-white/[0.07]"
           >
             <button
               id="jam-tab-squads"
@@ -327,7 +325,7 @@ export function JamDetailClient({ data }: { data: JamDetailData }) {
                     onChange={(e) => setSquadQuery(e.target.value)}
                     placeholder="Filter squads by name, engine, or role"
                     aria-label="Filter squads for this jam"
-                    className="min-h-11 pl-10 pr-11 text-base"
+                    className="min-h-11 border-border/70 bg-background pl-10 pr-11 text-base dark:border-white/[0.1]"
                   />
                   {squadQuery ? (
                     <button
@@ -343,37 +341,23 @@ export function JamDetailClient({ data }: { data: JamDetailData }) {
               ) : null}
 
               {squads.length === 0 ? (
-                <Empty className="rounded-2xl border border-border bg-card">
-                  <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                      <UsersRound />
-                    </EmptyMedia>
-                    <EmptyTitle>No squads recruiting for this jam yet</EmptyTitle>
-                    <EmptyDescription>
-                      Be the first to form a squad for {jam.title} and start inviting teammates.
-                    </EmptyDescription>
-                  </EmptyHeader>
-                  <EmptyContent>
-                    <Link href={createSquadHref} className={BTN_PRIMARY}>
-                      Create the first squad
-                    </Link>
-                  </EmptyContent>
-                </Empty>
+                <div className="flex flex-col items-start gap-4 py-10">
+                  <p className="text-base font-semibold text-muted-foreground">
+                    No squads recruiting for {jam.title} yet. Be the first to form one and invite teammates.
+                  </p>
+                  <Link href={createSquadHref} className={BTN_PRIMARY}>
+                    Create the first squad
+                  </Link>
+                </div>
               ) : filteredSquads.length === 0 ? (
-                <Empty className="rounded-2xl border border-border bg-card">
-                  <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                      <Search />
-                    </EmptyMedia>
-                    <EmptyTitle>No squads match your filter</EmptyTitle>
-                    <EmptyDescription>Try a different keyword or clear the search to see all recruiting squads.</EmptyDescription>
-                  </EmptyHeader>
-                  <EmptyContent>
-                    <Button type="button" variant="outline" className="min-h-11 rounded-xl text-base" onClick={() => setSquadQuery("")}>
-                      Clear filter
-                    </Button>
-                  </EmptyContent>
-                </Empty>
+                <div className="flex flex-col items-start gap-4 py-10">
+                  <p className="text-base font-semibold text-muted-foreground">
+                    No squads match &ldquo;{squadQuery.trim()}&rdquo;.
+                  </p>
+                  <button type="button" className={BTN_SECONDARY} onClick={() => setSquadQuery("")}>
+                    Clear filter
+                  </button>
+                </div>
               ) : (
                 <>
                   <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2">
@@ -401,7 +385,7 @@ export function JamDetailClient({ data }: { data: JamDetailData }) {
                     onChange={(e) => setJammerQuery(e.target.value)}
                     placeholder="Filter jammers by name, role, or engine"
                     aria-label="Filter available jammers"
-                    className="min-h-11 pl-10 pr-11 text-base"
+                    className="min-h-11 border-border/70 bg-background pl-10 pr-11 text-base dark:border-white/[0.1]"
                   />
                   {jammerQuery ? (
                     <button
@@ -417,37 +401,23 @@ export function JamDetailClient({ data }: { data: JamDetailData }) {
               ) : null}
 
               {jammers.length === 0 ? (
-                <Empty className="rounded-2xl border border-border bg-card">
-                  <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                      <Users />
-                    </EmptyMedia>
-                    <EmptyTitle>No available jammers right now</EmptyTitle>
-                    <EmptyDescription>
-                      Create a squad for {jam.title} so jammers browsing this jam can apply directly.
-                    </EmptyDescription>
-                  </EmptyHeader>
-                  <EmptyContent>
-                    <Link href={createSquadHref} className={BTN_SECONDARY}>
-                      Create a squad
-                    </Link>
-                  </EmptyContent>
-                </Empty>
+                <div className="flex flex-col items-start gap-4 py-10">
+                  <p className="text-base font-semibold text-muted-foreground">
+                    No available jammers right now. Create a squad for {jam.title} so jammers browsing this jam can apply.
+                  </p>
+                  <Link href={createSquadHref} className={BTN_SECONDARY}>
+                    Create a squad
+                  </Link>
+                </div>
               ) : filteredJammers.length === 0 ? (
-                <Empty className="rounded-2xl border border-border bg-card">
-                  <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                      <Search />
-                    </EmptyMedia>
-                    <EmptyTitle>No jammers match your filter</EmptyTitle>
-                    <EmptyDescription>Clear your search to browse all available jammers.</EmptyDescription>
-                  </EmptyHeader>
-                  <EmptyContent>
-                    <Button type="button" variant="outline" className="min-h-11 rounded-xl text-base" onClick={() => setJammerQuery("")}>
-                      Clear filter
-                    </Button>
-                  </EmptyContent>
-                </Empty>
+                <div className="flex flex-col items-start gap-4 py-10">
+                  <p className="text-base font-semibold text-muted-foreground">
+                    No jammers match &ldquo;{jammerQuery.trim()}&rdquo;.
+                  </p>
+                  <button type="button" className={BTN_SECONDARY} onClick={() => setJammerQuery("")}>
+                    Clear filter
+                  </button>
+                </div>
               ) : (
                 <>
                   <JammerGrid players={jammersPaged.slice} mySquads={mySquads} columns={3} />
@@ -466,3 +436,4 @@ export function JamDetailClient({ data }: { data: JamDetailData }) {
     </div>
   )
 }
+
