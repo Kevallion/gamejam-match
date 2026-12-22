@@ -12,7 +12,6 @@ import { ManageHeader, ManageSectionTabs, managePanelId, manageTabId } from "./m
 import { JamStatusBadge } from "@/components/jam-status-badge"
 import { getJamListingStatus } from "@/lib/jam-calendar-status"
 import { squadStatus } from "@/components/squad/squad-header"
-import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { UserAvatar } from "@/components/user-avatar"
 import { Input } from "@/components/ui/input"
@@ -139,7 +138,7 @@ function resolveSection(value: string | null): { tab: ManageSectionId; anchor: s
   return null
 }
 const LG_QUERY = "(min-width: 1024px)"
-const TILE = "min-w-0 scroll-mt-28 rounded-3xl border border-border bg-card p-5"
+const TILE = "min-w-0 scroll-mt-28 border-t border-border/60 pt-8 first:border-t-0 first:pt-0 dark:border-white/[0.07]"
 const TILE_TITLE = "flex min-w-0 items-center gap-2 text-xl font-bold text-foreground"
 const MENU_ITEM = "min-h-11 gap-3 rounded-lg px-3 text-base"
 const SUMMARY_PILL =
@@ -909,22 +908,18 @@ export default function TeamManageClient() {
       <div className="flex min-h-dvh flex-col bg-background">
         <Navbar />
         <MainRegion className="flex-1 px-4 py-16 lg:px-6">
-          <div className="mx-auto max-w-2xl">
-            <Card className="rounded-2xl border-destructive bg-destructive/10">
-              <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
-                <IconTile icon={TriangleAlert} tone="destructive" />
-                <h1 className="text-xl font-bold text-foreground">Access denied</h1>
-                <p className="text-muted-foreground">
-                  Only the squad owner can manage this squad.
-                </p>
-                <Button asChild variant="outline" className="min-h-11 gap-2 rounded-xl">
-                  <Link href="/dashboard">
-                    <ArrowLeft className="size-4" />
-                    Back to dashboard
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
+          <div className="mx-auto flex max-w-2xl flex-col items-start gap-4 border-l-2 border-destructive/60 py-2 pl-5">
+            <IconTile icon={TriangleAlert} tone="destructive" />
+            <h1 className="text-2xl font-extrabold text-foreground">Access denied</h1>
+            <p className="text-base text-muted-foreground">
+              Only the squad owner can manage this squad.
+            </p>
+            <Button asChild variant="outline" className="min-h-11 gap-2 rounded-xl">
+              <Link href="/dashboard">
+                <ArrowLeft className="size-4" />
+                Back to dashboard
+              </Link>
+            </Button>
           </div>
         </MainRegion>
       </div>
@@ -1046,11 +1041,11 @@ export default function TeamManageClient() {
           {/* MANAGE-V3-FIT: two independent column stacks at lg (left 8: applications, members, profile;
               right 4: seats, visibility, Discord + danger). Below lg the column wrappers are display:contents,
               so the tiles are items of this one-column grid, in DOM order, and each tab hides the others. */}
-          <div className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-4 lg:mt-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
+          <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-8 lg:mt-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start lg:gap-10">
             {/* Left column at lg. */}
-            <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4">
+            <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-8">
             <div id={managePanelId("people")} role="tabpanel" aria-labelledby={manageTabId("people")} tabIndex={0} className={panelClass("people")}>
-              <section aria-labelledby="manage-applications-title" className={cn(TILE, "border-pink/40 bg-pink/10")}>
+              <section aria-labelledby="manage-applications-title" className={TILE}>
                 <div className="flex items-center justify-between gap-3">
                   <h2 id="manage-applications-title" className={TILE_TITLE}>
                     <Inbox className="size-5 shrink-0 text-pink-text" aria-hidden />
@@ -1074,7 +1069,7 @@ export default function TeamManageClient() {
                 ) : (
                   <ul
                     aria-labelledby="manage-applications-title"
-                    className="scroll-styled -mx-5 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-3 lg:mx-0 lg:grid lg:grid-cols-2 lg:overflow-visible lg:px-0 lg:pb-0"
+                    className="scroll-styled mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 lg:grid lg:grid-cols-2 lg:overflow-visible lg:pb-0"
                   >
                     {applications.map((application) => {
                       const roleKey = (application.role ?? "").trim().toLowerCase()
@@ -1084,7 +1079,7 @@ export default function TeamManageClient() {
                         <li
                           key={application.id}
                           className={cn(
-                            "flex min-w-0 shrink-0 snap-center flex-col gap-3 rounded-2xl border border-border bg-background/60 p-4 lg:w-auto",
+                            "flex min-w-0 shrink-0 snap-center flex-col gap-3 rounded-xl border border-border/60 bg-card/50 p-4 dark:border-white/[0.07] lg:w-auto",
                             applications.length > 1 ? "w-[84%] sm:w-[60%]" : "w-full",
                           )}
                         >
@@ -1138,9 +1133,9 @@ export default function TeamManageClient() {
                 {team.members.length === 0 && openSeatCount === 0 ? (
                   <p className="mt-4 text-base text-muted-foreground">No members yet. Accept an application to fill a seat.</p>
                 ) : (
-                  <ul className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-2 md:grid-cols-2">
+                  <ul className="mt-4 flex flex-col divide-y divide-border/60 border-y border-border/60 dark:divide-white/[0.07] dark:border-white/[0.07]">
                     {team.members.length === 0 ? (
-                      <li className="text-base text-muted-foreground md:col-span-2">No members yet. Accept an application to fill a seat.</li>
+                      <li className="py-4 text-base text-muted-foreground">No members yet. Accept an application to fill a seat.</li>
                     ) : null}
                     {team.members.map((member) => {
                       const roleKey = (member.target_role ?? "").trim().toLowerCase()
@@ -1149,7 +1144,7 @@ export default function TeamManageClient() {
                         .filter(Boolean)
                         .join(" · ")
                       return (
-                        <li key={member.user_id} className="flex min-h-16 min-w-0 items-center gap-3 rounded-2xl border border-border bg-background/40 py-2 pl-3 pr-1">
+                        <li key={member.user_id} className="flex min-h-16 min-w-0 items-center gap-3 px-2 py-3 transition-colors hover:bg-muted/40 motion-reduce:transition-none">
                           <UserAvatar src={member.avatar_url} fallbackName={member.username ?? "?"} size="xs" decorative />
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-base font-bold text-foreground">{member.username}</p>
@@ -1195,7 +1190,7 @@ export default function TeamManageClient() {
                     {openSeatRoles.map((role, index) => (
                       <li
                         key={`member-open-${index}`}
-                        className="flex min-h-16 min-w-0 items-center gap-3 rounded-2xl border border-dashed border-border py-2 pl-3 pr-3 text-muted-foreground"
+                        className="flex min-h-16 min-w-0 items-center gap-3 px-2 py-3 text-muted-foreground"
                       >
                         <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-dashed border-border">
                           <Plus className="size-4" aria-hidden />
@@ -1226,7 +1221,7 @@ export default function TeamManageClient() {
                 </h2>
                 <p className="mt-1 max-w-prose text-base text-muted-foreground">What jammers see on your listing and in the squad space.</p>
                 {profileIncomplete ? (
-                  <p className="mt-4 flex items-start gap-2 rounded-2xl border border-primary/40 bg-primary/5 px-4 py-3 text-base text-foreground">
+                  <p className="mt-4 flex items-start gap-2 border-l-2 border-primary bg-primary/5 px-4 py-3 text-base text-foreground">
                     <CircleAlert className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
                     Add a description and a Discord link so jammers know what you are building.
                   </p>
@@ -1492,15 +1487,15 @@ export default function TeamManageClient() {
             </div>
 
             {/* Right column at lg. */}
-            <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4">
+            <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-8 lg:border-l lg:border-border/60 lg:pl-8 dark:lg:border-white/[0.07]">
             <div id={managePanelId("overview")} role="tabpanel" aria-labelledby={manageTabId("overview")} tabIndex={0} className={panelClass("overview")}>
-              <section aria-labelledby="manage-seats-title" className={cn(TILE, "border-primary/40 bg-primary/5")}>
+              <section aria-labelledby="manage-seats-title" className={TILE}>
                 <div className="flex items-center justify-between gap-3">
                   <h2 id="manage-seats-title" className={TILE_TITLE}>
                     <UsersRound className="size-5 shrink-0 text-primary" aria-hidden />
                     Seats
                   </h2>
-                  <span className="inline-flex min-h-8 shrink-0 items-center rounded-full bg-muted px-3 text-base font-semibold tabular-nums text-foreground">
+                  <span className="shrink-0 text-base font-bold tabular-nums text-muted-foreground">
                     {seatsTaken} of {seatsTotal}
                   </span>
                 </div>
@@ -1533,7 +1528,7 @@ export default function TeamManageClient() {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-5 rounded-2xl bg-muted px-4 py-3 text-base text-muted-foreground">
+                <p className="mt-4 text-base text-muted-foreground">
                   {openSeatCount === 0
                     ? "Every seat is filled."
                     : `${openSeatCount === 1 ? "1 seat is" : `${openSeatCount} seats are`} open${openRoleNames.length > 0 ? `: ${openRoleNames.join(", ")}` : ""}.`}
@@ -1620,7 +1615,7 @@ export default function TeamManageClient() {
               </section>
             </div>
 
-              <div className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4", section !== "settings" && "max-lg:hidden")}>
+              <div className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-8", section !== "settings" && "max-lg:hidden")}>
                 <section aria-labelledby="manage-discord-title" className={TILE}>
                   <h2 id="manage-discord-title" className={TILE_TITLE}>
                     <Link2 className="size-5 shrink-0 text-primary" aria-hidden />
@@ -1667,7 +1662,7 @@ export default function TeamManageClient() {
                   </div>
                 </section>
 
-                <section aria-labelledby="manage-danger-title" className="min-w-0 scroll-mt-28 rounded-3xl border border-destructive/60 bg-destructive/10 p-5">
+                <section aria-labelledby="manage-danger-title" className="min-w-0 scroll-mt-28 border-t border-destructive/30 pt-6">
                   <h2 id="manage-danger-title" className="flex items-center gap-2 text-xl font-bold text-destructive">
                     <TriangleAlert className="size-5 shrink-0" aria-hidden />
                     Danger zone
