@@ -21,3 +21,15 @@ export function anonymizeDeletedUserMessage(message: string, username: string | 
   }
   return message
 }
+
+/**
+ * True for addresses that can never receive mail: the reserved ".invalid" TLD (RFC 2606),
+ * e.g. synthetic itch.io-only accounts "itch-<id>@itch.gamejamcrew.invalid".
+ */
+export function isNonRoutableEmail(email: string | null | undefined): boolean {
+  if (typeof email !== "string") return true
+  const at = email.trim().toLowerCase().lastIndexOf("@")
+  if (at < 0) return true
+  const domain = email.trim().toLowerCase().slice(at + 1).replace(/\.$/, "")
+  return domain === "invalid" || domain.endsWith(".invalid")
+}

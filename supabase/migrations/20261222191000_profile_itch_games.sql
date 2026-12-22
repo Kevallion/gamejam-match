@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS public.profile_itch_games (
       thumbnail_url IS NULL
       OR (
         char_length(thumbnail_url) <= 500
-        AND thumbnail_url ~* '^https://'
+        AND thumbnail_url ~* '^https://(img\.itch\.zone|cdn\.itch\.io)/'
       )
     ),
 
@@ -124,7 +124,10 @@ CREATE POLICY profile_itch_games_insert_own
   ON public.profile_itch_games
   FOR INSERT
   TO authenticated
-  WITH CHECK (user_id = auth.uid());
+  WITH CHECK (
+    user_id = auth.uid()
+    AND source IN ('url_import', 'manual')
+  );
 
 CREATE POLICY profile_itch_games_update_own
   ON public.profile_itch_games
@@ -141,3 +144,65 @@ CREATE POLICY profile_itch_games_delete_own
 
 GRANT SELECT ON public.profile_itch_games TO anon, authenticated;
 GRANT INSERT, UPDATE, DELETE ON public.profile_itch_games TO authenticated;
+
+-- ============================================================================
+-- 5. ITCH-SEC-FIX-1: DB-level hardening against direct PostgREST writes
+-- ============================================================================
+
+-- 5a. 12-game cap per user, serialized per user (no race between concurrent inserts).
+CREATE OR REPLACE FUNCTION public.enforce_profile_itch_games_cap()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  existing_count integer;
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtext(NEW.user_id::text));
+  SELECT count(*) INTO existing_count
+  FROM public.profile_itch_games
+  WHERE user_id = NEW.user_id;
+  IF existing_count >= 12 THEN
+    RAISE EXCEPTION 'You can showcase up to 12 shipped games on your profile.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.enforce_profile_itch_games_cap() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS trg_profile_itch_games_cap ON public.profile_itch_games;
+CREATE TRIGGER trg_profile_itch_games_cap
+  BEFORE INSERT ON public.profile_itch_games
+  FOR EACH ROW
+  EXECUTE FUNCTION public.enforce_profile_itch_games_cap();
+
+-- 5b. Identity columns are immutable once a row exists (no source / itch_game_id / URL
+-- spoofing through UPDATE, e.g. turning a manual row into 'oauth_import').
+CREATE OR REPLACE FUNCTION public.protect_profile_itch_games_identity()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = public, pg_temp
+AS $$
+BEGIN
+  IF NEW.user_id IS DISTINCT FROM OLD.user_id
+     OR NEW.source IS DISTINCT FROM OLD.source
+     OR NEW.itch_game_id IS DISTINCT FROM OLD.itch_game_id
+     OR NEW.itch_url IS DISTINCT FROM OLD.itch_url
+     OR NEW.itch_creator IS DISTINCT FROM OLD.itch_creator
+     OR NEW.itch_slug IS DISTINCT FROM OLD.itch_slug THEN
+    RAISE EXCEPTION 'Shipped game identity fields cannot be changed.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_profile_itch_games_protect_identity ON public.profile_itch_games;
+CREATE TRIGGER trg_profile_itch_games_protect_identity
+  BEFORE UPDATE ON public.profile_itch_games
+  FOR EACH ROW
+  EXECUTE FUNCTION public.protect_profile_itch_games_identity();

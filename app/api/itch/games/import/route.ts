@@ -99,7 +99,9 @@ export async function POST(request: Request) {
     )
   }
 
-  const { data: existingOrderRows, error: orderErr } = await supabase
+  // Server-only write path: 'oauth_import' rows are never writable by client JWTs (RLS).
+  const adminDb = createAdminClient()
+  const { data: existingOrderRows, error: orderErr } = await adminDb
     .from("profile_itch_games")
     .select("sort_order")
     .eq("user_id", user.id)
@@ -140,12 +142,18 @@ export async function POST(request: Request) {
     }
   })
 
-  const { data: inserted, error: insertError } = await supabase
+  const { data: inserted, error: insertError } = await adminDb
     .from("profile_itch_games")
     .insert(rowsToInsert)
     .select(PROFILE_ITCH_GAMES_COLUMNS)
 
   if (insertError) {
+    if (insertError.code === "23514") {
+      return NextResponse.json(
+        { error: "You can showcase up to " + MAX_ITCH_GAMES_PER_PROFILE + " shipped games.", code: "LIMIT_REACHED" },
+        { status: 409, headers: { "Cache-Control": "no-store" } },
+      )
+    }
     if (insertError.code === "23505") {
       return NextResponse.json(
         {
@@ -163,8 +171,7 @@ export async function POST(request: Request) {
 
   // Update last_synced_at metadata (best-effort, non-blocking).
   try {
-    const admin = createAdminClient()
-    await admin
+    await adminDb
       .from("user_itch_connections")
       .update({ last_synced_at: new Date().toISOString() })
       .eq("user_id", user.id)

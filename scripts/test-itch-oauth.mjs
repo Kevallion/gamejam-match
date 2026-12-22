@@ -35,6 +35,7 @@ const {
   generateOAuthState,
   generatePkcePair,
   isSyntheticItchEmail,
+  finalizeNewItchUserOrRollback,
   normalizeItchApiGames,
   sanitizeReturnTo,
   sealOAuthStateCookie,
@@ -356,6 +357,75 @@ function assertThrows(name, fn) {
     maxGames: 12,
   })
   assert("selective import: enforces 12-game cap", !selCap.ok && selCap.code === "LIMIT_REACHED")
+}
+
+// ============================================================================
+// 7. ITCH-SEC-FIX-1 regressions
+// ============================================================================
+{
+  const { isNonRoutableEmail } = await import("../lib/account-deletion.ts")
+  const { readFileSync } = await import("node:fs")
+
+  const noImplicit = decideItchOAuthIdentityResolution({
+    mode: "login",
+    sessionUserId: "11111111-1111-4111-8111-111111111111",
+    existingConnectionForItchUser: null,
+    existingConnectionForSessionUser: null,
+    incomingItchUserId: 777,
+  })
+  assert("sec-fix: mode=login with active session is rejected (USE_LINK_MODE)", noImplicit.action === "ERROR" && noImplicit.code === "USE_LINK_MODE")
+
+  const noImplicitExisting = decideItchOAuthIdentityResolution({
+    mode: "login",
+    sessionUserId: "11111111-1111-4111-8111-111111111111",
+    existingConnectionForItchUser: { userId: "11111111-1111-4111-8111-111111111111" },
+    existingConnectionForSessionUser: { itchUserId: 777 },
+    incomingItchUserId: 777,
+  })
+  assert("sec-fix: mode=login with session never links even for same user", noImplicitExisting.action === "ERROR" && noImplicitExisting.code === "USE_LINK_MODE")
+
+  let deletedId = null
+  const rb = await finalizeNewItchUserOrRollback({
+    userId: "new-user-1",
+    save: async () => ({ ok: false }),
+    deleteUser: async (id) => { deletedId = id; return { error: null } },
+  })
+  assert("sec-fix: deleteUser rollback invoked when save fails", !rb.ok && rb.rolledBack === true && deletedId === "new-user-1")
+
+  let deletedOnThrow = null
+  const rbThrow = await finalizeNewItchUserOrRollback({
+    userId: "new-user-2",
+    save: async () => { throw new Error("db down") },
+    deleteUser: async (id) => { deletedOnThrow = id; return {} },
+  })
+  assert("sec-fix: deleteUser rollback invoked when save throws", !rbThrow.ok && deletedOnThrow === "new-user-2")
+
+  let deleteCalled = false
+  const okSave = await finalizeNewItchUserOrRollback({
+    userId: "new-user-3",
+    save: async () => ({ ok: true }),
+    deleteUser: async () => { deleteCalled = true },
+  })
+  assert("sec-fix: no rollback when save succeeds", okSave.ok && !deleteCalled)
+
+  assert("sec-fix: .invalid synthetic email is non-routable (Resend skipped)", isNonRoutableEmail("itch-1@itch.gamejamcrew.invalid") === true)
+  assert("sec-fix: real email is routable (Resend sent)", isNonRoutableEmail("dev@example.com") === false)
+  assert("sec-fix: invalid.com is routable", isNonRoutableEmail("a@invalid.com") === false)
+
+  const actionsSrc = readFileSync(new URL("../app/actions/auth-actions.ts", import.meta.url), "utf8")
+  assert("sec-fix: deleteUserAccount guards Resend with isNonRoutableEmail", actionsSrc.includes("if (email && !isNonRoutableEmail(email))"))
+
+  const sql191 = readFileSync(new URL("../supabase/migrations/20261222191000_profile_itch_games.sql", import.meta.url), "utf8")
+  const sql193 = readFileSync(new URL("../supabase/migrations/20261222193000_user_itch_oauth.sql", import.meta.url), "utf8")
+  assert("sql: 12-game cap trigger with advisory lock", sql191.includes("pg_advisory_xact_lock(hashtext(NEW.user_id::text))") && sql191.includes("existing_count >= 12") && sql191.includes("BEFORE INSERT ON public.profile_itch_games"))
+  assert("sql: cap function is SECURITY DEFINER with locked search_path", /enforce_profile_itch_games_cap[\s\S]*SECURITY DEFINER[\s\S]*SET search_path = public, pg_temp/.test(sql191))
+  assert("sql: client INSERT restricted to url_import/manual", /profile_itch_games_insert_own[\s\S]*source IN \('url_import', 'manual'\)/.test(sql191))
+  assert("sql: identity columns immutable on UPDATE", sql191.includes("NEW.source IS DISTINCT FROM OLD.source") && sql191.includes("BEFORE UPDATE ON public.profile_itch_games"))
+  const thumbRe = "thumbnail_url ~* '^https://(img\\.itch\\.zone|cdn\\.itch\\.io)/'"
+  assert("sql: thumbnail CHECK restricted to itch.io CDNs (both migrations)", sql191.includes(thumbRe) && sql193.includes(thumbRe))
+
+  const importSrc = readFileSync(new URL("../app/api/itch/games/import/route.ts", import.meta.url), "utf8")
+  assert("route: oauth_import rows written via service-role client only", importSrc.includes("const adminDb = createAdminClient()") && importSrc.includes("await adminDb\n    .from(\"profile_itch_games\")\n    .insert") || importSrc.includes("const { data: inserted, error: insertError } = await adminDb"))
 }
 
 console.log("\nSummary: " + passed + " passed, " + failed + " failed")

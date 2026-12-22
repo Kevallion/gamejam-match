@@ -253,12 +253,8 @@ export function validateItchThumbnailUrl(raw: unknown): ThumbnailUrlCheck {
     return { ok: false, error: ITCH_THUMBNAIL_URL_ERROR }
   }
 
-  const isAllowedExact = ALLOWED_THUMBNAIL_EXACT_HOSTS.has(host)
-  const creatorMatch = host.match(CREATOR_HOST_RE)
-  const isAllowedCreatorSubdomain =
-    Boolean(creatorMatch) && !RESERVED_SUBDOMAINS.has(creatorMatch![1])
-
-  if (!isAllowedExact && !isAllowedCreatorSubdomain) {
+  // Must match the SQL CHECK constraint exactly: img.itch.zone or cdn.itch.io only.
+  if (!ALLOWED_THUMBNAIL_EXACT_HOSTS.has(host)) {
     return { ok: false, error: ITCH_THUMBNAIL_URL_ERROR }
   }
 

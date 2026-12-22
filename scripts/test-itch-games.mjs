@@ -143,7 +143,9 @@ for (const [label, candidate] of badUrls) {
   assert("thumb: cdn.itch.io accepted", ok2.ok && Boolean(ok2.value))
 
   const ok3 = validateItchThumbnailUrl("https://kevallion.itch.io/cover.png")
-  assert("thumb: creator.itch.io accepted", ok3.ok && Boolean(ok3.value))
+  assert("thumb: creator.itch.io rejected (SQL CHECK parity)", ok3.ok === false)
+  assert("thumb: lookalike img.itch.zone.evil.com rejected", validateItchThumbnailUrl("https://img.itch.zone.evil.com/a.png").ok === false)
+  assert("thumb: static.itch.io rejected", validateItchThumbnailUrl("https://static.itch.io/a.png").ok === false)
 
   const okNull = validateItchThumbnailUrl("")
   assert("thumb: empty string -> null", okNull.ok && okNull.value === null)

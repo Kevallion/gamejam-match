@@ -126,6 +126,18 @@ BEGIN
     ALTER TABLE public.profile_itch_games
       ADD CONSTRAINT profile_itch_games_source_chk
       CHECK (source IN ('url_import', 'manual', 'oauth_sync', 'oauth_import'));
+    -- ITCH-SEC-FIX-1: thumbnails restricted to itch.io CDNs (no tracking pixels on public profiles).
+    ALTER TABLE public.profile_itch_games
+      DROP CONSTRAINT IF EXISTS profile_itch_games_thumbnail_url_chk;
+    ALTER TABLE public.profile_itch_games
+      ADD CONSTRAINT profile_itch_games_thumbnail_url_chk
+      CHECK (
+        thumbnail_url IS NULL
+        OR (
+          char_length(thumbnail_url) <= 500
+          AND thumbnail_url ~* '^https://(img\.itch\.zone|cdn\.itch\.io)/'
+        )
+      );
   END IF;
 END;
 $$;

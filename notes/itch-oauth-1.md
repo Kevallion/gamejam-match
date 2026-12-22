@@ -105,3 +105,11 @@ Authenticated (\`401\` if signed out). Imports ONLY the user's chosen games from
 - **AES-256-GCM token encryption at rest:** random 12-byte IV, 16-byte auth tag, versioned \`v1:<iv>:<tag>:<ct>\`, dedicated \`ITCH_TOKEN_ENCRYPTION_KEY\`; tokens are never logged, never returned to clients, and stored in a \`FORCE RLS\` + \`REVOKE ALL\` table.
 - **Anti-account-takeover:** \`itch_user_id UNIQUE\`; synthetic \`.invalid\` email for itch-only users prevents unverified-email merge.
 - **RGPD erasure:** Both tables use \`ON DELETE CASCADE\` on \`profiles(id)\`, and \`POST /api/auth/itch/unlink\` revokes upstream + deletes both token and connection rows immediately.
+
+## ITCH-SEC-FIX-1 hardening (Forge QA-ITCH-SEC-1)
+- **DB cap:** `trg_profile_itch_games_cap` (BEFORE INSERT, SECURITY DEFINER, `pg_advisory_xact_lock` per user) rejects a 13th game with `check_violation` (23514), even via direct PostgREST or concurrent requests. Routes map 23514 to `409 LIMIT_REACHED`.
+- **Source spoofing:** client RLS `INSERT` only allows `source IN ('url_import', 'manual')`; `trg_profile_itch_games_protect_identity` makes `user_id`, `source`, `itch_game_id`, `itch_url`, `itch_creator`, `itch_slug` immutable on UPDATE. `'oauth_import'` rows are written only by `POST /api/itch/games/import` through the service-role client, after `auth.getUser()` and server-side validation of the selected IDs.
+- **Thumbnails:** SQL CHECK and `validateItchThumbnailUrl` both allow only `https://img.itch.zone/...` and `https://cdn.itch.io/...` (creator subdomains are rejected).
+- **No implicit linking:** a `mode=login` callback completed while a session is active is rejected with `?itch_error=USE_LINK_MODE`; linking requires `mode=link`.
+- **Sign-up rollback:** if saving the connection/token fails after `createUser`, the new auth user is deleted (best-effort) and the itch.io token revoked.
+- **Account deletion:** `deleteUserAccount` skips the Resend goodbye email for non-routable `.invalid` addresses (`isNonRoutableEmail`).

@@ -22,3 +22,11 @@
   - `deleteItchGame({ id })`
 - `notes/itch-oauth-scoping.md` — OAuth 2.0 PKCE architecture & checklist for Wisllor.
 - `scripts/test-itch-games.mjs` — Unit tests (URL, SSRF, redirects, metadata, 429 fallback, size cap, Zod schemas).
+
+## ITCH-SEC-FIX-1 hardening (Forge QA-ITCH-SEC-1)
+- **DB cap:** `trg_profile_itch_games_cap` (BEFORE INSERT, SECURITY DEFINER, `pg_advisory_xact_lock` per user) rejects a 13th game with `check_violation` (23514), even via direct PostgREST or concurrent requests. Routes map 23514 to `409 LIMIT_REACHED`.
+- **Source spoofing:** client RLS `INSERT` only allows `source IN ('url_import', 'manual')`; `trg_profile_itch_games_protect_identity` makes `user_id`, `source`, `itch_game_id`, `itch_url`, `itch_creator`, `itch_slug` immutable on UPDATE. `'oauth_import'` rows are written only by `POST /api/itch/games/import` through the service-role client, after `auth.getUser()` and server-side validation of the selected IDs.
+- **Thumbnails:** SQL CHECK and `validateItchThumbnailUrl` both allow only `https://img.itch.zone/...` and `https://cdn.itch.io/...` (creator subdomains are rejected).
+- **No implicit linking:** a `mode=login` callback completed while a session is active is rejected with `?itch_error=USE_LINK_MODE`; linking requires `mode=link`.
+- **Sign-up rollback:** if saving the connection/token fails after `createUser`, the new auth user is deleted (best-effort) and the itch.io token revoked.
+- **Account deletion:** `deleteUserAccount` skips the Resend goodbye email for non-routable `.invalid` addresses (`isNonRoutableEmail`).

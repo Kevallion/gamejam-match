@@ -246,6 +246,7 @@ export type IdentityResolutionDecision =
         | "AUTH_REQUIRED"
         | "ITCH_ALREADY_LINKED"
         | "ACCOUNT_ALREADY_HAS_DIFFERENT_ITCH"
+        | "USE_LINK_MODE"
       error: string
     }
 
@@ -263,7 +264,17 @@ export function decideItchOAuthIdentityResolution(
     incomingItchUserId,
   } = input
 
-  if (mode === "link" || sessionUserId) {
+  // ITCH-SEC-FIX-1: never link implicitly. A login flow completed while a session is
+  // active is rejected; linking requires an explicit mode=link flow bound to that session.
+  if (mode === "login" && sessionUserId) {
+    return {
+      action: "ERROR",
+      code: "USE_LINK_MODE",
+      error: "You are already signed in. Use \"Link itch.io\" from your profile to connect your itch.io account.",
+    }
+  }
+
+  if (mode === "link") {
     if (!sessionUserId) {
       return {
         action: "ERROR",
@@ -540,4 +551,39 @@ export function selectGamesForImport(params: {
     gamesToInsert,
     skippedAlreadyImported,
   }
+}
+
+/**
+ * Completes a brand-new itch.io sign-up. If persisting the connection fails (or throws),
+ * the freshly created Supabase Auth user is deleted (best-effort) so no orphaned account
+ * blocks future sign-ups for this itch.io user. Never logs secrets.
+ */
+export async function finalizeNewItchUserOrRollback(params: {
+  userId: string
+  save: () => Promise<{ ok: boolean }>
+  deleteUser: (userId: string) => Promise<unknown>
+}): Promise<{ ok: true } | { ok: false; rolledBack: boolean }> {
+  let saved = false
+  try {
+    saved = (await params.save()).ok
+  } catch {
+    saved = false
+  }
+  if (saved) return { ok: true }
+
+  let rolledBack = false
+  try {
+    const res = await params.deleteUser(params.userId)
+    const err =
+      res && typeof res === "object" && "error" in res
+        ? (res as { error?: unknown }).error
+        : null
+    rolledBack = !err
+  } catch {
+    rolledBack = false
+  }
+  if (!rolledBack) {
+    console.error("[itch-oauth] Rollback of newly created auth user failed.")
+  }
+  return { ok: false, rolledBack }
 }

@@ -8,6 +8,7 @@ import {
   ITCH_OAUTH_STATE_COOKIE,
   buildSyntheticItchEmail,
   decideItchOAuthIdentityResolution,
+  finalizeNewItchUserOrRollback,
   sanitizeReturnTo,
   unsealOAuthStateCookie,
 } from "@/lib/itch-oauth"
@@ -235,13 +236,22 @@ export async function GET(request: Request) {
   }
 
   const newUserId = created.user.id
-  const saved = await saveItchConnectionAndToken({
+  const finalized = await finalizeNewItchUserOrRollback({
     userId: newUserId,
-    profile: itchProfile,
-    accessToken: tokenExchange.accessToken,
-    scopes: tokenExchange.scopes,
+    save: () =>
+      saveItchConnectionAndToken({
+        userId: newUserId,
+        profile: itchProfile,
+        accessToken: tokenExchange.accessToken,
+        scopes: tokenExchange.scopes,
+      }),
+    deleteUser: (id) => admin.auth.admin.deleteUser(id),
   })
-  if (!saved.ok) {
+  if (!finalized.ok) {
+    await revokeItchAccessToken({
+      token: tokenExchange.accessToken,
+      clientId: config.clientId,
+    })
     return redirectError(baseUrl, "/signup", "ITCH_SAVE_FAILED")
   }
 
