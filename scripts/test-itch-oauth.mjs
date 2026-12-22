@@ -1,0 +1,364 @@
+import { registerHooks } from "node:module"
+import { existsSync } from "node:fs"
+import { fileURLToPath, pathToFileURL } from "node:url"
+import path from "node:path"
+import { createHash, randomBytes } from "node:crypto"
+
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (
+      (specifier.startsWith("./") || specifier.startsWith("../")) &&
+      !path.extname(specifier) &&
+      context.parentURL?.startsWith("file:")
+    ) {
+      const parentDir = path.dirname(fileURLToPath(context.parentURL))
+      const tsCandidate = path.resolve(parentDir, specifier + ".ts")
+      if (existsSync(tsCandidate)) {
+        return { url: pathToFileURL(tsCandidate).href, shortCircuit: true }
+      }
+    }
+    return nextResolve(specifier, context)
+  },
+})
+
+const {
+  decryptItchToken,
+  encryptItchToken,
+  parseItchTokenEncryptionKey,
+} = await import("../lib/itch-token-crypto.ts")
+
+const {
+  buildItchAuthorizeUrl,
+  buildSyntheticItchEmail,
+  decideCanUnlinkItch,
+  decideItchOAuthIdentityResolution,
+  generateOAuthState,
+  generatePkcePair,
+  isSyntheticItchEmail,
+  normalizeItchApiGames,
+  sanitizeReturnTo,
+  sealOAuthStateCookie,
+  selectGamesForImport,
+  unsealOAuthStateCookie,
+} = await import("../lib/itch-oauth.ts")
+
+let passed = 0
+let failed = 0
+
+function assert(name, cond) {
+  if (cond) {
+    passed += 1
+    console.log("ok  " + name)
+  } else {
+    failed += 1
+    console.error("FAIL  " + name)
+  }
+}
+
+function assertThrows(name, fn) {
+  let threw = false
+  try {
+    fn()
+  } catch {
+    threw = true
+  }
+  assert(name, threw)
+}
+
+// ============================================================================
+// 1. AES-256-GCM token encryption & key validation
+// ============================================================================
+{
+  const keyBuf = randomBytes(32)
+  const keyB64 = keyBuf.toString("base64")
+  const keyHex = keyBuf.toString("hex")
+
+  assert("crypto: parses 32-byte base64 key", parseItchTokenEncryptionKey(keyB64).equals(keyBuf))
+  assert("crypto: parses 64-char hex key", parseItchTokenEncryptionKey(keyHex).equals(keyBuf))
+  assertThrows("crypto: rejects missing key", () => parseItchTokenEncryptionKey(undefined))
+  assertThrows("crypto: rejects short key", () => parseItchTokenEncryptionKey(randomBytes(16).toString("base64")))
+
+  const token = "itch_live_secret_token_9876543210"
+  const enc1 = encryptItchToken(token, keyBuf)
+  const enc2 = encryptItchToken(token, keyBuf)
+
+  assert("crypto: versioned v1:iv:tag:ct format", enc1.startsWith("v1:") && enc1.split(":").length === 4)
+  assert("crypto: never contains plaintext token", !enc1.includes(token))
+  assert("crypto: random IV yields distinct ciphertexts", enc1 !== enc2)
+  assert("crypto: decrypts back to exact plaintext", decryptItchToken(enc1, keyBuf) === token)
+
+  // Tampered auth tag must fail
+  const parts = enc1.split(":")
+  const badTag = Buffer.from(parts[2], "base64")
+  badTag[0] ^= 0xff
+  const tampered = [parts[0], parts[1], badTag.toString("base64"), parts[3]].join(":")
+  assertThrows("crypto: rejects tampered GCM auth tag", () => decryptItchToken(tampered, keyBuf))
+
+  // Wrong key must fail
+  const wrongKey = randomBytes(32)
+  assertThrows("crypto: rejects wrong decryption key", () => decryptItchToken(enc1, wrongKey))
+  assertThrows("crypto: rejects malformed payload", () => decryptItchToken("not-valid", keyBuf))
+  assertThrows("crypto: rejects empty plaintext", () => encryptItchToken("   ", keyBuf))
+}
+
+// ============================================================================
+// 2. PKCE S256, state generation, authorize URL & signed state cookie
+// ============================================================================
+{
+  const pkce = generatePkcePair()
+  const expectedChallenge = createHash("sha256")
+    .update(pkce.codeVerifier, "ascii")
+    .digest("base64url")
+  assert("pkce: verifier length 43..128", pkce.codeVerifier.length >= 43 && pkce.codeVerifier.length <= 128)
+  assert("pkce: S256 challenge matches sha256(verifier)", pkce.codeChallenge === expectedChallenge && pkce.codeChallengeMethod === "S256")
+
+  const state1 = generateOAuthState()
+  const state2 = generateOAuthState()
+  assert("state: high entropy and unique", state1.length >= 32 && state1 !== state2)
+
+  const authUrl = new URL(
+    buildItchAuthorizeUrl({
+      clientId: "cid-123",
+      redirectUri: "https://gamejamcrew.com/api/auth/itch/callback",
+      state: state1,
+      codeChallenge: pkce.codeChallenge,
+    }),
+  )
+  assert(
+    "authorize URL: valid itch.io endpoint & PKCE params",
+    authUrl.origin === "https://itch.io" &&
+      authUrl.pathname === "/user/oauth" &&
+      authUrl.searchParams.get("response_type") === "code" &&
+      authUrl.searchParams.get("code_challenge_method") === "S256" &&
+      authUrl.searchParams.get("scope") === "profile:me profile:games",
+  )
+
+  const masterKey = randomBytes(32)
+  const nowMs = Date.parse("2026-12-22T19:00:00Z")
+  const exp = Math.floor(nowMs / 1000) + 600
+  const cookieVal = sealOAuthStateCookie(
+    {
+      state: state1,
+      codeVerifier: pkce.codeVerifier,
+      mode: "link",
+      expectedUserId: "11111111-1111-4111-8111-111111111111",
+      returnTo: "/dashboard?tab=profile",
+      exp,
+    },
+    masterKey,
+  )
+
+  const unsealed = unsealOAuthStateCookie(cookieVal, { nowMs, masterKey })
+  assert(
+    "cookie: unseals valid signed state cookie",
+    unsealed !== null &&
+      unsealed.state === state1 &&
+      unsealed.mode === "link" &&
+      unsealed.returnTo === "/dashboard?tab=profile",
+  )
+
+  // Expired cookie rejected
+  const expired = unsealOAuthStateCookie(cookieVal, {
+    nowMs: nowMs + 601_000,
+    masterKey,
+  })
+  assert("cookie: rejects expired cookie", expired === null)
+
+  // Tampered payload rejected
+  const tamperedCookie = "x" + cookieVal.slice(1)
+  assert("cookie: rejects tampered cookie", unsealOAuthStateCookie(tamperedCookie, { nowMs, masterKey }) === null)
+
+  // Wrong key rejected
+  assert("cookie: rejects wrong signing key", unsealOAuthStateCookie(cookieVal, { nowMs, masterKey: randomBytes(32) }) === null)
+}
+
+// ============================================================================
+// 3. Open-redirect protection (sanitizeReturnTo)
+// ============================================================================
+{
+  assert("returnTo: allows /dashboard", sanitizeReturnTo("/dashboard") === "/dashboard")
+  assert("returnTo: allows relative path with query", sanitizeReturnTo("/jammer/123?tab=games") === "/jammer/123?tab=games")
+  assert("returnTo: rejects https://evil.com", sanitizeReturnTo("https://evil.com/phish") === "/dashboard")
+  assert("returnTo: rejects protocol-relative //evil.com", sanitizeReturnTo("//evil.com/phish") === "/dashboard")
+  assert("returnTo: rejects backslash /\\evil.com", sanitizeReturnTo("/\\evil.com") === "/dashboard")
+  assert("returnTo: rejects javascript:", sanitizeReturnTo("javascript:alert(1)") === "/dashboard")
+  assert("returnTo: rejects control chars", sanitizeReturnTo("/dashboard\r\nSet-Cookie:a=b") === "/dashboard")
+}
+
+// ============================================================================
+// 4. Identity resolution & anti-account-takeover
+// ============================================================================
+{
+  const userA = "11111111-1111-4111-8111-111111111111"
+  const userB = "22222222-2222-4222-8222-222222222222"
+
+  const d1 = decideItchOAuthIdentityResolution({
+    mode: "login",
+    sessionUserId: null,
+    existingConnectionForItchUser: { userId: userA },
+    existingConnectionForSessionUser: null,
+    incomingItchUserId: 500,
+  })
+  assert("identity: login existing itch user -> SIGN_IN_EXISTING", d1.action === "SIGN_IN_EXISTING" && d1.userId === userA)
+
+  const d2 = decideItchOAuthIdentityResolution({
+    mode: "login",
+    sessionUserId: null,
+    existingConnectionForItchUser: null,
+    existingConnectionForSessionUser: null,
+    incomingItchUserId: 501,
+  })
+  assert("identity: login brand-new itch user -> CREATE_NEW_USER", d2.action === "CREATE_NEW_USER")
+
+  const d3 = decideItchOAuthIdentityResolution({
+    mode: "link",
+    sessionUserId: userA,
+    existingConnectionForItchUser: null,
+    existingConnectionForSessionUser: null,
+    incomingItchUserId: 502,
+  })
+  assert("identity: link unlinked itch account -> LINK_TO_SESSION", d3.action === "LINK_TO_SESSION" && d3.userId === userA)
+
+  const d4 = decideItchOAuthIdentityResolution({
+    mode: "link",
+    sessionUserId: userB,
+    existingConnectionForItchUser: { userId: userA },
+    existingConnectionForSessionUser: null,
+    incomingItchUserId: 500,
+  })
+  assert("identity: anti-takeover blocks linking itch account owned by userA to userB", d4.action === "ERROR" && d4.code === "ITCH_ALREADY_LINKED")
+
+  const d5 = decideItchOAuthIdentityResolution({
+    mode: "link",
+    sessionUserId: userA,
+    existingConnectionForItchUser: null,
+    existingConnectionForSessionUser: { itchUserId: 500 },
+    incomingItchUserId: 999,
+  })
+  assert("identity: blocks replacing linked itch account without unlinking first", d5.action === "ERROR" && d5.code === "ACCOUNT_ALREADY_HAS_DIFFERENT_ITCH")
+
+  const d6 = decideItchOAuthIdentityResolution({
+    mode: "link",
+    sessionUserId: null,
+    existingConnectionForItchUser: null,
+    existingConnectionForSessionUser: null,
+    incomingItchUserId: 500,
+  })
+  assert("identity: link without session -> AUTH_REQUIRED", d6.action === "ERROR" && d6.code === "AUTH_REQUIRED")
+
+  const synth = buildSyntheticItchEmail(12345)
+  assert("synthetic email: non-routable .invalid domain", synth === "itch-12345@itch.gamejamcrew.invalid" && isSyntheticItchEmail(synth))
+  assert("synthetic email: real email is not synthetic", !isSyntheticItchEmail("wisllor@example.com"))
+}
+
+// ============================================================================
+// 5. Unlink lockout protection
+// ============================================================================
+{
+  const blocked = decideCanUnlinkItch({
+    email: "itch-12345@itch.gamejamcrew.invalid",
+    emailConfirmedAt: "2026-12-22T18:00:00Z",
+    providers: ["email"],
+  })
+  assert("unlink: blocks itch-only user with synthetic email", !blocked.canUnlink && blocked.code === "LAST_LOGIN_METHOD")
+
+  const okDiscord = decideCanUnlinkItch({
+    email: "itch-12345@itch.gamejamcrew.invalid",
+    emailConfirmedAt: "2026-12-22T18:00:00Z",
+    providers: ["discord"],
+  })
+  assert("unlink: allows user with Discord provider", okDiscord.canUnlink === true)
+
+  const okRealEmail = decideCanUnlinkItch({
+    email: "dev@example.com",
+    emailConfirmedAt: "2026-12-22T18:00:00Z",
+    providers: ["email"],
+  })
+  assert("unlink: allows user with verified real email", okRealEmail.canUnlink === true)
+}
+
+// ============================================================================
+// 6. Games listing normalization & selective import (anti-spoofing + cap)
+// ============================================================================
+{
+  const rawApiGames = [
+    {
+      id: 101,
+      title: "Star Hopper",
+      url: "https://kevallion.itch.io/star-hopper",
+      short_text: "Fast platformer",
+      cover_url: "https://img.itch.zone/aW1nLzEucG5n/315x250/a.png",
+      published: true,
+      published_at: "2026-06-15 12:00:00",
+    },
+    {
+      id: 102,
+      title: "Neon Drift",
+      url: "https://kevallion.itch.io/neon-drift",
+      short_text: "Arcade racer",
+      cover_url: "https://evil.com/tracker.png", // stripped by thumbnail validator
+      published: true,
+      created_at: "2025-10-01 09:00:00",
+    },
+    {
+      id: 103,
+      title: "Bad SSRF URL",
+      url: "http://169.254.169.254/latest/meta-data/", // dropped by parseItchGameUrl
+      published: true,
+    },
+  ]
+
+  const existing = [
+    {
+      id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      itch_creator: "kevallion",
+      itch_slug: "star-hopper",
+      itch_game_id: 101,
+    },
+  ]
+
+  const listed = normalizeItchApiGames(rawApiGames, existing)
+  assert("games list: drops SSRF URL and keeps 2 valid games", listed.games.length === 2)
+  assert("games list: marks game 101 as alreadyImported with importedGameId", listed.games[0].alreadyImported === true && listed.games[0].importedGameId === existing[0].id)
+  assert("games list: marks game 102 as not imported and strips non-itch thumbnail", listed.games[1].alreadyImported === false && listed.games[1].thumbnailUrl === null)
+  assert("games list: computes remainingSlots correctly", listed.importedCount === 1 && listed.remainingSlots === 11)
+
+  // Selective import: valid choice (includes one already-imported + one new)
+  const selOk = selectGamesForImport({
+    requestedItchGameIds: [101, 102],
+    availableGames: listed.games,
+    existingCount: 1,
+    maxGames: 12,
+  })
+  assert(
+    "selective import: imports only new game 102 and skips alreadyImported 101",
+    selOk.ok &&
+      selOk.gamesToInsert.length === 1 &&
+      selOk.gamesToInsert[0].itchGameId === 102 &&
+      selOk.skippedAlreadyImported.length === 1 &&
+      selOk.skippedAlreadyImported[0] === 101,
+  )
+
+  // Anti-spoofing: requesting an itchGameId NOT in user's connected itch account fails
+  const selSpoof = selectGamesForImport({
+    requestedItchGameIds: [999999],
+    availableGames: listed.games,
+    existingCount: 1,
+    maxGames: 12,
+  })
+  assert("selective import: rejects spoofed itchGameId not in user's account", !selSpoof.ok && selSpoof.code === "INVALID_SELECTION")
+
+  // Cap enforcement: 12 existing + 1 new -> LIMIT_REACHED
+  const selCap = selectGamesForImport({
+    requestedItchGameIds: [102],
+    availableGames: listed.games,
+    existingCount: 12,
+    maxGames: 12,
+  })
+  assert("selective import: enforces 12-game cap", !selCap.ok && selCap.code === "LIMIT_REACHED")
+}
+
+console.log("\nSummary: " + passed + " passed, " + failed + " failed")
+if (failed > 0) {
+  process.exit(1)
+}

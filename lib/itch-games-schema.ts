@@ -12,7 +12,7 @@ import {
   validateItchThumbnailUrl,
 } from "./itch-game-url"
 
-export type ItchGameSource = "url_import" | "manual" | "oauth_sync"
+export type ItchGameSource = "url_import" | "manual" | "oauth_sync" | "oauth_import"
 
 export type ProfileItchGame = {
   id: string
@@ -38,7 +38,7 @@ const optionalTrimmedString = (max: number, label: string) =>
   z
     .string()
     .trim()
-    .max(max, `${label} must be ${max} characters or fewer.`)
+    .max(max, label + " must be " + max + " characters or fewer.")
     .optional()
     .nullable()
     .transform((v) => {
@@ -52,7 +52,7 @@ const optionalThumbnailSchema = z
   .trim()
   .max(
     ITCH_GAME_THUMBNAIL_MAX_LENGTH,
-    `Thumbnail URL must be ${ITCH_GAME_THUMBNAIL_MAX_LENGTH} characters or fewer.`,
+    "Thumbnail URL must be " + ITCH_GAME_THUMBNAIL_MAX_LENGTH + " characters or fewer.",
   )
   .optional()
   .nullable()
@@ -84,7 +84,7 @@ export const importItchGameSchema = z.object({
     .min(1, "Please enter an itch.io game URL.")
     .max(
       ITCH_GAME_URL_MAX_LENGTH,
-      `URL must be ${ITCH_GAME_URL_MAX_LENGTH} characters or fewer.`,
+      "URL must be " + ITCH_GAME_URL_MAX_LENGTH + " characters or fewer.",
     )
     .superRefine((val, ctx) => {
       const check = parseItchGameUrl(val)
@@ -115,7 +115,7 @@ export const updateItchGameSchema = z.object({
     .min(1, "Game title cannot be empty.")
     .max(
       ITCH_GAME_TITLE_MAX_LENGTH,
-      `Game title must be ${ITCH_GAME_TITLE_MAX_LENGTH} characters or fewer.`,
+      "Game title must be " + ITCH_GAME_TITLE_MAX_LENGTH + " characters or fewer.",
     )
     .optional(),
   summary: optionalTrimmedString(ITCH_GAME_SUMMARY_MAX_LENGTH, "Summary"),
@@ -135,7 +135,7 @@ export const reorderItchGamesSchema = z.object({
     .min(1, "Provide at least one game ID.")
     .max(
       MAX_ITCH_GAMES_PER_PROFILE,
-      `Cannot reorder more than ${MAX_ITCH_GAMES_PER_PROFILE} games.`,
+      "Cannot reorder more than " + MAX_ITCH_GAMES_PER_PROFILE + " games.",
     )
     .refine((ids) => new Set(ids).size === ids.length, {
       message: "Game IDs must be unique.",
