@@ -217,9 +217,9 @@ export function MobileKpiStrip({ kpis, xpThisWeek }: { kpis: BentoKpis; xpThisWe
 
 function LivePill() {
   return (
-    <span className="inline-flex h-6 w-fit items-center gap-1 rounded-full bg-pink px-2 text-base font-bold text-pink-foreground">
-      <span className="size-1.5 rounded-full bg-pink" aria-hidden />
-      LIVE
+    <span className="inline-flex items-center gap-1.5 text-base font-extrabold text-foreground">
+      <span className="size-2 shrink-0 rounded-full bg-destructive" aria-hidden />
+      Live now
     </span>
   )
 }

@@ -1,10 +1,8 @@
-"use client"
-
-import { Badge } from "@/components/ui/badge"
-import { useInView } from "@/hooks/use-in-view"
+import { CalendarDays, Check } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { JamListingStatus } from "@/lib/jam-calendar-status"
 
+/** DS-1: jam status is passive metadata — flat inline icon/dot + text, no pill chrome. */
 export function JamStatusBadge({
   status,
   className,
@@ -14,28 +12,24 @@ export function JamStatusBadge({
   className?: string
   title?: string
 }) {
-  // Pause the looping Live ping while the badge is off-screen (colour and token unchanged).
-  const [pingRef, pingInView] = useInView<HTMLSpanElement>()
+  const live = status.phase === "live"
   return (
-    <Badge
-      variant="outline"
+    <span
       title={title}
       className={cn(
-        "w-fit gap-2 rounded-full px-3 py-0.5 text-xs font-semibold",
-        status.badgeClassName,
+        "inline-flex w-fit items-center gap-1.5 text-base font-semibold",
+        live ? "font-extrabold text-foreground" : "text-muted-foreground",
         className,
       )}
     >
-      {status.phase === "live" ? (
-        <span ref={pingRef} className="relative inline-flex size-2 shrink-0" aria-hidden>
-          <span
-            className="absolute inline-flex size-full animate-ping rounded-full bg-destructive opacity-60 motion-reduce:hidden"
-            style={pingInView ? undefined : { animationPlayState: "paused" }}
-          />
-          <span className="relative inline-flex size-2 rounded-full bg-destructive" />
-        </span>
+      {live ? (
+        <span aria-hidden className="size-2 shrink-0 rounded-full bg-destructive" />
+      ) : status.phase === "upcoming" ? (
+        <CalendarDays className="size-4 shrink-0" aria-hidden />
+      ) : status.phase === "ended" ? (
+        <Check className="size-4 shrink-0" aria-hidden />
       ) : null}
       {status.label}
-    </Badge>
+    </span>
   )
 }

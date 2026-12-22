@@ -198,7 +198,7 @@ export function MeHub({
       </section>
 
       <section className="overflow-hidden rounded-2xl border border-border/50 bg-card">
-        <HubRow href="/showcase" label="How it works" icon={ICON.recommended} />
+        <HubRow href="/showcase" label="How it works" icon={ICON.howItWorks} />
         <div className="mx-4 border-t border-border/40" />
         <HubRow href={FEEDBACK_URL} label="Feedback" icon={ICON.note} external />
         <div className="mx-4 border-t border-border/40" />

@@ -128,10 +128,14 @@ function FeaturedJam({ jams, state, reload }: { jams: JamRow[]; state: "loading"
         <span
           className={cn(
             "inline-flex items-center gap-2 text-base font-bold",
-            pill?.live ? "min-h-8 rounded-full border border-pink/60 px-3 text-pink-text" : "text-teal",
+            pill?.live ? "text-foreground" : "text-teal",
           )}
         >
-          <CalendarDays className="size-4 shrink-0" aria-hidden />
+          {pill?.live ? (
+            <span aria-hidden className="size-2 shrink-0 rounded-full bg-destructive" />
+          ) : (
+            <CalendarDays className="size-4 shrink-0" aria-hidden />
+          )}
           {pill?.label ?? "Next jam"}
         </span>
         <h2 id="home-featured-title" className="text-2xl font-extrabold leading-tight text-foreground sm:text-3xl [overflow-wrap:anywhere]">

@@ -78,7 +78,7 @@ function AccountMenu({
     { label: "Rewards", href: dashboardHref("achievements"), icon: ICON.achievement },
     { label: "Settings", href: dashboardHref("settings"), icon: ICON.settings },
     ...(meHubHref ? [{ label: "Me", href: meHubHref, icon: ICON.jammer }] : []),
-    { label: "How it works", href: "/showcase", icon: ICON.recommended },
+    { label: "How it works", href: "/showcase", icon: ICON.howItWorks },
   ]
 
   return (

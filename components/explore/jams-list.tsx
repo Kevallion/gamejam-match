@@ -204,7 +204,8 @@ export function JamRows({ jams, now }: { jams: JamRow[]; now?: number }) {
                 </h3>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-base">
                   {status.live ? (
-                    <span className="inline-flex min-h-7 items-center rounded-full border border-pink/60 px-2.5 text-base font-bold text-pink-text">
+                    <span className="inline-flex items-center gap-1.5 text-base font-bold text-foreground">
+                      <span aria-hidden className="size-2 shrink-0 rounded-full bg-destructive" />
                       {status.label}
                     </span>
                   ) : (

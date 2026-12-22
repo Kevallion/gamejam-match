@@ -515,19 +515,17 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
               </div>
               ) : null}
 
-              {/* Availability */}
+              {/* Availability — DS-1 flat inline metadata (icon + text, no box) */}
               {availabilityInfo && (
-                <div
+                <p
                   className={cn(
-                    "inline-flex w-fit items-center gap-2 rounded-lg border px-3 py-1 text-base font-medium",
-                    availabilityInfo.isWarning
-                      ? "border-amber/40 bg-amber/10 text-amber-ink"
-                      : "border-border/60 bg-muted/50 text-muted-foreground",
+                    "inline-flex w-fit items-center gap-1.5 text-base font-medium",
+                    availabilityInfo.isWarning ? "text-amber-ink" : "text-muted-foreground",
                   )}
                 >
-                  <CalendarDays className="size-3.5 shrink-0" />
+                  <CalendarDays className="size-4 shrink-0" aria-hidden />
                   <span>Available: {availabilityInfo.label}</span>
-                </div>
+                </p>
               )}
 
               {/* Linked game jam */}
@@ -581,10 +579,11 @@ export function JammerCard({ player, mySquads, cardClassName }: JammerCardProps)
               <Button
                 type="button"
                 onClick={openCreateSquadDialog}
-                className="flex h-auto w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary px-4 py-3 text-base text-primary-foreground hover:bg-primary/90 hover:border-primary"
+                aria-label="Create a squad and invite this jammer"
+                className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap! rounded-xl border border-primary/40 bg-primary px-4 text-base text-primary-foreground hover:border-primary hover:bg-primary/90"
               >
-                <UsersRound className="size-4" />
-                Create a squad and invite this jammer
+                <UsersRound className="size-4 shrink-0" aria-hidden />
+                Create squad & invite
               </Button>
             ) : (
               <div className="flex flex-col gap-2">

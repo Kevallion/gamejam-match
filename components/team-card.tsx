@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import Link from "next/link"
-import { CalendarDays, Check, Clock, Sparkles, Timer, UsersRound } from "lucide-react"
+import { Check, Clock, Target, Timer, UsersRound } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { toSafeExternalUrl } from "@/lib/safe-url"
 import { engineOptionKey, languageOptionLabel } from "@/lib/constants"
@@ -157,46 +157,6 @@ export function formatSquadCardTiming(
   return { icon: "clock", text: "Dates TBD", live: false }
 }
 
-function V4StatusPill({ status, className }: { status: JamListingStatus; className?: string }) {
-  if (status.phase === "dates_pending") return null
-  if (status.phase === "live") {
-    return (
-      <span
-        className={cn(
-          "inline-flex items-center gap-1.5 rounded-full border border-destructive/50 bg-background/90 px-2.5 py-0.5 text-base font-extrabold leading-tight text-foreground",
-          className,
-        )}
-      >
-        <span aria-hidden className="size-2 shrink-0 rounded-full bg-destructive" />
-        Live now
-      </span>
-    )
-  }
-  if (status.phase === "upcoming") {
-    return (
-      <span
-        className={cn(
-          "inline-flex items-center gap-1.5 rounded-full border border-teal/50 bg-background/90 px-2.5 py-0.5 text-base font-extrabold leading-tight text-teal",
-          className,
-        )}
-      >
-        <CalendarDays className="size-4 shrink-0" aria-hidden />
-        {status.label}
-      </span>
-    )
-  }
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-full border border-border bg-background/90 px-2.5 py-0.5 text-base font-bold leading-tight text-muted-foreground",
-        className,
-      )}
-    >
-      Ended
-    </span>
-  )
-}
-
 /**
  * INT-8: Illustrated v4 Squad Card (notes/itch-mockup/v4/explore.html).
  * Vertical card with 16:9 SVG cover from 640 px; horizontal card with left SVG cover below 640 px.
@@ -214,7 +174,6 @@ export function TeamCard({
   const jamStatus = getJamListingStatus(team.jamStartDate, team.jamEndDate, {
     createdAtIso: team.createdAt,
   })
-  const showStatusBadge = Boolean(jamStatus && jamStatus.phase !== "dates_pending")
 
   const filledCountByKey: Record<string, number> = {}
   for (const key of filledKeys) {
@@ -259,17 +218,12 @@ export function TeamCard({
           aria-hidden="true"
           className="size-full object-cover"
         />
-        {showStatusBadge && jamStatus ? (
-          <div className="pointer-events-none absolute left-2.5 top-2.5 hidden sm:block">
-            <V4StatusPill status={jamStatus} />
-          </div>
-        ) : null}
         {isRecommended ? (
           <span
             aria-label="Perfect match for your profile"
             className="pointer-events-none absolute right-2.5 top-2.5 hidden items-center gap-1 rounded-full border border-teal/50 bg-background/90 px-2.5 py-0.5 text-base font-extrabold text-teal sm:inline-flex"
           >
-            <Sparkles className="size-4" aria-hidden />
+            <Target className="size-4" aria-hidden />
             Match
           </span>
         ) : null}
@@ -297,13 +251,6 @@ export function TeamCard({
               <span className="line-clamp-2 [overflow-wrap:anywhere]">{team.name}</span>
             </Link>
           </h3>
-
-          {/* Mobile status pill inside body (matches explore-390.png) */}
-          {showStatusBadge && jamStatus ? (
-            <div className="mt-1 sm:hidden">
-              <V4StatusPill status={jamStatus} />
-            </div>
-          ) : null}
 
           <p className="mt-1 flex min-w-0 items-center gap-2 text-base font-semibold text-muted-foreground">
             {hasEngineIcon ? <TagMark kind="engine" value={team.engine} size="xs" /> : null}
