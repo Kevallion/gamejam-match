@@ -155,7 +155,7 @@ function LiveJamV4({ jam, unread }: { jam: BentoLiveJam; unread?: SquadUnreadMap
         </div>
         <div className="flex min-w-0 items-center gap-3 pt-1">
           <img
-            src={squadTileSrc(jam.squadId ?? jam.squadName)}
+            src={squadTileSrc(jam.squadId ?? jam.squadName, jam.engine)}
             alt=""
             aria-hidden="true"
             className="size-11 shrink-0 rounded-xl border border-border object-cover"
@@ -523,7 +523,7 @@ function SquadRowDash({ squad, unread, onLeave }: { squad: BentoSquad; unread: S
   const entry = unread?.get(squad.id.toLowerCase())
   const n = entry?.unread ?? 0
   const totalSeats = Math.max(squad.maxMembers, squad.members, 1)
-  const tileSrc = squadTileSrc(squad.id)
+  const tileSrc = squadTileSrc(squad.id, squad.engine)
 
   return (
     <li className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-teal motion-reduce:transition-none sm:flex-row sm:items-center sm:justify-between">
@@ -690,7 +690,7 @@ function Recommended({ ready, teams }: { ready: boolean; teams: SmartRecommended
                   className="flex h-full min-h-11 min-w-0 flex-row overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-teal motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal sm:flex-col"
                 >
                   <div className="relative w-24 shrink-0 overflow-hidden border-r border-border bg-muted/30 min-[380px]:w-28 sm:aspect-[16/9] sm:w-full sm:border-b sm:border-r-0">
-                    <img src={squadCoverSrc(team.id)} alt="" aria-hidden="true" className="size-full object-cover" />
+                    <img src={squadCoverSrc(team.id, team.engine)} alt="" aria-hidden="true" className="size-full object-cover" />
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-3.5 sm:p-4">
                     <span className="text-lg font-extrabold text-foreground [overflow-wrap:anywhere]">{team.team_name}</span>

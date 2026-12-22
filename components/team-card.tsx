@@ -199,7 +199,7 @@ export function TeamCard({
   const jamLabel = (team.itchJam?.title?.trim() || team.jam || "").trim() || "Open project"
   const engineKey = engineOptionKey(team.engine)
   const hasEngineIcon = ["godot", "unity", "unreal", "gamemaker", "construct", "defold", "gdevelop"].includes(engineKey)
-  const coverSrc = squadCoverSrc(team.id)
+  const coverSrc = squadCoverSrc(team.id, team.engine)
   const timing = formatSquadCardTiming(team.jamStartDate, team.jamEndDate, jamStatus)
 
   return (

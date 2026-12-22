@@ -103,8 +103,8 @@ export function SquadTitleV4({
   const status =
     nowMs !== null ? getJamListingStatus(jamStartDate, jamEndDate, { createdAtIso: createdAt, nowMs }) : null
   const artKey = team?.id || name
-  const coverSrc = squadCoverSrc(artKey)
-  const tileSrc = squadTileSrc(artKey)
+  const coverSrc = squadCoverSrc(artKey, engine)
+  const tileSrc = squadTileSrc(artKey, engine)
   const totalSeats = team ? Math.max(team.maxMembers, team.members, 1) : null
   return (
     <div className="flex min-w-0 flex-col gap-4">

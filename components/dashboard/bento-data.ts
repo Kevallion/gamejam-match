@@ -46,6 +46,8 @@ export type BentoLiveJam = {
   squadMembers: number
   squadMax: number
   entries: number | null
+  /** Squad engine key, used to pick a matching cover/tile pair. */
+  engine?: string | null
 }
 
 export type BentoQuest = {
@@ -94,6 +96,8 @@ export type BentoSquad = {
   status: string
   tone: BentoTone
   isOwner: boolean
+  /** Squad engine key, used to pick a matching cover/tile pair. */
+  engine?: string | null
 }
 
 export type BentoSquadMatch = {

@@ -1503,6 +1503,7 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
           isOwner: t.isOwner,
           jamStartDate: t.jamStartDate ?? null,
           jamEndDate: t.jamEndDate ?? null,
+          engine: t.engine ?? null,
         })),
         sentApplications,
         hasActiveAvailabilityPost: availabilityPosts.length > 0,

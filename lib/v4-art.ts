@@ -1,30 +1,58 @@
 /**
  * INT-8: deterministic v4 SVG illustrations from the v4 mockup (public/art/*).
  * Zero DB columns: every squad, jam and jammer gets a stable illustration from its id or slug.
+ * UI-ART-ENGINE-1: squad cover + tile are a matched pair. Recognized engines use that engine's
+ * logo art; unknown / unset engines pick only from engine-neutral pairs (no engine logos).
  */
 
-const SQUAD_COVERS = [
-  "/art/squad-cozy-crabs.svg",
-  "/art/squad-lantern-drift.svg",
-  "/art/squad-moss-mirrors.svg",
-  "/art/squad-neon-koi.svg",
-  "/art/squad-pixel-orchard.svg",
-  "/art/squad-quiet-arcade.svg",
-  "/art/squad-salt-signal.svg",
-  "/art/squad-tide-ledger.svg",
-  "/art/squad-starlight-relay.svg",
-] as const
+type SquadArtPair = {
+  cover: string
+  tile: string
+}
 
-const SQUAD_TILES = [
-  "/art/tile-cozy-crabs.svg",
-  "/art/tile-lantern-drift.svg",
-  "/art/tile-moss-mirrors.svg",
-  "/art/tile-neon-koi.svg",
-  "/art/tile-pixel-orchard.svg",
-  "/art/tile-quiet-arcade.svg",
-  "/art/tile-salt-signal.svg",
-  "/art/tile-tide-ledger.svg",
-] as const
+const GODOT_PAIRS: readonly SquadArtPair[] = [
+  { cover: "/art/squad-cozy-crabs.svg", tile: "/art/tile-cozy-crabs.svg" },
+  { cover: "/art/squad-lantern-drift.svg", tile: "/art/tile-lantern-drift.svg" },
+  { cover: "/art/squad-tide-ledger.svg", tile: "/art/tile-tide-ledger.svg" },
+]
+
+const UNITY_PAIRS: readonly SquadArtPair[] = [
+  { cover: "/art/squad-moss-mirrors.svg", tile: "/art/tile-moss-mirrors.svg" },
+  { cover: "/art/squad-salt-signal.svg", tile: "/art/tile-salt-signal.svg" },
+]
+
+const UNREAL_PAIRS: readonly SquadArtPair[] = [
+  { cover: "/art/squad-pixel-orchard.svg", tile: "/art/tile-pixel-orchard.svg" },
+]
+
+const GAMEMAKER_PAIRS: readonly SquadArtPair[] = [
+  { cover: "/art/squad-neon-koi.svg", tile: "/art/tile-neon-koi.svg" },
+]
+
+const DEFOLD_PAIRS: readonly SquadArtPair[] = [
+  { cover: "/art/squad-quiet-arcade.svg", tile: "/art/tile-quiet-arcade.svg" },
+]
+
+const CONSTRUCT_PAIRS: readonly SquadArtPair[] = [
+  { cover: "/art/squad-starlight-relay.svg", tile: "/art/tile-starlight-relay.svg" },
+]
+
+/** 100% engine-neutral pairs: geometric Bureau de jam art, zero engine logos. */
+const NEUTRAL_PAIRS: readonly SquadArtPair[] = [
+  { cover: "/art/squad-paper-desk.svg", tile: "/art/tile-paper-desk.svg" },
+  { cover: "/art/squad-jam-notebook.svg", tile: "/art/tile-jam-notebook.svg" },
+  { cover: "/art/squad-night-ink.svg", tile: "/art/tile-night-ink.svg" },
+  { cover: "/art/squad-desk-lamp.svg", tile: "/art/tile-desk-lamp.svg" },
+]
+
+const ENGINE_PAIRS: Record<string, readonly SquadArtPair[]> = {
+  godot: GODOT_PAIRS,
+  unity: UNITY_PAIRS,
+  unreal: UNREAL_PAIRS,
+  gamemaker: GAMEMAKER_PAIRS,
+  defold: DEFOLD_PAIRS,
+  construct: CONSTRUCT_PAIRS,
+}
 
 const JAM_COVERS = [
   "/art/jam-gmtk.svg",
@@ -42,6 +70,8 @@ const JAMMER_BANNER_TONES = [
   "bg-mint/15",
 ] as const
 
+const NEUTRAL_ENGINE_KEYS = new Set(["", "any", "custom", "other", "none", "null", "undefined"])
+
 export function stableArtHash(key: string): number {
   let h = 2166136261
   const s = key || "default"
@@ -52,12 +82,39 @@ export function stableArtHash(key: string): number {
   return h >>> 0
 }
 
-export function squadCoverSrc(idOrSlug: string): string {
-  return SQUAD_COVERS[stableArtHash(idOrSlug) % SQUAD_COVERS.length]
+/**
+ * Canonical engine key for art selection. Matches stored keys and free-text labels
+ * such as "Unreal Engine 5", "Unity 3D", or "Godot 4". Unknown engines return null.
+ */
+export function normalizeSquadArtEngine(engine?: string | null): string | null {
+  const raw = (engine ?? "").trim().toLowerCase()
+  if (!raw || NEUTRAL_ENGINE_KEYS.has(raw)) return null
+  if (raw.includes("unreal") || raw === "ue4" || raw === "ue5" || raw.startsWith("ue ")) return "unreal"
+  if (raw.includes("unity")) return "unity"
+  if (raw.includes("godot")) return "godot"
+  if (raw.includes("gamemaker") || raw.includes("game maker") || raw.includes("game-maker")) return "gamemaker"
+  if (raw.includes("defold")) return "defold"
+  if (raw.includes("construct")) return "construct"
+  return null
 }
 
-export function squadTileSrc(idOrSlug: string): string {
-  return SQUAD_TILES[stableArtHash(idOrSlug) % SQUAD_TILES.length]
+function pickPair(pairs: readonly SquadArtPair[], idOrSlug: string): SquadArtPair {
+  return pairs[stableArtHash(idOrSlug) % pairs.length]
+}
+
+/** Shared cover + tile pair so banner and icon always use the same theme. */
+export function squadArtPair(idOrSlug: string, engine?: string | null): SquadArtPair {
+  const key = normalizeSquadArtEngine(engine)
+  const pairs = (key && ENGINE_PAIRS[key]) || NEUTRAL_PAIRS
+  return pickPair(pairs, idOrSlug)
+}
+
+export function squadCoverSrc(idOrSlug: string, engine?: string | null): string {
+  return squadArtPair(idOrSlug, engine).cover
+}
+
+export function squadTileSrc(idOrSlug: string, engine?: string | null): string {
+  return squadArtPair(idOrSlug, engine).tile
 }
 
 export function jamCoverSrc(nameOrId: string): string {

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { usePathname } from "next/navigation"
 import { supabase } from "@/lib/supabase"
 
-export type MySquad = { id: string; name: string; isOwner: boolean }
+export type MySquad = { id: string; name: string; isOwner: boolean; engine: string | null }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
@@ -29,7 +29,7 @@ export function useMyActiveSquads(userId: string | undefined): MySquad[] | null 
     let cancelled = false
     const load = async () => {
       const [owned, joined] = await Promise.all([
-        supabase.from("teams").select("id, team_name, jam_end_date").eq("user_id", userId),
+        supabase.from("teams").select("id, team_name, jam_end_date, engine").eq("user_id", userId),
         supabase.from("team_members").select("team_id").eq("user_id", userId),
       ])
       if (cancelled) return
@@ -39,9 +39,9 @@ export function useMyActiveSquads(userId: string | undefined): MySquad[] | null 
       }
       const ownedIds = new Set((owned.data ?? []).map((row) => String(row.id)))
       const joinedIds = (joined.data ?? []).map((row) => String(row.team_id)).filter((id) => !ownedIds.has(id))
-      let joinedRows: { id: unknown; team_name: unknown; jam_end_date: unknown }[] = []
+      let joinedRows: { id: unknown; team_name: unknown; jam_end_date: unknown; engine: unknown }[] = []
       if (joinedIds.length > 0) {
-        const res = await supabase.from("teams").select("id, team_name, jam_end_date").in("id", joinedIds)
+        const res = await supabase.from("teams").select("id, team_name, jam_end_date, engine").in("id", joinedIds)
         if (cancelled) return
         if (res.error) {
           setSquads(null)
@@ -61,6 +61,7 @@ export function useMyActiveSquads(userId: string | undefined): MySquad[] | null 
             id: String(row.id),
             name: String(row.team_name ?? "").trim() || "Squad",
             isOwner,
+            engine: typeof row.engine === "string" ? row.engine : null,
           }))
           .sort((a, b) => a.name.localeCompare(b.name)),
       )
