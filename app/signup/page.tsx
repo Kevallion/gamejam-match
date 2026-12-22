@@ -2,7 +2,8 @@ import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 import { CircleCheck } from "lucide-react"
 import { PublicHeaderV4 } from "@/components/landing/public-header-v4"
-import { AuthForm } from "@/components/auth-form"
+import { ITCH_AUTO_LINK_NEXT, SignupAuthCard } from "@/components/signup-auth-card"
+import { safeRelativeNextPath } from "@/lib/safe-next-path"
 import { createClient } from "@/lib/supabase/server"
 
 export const metadata: Metadata = {
@@ -10,12 +11,34 @@ export const metadata: Metadata = {
   description: "Create a GameJamCrew account with Discord, Google, or a magic link.",
 }
 
-export default async function SignUpPage() {
+type SignUpPageProps = {
+  searchParams?: Promise<{
+    itch_error?: string | string[]
+    next?: string | string[]
+    mode?: string | string[]
+  }>
+}
+
+function firstParam(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value
+}
+
+export default async function SignUpPage({ searchParams }: SignUpPageProps) {
   const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
   if (user) redirect("/dashboard")
+
+  const params = searchParams ? await searchParams : undefined
+  const itchError = firstParam(params?.itch_error)?.trim().toUpperCase()
+  const isItchUsernameTaken = itchError === "ITCH_USERNAME_TAKEN"
+  const rawNext = firstParam(params?.next)
+  const nextPath = isItchUsernameTaken
+    ? ITCH_AUTO_LINK_NEXT
+    : safeRelativeNextPath(rawNext, "/dashboard")
+  const rawMode = firstParam(params?.mode)?.trim().toLowerCase()
+  const startInSignIn = isItchUsernameTaken || rawMode === "signin"
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -47,8 +70,20 @@ export default async function SignUpPage() {
               <img src="/art/hero.svg" alt="" aria-hidden="true" className="aspect-[16/10] w-full object-cover" />
             </div>
           </section>
-          <div className="mx-auto w-full max-w-[30rem] min-w-0 rounded-2xl border border-border bg-card">
-            <AuthForm initialMode="signup" headingLevel="h1" />
+          <div className="mx-auto w-full max-w-[30rem] min-w-0">
+            {startInSignIn ? (
+              <SignupAuthCard
+                initialMode="signin"
+                nextPath={nextPath}
+                isItchUsernameTaken={isItchUsernameTaken}
+              />
+            ) : (
+              <SignupAuthCard
+                initialMode="signup"
+                nextPath={nextPath}
+                isItchUsernameTaken={false}
+              />
+            )}
           </div>
         </div>
       </main>
