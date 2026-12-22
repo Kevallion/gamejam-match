@@ -49,10 +49,11 @@ const SECTIONS: LegalSection[] = [
           <ul className="mt-4 list-disc space-y-2 pl-6 text-muted-foreground">
             <li>
               <strong className="text-foreground">Account and sign-in:</strong>{" "}
-              Authentication is handled by Supabase. You may sign in with Discord
-              or Google OAuth, or with a magic link sent to your email. Depending
-              on the provider, we may receive an account identifier, display name,
-              avatar URL, and email address.
+              Authentication is handled by Supabase. You may sign in with Discord,
+              Google, or itch.io OAuth, or with a magic link sent to your email.
+              Depending on the provider, we may receive an account identifier,
+              display name, avatar URL, and email address (itch.io sign-in does
+              not collect your personal email address).
             </li>
             <li>
               <strong className="text-foreground">Public profile:</strong>{" "}
@@ -196,8 +197,8 @@ const SECTIONS: LegalSection[] = [
             We rely on trusted infrastructure and service providers to run
             GameJamCrew. They process data on our instructions only:
             Supabase (authentication and database), Vercel (hosting),
-            Resend (transactional email), and when you use them, Discord or
-            Google (OAuth login). With your consent only, Google (Google
+            Resend (transactional email), and when you use them, Discord,
+            Google, or itch.io (OAuth login and optional game import). With your consent only, Google (Google
             Analytics 4 and Google Tag Manager) and Vercel (Web Analytics)
             process visit statistics; Google may process this data outside
             the European Union under the EU-US Data Privacy Framework. Public jam pages may be retrieved from
@@ -248,7 +249,7 @@ export default function PrivacyPage() {
       <LegalDocV4
         title="Privacy Policy"
         sub=""
-        updated="Last updated: November 2026"
+        updated="Last updated: December 2026"
       intro={
         <p className="text-lg leading-relaxed text-foreground">
           Here, we&apos;re among Jammers. Your data will never be sold. We only

@@ -19,6 +19,8 @@ import {
 import { StickyPageTabs, stickyPagePanelId, stickyPageTabId } from "@/components/app-shell/sticky-page-tabs"
 import { PagerA } from "@/components/ui/pager-a"
 import { usePaged } from "@/components/explore/use-paged"
+import { ProfileItchGamesSection } from "@/components/profile/profile-itch-games-section"
+import type { ProfileItchGame } from "@/lib/itch-games-schema"
 import {
   ACC_BTN,
   ACC_BTN_PRIMARY,
@@ -53,6 +55,8 @@ export type JammerProfileV4Props = {
   badges: ReactNode
   kudosControl?: ReactNode
   inviteControl?: ReactNode
+  /** Shipped itch.io games shown on the profile. */
+  shippedGames?: ProfileItchGame[]
   /** True when the own profile has nothing filled in yet (no bio, roles, engine or squads). */
   emptyOwn?: boolean
 }
@@ -97,6 +101,7 @@ export function JammerProfileV4({
   badges,
   kudosControl,
   inviteControl,
+  shippedGames = [],
   emptyOwn,
 }: JammerProfileV4Props) {
   const [view, setView] = useViewParam(VIEWS, "about")
@@ -311,7 +316,8 @@ export function JammerProfileV4({
 
       <div {...panel("about")}>
         <div className="grid min-w-0 gap-6 min-[901px]:grid-cols-12 min-[901px]:items-start">
-          <AccountCard title="About" headingId="jammer-about-heading" className="min-[901px]:col-span-8">
+          <div className="flex min-w-0 flex-col gap-6 min-[901px]:col-span-8">
+          <AccountCard title="About" headingId="jammer-about-heading">
             {bio ? (
               <p className="whitespace-pre-line text-base leading-relaxed text-foreground/90 [overflow-wrap:anywhere]">{bio}</p>
             ) : isOwn ? (
@@ -325,6 +331,9 @@ export function JammerProfileV4({
               <p className="text-base text-muted-foreground">{displayName} has not written a bio yet.</p>
             )}
           </AccountCard>
+
+          <ProfileItchGamesSection isOwn={isOwn} displayName={displayName} initialGames={shippedGames} />
+          </div>
 
           <div className="flex min-w-0 flex-col gap-4 min-[901px]:col-span-4">
             {/* INT-8: At a glance with 3 big numbers (Jams, Kudos, Squads) */}

@@ -21,6 +21,7 @@ import { isMissingColumnError } from "@/lib/optional-column"
 import { MainRegion } from "@/components/main-region"
 import { SquadMain } from "@/components/squad/squad-v4"
 import { JammerProfileV4 } from "@/components/account/jammer-profile-v4"
+import { getProfileItchGames } from "@/lib/itch-games"
 import { JamDatesChip } from "@/components/jam-dates-chip"
 
 const UUID_RE =
@@ -287,6 +288,7 @@ export default async function JammerPublicProfilePage({ params }: PageProps) {
   } catch {
     discordHandle = null
   }
+  const shippedGames = await getProfileItchGames(userId)
   const emptyOwn =
     isOwn && !publicBio && !roleSlots && !primaryRole && !profile.default_engine && allJamTeams.length === 0
 
@@ -305,6 +307,7 @@ export default async function JammerPublicProfilePage({ params }: PageProps) {
           kudosTotal={kudosTotal}
           discordHandle={discordHandle}
           emptyOwn={emptyOwn}
+          shippedGames={shippedGames}
           card={{
             avatarUrl: profile.avatar_url ?? null,
             displayName,
