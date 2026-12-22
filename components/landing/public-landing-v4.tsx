@@ -15,11 +15,10 @@ import { ICON } from "@/lib/icons"
 import { cn } from "@/lib/utils"
 
 /**
- * INT-7: public page PUB-v4.1 (notes/itch-mockup/v4/public), shown on `/` to signed-out visitors.
- * Header (wordmark, Explore, Sign in, Sign up), hero with the v4 Home render, a 6-tab product tour,
- * "Squads recruiting now" from real listings with pager A, and "How it works" + the founder note in 4 tabs.
+ * INT-7 / UI-ANTI-AI-P4: public page PUB-v4.1 shown on `/` to signed-out visitors.
+ * Canvas-first layout on bg-background, whisper-thin hairline dividers, 1 solid accent (teal),
+ * flat passive metadata, lightweight canvas empty states, earned clickable squad cards.
  * DS-1: Nunito, 16 px minimum text, 44 px targets, 8 px grid, 1 px borders, no shadows.
- * The renders in /public/landing are the validated v4 mockup renders (sample data).
  */
 
 export type PublicLandingSquad = {
@@ -34,10 +33,11 @@ export type PublicLandingSquad = {
 const BTN =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 text-base font-extrabold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 const BTN_PRIMARY = cn(BTN, "border-teal bg-teal text-teal-foreground hover:bg-teal/90")
-const BTN_SECONDARY = cn(BTN, "border-control-border bg-card text-foreground hover:border-teal")
+const BTN_SECONDARY = cn(BTN, "border-border/70 bg-background text-foreground hover:border-teal hover:bg-muted/40 dark:border-white/[0.12]")
 const BTN_LG = "min-h-14 rounded-2xl px-6 text-lg max-[560px]:flex-auto max-[560px]:px-4"
 const LINK_TEAL =
   "inline-flex min-h-11 items-center gap-2 rounded-lg font-extrabold text-teal transition-colors hover:text-foreground motion-reduce:transition-none"
+const HAIRLINE = "border-border/60 dark:border-white/[0.07]"
 
 /* ----------------------------------------------------------------------------------------------- */
 /* Header                                                                                           */
@@ -45,10 +45,10 @@ const LINK_TEAL =
 
 function PublicHeader({ onSignIn }: { onSignIn: () => void }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-card pt-[env(safe-area-inset-top,0px)]">
+    <header className={cn("sticky top-0 z-40 border-b bg-background/95 backdrop-blur-sm pt-[env(safe-area-inset-top,0px)]", HAIRLINE)}>
       <div className="mx-auto flex min-h-16 w-full max-w-7xl items-center gap-2 px-4 py-2 min-[901px]:gap-4 lg:px-6">
         <Link href="/" aria-label="GameJamCrew home" className="flex min-h-11 shrink-0 items-center gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-primary text-primary-foreground">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
             <AppIcon icon={ICON.jam} size="xl" className="text-primary-foreground" />
           </span>
           <span className="font-display text-lg font-extrabold tracking-tight max-[560px]:hidden" translate="no">
@@ -83,14 +83,14 @@ function PublicHeader({ onSignIn }: { onSignIn: () => void }) {
 
 type Shot = { desktop: string; phone: string; url: string; alt: string; phoneHeight?: number }
 
-/** Browser frame from 701 px, phone frame below (the 390 render). Thin border, no shadow. */
+/** Browser frame from 701 px, phone frame below (the 390 render). Single whisper-thin hairline, no nested borders. */
 function ShotFrame({ shot, eager = false }: { shot: Shot; eager?: boolean }) {
   return (
-    <figure className="m-0 min-w-0 overflow-hidden rounded-2xl border border-control-border bg-card max-[700px]:mx-auto max-[700px]:w-full max-[700px]:max-w-[296px] max-[700px]:rounded-[32px] max-[700px]:bg-background max-[700px]:p-2 max-[560px]:max-w-[264px]">
-      <div className="flex min-h-12 items-center gap-2 border-b border-border px-4 max-[700px]:hidden" aria-hidden>
-        <i className="size-3 shrink-0 rounded-full border border-control-border" />
-        <i className="size-3 shrink-0 rounded-full border border-control-border" />
-        <i className="size-3 shrink-0 rounded-full border border-control-border" />
+    <figure className="m-0 min-w-0 overflow-hidden rounded-2xl border border-border/60 bg-card dark:border-white/[0.08] max-[700px]:mx-auto max-[700px]:w-full max-[700px]:max-w-[296px] max-[700px]:rounded-[28px] max-[700px]:bg-background max-[700px]:p-2 max-[560px]:max-w-[264px]">
+      <div className={cn("flex min-h-11 items-center gap-2 border-b px-4 max-[700px]:hidden", HAIRLINE)} aria-hidden>
+        <i className="size-2.5 shrink-0 rounded-full bg-muted-foreground/25" />
+        <i className="size-2.5 shrink-0 rounded-full bg-muted-foreground/25" />
+        <i className="size-2.5 shrink-0 rounded-full bg-muted-foreground/25" />
         <span className="ml-2 min-w-0 flex-1 truncate text-base font-bold text-muted-foreground">
           {shot.url}
         </span>
@@ -104,7 +104,7 @@ function ShotFrame({ shot, eager = false }: { shot: Shot; eager?: boolean }) {
           alt={shot.alt}
           decoding="async"
           loading={eager ? "eager" : "lazy"}
-          className="block h-auto w-full bg-background max-[700px]:rounded-3xl max-[700px]:border max-[700px]:border-border"
+          className="block h-auto w-full bg-background max-[700px]:rounded-[20px]"
         />
       </picture>
     </figure>
@@ -127,13 +127,13 @@ function Hero({ onSignIn }: { onSignIn: () => void }) {
   return (
     <section
       aria-labelledby="landing-title"
-      className="mx-auto grid w-full max-w-7xl items-center gap-12 px-6 pt-10 max-[900px]:grid-cols-1 max-[900px]:gap-6 max-[900px]:px-4 max-[900px]:pt-6 min-[901px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+      className="mx-auto grid w-full max-w-7xl items-center gap-12 px-6 pt-12 max-[900px]:grid-cols-1 max-[900px]:gap-6 max-[900px]:px-4 max-[900px]:pt-6 min-[901px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
     >
       <div className="min-w-0">
         <h1 id="landing-title" className="text-balance text-[clamp(2rem,4vw,3.25rem)] font-extrabold leading-[1.1] tracking-tight text-foreground">
           Find your game jam squad in 3 clicks.
         </h1>
-        <p className="mt-4 max-w-[48ch] text-lg text-muted-foreground max-[560px]:text-base">
+        <p className="mt-4 max-w-[48ch] text-lg leading-relaxed text-muted-foreground max-[560px]:text-base">
           Skip the scattered Discord servers. Meet developers, artists and audio creators for your next jam, whether
           you&apos;re earning XP or building a portfolio.
         </p>
@@ -145,7 +145,7 @@ function Hero({ onSignIn }: { onSignIn: () => void }) {
             Sign in
           </button>
         </div>
-        <p className="mt-2 text-base text-muted-foreground max-[560px]:mt-0">
+        <p className="mt-3 text-base text-muted-foreground max-[560px]:mt-1">
           <span className="max-[560px]:hidden">Free to use, no credit card. </span>
           <Link href="/teams" className={cn(LINK_TEAL, "underline underline-offset-4")}>
             Browse squads without an account
@@ -164,13 +164,6 @@ function Hero({ onSignIn }: { onSignIn: () => void }) {
 /* ----------------------------------------------------------------------------------------------- */
 
 type TourId = "dashboard" | "squad" | "explore" | "profile" | "messages" | "badges"
-type TagTone = "teal" | "lavender" | "pink"
-
-const TAG_TONE: Record<TagTone, string> = {
-  teal: "bg-teal",
-  lavender: "bg-lavender",
-  pink: "bg-pink",
-}
 
 const TOUR: { id: TourId; label: string; title: string; body: string; tags: [string, string, string]; shot: Shot }[] = [
   {
@@ -237,12 +230,12 @@ function SquadDuo({ shot }: { shot: Shot }) {
   return (
     <div className="grid min-w-0 items-center gap-4 min-[701px]:grid-cols-[minmax(0,1fr)_264px]">
       <div className="min-w-0 max-[700px]:hidden">
-        <figure className="m-0 min-w-0 overflow-hidden rounded-2xl border border-control-border bg-card">
-          <div className="flex min-h-12 items-center gap-2 border-b border-border px-4" aria-hidden>
-            <i className="size-3 shrink-0 rounded-full border border-control-border" />
-            <i className="size-3 shrink-0 rounded-full border border-control-border" />
-            <i className="size-3 shrink-0 rounded-full border border-control-border" />
-            <span className="ml-2 min-w-0 flex-1 truncate rounded-full border border-border bg-background px-4 py-1 text-base font-bold text-muted-foreground">
+        <figure className="m-0 min-w-0 overflow-hidden rounded-2xl border border-border/60 bg-card dark:border-white/[0.08]">
+          <div className={cn("flex min-h-11 items-center gap-2 border-b px-4", HAIRLINE)} aria-hidden>
+            <i className="size-2.5 shrink-0 rounded-full bg-muted-foreground/25" />
+            <i className="size-2.5 shrink-0 rounded-full bg-muted-foreground/25" />
+            <i className="size-2.5 shrink-0 rounded-full bg-muted-foreground/25" />
+            <span className="ml-2 min-w-0 flex-1 truncate text-base font-bold text-muted-foreground">
               {shot.url}
             </span>
           </div>
@@ -250,7 +243,7 @@ function SquadDuo({ shot }: { shot: Shot }) {
         </figure>
       </div>
       <div className="grid min-w-0 justify-items-center gap-2">
-        <div role="group" aria-label="Squad page tab on a phone" className="inline-grid grid-flow-col gap-1 rounded-xl border border-border bg-background p-1">
+        <div role="group" aria-label="Squad page tab on a phone" className="inline-grid grid-flow-col gap-1 rounded-xl bg-muted/50 p-1 dark:bg-white/[0.04]">
           {PHONE_VIEWS.map((v) => (
             <button
               key={v.id}
@@ -259,14 +252,14 @@ function SquadDuo({ shot }: { shot: Shot }) {
               onClick={() => setView(v.id)}
               className={cn(
                 "min-h-11 rounded-lg border px-3 text-base font-extrabold transition-colors active:opacity-85 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal",
-                v.id === view ? "border-teal bg-card text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+                v.id === view ? "border-teal bg-background text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
               )}
             >
               {v.label}
             </button>
           ))}
         </div>
-        <figure className="m-0 w-full max-w-[296px] rounded-[32px] border border-control-border bg-background p-2 max-[560px]:max-w-[264px]">
+        <figure className="m-0 w-full max-w-[296px] overflow-hidden rounded-[28px] border border-border/60 bg-background p-2 dark:border-white/[0.08] max-[560px]:max-w-[264px]">
           <img
             key={current.id}
             src={current.src}
@@ -275,7 +268,7 @@ function SquadDuo({ shot }: { shot: Shot }) {
             alt={current.alt}
             loading="lazy"
             decoding="async"
-            className="block h-auto w-full rounded-3xl border border-border bg-background"
+            className="block h-auto w-full rounded-[20px] bg-background"
           />
         </figure>
       </div>
@@ -286,50 +279,52 @@ function SquadDuo({ shot }: { shot: Shot }) {
 function Tour() {
   const [tab, setTab] = useState<TourId>("dashboard")
   return (
-    <section id="tour" aria-labelledby="tour-title" className="mx-auto w-full max-w-7xl px-6 pt-12 max-[900px]:px-4 max-[900px]:pt-10">
-      <h2 id="tour-title" className="mb-4 text-[2rem] font-extrabold leading-tight tracking-tight text-foreground max-[900px]:text-[1.625rem]">
-        From the party board to the victory screen.
-      </h2>
-      <StickyPageTabs
-        sticky={false}
-        label="Tour of the app"
-        idPrefix="tour"
-        tabs={TOUR.map((t) => ({ id: t.id, label: t.label }))}
-        value={tab}
-        onChange={setTab}
-      />
-      {TOUR.map((t) => (
-        <div
-          key={t.id}
-          role="tabpanel"
-          id={stickyPagePanelId("tour", t.id)}
-          aria-labelledby={stickyPageTabId("tour", t.id)}
-          tabIndex={0}
-          hidden={t.id !== tab}
-          className="grid items-center gap-10 pt-6 outline-offset-4 max-[900px]:grid-cols-1 max-[900px]:gap-4 max-[900px]:pt-4 min-[901px]:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]"
-        >
-          <div className="grid min-w-0 content-center justify-items-start gap-4 max-[900px]:gap-2">
-            <h3 className="text-[1.75rem] font-extrabold leading-tight tracking-tight text-foreground max-[900px]:text-2xl">{t.title}</h3>
-            <p className="max-w-[44ch] text-lg text-muted-foreground max-[900px]:text-base">{t.body}</p>
-            <ul aria-label="Highlights" className="flex list-none flex-wrap items-center gap-x-4 gap-y-2 p-0 max-[560px]:hidden">
-              {t.tags.map((tag, i) => (
-                <li
-                  key={tag}
-                  className="inline-flex items-center gap-2 text-base font-bold text-foreground"
-                >
-                  <span className={cn("size-2 shrink-0 rounded-full", TAG_TONE[(["teal", "lavender", "pink"] as const)[i]])} aria-hidden />
-                  {tag}
-                </li>
-              ))}
-            </ul>
-            <Link href="/signup" className={cn(BTN_PRIMARY, "max-[560px]:hidden")}>
-              <AppIcon icon={ICON.jammer} size="sm" />
-              Sign up free
-            </Link>
+    <section id="tour" aria-labelledby="tour-title" className="mx-auto mt-14 w-full max-w-7xl px-6 max-[900px]:mt-10 max-[900px]:px-4">
+      <div className={cn("border-t pt-12 max-[900px]:pt-8", HAIRLINE)}>
+        <h2 id="tour-title" className="mb-4 text-[2rem] font-extrabold leading-tight tracking-tight text-foreground max-[900px]:text-[1.625rem]">
+          From the party board to the victory screen.
+        </h2>
+        <StickyPageTabs
+          sticky={false}
+          label="Tour of the app"
+          idPrefix="tour"
+          tabs={TOUR.map((t) => ({ id: t.id, label: t.label }))}
+          value={tab}
+          onChange={setTab}
+        />
+        {TOUR.map((t) => (
+          <div
+            key={t.id}
+            role="tabpanel"
+            id={stickyPagePanelId("tour", t.id)}
+            aria-labelledby={stickyPageTabId("tour", t.id)}
+            tabIndex={0}
+            hidden={t.id !== tab}
+            className="grid items-center gap-10 pt-6 outline-offset-4 max-[900px]:grid-cols-1 max-[900px]:gap-4 max-[900px]:pt-4 min-[901px]:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]"
+          >
+            <div className="grid min-w-0 content-center justify-items-start gap-4 max-[900px]:gap-2">
+              <h3 className="text-[1.75rem] font-extrabold leading-tight tracking-tight text-foreground max-[900px]:text-2xl">{t.title}</h3>
+              <p className="max-w-[44ch] text-lg leading-relaxed text-muted-foreground max-[900px]:text-base">{t.body}</p>
+              <ul aria-label="Highlights" className="flex list-none flex-wrap items-center gap-x-4 gap-y-2 p-0 max-[560px]:hidden">
+                {t.tags.map((tag) => (
+                  <li
+                    key={tag}
+                    className="inline-flex items-center gap-2 text-base font-bold text-foreground"
+                  >
+                    <span className="size-1.5 shrink-0 rounded-full bg-teal" aria-hidden />
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+              <Link href="/signup" className={cn(BTN_PRIMARY, "max-[560px]:hidden")}>
+                <AppIcon icon={ICON.jammer} size="sm" />
+                Sign up free
+              </Link>
+            </div>
+            <div className="min-w-0">{t.id === "squad" ? <SquadDuo shot={t.shot} /> : <ShotFrame shot={t.shot} />}</div>
           </div>
-          <div className="min-w-0">{t.id === "squad" ? <SquadDuo shot={t.shot} /> : <ShotFrame shot={t.shot} />}</div>
-        </div>
-      ))}
+        ))}
+      </div>
     </section>
   )
 }
@@ -388,14 +383,14 @@ function SquadRow({ squad }: { squad: PublicLandingSquad }) {
         prefetch={false}
         href={`/teams/${squad.id}`}
         aria-label={`${squad.name}, ${jam}, ${spots}`}
-        className="grid h-full grid-cols-[48px_minmax(0,1fr)] items-center gap-x-4 gap-y-2 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-teal active:opacity-90 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal max-[560px]:px-4 max-[560px]:py-2"
+        className="grid h-full grid-cols-[48px_minmax(0,1fr)] items-center gap-x-4 gap-y-2 rounded-2xl border border-border/60 bg-card p-4 transition-colors hover:border-teal active:opacity-90 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal dark:border-white/[0.08] max-[560px]:px-4 max-[560px]:py-3"
       >
-        <img src={tileFor(squad.id)} alt="" width={48} height={48} className="size-12 rounded-xl border border-border" />
+        <img src={tileFor(squad.id)} alt="" width={48} height={48} className="size-12 rounded-xl" />
         <span className="grid min-w-0">
           <b className="truncate font-extrabold text-foreground">{squad.name}</b>
           <span className="truncate font-bold text-teal">{jam}</span>
         </span>
-        <span className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-2 text-base font-bold max-[560px]:col-span-1 max-[560px]:col-start-2 max-[560px]:border-t-0 max-[560px]:pt-0">
+        <span className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/50 pt-2 text-base font-bold dark:border-white/[0.06] max-[560px]:col-span-1 max-[560px]:col-start-2 max-[560px]:border-t-0 max-[560px]:pt-0">
           {engine ? (
             <span className="inline-flex items-center gap-2 text-foreground">
               <span className="size-2 shrink-0 rounded-full" style={{ background: dot }} aria-hidden />
@@ -403,7 +398,7 @@ function SquadRow({ squad }: { squad: PublicLandingSquad }) {
             </span>
           ) : null}
           {lang ? <span className="text-muted-foreground">{lang}</span> : null}
-          <span className="ml-auto text-amber-ink">{spots}</span>
+          <span className="ml-auto tabular-nums text-amber-ink">{spots}</span>
         </span>
       </Link>
     </li>
@@ -412,24 +407,24 @@ function SquadRow({ squad }: { squad: PublicLandingSquad }) {
 
 function SquadsState({ kind }: { kind: "empty" | "error" }) {
   return (
-    <div role="status" className="grid justify-items-start gap-4 rounded-2xl border border-border bg-card p-6 max-[900px]:p-4">
+    <div role="status" className="grid justify-items-start gap-3 py-4">
       <p className="text-lg font-extrabold text-foreground">
         {kind === "error" ? "Squads could not load right now." : "No squad is recruiting right now."}
       </p>
-      <p className="text-base text-muted-foreground">
+      <p className="max-w-[52ch] text-base text-muted-foreground">
         {kind === "error"
           ? "The full list is still on Explore."
           : "Form your own squad and list the seats you need, or check Explore later."}
       </p>
-      <div className="flex flex-wrap gap-2">
-        <Link href="/teams" className={BTN_SECONDARY}>
-          Browse all squads
-        </Link>
+      <div className="mt-1 flex flex-wrap gap-3">
         {kind === "empty" ? (
           <Link href="/create-team" className={BTN_PRIMARY}>
             Form a squad
           </Link>
         ) : null}
+        <Link href="/teams" className={BTN_SECONDARY}>
+          Browse all squads
+        </Link>
       </div>
     </div>
   )
@@ -439,36 +434,38 @@ function Squads({ squads }: { squads: PublicLandingSquad[] | null }) {
   const list = squads ?? []
   const paged = usePaged(list, 8, 4)
   return (
-    <section id="squads" aria-labelledby="squads-title" className="mx-auto w-full max-w-7xl px-6 pt-12 max-[900px]:px-4 max-[900px]:pt-10">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 max-[560px]:mb-2">
-        <div>
-          <h2 id="squads-title" className="text-[2rem] font-extrabold leading-tight tracking-tight text-foreground max-[900px]:text-[1.625rem]">
-            Squads recruiting now
-          </h2>
-          <p className="mt-1 text-base text-muted-foreground max-[560px]:hidden">Open one to see the roles it still needs.</p>
+    <section id="squads" aria-labelledby="squads-title" className="mx-auto mt-14 w-full max-w-7xl px-6 max-[900px]:mt-10 max-[900px]:px-4">
+      <div className={cn("border-t pt-12 max-[900px]:pt-8", HAIRLINE)}>
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 max-[560px]:mb-4">
+          <div>
+            <h2 id="squads-title" className="text-[2rem] font-extrabold leading-tight tracking-tight text-foreground max-[900px]:text-[1.625rem]">
+              Squads recruiting now
+            </h2>
+            <p className="mt-1 text-base text-muted-foreground max-[560px]:hidden">Open one to see the roles it still needs.</p>
+          </div>
+          <Link href="/teams" className={LINK_TEAL}>
+            Browse all squads
+            <ArrowRight className="size-4" aria-hidden />
+          </Link>
         </div>
-        <Link href="/teams" className={LINK_TEAL}>
-          Browse all squads
-          <ArrowRight className="size-4" aria-hidden />
-        </Link>
+        {squads === null ? (
+          <SquadsState kind="error" />
+        ) : list.length === 0 ? (
+          <SquadsState kind="empty" />
+        ) : (
+          <>
+            <ul
+              aria-label="Squads recruiting now"
+              className="grid list-none grid-cols-4 gap-4 p-0 max-[1100px]:grid-cols-3 max-[900px]:grid-cols-2 max-[560px]:grid-cols-1 max-[560px]:gap-3"
+            >
+              {paged.slice.map((squad) => (
+                <SquadRow key={squad.id} squad={squad} />
+              ))}
+            </ul>
+            <PagerA className="mt-6" page={paged.page} pageCount={paged.pageCount} onPageChange={paged.setPage} label="Squads recruiting now" />
+          </>
+        )}
       </div>
-      {squads === null ? (
-        <SquadsState kind="error" />
-      ) : list.length === 0 ? (
-        <SquadsState kind="empty" />
-      ) : (
-        <>
-          <ul
-            aria-label="Squads recruiting now"
-            className="grid list-none grid-cols-4 gap-4 p-0 max-[1100px]:grid-cols-3 max-[900px]:grid-cols-2 max-[560px]:grid-cols-1 max-[560px]:gap-2"
-          >
-            {paged.slice.map((squad) => (
-              <SquadRow key={squad.id} squad={squad} />
-            ))}
-          </ul>
-          <PagerA className="mt-4" page={paged.page} pageCount={paged.pageCount} onPageChange={paged.setPage} label="Squads recruiting now" />
-        </>
-      )}
     </section>
   )
 }
@@ -511,49 +508,51 @@ function HowItWorks({ onSignIn }: { onSignIn: () => void }) {
     <section
       id="how"
       aria-labelledby="how-title"
-      className="mx-auto grid w-full max-w-7xl items-center gap-12 px-6 pt-12 max-[900px]:grid-cols-1 max-[900px]:gap-6 max-[900px]:px-4 max-[900px]:pt-10 min-[901px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
+      className="mx-auto mt-14 w-full max-w-7xl px-6 max-[900px]:mt-10 max-[900px]:px-4"
     >
-      <div className="min-w-0">
-        <h2 id="how-title" className="mb-4 text-[2rem] font-extrabold leading-tight tracking-tight text-foreground max-[900px]:text-[1.625rem]">
-          From solo to squad in three steps.
-        </h2>
-        <StickyPageTabs
-          sticky={false}
-          label="How it works and the founder"
-          idPrefix="how"
-          tabs={HOW.map((h) => ({ id: h.id, label: h.label }))}
-          value={tab}
-          onChange={setTab}
-        />
-        {HOW.map((h) => (
-          <div
-            key={h.id}
-            role="tabpanel"
-            id={stickyPagePanelId("how", h.id)}
-            aria-labelledby={stickyPageTabId("how", h.id)}
-            tabIndex={0}
-            hidden={h.id !== tab}
-            className="grid gap-2 pt-6 outline-offset-4 max-[900px]:pt-4"
-          >
-            <h3 className="text-2xl font-extrabold leading-tight text-foreground max-[900px]:text-xl">{h.title}</h3>
-            <p className="max-w-[60ch] text-lg text-muted-foreground max-[900px]:text-base">{h.body}</p>
-          </div>
-        ))}
-      </div>
-      <aside aria-label="Get started" className="grid gap-4 rounded-2xl border border-border bg-card p-6 max-[900px]:p-4">
-        <p className="text-base text-muted-foreground">
-          <b className="block text-xl font-extrabold text-foreground max-[900px]:inline max-[900px]:text-base">No endless forms.</b>{" "}
-          Start building your dream team in minutes.
-        </p>
-        <div className="flex flex-wrap gap-x-4 gap-y-2">
-          <Link href="/signup" className={cn(BTN_PRIMARY, BTN_LG, "flex-auto")}>
-            Sign up free
-          </Link>
-          <button type="button" data-auth-trigger="" onClick={onSignIn} className={cn(BTN_SECONDARY, BTN_LG, "flex-auto")}>
-            Sign in
-          </button>
+      <div className={cn("grid items-center gap-12 border-t pt-12 max-[900px]:grid-cols-1 max-[900px]:gap-6 max-[900px]:pt-8 min-[901px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]", HAIRLINE)}>
+        <div className="min-w-0">
+          <h2 id="how-title" className="mb-4 text-[2rem] font-extrabold leading-tight tracking-tight text-foreground max-[900px]:text-[1.625rem]">
+            From solo to squad in three steps.
+          </h2>
+          <StickyPageTabs
+            sticky={false}
+            label="How it works and the founder"
+            idPrefix="how"
+            tabs={HOW.map((h) => ({ id: h.id, label: h.label }))}
+            value={tab}
+            onChange={setTab}
+          />
+          {HOW.map((h) => (
+            <div
+              key={h.id}
+              role="tabpanel"
+              id={stickyPagePanelId("how", h.id)}
+              aria-labelledby={stickyPageTabId("how", h.id)}
+              tabIndex={0}
+              hidden={h.id !== tab}
+              className="grid gap-2 pt-6 outline-offset-4 max-[900px]:pt-4"
+            >
+              <h3 className="text-2xl font-extrabold leading-tight text-foreground max-[900px]:text-xl">{h.title}</h3>
+              <p className="max-w-[60ch] text-lg leading-relaxed text-muted-foreground max-[900px]:text-base">{h.body}</p>
+            </div>
+          ))}
         </div>
-      </aside>
+        <aside aria-label="Get started" className="grid gap-4 rounded-2xl bg-muted/40 p-6 dark:bg-white/[0.03] max-[900px]:p-5">
+          <p className="text-base leading-relaxed text-muted-foreground">
+            <b className="block text-xl font-extrabold text-foreground max-[900px]:inline max-[900px]:text-base">No endless forms.</b>{" "}
+            Start building your dream team in minutes.
+          </p>
+          <div className="flex flex-wrap gap-x-4 gap-y-2">
+            <Link href="/signup" className={cn(BTN_PRIMARY, BTN_LG, "flex-auto")}>
+              Sign up free
+            </Link>
+            <button type="button" data-auth-trigger="" onClick={onSignIn} className={cn(BTN_SECONDARY, BTN_LG, "flex-auto")}>
+              Sign in
+            </button>
+          </div>
+        </aside>
+      </div>
     </section>
   )
 }
@@ -568,7 +567,7 @@ export function PublicLandingV4({ squads }: { squads: PublicLandingSquad[] | nul
   return (
     <div className="flex min-h-dvh flex-col bg-background" data-page="public-v4">
       <PublicHeader onSignIn={openSignIn} />
-      <main id="main-content" tabIndex={-1} className="flex-1 pb-12 max-[900px]:pb-10">
+      <main id="main-content" tabIndex={-1} className="flex-1 pb-16 max-[900px]:pb-12">
         <Hero onSignIn={openSignIn} />
         <Tour />
         <Squads squads={squads} />

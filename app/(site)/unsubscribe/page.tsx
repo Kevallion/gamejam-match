@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import type { ReactNode } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { verifyUnsubscribeToken } from "@/lib/email-unsubscribe-token"
 import { UnsubscribeForm } from "./unsubscribe-form"
 
@@ -25,19 +24,17 @@ function first(value: string | string[] | undefined): string {
 
 function Shell({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <main id="main-content" tabIndex={-1} className="flex min-h-dvh items-center justify-center px-4 py-16">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle role="heading" aria-level={1}>{title}</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4 text-sm text-muted-foreground">{children}</CardContent>
-      </Card>
+    <main id="main-content" tabIndex={-1} className="flex flex-1 items-center justify-center bg-background px-4 py-16">
+      <section className="flex w-full max-w-lg min-w-0 flex-col gap-4 border-t border-border/60 pt-6 text-base text-muted-foreground dark:border-white/[0.07]">
+        <h1 className="text-2xl font-extrabold tracking-tight text-foreground">{title}</h1>
+        <div className="flex flex-col gap-4 leading-relaxed">{children}</div>
+      </section>
     </main>
   )
 }
 
 const settingsLink = (
-  <Link href="/dashboard?tab=settings" className="font-medium text-foreground underline underline-offset-4">
+  <Link href="/dashboard?tab=settings" className="font-bold text-teal underline-offset-4 hover:underline">
     Settings
   </Link>
 )
@@ -81,9 +78,9 @@ export default async function UnsubscribePage({
 
   return (
     <Shell title="Unsubscribe from emails">
-      <CardDescription>
+      <p>
         You will stop receiving {SCOPE_LABEL[check.scope]}. Account and security emails are always sent.
-      </CardDescription>
+      </p>
       <UnsubscribeForm u={u} c={check.scope} t={t} scopeLabel={SCOPE_LABEL[check.scope]} />
       <p>You can turn emails back on at any time in {settingsLink}.</p>
     </Shell>

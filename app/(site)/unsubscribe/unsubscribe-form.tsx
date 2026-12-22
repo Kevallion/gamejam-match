@@ -30,10 +30,10 @@ export function UnsubscribeForm({
 
   if (state.status === "done") {
     return (
-      <div role="status" className="flex flex-col gap-2">
-        <p className="text-base font-semibold text-foreground">You&apos;re unsubscribed</p>
+      <div role="status" className="flex flex-col gap-3">
+        <p className="text-base font-extrabold text-foreground">You&apos;re unsubscribed</p>
         <p>You will no longer receive {scopeLabel}.</p>
-        <Button asChild variant="outline" className="self-start">
+        <Button asChild variant="outline" className="min-h-11 self-start rounded-xl px-4 text-base font-bold">
           <Link href="/">Back to GameJamCrew</Link>
         </Button>
       </div>
@@ -45,11 +45,15 @@ export function UnsubscribeForm({
       <input type="hidden" name="u" value={u} />
       <input type="hidden" name="c" value={c} />
       <input type="hidden" name="t" value={t} />
-      <Button type="submit" disabled={pending} className="self-start">
+      <Button
+        type="submit"
+        disabled={pending}
+        className="min-h-11 self-start rounded-xl bg-teal px-5 text-base font-extrabold text-teal-foreground hover:bg-teal/90"
+      >
         {pending ? "Unsubscribing…" : "Confirm unsubscribe"}
       </Button>
       {state.status === "error" ? (
-        <p role="alert" className="text-destructive">
+        <p role="alert" className="text-base font-bold text-destructive">
           {ERROR_TEXT[state.reason]}
         </p>
       ) : null}

@@ -8,15 +8,16 @@ import { useViewParam } from "@/components/account/account-v4"
 import { cn } from "@/lib/utils"
 
 /**
- * INT-6: legal pages in the v4 structure (mockups legal.html / privacy.html).
- * A table of contents (side list from 901 px, sticky strip below) switches one section at a time,
- * so the page never becomes a long scroll. `?section=` and `#id` (e.g. /privacy#cookies) open a section.
+ * INT-6 / UI-ANTI-AI-P4: legal pages in canvas-first layout.
+ * Prose sits directly on bg-background (max-w-3xl, >= 16 px) separated by whisper-thin hairlines,
+ * zero bordered card boxes wrapping legal text. `?section=` and `#id` (e.g. /privacy#itch-oauth)
+ * keep jumping directly to the matching section.
  */
 
 export type LegalSection = { id: string; title: string; body: ReactNode }
 
 const BTN =
-  "inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold text-foreground transition-colors hover:bg-muted motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+  "inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-xl border border-border/70 bg-background px-4 text-base font-bold text-foreground transition-colors hover:border-teal hover:bg-muted/40 dark:border-white/[0.12] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 
 const subscribeHash = (cb: () => void) => {
   window.addEventListener("hashchange", cb)
@@ -54,7 +55,7 @@ function LegalBody({
   }
 
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-6 min-[901px]:grid-cols-[15rem_minmax(0,1fr)] min-[901px]:gap-8">
+    <div className="grid min-w-0 grid-cols-1 gap-8 min-[901px]:grid-cols-[15rem_minmax(0,1fr)] min-[901px]:gap-10">
       <StickyPageTabs
         tabs={sections.map((s) => ({ id: s.id, label: s.title, panelId: "legal-panel" }))}
         value={current.id}
@@ -68,7 +69,7 @@ function LegalBody({
         aria-label="Sections"
         aria-orientation="vertical"
         onKeyDown={onSideKey}
-        className="hidden min-w-0 flex-col gap-1 self-start min-[901px]:sticky min-[901px]:top-24 min-[901px]:flex"
+        className="hidden min-w-0 flex-col gap-0.5 self-start min-[901px]:sticky min-[901px]:top-24 min-[901px]:flex"
       >
         {sections.map((s) => {
           const selected = s.id === current.id
@@ -83,8 +84,10 @@ function LegalBody({
               tabIndex={selected ? 0 : -1}
               onClick={() => onSelect(s.id)}
               className={cn(
-                "flex min-h-11 items-center rounded-xl border-l-[3px] px-3 py-2 text-left text-base font-bold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal",
-                selected ? "border-teal bg-muted text-foreground" : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground",
+                "flex min-h-11 items-center rounded-r-lg border-l-2 px-3 py-2 text-left text-base font-bold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal",
+                selected
+                  ? "border-teal bg-muted/40 text-foreground dark:bg-white/[0.04]"
+                  : "border-transparent text-muted-foreground hover:bg-muted/30 hover:text-foreground dark:hover:bg-white/[0.02]",
               )}
             >
               {s.title}
@@ -96,16 +99,16 @@ function LegalBody({
         id="legal-panel"
         role="tabpanel"
         aria-labelledby="legal-section-title"
-        className="flex min-w-0 max-w-[72ch] flex-col gap-4 rounded-2xl border border-border bg-card p-4 text-base min-[901px]:p-8 [overflow-wrap:anywhere] [&_p]:leading-relaxed [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-2 [&_ul]:pl-6"
+        className="flex min-w-0 max-w-3xl flex-col gap-5 text-base min-[901px]:border-l min-[901px]:border-border/60 min-[901px]:pl-10 min-[901px]:dark:border-white/[0.07] [overflow-wrap:anywhere] [&_p]:leading-relaxed [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-2 [&_ul]:pl-6"
       >
-        <p className="text-base font-bold text-muted-foreground">
+        <p className="text-base font-bold text-muted-foreground tabular-nums">
           Section {index + 1} of {sections.length}
         </p>
-        <h2 id="legal-section-title" className="-mt-2 text-2xl font-extrabold text-foreground">
+        <h2 id="legal-section-title" className="-mt-2 text-2xl font-extrabold tracking-tight text-foreground">
           {current.title}
         </h2>
         <div className="flex min-w-0 flex-col gap-4 [&_.mb-4]:mb-0 [&_.mt-4]:mt-0">{current.body}</div>
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-6 dark:border-white/[0.07]">
           {prev ? (
             <button type="button" className={BTN} onClick={() => onSelect(prev.id)}>
               <ArrowLeft className="size-5 shrink-0" aria-hidden />
@@ -163,23 +166,27 @@ export function LegalDocV4({
   seeAlso: { href: string; label: string }
 }) {
   return (
-    <main id="main-content" tabIndex={-1} className="flex-1 px-4 pb-16 pt-6 lg:px-6 min-[901px]:pt-10">
+    <main id="main-content" tabIndex={-1} className="flex-1 bg-background px-4 pb-16 pt-6 lg:px-6 min-[901px]:pt-10">
       <div className="mx-auto w-full max-w-6xl">
         <Link
           href="/"
-          className="mb-2 inline-flex min-h-11 items-center gap-2 text-base font-bold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          className="mb-3 inline-flex min-h-11 items-center gap-2 text-base font-bold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
         >
           <ArrowLeft className="size-5" aria-hidden />
           Back to home
         </Link>
-        <div className="mb-6 min-w-0">
+        <div className="mb-8 min-w-0 border-b border-border/60 pb-6 dark:border-white/[0.07]">
           <h1 className="text-3xl font-extrabold tracking-tight text-foreground min-[901px]:text-4xl">{title}</h1>
-          <p className="mt-1 text-base text-muted-foreground">
+          <p className="mt-2 text-base text-muted-foreground">
             {sub ? `${sub} · ` : ""}
             {updated}
           </p>
+          {intro ? (
+            <div className="mt-5 max-w-3xl rounded-r-xl border-l-2 border-teal bg-muted/35 px-5 py-4 text-base leading-relaxed text-foreground dark:bg-white/[0.03]">
+              {intro}
+            </div>
+          ) : null}
         </div>
-        {intro ? <div className="mb-6 max-w-[72ch] rounded-2xl border border-teal/40 bg-card p-4 text-base text-foreground min-[901px]:p-6">{intro}</div> : null}
         <Suspense fallback={<LegalBody sections={sections} view={sections[0].id} onSelect={() => {}} seeAlso={seeAlso} />}>
           <LegalTabs sections={sections} seeAlso={seeAlso} />
         </Suspense>
