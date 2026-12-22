@@ -2,7 +2,8 @@ import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 import { Navbar } from "@/components/navbar"
 import { CreateProfileAvailabilitySection } from "@/components/create-profile-availability-section"
-import { CreateProfileOnboarding, type CreateProfilePrefill } from "@/components/create-profile-onboarding"
+import { ProgressiveOnboarding } from "@/components/onboarding/progressive-onboarding"
+import { getOnboardingProgress, type OnboardingProgressData } from "@/app/actions/onboarding-actions"
 import { COMPOSE_AVAILABILITY_HREF } from "@/components/app-shell/nav-config"
 import { getCurrentUser } from "@/lib/supabase/get-current-user"
 import { createClient } from "@/lib/supabase/server"
@@ -22,40 +23,53 @@ export const metadata: Metadata = {
   },
 }
 
+const EMPTY_PROGRESS: OnboardingProgressData = {
+  hasCompletedOnboarding: false,
+  onboardingStep: 0,
+  username: null,
+  defaultRole: null,
+  defaultEngine: null,
+  defaultLanguage: null,
+  experienceLevel: null,
+  jamStyle: null,
+  programmingLanguages: [],
+  availability: null,
+  bio: null,
+  portfolioUrl: null,
+  discordUsername: null,
+  roles: [],
+}
+
 export default async function AvailabilityPage() {
   const user = await getCurrentUser()
-  let needsOnboarding = false
-  let prefill: CreateProfilePrefill = null
+  let progress: OnboardingProgressData | null = null
   if (user) {
-    const supabase = await createClient()
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("has_completed_onboarding")
-      .eq("id", user.id)
-      .maybeSingle()
-    if (profile?.has_completed_onboarding === true) {
-      redirect(COMPOSE_AVAILABILITY_HREF)
+    // ONB-FRONT-1: resume from the saved step (read-only). Completed profiles leave onboarding.
+    const result = await getOnboardingProgress()
+    if (result.success) {
+      if (result.data.hasCompletedOnboarding) redirect(COMPOSE_AVAILABILITY_HREF)
+      progress = result.data
+    } else {
+      const supabase = await createClient()
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("has_completed_onboarding")
+        .eq("id", user.id)
+        .maybeSingle()
+      if (profile?.has_completed_onboarding === true) redirect(COMPOSE_AVAILABILITY_HREF)
+      progress = EMPTY_PROGRESS
     }
-    needsOnboarding = true
-    // INT-6: read-only prefill so an existing username shows (and is kept unchanged). Separate query:
-    // if it fails, the step above is unaffected and the form simply starts empty, as before.
-    const { data: prefillRow } = await supabase
-      .from("profiles")
-      .select("username, default_role, default_engine, default_language, portfolio_url")
-      .eq("id", user.id)
-      .maybeSingle()
-    prefill = (prefillRow as CreateProfilePrefill) ?? null
   }
 
-  if (needsOnboarding) {
+  if (progress) {
     return (
       <section className="px-4 pb-16 pt-6 lg:px-6 min-[901px]:pt-10">
         <div className="mx-auto w-full max-w-3xl">
           <div className="mb-6 min-w-0">
             <h1 className="text-3xl font-extrabold tracking-tight text-foreground min-[901px]:text-4xl">Set up your profile</h1>
-            <p className="mt-1 text-base text-muted-foreground">Three short steps. You can change everything later in Settings.</p>
+            <p className="mt-1 text-base text-muted-foreground">Three short steps and a review. Each one is saved as you go.</p>
           </div>
-          <CreateProfileOnboarding profile={prefill} />
+          <ProgressiveOnboarding initial={progress} />
         </div>
       </section>
     )
