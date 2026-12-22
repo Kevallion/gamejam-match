@@ -8,6 +8,10 @@ import {
   ITCH_OAUTH_STATE_COOKIE,
   buildSyntheticItchEmail,
   decideItchOAuthIdentityResolution,
+  ITCH_USERNAME_TAKEN_PATH,
+  createItchUserWithFallback,
+  decideNewItchAccountPlan,
+  deriveHandleNewUserUsername,
   logItchOAuthError,
   finalizeNewItchUserOrRollback,
   sanitizeReturnTo,
@@ -230,18 +234,59 @@ export async function GET(request: Request) {
 
   // Case C: Create a brand-new GameJamCrew user via itch.io (non-routable synthetic email).
   const syntheticEmail = buildSyntheticItchEmail(itchProfile.itchUserId)
-  const { data: created, error: createErr } = await admin.auth.admin.createUser({
-    email: syntheticEmail,
-    email_confirm: true,
-    user_metadata: {
-      // Do NOT send full_name/name: handle_new_user() uses them as profiles.username, which is
-      // UNIQUE. An itch.io name already taken on GameJamCrew aborted auth.users creation (500).
-      // Without them the trigger assigns a unique "Jammer_XXXXXX" username the user can edit.
-      itch_username: itchProfile.username,
-      itch_display_name: itchProfile.displayName,
-      auth_provider: "itch",
-      itch_user_id: itchProfile.itchUserId,
-    },
+  // ITCH-OAUTH-FIX-2: never silently create a duplicate account when the itch.io name
+  // is already a GameJamCrew username (exact match, like profiles_username_key).
+  const candidateUsername = deriveHandleNewUserUsername(itchProfile.displayName ?? itchProfile.username)
+  let usernameTaken = false
+  if (candidateUsername && !statePayload.forceNew) {
+    const { data: takenRows, error: takenErr } = await admin
+      .from("profiles")
+      .select("id")
+      .eq("username", candidateUsername)
+      .limit(1)
+    if (takenErr) {
+      logItchOAuthError({ step: "username_check", code: "ITCH_INTERNAL_ERROR", reason: takenErr.code })
+    }
+    usernameTaken = !takenErr && (takenRows ?? []).length > 0
+  }
+
+  const plan = decideNewItchAccountPlan({
+    candidateUsername,
+    usernameTaken,
+    forceNew: statePayload.forceNew === true,
+  })
+
+  if (plan.action === "REJECT_USERNAME_TAKEN") {
+    await revokeItchAccessToken({
+      token: tokenExchange.accessToken,
+      clientId: config.clientId,
+    })
+    logItchOAuthError({
+      step: "username_collision",
+      code: "ITCH_USERNAME_TAKEN",
+      status: 409,
+      reason: "existing_profile_username",
+    })
+    const takenTarget = new URL(ITCH_USERNAME_TAKEN_PATH, baseUrl)
+    takenTarget.searchParams.set("itch_error", "ITCH_USERNAME_TAKEN")
+    return clearStateCookie(NextResponse.redirect(takenTarget.toString()))
+  }
+
+  const baseMetadata = {
+    itch_username: itchProfile.username,
+    itch_display_name: itchProfile.displayName,
+    auth_provider: "itch",
+    itch_user_id: itchProfile.itchUserId,
+  }
+  const { data: created, error: createErr } = await createItchUserWithFallback({
+    fullName: plan.fullName,
+    create: (fullName) =>
+      admin.auth.admin.createUser({
+        email: syntheticEmail,
+        email_confirm: true,
+        // full_name feeds handle_new_user() -> profiles.username; omitted => "Jammer_XXXXXX".
+        user_metadata: fullName ? { ...baseMetadata, full_name: fullName } : baseMetadata,
+      }),
   })
 
   if (createErr || !created?.user?.id) {

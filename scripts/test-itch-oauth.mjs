@@ -437,9 +437,7 @@ function assertThrows(name, fn) {
   const { getItchOAuthErrorMessage } = await import("../lib/itch-oauth-errors.ts")
   const cbSrc = readFileSync(new URL("../app/api/auth/itch/callback/route.ts", import.meta.url), "utf8")
 
-  const createIdx = cbSrc.indexOf("admin.auth.admin.createUser(")
-  const createBlock = cbSrc.slice(createIdx, cbSrc.indexOf("})", createIdx)).replace(/\/\/.*$/gm, "")
-  assert("fix: createUser metadata has no full_name/name (profiles_username_key collision)", createIdx > 0 && !/\bfull_name\s*:/.test(createBlock) && !/\bname\s*:/.test(createBlock))
+  assert("fix: callback creates users via createItchUserWithFallback (name omitted on fallback/forceNew)", cbSrc.includes("createItchUserWithFallback({") && cbSrc.includes("fullName ? { ...baseMetadata, full_name: fullName } : baseMetadata"))
 
   const codes = new Set()
   for (const m of cbSrc.matchAll(/"((?:ITCH_|AUTH_|USE_|ACCOUNT_|MIGRATION_)[A-Z_]+)"/g)) codes.add(m[1])
@@ -456,6 +454,67 @@ function assertThrows(name, fn) {
   assert("log: caps length", (sanitizeItchLogReason("a ".repeat(500)) ?? "").length <= 160)
   assert("log: payload shape is step/code/status/reason only", Object.keys(p).sort().join(",") === "code,reason,status,step")
   assert("log: callback logs every redirectError", cbSrc.includes("logItchOAuthError({") && !/console\.(log|error)\([^)]*(accessToken|codeVerifier|access_token)/.test(cbSrc))
+}
+
+// ============================================================================
+// 9. ITCH-OAUTH-FIX-2: username collision, force_new, safe next
+// ============================================================================
+{
+  const m = await import("../lib/itch-oauth.ts")
+  const { safeRelativeNextPath } = await import("../lib/safe-next-path.ts")
+  const { getItchOAuthErrorMessage } = await import("../lib/itch-oauth-errors.ts")
+  const { readFileSync } = await import("node:fs")
+  const key = randomBytes(32)
+  const nowMs = Date.parse("2026-12-22T21:30:00Z")
+  const base = { state: "s".repeat(43), codeVerifier: "v".repeat(64), expectedUserId: null, returnTo: "/dashboard", exp: Math.floor(nowMs / 1000) + 600 }
+
+  const signedNew = m.unsealOAuthStateCookie(m.sealOAuthStateCookie({ ...base, mode: "login", forceNew: true }, key), { nowMs, masterKey: key })
+  assert("forceNew: signed true round-trips in login mode", signedNew?.forceNew === true)
+  const signedLink = m.unsealOAuthStateCookie(m.sealOAuthStateCookie({ ...base, mode: "link", forceNew: true }, key), { nowMs, masterKey: key })
+  assert("forceNew: ignored (false) in link mode", signedLink?.forceNew === false)
+  const signedDefault = m.unsealOAuthStateCookie(m.sealOAuthStateCookie({ ...base, mode: "login" }, key), { nowMs, masterKey: key })
+  assert("forceNew: defaults to false", signedDefault?.forceNew === false)
+  assert("forceNew: non-boolean rejected", m.unsealOAuthStateCookie(m.sealOAuthStateCookie({ ...base, mode: "login", forceNew: "1" }, key), { nowMs, masterKey: key }) === null)
+  const sealed = m.sealOAuthStateCookie({ ...base, mode: "login", forceNew: false }, key)
+  const forged = Buffer.from(JSON.stringify({ ...base, mode: "login", forceNew: true })).toString("base64url") + "." + sealed.split(".")[1]
+  assert("forceNew: cannot be flipped without the HMAC key", m.unsealOAuthStateCookie(forged, { nowMs, masterKey: key }) === null)
+  assert("force_new query: 1/true honoured in login, ignored in link", m.parseForceNewFlag("1", "login") && m.parseForceNewFlag("TRUE", "login") && !m.parseForceNewFlag("1", "link") && !m.parseForceNewFlag("yes", "login") && !m.parseForceNewFlag(null, "login"))
+
+  assert("username: mirrors handle_new_user trim + 20-char clamp", m.deriveHandleNewUserUsername("  Kevallion  ") === "Kevallion" && m.deriveHandleNewUserUsername("A".repeat(25)) === "A".repeat(20) && m.deriveHandleNewUserUsername("abcdefghijklmnopqrs tuv") === "abcdefghijklmnopqrs")
+  assert("username: <3 chars -> null (Jammer_XXXXXX)", m.deriveHandleNewUserUsername("ab") === null && m.deriveHandleNewUserUsername("  ") === null)
+
+  const p1 = m.decideNewItchAccountPlan({ candidateUsername: "Kevallion", usernameTaken: true, forceNew: false })
+  assert("collision + forceNew=false -> ITCH_USERNAME_TAKEN (no user created)", p1.action === "REJECT_USERNAME_TAKEN")
+  const p2 = m.decideNewItchAccountPlan({ candidateUsername: "Kevallion", usernameTaken: true, forceNew: true })
+  assert("collision + forceNew=true -> create without full_name (Jammer_XXXXXX)", p2.action === "CREATE" && p2.fullName === null)
+  const p3 = m.decideNewItchAccountPlan({ candidateUsername: "NewJammer", usernameTaken: false, forceNew: false })
+  assert("no collision -> create with sanitized username", p3.action === "CREATE" && p3.fullName === "NewJammer")
+
+  const calls = []
+  const raced = await m.createItchUserWithFallback({ fullName: "NewJammer", create: async (n) => { calls.push(n); return n ? { data: null, error: { status: 500 } } : { data: { user: { id: "u1" } }, error: null } } })
+  assert("race on username -> retries once without full_name", calls.length === 2 && calls[0] === "NewJammer" && calls[1] === null && raced.usedFallback && !raced.error)
+  const calls2 = []
+  await m.createItchUserWithFallback({ fullName: null, create: async (n) => { calls2.push(n); return { data: null, error: { status: 500 } } } })
+  assert("no retry loop when already nameless", calls2.length === 1)
+
+  const cbSrc = readFileSync(new URL("../app/api/auth/itch/callback/route.ts", import.meta.url), "utf8")
+  const rejIdx = cbSrc.indexOf('plan.action === "REJECT_USERNAME_TAKEN"')
+  const rejBlock = cbSrc.slice(rejIdx, cbSrc.indexOf("const baseMetadata", rejIdx))
+  assert("collision branch revokes token, logs safely, redirects, never creates user", rejIdx > 0 && rejBlock.includes("revokeItchAccessToken(") && rejBlock.includes('step: "username_collision"') && rejBlock.includes('"ITCH_USERNAME_TAKEN"') && !rejBlock.includes("createUser") && !rejBlock.includes("accessToken,\n    })\n    logItchOAuthError({ step") )
+  assert("collision redirect path is an existing auth page", m.ITCH_USERNAME_TAKEN_PATH === "/signup")
+
+  const linkNext = "/api/auth/itch/start?mode=link&next=%2Fdashboard%3Ftab%3Dsettings"
+  assert("next: preserves itch link start URL with query", safeRelativeNextPath(linkNext) === linkNext)
+  assert("next: preserves returnTo alias form", safeRelativeNextPath("/api/auth/itch/start?mode=link&returnTo=/settings") === "/api/auth/itch/start?mode=link&returnTo=/settings")
+  assert("next: blocks //evil.com", safeRelativeNextPath("//evil.com") === "/dashboard")
+  assert("next: blocks https://evil.com", safeRelativeNextPath("https://evil.com") === "/dashboard")
+  assert("next: blocks /\\evil.com", safeRelativeNextPath("/\\evil.com") === "/dashboard")
+  assert("next: blocks control chars", safeRelativeNextPath("/a\r\nLocation: x") === "/dashboard")
+  const authCb = readFileSync(new URL("../app/(site)/auth/callback/route.ts", import.meta.url), "utf8")
+  const otp = readFileSync(new URL("../app/actions/auth-otp-actions.ts", import.meta.url), "utf8")
+  assert("next: /auth/callback and OTP actions use the shared guard", authCb.includes("safeRelativeNextPath(searchParams.get(\"next\")") && otp.includes("return safeRelativeNextPath(next"))
+
+  assert("errors: ITCH_USERNAME_TAKEN has dedicated copy", getItchOAuthErrorMessage("ITCH_USERNAME_TAKEN").title.includes("already"))
 }
 
 console.log("\nSummary: " + passed + " passed, " + failed + " failed")

@@ -69,6 +69,11 @@ const ERROR_COPY: Record<string, ItchOAuthErrorMessage> = {
     title: "Could not sign you in",
     description: "Your itch.io account is connected but we could not start your session. Please try again.",
   },
+  ITCH_USERNAME_TAKEN: {
+    title: "This username already has a GameJamCrew account",
+    description:
+      "An account with your itch.io username already exists. Sign in to that account to link itch.io automatically, or create a new account anyway.",
+  },
   LAST_LOGIN_METHOD: {
     title: "Cannot unlink itch.io",
     description:

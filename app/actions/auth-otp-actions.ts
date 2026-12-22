@@ -1,6 +1,7 @@
 "use server"
 
 import { headers } from "next/headers"
+import { safeRelativeNextPath } from "@/lib/safe-next-path"
 import { createClient } from "@/lib/supabase/server"
 import {
   normalizeAuthEmail,
@@ -11,12 +12,7 @@ import {
 } from "@/lib/auth-otp"
 
 function safeNextPath(next: string | null | undefined): string {
-  if (typeof next !== "string") return "/dashboard"
-  const path = next.trim()
-  if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\")) {
-    return "/dashboard"
-  }
-  return path
+  return safeRelativeNextPath(next, "/dashboard")
 }
 
 function isSafeHost(host: string): boolean {
