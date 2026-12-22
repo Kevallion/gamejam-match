@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { DiscordIcon, GoogleIcon } from "@/components/brand-icons"
+import { DiscordIcon, GoogleIcon, ItchIoIcon } from "@/components/brand-icons"
+import { buildItchOAuthStartUrl } from "@/lib/itch-oauth-errors"
 import { LoaderCircle, Mail } from "lucide-react"
 import { AppIcon } from "@/components/ui/app-icon"
 import { signInWithDiscord, signInWithGoogle } from "@/lib/auth-utils"
@@ -67,6 +68,12 @@ export function AuthForm({
       })
       setIsLoading(false)
     }
+  }
+
+  const handleSignInItch = () => {
+    if (isLoading) return
+    setIsLoading(true)
+    window.location.assign(buildItchOAuthStartUrl("login", returnTo))
   }
 
   const handleSignInGoogle = async () => {
@@ -202,6 +209,14 @@ export function AuthForm({
               <GoogleIcon className="size-4" />
             )}
             Continue with Google
+          </Button>
+          <Button onClick={handleSignInItch} disabled={isLoading} variant="outline" className={providerBtn}>
+            {isLoading ? (
+              <AppIcon icon={LoaderCircle} size="md" className="animate-spin" />
+            ) : (
+              <ItchIoIcon className="size-5 text-[#FA5C5C]" />
+            )}
+            Continue with itch.io
           </Button>
         </div>
 

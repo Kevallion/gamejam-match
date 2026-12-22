@@ -44,6 +44,7 @@ import { TagMark } from "@/components/tag-icon"
 import { AppIcon, IconTile, type AppIconTone } from "@/components/ui/app-icon"
 import { ICON } from "@/lib/icons"
 import { EmailPreferencesRows } from "@/components/settings/email-preferences"
+import { ItchConnectionSection } from "@/components/settings/itch-connection-section"
 import { readEmailPreferences } from "@/lib/email-preferences"
 import { openCookieSettings } from "@/lib/consent"
 import { useSignOut } from "@/hooks/use-sign-out"
@@ -1005,8 +1006,10 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
           icon={ICON.locked}
           tone="primary"
           title="Account"
-          description="Cookies, sessions and account deletion"
+          description="Connected accounts, cookies, sessions and account deletion"
         >
+          <ItchConnectionSection />
+
           <div id="privacy" className="scroll-mt-32 space-y-2 lg:scroll-mt-24">
             <SubLabel>Privacy and sessions</SubLabel>
             <ul className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border bg-background/40">

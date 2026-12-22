@@ -6,7 +6,7 @@ import { createAdminClient, getUserEmail } from "@/lib/supabase/admin"
 import { sendEmailWithLayout } from "@/lib/mail"
 import { escapeHtml } from "@/lib/mail-template"
 import { isEmailDerivedLabel } from "@/lib/public-display-name"
-import { anonymizeDeletedUserMessage } from "@/lib/account-deletion"
+import { anonymizeDeletedUserMessage, isNonRoutableEmail } from "@/lib/account-deletion"
 
 type AdminClient = ReturnType<typeof createAdminClient>
 
@@ -90,7 +90,8 @@ export async function deleteUserAccount(): Promise<{ success: boolean; error?: s
     }
 
     // Sent only once the account is really gone, so the email never confirms a failed deletion.
-    if (email) {
+    // Synthetic itch.io-only addresses (*.invalid, RFC 2606) can never receive mail: skip to avoid bounces.
+    if (email && !isNonRoutableEmail(email)) {
       try {
         await sendAccountDeletedEmail(email, username)
       } catch {
