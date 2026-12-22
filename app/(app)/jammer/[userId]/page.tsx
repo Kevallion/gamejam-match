@@ -22,7 +22,10 @@ import { MainRegion } from "@/components/main-region"
 import { SquadMain } from "@/components/squad/squad-v4"
 import { JammerProfileV4 } from "@/components/account/jammer-profile-v4"
 import { getProfileItchGames } from "@/lib/itch-games"
-import { JamDatesChip } from "@/components/jam-dates-chip"
+import { AppIcon } from "@/components/ui/app-icon"
+import { ICON } from "@/lib/icons"
+import { formatJamCalendarDate } from "@/lib/jam-date-utc"
+import { FLEXIBLE_DATES_LABEL, formatListingDatesLabel, listingHasRealJamDates } from "@/lib/listing-dates"
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -51,10 +54,19 @@ function ProfileJamTeamRow({
   team: CompletedJamTeam
   empty: "flexible" | "end"
 }) {
+  const dateLabel = listingHasRealJamDates(team.jam_start_date, team.jam_end_date, team.created_at)
+    ? formatListingDatesLabel(team.jam_start_date, team.jam_end_date, team.created_at)
+    : empty === "end"
+      ? (formatJamCalendarDate(team.jam_end_date) ??
+        formatJamCalendarDate(team.jam_start_date) ??
+        FLEXIBLE_DATES_LABEL)
+      : FLEXIBLE_DATES_LABEL
+
   return (
-    <Link prefetch={false}
+    <Link
+      prefetch={false}
       href={`/teams/${team.id}`}
-      className="flex min-h-11 flex-col items-stretch gap-2 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-teal/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal sm:flex-row sm:items-center sm:justify-between"
+      className="flex min-h-14 flex-col items-stretch gap-2 px-2 py-4 transition-colors hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="min-w-0">
         <p className="truncate text-base font-extrabold text-foreground">
@@ -64,14 +76,10 @@ function ProfileJamTeamRow({
           {team.game_name?.trim() || "Game jam project"}
         </p>
       </div>
-      <JamDatesChip
-        className="w-full sm:w-auto sm:shrink-0"
-        wrapLabel
-        empty={empty}
-        jamStartDate={team.jam_start_date}
-        jamEndDate={team.jam_end_date}
-        createdAt={team.created_at}
-      />
+      <span className="inline-flex min-w-0 shrink-0 items-center gap-2 text-base font-semibold tabular-nums text-muted-foreground">
+        <AppIcon icon={ICON.dates} size="sm" tone="teal" />
+        <span className="whitespace-normal break-normal">{dateLabel}</span>
+      </span>
     </Link>
   )
 }

@@ -37,7 +37,7 @@ const STATUS_TEXT: Record<SaveStatus, string> = {
   error: "Not saved",
 }
 
-/** Two compact switch rows, saved on change (optimistic, rolled back on error). */
+/** Two flat switch rows on canvas, saved on change (optimistic, rolled back on error). */
 export function EmailPreferencesRows({ initial, available: availableProp }: EmailPreferencesRowsProps) {
   const [prefs, setPrefs] = useState<EmailPreferences>(initial)
   const [available, setAvailable] = useState(availableProp)
@@ -83,9 +83,9 @@ export function EmailPreferencesRows({ initial, available: availableProp }: Emai
   }
 
   return (
-    <div className="space-y-2" aria-busy={status === "saving"}>
+    <div className="space-y-3" aria-busy={status === "saving"}>
       <div className="flex items-center justify-between gap-3">
-        <h3 className="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
+        <h3 className="inline-flex items-center gap-2 text-base font-bold text-muted-foreground">
           <AppIcon icon={ICON.email} size="sm" tone="teal" />
           Email
         </h3>
@@ -93,7 +93,7 @@ export function EmailPreferencesRows({ initial, available: availableProp }: Emai
           role="status"
           aria-live="polite"
           className={cn(
-            "text-xs font-medium",
+            "text-base font-medium",
             status === "error" ? "text-destructive" : "text-muted-foreground",
           )}
         >
@@ -101,20 +101,20 @@ export function EmailPreferencesRows({ initial, available: availableProp }: Emai
         </span>
       </div>
 
-      <ul className="divide-y divide-border/40 overflow-hidden rounded-xl border border-border/50 bg-card/60">
+      <ul className="divide-y divide-border/60 border-y border-border/60 dark:divide-white/[0.07] dark:border-white/[0.07]">
         {ROWS.map((row) => {
           const switchId = `${baseId}-${row.key}`
           const descId = `${switchId}-desc`
           return (
-            <li key={row.key} className="flex items-center justify-between gap-4 px-3 py-3">
+            <li key={row.key} className="flex min-h-14 items-center justify-between gap-4 py-4">
               <div className="min-w-0">
                 <label
                   htmlFor={switchId}
-                  className={cn("text-sm font-medium text-foreground", !available && "text-muted-foreground")}
+                  className={cn("text-base font-bold text-foreground", !available && "text-muted-foreground")}
                 >
                   {row.label}
                 </label>
-                <p id={descId} className="text-xs text-muted-foreground">
+                <p id={descId} className="text-base text-muted-foreground">
                   {row.description}
                 </p>
               </div>
@@ -124,6 +124,7 @@ export function EmailPreferencesRows({ initial, available: availableProp }: Emai
                 disabled={!available}
                 aria-describedby={descId}
                 onCheckedChange={(value) => void update(row.key, value)}
+                className="shrink-0"
               />
             </li>
           )
@@ -131,12 +132,12 @@ export function EmailPreferencesRows({ initial, available: availableProp }: Emai
       </ul>
 
       {available ? (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           Sign-in links and account deletion emails are always sent.
         </p>
       ) : (
-        <p className="inline-flex items-center gap-2 text-xs text-muted-foreground">
-          <AppIcon icon={ICON.info} size="xs" />
+        <p className="inline-flex items-center gap-2 text-base text-muted-foreground">
+          <AppIcon icon={ICON.info} size="sm" />
           Email preferences are not available yet. You stay subscribed for now.
         </p>
       )}

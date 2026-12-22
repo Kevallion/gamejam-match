@@ -4,7 +4,7 @@ import { useState } from "react"
 import Image from "next/image"
 import { ExternalLink, Gamepad2, LoaderCircle, Pencil, Plus, Trash2 } from "lucide-react"
 import { toast } from "sonner"
-import { AccountCard, ACC_BTN } from "@/components/account/account-v4"
+import { ACC_BTN } from "@/components/account/account-v4"
 import { PagerA } from "@/components/ui/pager-a"
 import { usePaged } from "@/components/explore/use-paged"
 import { Button } from "@/components/ui/button"
@@ -95,157 +95,157 @@ export function ProfileItchGamesSection({
     }
   }
 
-  const headerAction = isOwn ? (
-    <div className="flex flex-wrap items-center gap-2">
-      <button
-        type="button"
-        disabled={atLimit}
-        onClick={() => setPickerOpen(true)}
-        className={ACC_BTN}
-      >
-        <ItchIoIcon className="size-4 text-[#FA5C5C]" />
-        Import from itch.io
-      </button>
-      <button
-        type="button"
-        disabled={atLimit}
-        onClick={handleOpenAdd}
-        className={ACC_BTN}
-      >
-        <Plus className="size-4" aria-hidden />
-        Add by URL
-      </button>
-    </div>
-  ) : null
-
   return (
-    <div id="games-shipped" className="scroll-mt-24">
-      <AccountCard
-        title="Games shipped"
-        headingId="jammer-games-shipped"
-        action={headerAction}
-      >
-        {/* Flat count metadata (no bordered pills) */}
-        <p className="mb-4 text-base font-bold tabular-nums text-muted-foreground">
-          {isOwn
-            ? `${games.length} / ${MAX_ITCH_GAMES_PER_PROFILE} games showcased`
-            : games.length === 1
-              ? "1 shipped game"
-              : `${games.length} shipped games`}
-        </p>
-
-        {games.length === 0 ? (
-          <p className="text-base text-muted-foreground">
+    <section id="games-shipped" aria-labelledby="jammer-games-shipped" className="scroll-mt-24 space-y-4">
+      <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-3">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 id="jammer-games-shipped" className="text-xl font-extrabold text-foreground">
+            Games shipped
+          </h2>
+          <span className="text-base font-bold tabular-nums text-muted-foreground">
             {isOwn
-              ? "No shipped games added yet. Import directly from your itch.io account or paste a game URL."
-              : `${displayName} has not added any shipped games yet.`}
-          </p>
-        ) : (
-          <div className="flex flex-col gap-4">
-            <ul
-              aria-label="Shipped games"
-              className="grid min-w-0 gap-4 sm:grid-cols-2"
+              ? `${games.length} / ${MAX_ITCH_GAMES_PER_PROFILE}`
+              : games.length === 1
+                ? "1 game"
+                : `${games.length} games`}
+          </span>
+        </div>
+
+        {isOwn ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={atLimit}
+              onClick={() => setPickerOpen(true)}
+              className={ACC_BTN}
             >
-              {paged.slice.map((game) => {
-                const safeHref = toSafeExternalUrl(game.itch_url)
-                const metaParts = [
-                  game.role,
-                  game.engine,
-                  game.jam_name,
-                  game.published_year ? String(game.published_year) : null,
-                ].filter((part): part is string => Boolean(part && part.trim()))
-
-                return (
-                  <li
-                    key={game.id}
-                    className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-background/40"
-                  >
-                    {game.thumbnail_url ? (
-                      <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-border bg-muted">
-                        <Image
-                          src={game.thumbnail_url}
-                          alt={game.title + " cover"}
-                          fill
-                          sizes="(min-width: 640px) 320px, 100vw"
-                          className="object-cover"
-                        />
-                      </div>
-                    ) : (
-                      <div
-                        className="flex aspect-[16/9] w-full items-center justify-center border-b border-border bg-muted text-muted-foreground"
-                        aria-hidden
-                      >
-                        <Gamepad2 className="size-8" />
-                      </div>
-                    )}
-
-                    <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
-                      <div className="min-w-0">
-                        {safeHref ? (
-                          <a
-                            href={safeHref}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex max-w-full items-center gap-1.5 text-base font-extrabold text-foreground underline-offset-4 hover:text-teal hover:underline"
-                          >
-                            <span className="truncate">{game.title}</span>
-                            <ExternalLink className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                            <span className="sr-only"> (opens on itch.io in a new tab)</span>
-                          </a>
-                        ) : (
-                          <p className="truncate text-base font-extrabold text-foreground">{game.title}</p>
-                        )}
-                      </div>
-
-                      {game.summary ? (
-                        <p className="line-clamp-2 text-base text-muted-foreground [overflow-wrap:anywhere]">
-                          {game.summary}
-                        </p>
-                      ) : null}
-
-                      {metaParts.length > 0 ? (
-                        <p className="text-base text-muted-foreground [overflow-wrap:anywhere]">
-                          {metaParts.join(" · ")}
-                        </p>
-                      ) : null}
-
-                      {isOwn ? (
-                        <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
-                          <button
-                            type="button"
-                            onClick={() => handleOpenEdit(game)}
-                            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-base font-bold text-foreground transition-colors hover:bg-muted motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-                          >
-                            <Pencil className="size-4" aria-hidden />
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setDeletingGame(game)}
-                            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-base font-bold text-muted-foreground transition-colors hover:border-destructive/40 hover:text-destructive motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-                          >
-                            <Trash2 className="size-4" aria-hidden />
-                            Remove
-                          </button>
-                        </div>
-                      ) : null}
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
-
-            {paged.pageCount > 1 ? (
-              <PagerA
-                page={paged.page}
-                pageCount={paged.pageCount}
-                onPageChange={paged.setPage}
-                label="Shipped games"
-              />
-            ) : null}
+              <ItchIoIcon className="size-4 text-[#FA5C5C]" />
+              Import from itch.io
+            </button>
+            <button
+              type="button"
+              disabled={atLimit}
+              onClick={handleOpenAdd}
+              className={ACC_BTN}
+            >
+              <Plus className="size-4" aria-hidden />
+              Add by URL
+            </button>
           </div>
-        )}
-      </AccountCard>
+        ) : null}
+      </div>
+
+      {games.length === 0 ? (
+        <p className="text-base text-muted-foreground">
+          {isOwn
+            ? "No shipped games added yet. Import directly from your itch.io account or paste a game URL."
+            : `${displayName} has not added any shipped games yet.`}
+        </p>
+      ) : (
+        <div className="flex flex-col gap-4">
+          <ul
+            aria-label="Shipped games"
+            className="grid min-w-0 gap-4 sm:grid-cols-2"
+          >
+            {paged.slice.map((game) => {
+              const safeHref = toSafeExternalUrl(game.itch_url)
+              const metaParts = [
+                game.role,
+                game.engine,
+                game.jam_name,
+                game.published_year ? String(game.published_year) : null,
+              ].filter((part): part is string => Boolean(part && part.trim()))
+
+              return (
+                <li
+                  key={game.id}
+                  className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border/70 bg-card transition-colors hover:border-teal/50 dark:border-white/[0.08]"
+                >
+                  {game.thumbnail_url ? (
+                    <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-border/60 bg-muted dark:border-white/[0.07]">
+                      <Image
+                        src={game.thumbnail_url}
+                        alt={game.title + " cover"}
+                        fill
+                        sizes="(min-width: 640px) 320px, 100vw"
+                        className="object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      className="flex aspect-[16/9] w-full items-center justify-center border-b border-border/60 bg-muted text-muted-foreground dark:border-white/[0.07]"
+                      aria-hidden
+                    >
+                      <Gamepad2 className="size-8" />
+                    </div>
+                  )}
+
+                  <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
+                    <div className="min-w-0">
+                      {safeHref ? (
+                        <a
+                          href={safeHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex max-w-full items-center gap-1.5 text-base font-extrabold text-foreground underline-offset-4 hover:text-teal hover:underline"
+                        >
+                          <span className="truncate">{game.title}</span>
+                          <ExternalLink className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                          <span className="sr-only"> (opens on itch.io in a new tab)</span>
+                        </a>
+                      ) : (
+                        <p className="truncate text-base font-extrabold text-foreground">{game.title}</p>
+                      )}
+                    </div>
+
+                    {game.summary ? (
+                      <p className="line-clamp-2 text-base text-muted-foreground [overflow-wrap:anywhere]">
+                        {game.summary}
+                      </p>
+                    ) : null}
+
+                    {metaParts.length > 0 ? (
+                      <p className="text-base text-muted-foreground [overflow-wrap:anywhere]">
+                        {metaParts.join(" · ")}
+                      </p>
+                    ) : null}
+
+                    {isOwn ? (
+                      <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenEdit(game)}
+                          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border/70 bg-background px-3 text-base font-bold text-foreground transition-colors hover:bg-muted dark:border-white/[0.08] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                        >
+                          <Pencil className="size-4" aria-hidden />
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeletingGame(game)}
+                          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border/70 bg-background px-3 text-base font-bold text-muted-foreground transition-colors hover:border-destructive/40 hover:text-destructive dark:border-white/[0.08] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                        >
+                          <Trash2 className="size-4" aria-hidden />
+                          Remove
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+
+          {paged.pageCount > 1 ? (
+            <PagerA
+              page={paged.page}
+              pageCount={paged.pageCount}
+              onPageChange={paged.setPage}
+              label="Shipped games"
+            />
+          ) : null}
+        </div>
+      )}
 
       {isOwn ? (
         <>
@@ -301,6 +301,6 @@ export function ProfileItchGamesSection({
           </AlertDialog>
         </>
       ) : null}
-    </div>
+    </section>
   )
 }
