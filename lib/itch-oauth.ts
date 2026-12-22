@@ -587,3 +587,46 @@ export async function finalizeNewItchUserOrRollback(params: {
   }
   return { ok: false, rolledBack }
 }
+
+const LONG_SECRET_LIKE_RE = /[A-Za-z0-9_\-+/=.]{24,}/g
+const EMAIL_RE = /[^\s@"']+@[^\s@"']+/g
+
+/**
+ * Reduces an error reason to a short, secret-free diagnostic string for logs:
+ * long token-like runs and email addresses are redacted, length is capped.
+ */
+export function sanitizeItchLogReason(raw: unknown): string | null {
+  if (raw === null || raw === undefined) return null
+  let text: string
+  if (typeof raw === "string") text = raw
+  else if (raw instanceof Error) text = raw.message
+  else if (typeof raw === "number" || typeof raw === "boolean") text = String(raw)
+  else return null
+  const cleaned = text
+    .replace(/[\u0000-\u001f\u007f]+/g, " ")
+    .replace(EMAIL_RE, "[email]")
+    .replace(LONG_SECRET_LIKE_RE, "[redacted]")
+    .trim()
+  return cleaned ? cleaned.slice(0, 160) : null
+}
+
+export type ItchOAuthLogEntry = {
+  step: string
+  code: string
+  status?: number | null
+  reason?: unknown
+}
+
+/** Structured, secret-free error log for the itch.io OAuth flow (visible in Vercel logs). */
+export function buildItchOAuthLogPayload(entry: ItchOAuthLogEntry) {
+  return {
+    step: entry.step,
+    code: entry.code,
+    status: typeof entry.status === "number" ? entry.status : null,
+    reason: sanitizeItchLogReason(entry.reason),
+  }
+}
+
+export function logItchOAuthError(entry: ItchOAuthLogEntry): void {
+  console.error("[itch-oauth]", buildItchOAuthLogPayload(entry))
+}

@@ -428,6 +428,36 @@ function assertThrows(name, fn) {
   assert("route: oauth_import rows written via service-role client only", importSrc.includes("const adminDb = createAdminClient()") && importSrc.includes("await adminDb\n    .from(\"profile_itch_games\")\n    .insert") || importSrc.includes("const { data: inserted, error: insertError } = await adminDb"))
 }
 
+// ============================================================================
+// 8. ITCH-OAUTH-FIX-1 regressions (prod callback failure)
+// ============================================================================
+{
+  const { readFileSync } = await import("node:fs")
+  const { buildItchOAuthLogPayload, sanitizeItchLogReason } = await import("../lib/itch-oauth.ts")
+  const { getItchOAuthErrorMessage } = await import("../lib/itch-oauth-errors.ts")
+  const cbSrc = readFileSync(new URL("../app/api/auth/itch/callback/route.ts", import.meta.url), "utf8")
+
+  const createIdx = cbSrc.indexOf("admin.auth.admin.createUser(")
+  const createBlock = cbSrc.slice(createIdx, cbSrc.indexOf("})", createIdx)).replace(/\/\/.*$/gm, "")
+  assert("fix: createUser metadata has no full_name/name (profiles_username_key collision)", createIdx > 0 && !/\bfull_name\s*:/.test(createBlock) && !/\bname\s*:/.test(createBlock))
+
+  const codes = new Set()
+  for (const m of cbSrc.matchAll(/"((?:ITCH_|AUTH_|USE_|ACCOUNT_|MIGRATION_)[A-Z_]+)"/g)) codes.add(m[1])
+  codes.add("ITCH_ALREADY_LINKED"); codes.add("ACCOUNT_ALREADY_HAS_DIFFERENT_ITCH"); codes.add("USE_LINK_MODE")
+  const fallback = getItchOAuthErrorMessage("SOMETHING_UNKNOWN").description
+  const unmapped = [...codes].filter((c) => c !== "ITCH_OAUTH_STATE_COOKIE" && getItchOAuthErrorMessage(c).description === fallback)
+  assert("fix: every callback itch_error code has specific UI copy (unmapped: " + unmapped.join(",") + ")", unmapped.length === 0 && codes.size >= 12)
+
+  const secret = "itch_access_token_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+  const p = buildItchOAuthLogPayload({ step: "token_exchange", code: "X", status: 400, reason: "bad " + secret + " for user@example.com" })
+  assert("log: redacts token-like strings and emails", !JSON.stringify(p).includes(secret) && !JSON.stringify(p).includes("user@example.com") && p.reason.includes("[redacted]") && p.reason.includes("[email]"))
+  assert("log: keeps safe short upstream codes", sanitizeItchLogReason("invalid_grant") === "invalid_grant" && sanitizeItchLogReason("23505") === "23505")
+  assert("log: ignores objects (no accidental dumps)", sanitizeItchLogReason({ access_token: secret }) === null)
+  assert("log: caps length", (sanitizeItchLogReason("a ".repeat(500)) ?? "").length <= 160)
+  assert("log: payload shape is step/code/status/reason only", Object.keys(p).sort().join(",") === "code,reason,status,step")
+  assert("log: callback logs every redirectError", cbSrc.includes("logItchOAuthError({") && !/console\.(log|error)\([^)]*(accessToken|codeVerifier|access_token)/.test(cbSrc))
+}
+
 console.log("\nSummary: " + passed + " passed, " + failed + " failed")
 if (failed > 0) {
   process.exit(1)
