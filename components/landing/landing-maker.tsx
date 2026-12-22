@@ -55,7 +55,7 @@ export function LandingMaker() {
           <div className="flex-1 max-w-xl">
             {/* Section label chip */}
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-3 py-1 text-base font-bold text-foreground">
-              <AppIcon icon={ICON.recommended} size="sm" tone="teal" />
+              <AppIcon icon={ICON.jammer} size="sm" tone="teal" />
               Meet the Maker
             </div>
 

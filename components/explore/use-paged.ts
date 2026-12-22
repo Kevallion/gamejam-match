@@ -24,9 +24,11 @@ export function usePaged<T>(items: readonly T[], desktop: number, mobile: number
   const isMobile = useIsMobileLayout()
   const size = isMobile ? mobile : desktop
   const [page, setPage] = useState(1)
-  useEffect(() => {
+  const [pageReset, setPageReset] = useState({ resetKey, size })
+  if (pageReset.resetKey !== resetKey || pageReset.size !== size) {
+    setPageReset({ resetKey, size })
     setPage(1)
-  }, [resetKey, size])
+  }
   const pageCount = Math.max(1, Math.ceil(items.length / size))
   const current = Math.min(page, pageCount)
   const start = (current - 1) * size

@@ -3,7 +3,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 
 import { cn } from "@/lib/utils"
-import { Bell, Gamepad2, Hand, Heart, LayoutDashboard, LoaderCircle, LogIn, LogOut, Menu, MessageSquareText, Monitor, Moon, PenLine, Sparkles, Sun, UserRoundSearch, UsersRound } from "lucide-react"
+import { Bell, Gamepad2, Hand, Heart, HelpCircle, LayoutDashboard, LoaderCircle, LogIn, LogOut, Menu, MessageSquareText, Monitor, Moon, PenLine, Sun, UserRoundSearch, UsersRound } from "lucide-react"
 import { FEEDBACK_URL } from "@/components/FeedbackButton"
 import { SupportNavbarPopover } from "@/components/support-navbar-popover"
 import { Button } from "@/components/ui/button"
@@ -54,7 +54,7 @@ const NAV_ITEMS = [
   { href: "/find-members", label: "Members", icon: UserRoundSearch },
   { href: "/create-team", label: "Create a Squad", icon: PenLine },
   { href: "/create-profile", label: "Available", icon: Hand },
-  { href: "/showcase", label: "How it works", icon: Sparkles },
+  { href: "/showcase", label: "How it works", icon: HelpCircle },
 ] as const
 
 type NavbarProfile = {

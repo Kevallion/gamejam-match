@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { track } from "@vercel/analytics"
-import { Sword, Sparkles, Zap, Star, Gamepad2, PenLine, UsersRound } from "lucide-react"
+import { Sword, Zap, Star, Check, Gamepad2, PenLine, UsersRound } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 const DOT_PATTERN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='2' cy='2' r='1.2' fill='%2394a3b8' fill-opacity='0.35'/%3E%3C/svg%3E")`
@@ -96,7 +96,7 @@ export function LandingCTA() {
               </div>
               <div className="hidden h-4 w-px bg-border sm:block" />
               <div className="flex items-center gap-2">
-                <Sparkles className="size-4 text-lavender" />
+                <Check className="size-4 text-lavender" />
                 <span>Instant setup</span>
               </div>
             </div>

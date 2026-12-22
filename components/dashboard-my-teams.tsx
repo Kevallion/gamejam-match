@@ -39,7 +39,7 @@ import {
   Rocket,
   Send,
   Settings,
-  Sparkles,
+  Target,
   UserRoundMinus,
   UsersRound,
 } from "lucide-react"
@@ -358,7 +358,7 @@ export function DashboardMyTeams({
                     className="w-full gap-2 rounded-xl border border-teal-500/40 bg-secondary/90 text-xs font-semibold text-teal-600 hover:bg-teal-500/15 hover:text-teal-700 dark:text-teal-400 dark:hover:text-teal-300"
                     onClick={() => setTeamMatchesContext(team)}
                   >
-                    <Sparkles className="size-3" />
+                    <Target className="size-3" />
                     {suggestionCache[team.id].players.length} Matches Found
                   </Button>
                 ) : null}
@@ -472,7 +472,7 @@ export function DashboardMyTeams({
           <DialogHeader className="shrink-0 space-y-0 border-b border-border/60 px-6 pt-6 pr-14 pb-4">
             <div className="flex items-start gap-3">
               <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-teal/15 text-teal">
-                <Sparkles className="size-4" aria-hidden />
+                <Target className="size-4" aria-hidden />
               </div>
               <div className="min-w-0 flex-1 space-y-0.5 text-left">
                 <DialogTitle className="text-base leading-tight sm:text-lg">
@@ -488,7 +488,7 @@ export function DashboardMyTeams({
           <div className="scroll-styled min-h-0 flex-1 overflow-y-auto px-6 py-4">
             {dialogPlayers.length === 0 ? (
               <div className="flex flex-col items-center justify-center gap-3 px-2 py-12 text-center">
-                <IconTile icon={Sparkles} tone="muted" />
+                <IconTile icon={Target} tone="muted" />
                 <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
                   No perfect matches found right now. Check back later!
                 </p>

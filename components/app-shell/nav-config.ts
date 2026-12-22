@@ -140,7 +140,7 @@ export const SIDEBAR_EXPLORE: {
 }[] = [
   { label: "Squads", href: "/teams", icon: ICON.squad },
   { label: "Members", href: "/find-members", icon: ICON.findJammers },
-  { label: "How it works", href: "/showcase", icon: ICON.recommended },
+  { label: "How it works", href: "/showcase", icon: ICON.howItWorks },
 ]
 
 export type HotbarSlotId = "home" | "squads" | "explore" | "settings" | "inbox"

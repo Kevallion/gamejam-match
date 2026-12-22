@@ -125,8 +125,8 @@ function LiveJamV4({ jam, unread }: { jam: BentoLiveJam; unread?: SquadUnreadMap
     >
       <div className="flex min-w-0 flex-col gap-3 p-5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-destructive/50 bg-destructive/15 px-3 py-0.5 text-base font-extrabold text-foreground">
-            <span aria-hidden className="size-2 rounded-full bg-destructive" />
+          <span className="inline-flex items-center gap-1.5 text-base font-extrabold text-foreground">
+            <span aria-hidden className="size-2 shrink-0 rounded-full bg-destructive" />
             Live now
           </span>
         </div>
