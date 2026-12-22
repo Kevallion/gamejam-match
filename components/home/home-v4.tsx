@@ -16,7 +16,7 @@ import {
   JamsStateBlock,
   formatRecruitingSquads,
   jamCreateSquadHref,
-  jamSeeSquadsHref,
+  jamDetailHref,
   useJams,
   type JamRow,
 } from "@/components/explore/jams-list"
@@ -139,7 +139,16 @@ function FeaturedJam({ jams, state, reload }: { jams: JamRow[]; state: "loading"
           {pill?.label ?? "Next jam"}
         </span>
         <h2 id="home-featured-title" className="text-2xl font-extrabold leading-tight text-foreground sm:text-3xl [overflow-wrap:anywhere]">
-          {jam ? jam.title : "Ready for your next jam"}
+          {jam ? (
+            <Link
+              href={jamDetailHref(jam)}
+              className="rounded-md transition-colors hover:text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            >
+              {jam.title}
+            </Link>
+          ) : (
+            "Ready for your next jam"
+          )}
         </h2>
         <p className="inline-flex items-center gap-1.5 text-base tabular-nums text-muted-foreground [overflow-wrap:anywhere]">
           {jam && recruitingLabel ? (
@@ -152,8 +161,8 @@ function FeaturedJam({ jams, state, reload }: { jams: JamRow[]; state: "loading"
           )}
         </p>
         <div className="flex flex-wrap items-center gap-2">
-          <Link href={jam ? jamSeeSquadsHref(jam.title) : "/teams"} className={BTN_PRIMARY}>
-            {jam ? "See squads" : "Find a squad"}
+          <Link href={jam ? jamDetailHref(jam) : "/teams"} className={BTN_PRIMARY}>
+            {jam ? "View jam" : "Find a squad"}
           </Link>
           <Link href={jam ? jamCreateSquadHref(jam.title) : "/create-team"} className={BTN_SECONDARY}>
             Create a squad
