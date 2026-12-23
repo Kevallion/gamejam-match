@@ -63,6 +63,8 @@ import { acceptJoinApplication } from "@/app/actions/team-membership-actions"
 import { markNotificationsReadForJoinRequest, notifyApplicantDeclined } from "@/app/actions/team-actions"
 import { claimTeamJamCompletedXp } from "@/app/actions/team-gamification-actions"
 import { updateTeamJamListing } from "@/app/actions/create-team-actions"
+import { CoverArtworkPicker } from "@/components/squad/cover-artwork-picker"
+import type { SquadCoverMode } from "@/lib/v4-art"
 import {
   dateInputToUtcEnd,
   dateInputToUtcStart,
@@ -179,6 +181,9 @@ type TeamManageData = {
   jam_end_date: string | null
   created_at: string | null
   jam_completion_xp_claimed?: boolean | null
+  /** Optional until the cover columns ship; missing values fall back to engine art. */
+  cover_mode?: "engine" | "genre" | null
+  game_genre?: string | null
   looking_for: { role: string; level: string }[]
   members: MemberRow[]
 }
@@ -261,6 +266,8 @@ export default function TeamManageClient() {
     jam_id: null as string | null,
     jam_start_date: "",
     jam_end_date: "",
+    cover_mode: "engine" as SquadCoverMode,
+    game_genre: null as string | null,
     looking_for: [{ id: nextEditableRoleId(), role: "", level: "" }] as EditableRoleEntry[],
   })
   const [editRolesError, setEditRolesError] = useState("")
@@ -316,7 +323,7 @@ export default function TeamManageClient() {
       const { data: teamData, error: teamError } = await supabase
         .from("teams")
         .select(
-          "id, user_id, team_name, game_name, description, team_vibe, experience_required, engine, language, jam_id, jam_completion_xp_claimed, jam_start_date, jam_end_date, created_at, looking_for",
+          "id, user_id, team_name, game_name, description, team_vibe, experience_required, engine, language, jam_id, jam_completion_xp_claimed, jam_start_date, jam_end_date, created_at, looking_for, cover_mode, game_genre",
         )
         .eq("id", teamId)
         .single()
@@ -408,6 +415,8 @@ export default function TeamManageClient() {
         jam_id: (teamData as { jam_id?: string | null }).jam_id ?? null,
         jam_start_date: isoTimestampToDateInput(td.jam_start_date),
         jam_end_date: isoTimestampToDateInput(td.jam_end_date),
+        cover_mode: (teamData as { cover_mode?: string | null }).cover_mode === "genre" ? "genre" : "engine",
+        game_genre: (teamData as { game_genre?: string | null }).game_genre ?? null,
         looking_for:
           (teamData.looking_for ?? []).length > 0
             ? (teamData.looking_for ?? []).map((entry: LookingForEntryInput) => ({
@@ -527,6 +536,8 @@ export default function TeamManageClient() {
     jam_id: editForm.jam_id,
     jam_start_date: editForm.jam_start_date,
     jam_end_date: editForm.jam_end_date,
+    cover_mode: editForm.cover_mode,
+    game_genre: editForm.game_genre,
     looking_for: editForm.looking_for.map((entry) => ({ role: entry.role, level: entry.level })),
   })
   const [editBaseline, setEditBaseline] = useState<string | null>(null)
@@ -748,7 +759,9 @@ export default function TeamManageClient() {
         jamId: editForm.jam_id || null,
         jamStartDate: jamYmd ? dateInputToUtcStart(jamYmd.start) : undefined,
         jamEndDate: jamYmd ? dateInputToUtcEnd(jamYmd.end) : undefined,
-      } as Parameters<typeof updateTeamJamListing>[0])
+        coverMode: editForm.cover_mode === "genre" && editForm.game_genre ? "genre" : "engine",
+        gameGenre: (editForm.cover_mode === "genre" ? editForm.game_genre : null) as Parameters<typeof updateTeamJamListing>[0]["gameGenre"],
+      })
 
       if (!result.success) {
         toast.error("Could not update the squad.", { description: result.error })
@@ -773,6 +786,8 @@ export default function TeamManageClient() {
               jam_id: editForm.jam_id || null,
               jam_start_date: jamStartIso,
               jam_end_date: jamEndIso,
+              cover_mode: editForm.cover_mode === "genre" && editForm.game_genre ? "genre" : "engine",
+              game_genre: editForm.cover_mode === "genre" ? editForm.game_genre : null,
             }
           : null
       )
@@ -1321,6 +1336,22 @@ export default function TeamManageClient() {
                           required
                         />
                       </div>
+                      </div>
+                      <div className="min-w-0 lg:col-span-2">
+                        <CoverArtworkPicker
+                          artKey={team?.id ?? teamId}
+                          engine={team?.engine ?? ""}
+                          coverMode={editForm.cover_mode}
+                          gameGenre={editForm.game_genre}
+                          onCoverModeChange={(mode) =>
+                            setEditForm((prev) => ({
+                              ...prev,
+                              cover_mode: mode,
+                              game_genre: mode === "genre" && !prev.game_genre ? "platformer" : prev.game_genre,
+                            }))
+                          }
+                          onGameGenreChange={(genre) => setEditForm((prev) => ({ ...prev, game_genre: genre }))}
+                        />
                       </div>
                       <div className="min-w-0">
                       <div className="space-y-2">

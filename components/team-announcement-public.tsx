@@ -147,6 +147,8 @@ export function TeamAnnouncementPublic({
             jamEndDate={team.jamEndDate ?? null}
             createdAt={team.createdAt ?? null}
             nowMs={nowMs}
+            coverMode={team.cover_mode ?? null}
+            gameGenre={team.game_genre ?? null}
           />
 
           <StickyPageTabs

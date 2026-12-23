@@ -88,6 +88,8 @@ export function SquadTitleV4({
   createdAt,
   nowMs,
   end,
+  coverMode,
+  gameGenre,
 }: {
   team: TeamCardData | null
   name: string
@@ -99,12 +101,17 @@ export function SquadTitleV4({
   nowMs: number | null
   /** Optional control at the end of the status row (owner's jam XP claim). */
   end?: ReactNode
+  /** Cover choice; falls back to the team's own fields, then to engine art. */
+  coverMode?: "engine" | "genre" | null
+  gameGenre?: string | null
 }) {
   const status =
     nowMs !== null ? getJamListingStatus(jamStartDate, jamEndDate, { createdAtIso: createdAt, nowMs }) : null
   const artKey = team?.id || name
-  const coverSrc = squadCoverSrc(artKey, engine)
-  const tileSrc = squadTileSrc(artKey, engine)
+  const artMode = coverMode ?? team?.cover_mode ?? null
+  const artGenre = gameGenre ?? team?.game_genre ?? null
+  const coverSrc = squadCoverSrc(artKey, engine, artMode, artGenre)
+  const tileSrc = squadTileSrc(artKey, engine, artMode, artGenre)
   const totalSeats = team ? Math.max(team.maxMembers, team.members, 1) : null
   return (
     <div className="flex min-w-0 flex-col gap-4">
