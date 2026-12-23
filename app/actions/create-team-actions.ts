@@ -22,6 +22,7 @@ import { sendTeamCreationFollowUp } from "@/lib/mail"
 import { getPublicSiteUrl } from "@/lib/site-url"
 import { isMissingColumnError } from "@/lib/optional-column"
 import { normalizeTeamCover } from "@/lib/team-cover-schema"
+import { buildTeamStylePatch, normalizeTeamStyle } from "@/lib/team-style-schema"
 import { utcDayKey, validateJamEndDateChange, validateNewJamEndDate } from "@/lib/jam-end-date-rules"
 
 const ENGINE_VALUES = new Set<string>(ENGINE_OPTIONS.map((o) => o.value))
@@ -38,6 +39,15 @@ function optionLabel(options: readonly { value: string; label: string }[], value
 /** Prod may run this code before the cover migration: retry without the cover columns. */
 function isMissingCoverColumn(error: { code?: string | null; message?: string | null } | null) {
   return isMissingColumnError(error, "cover_mode") || isMissingColumnError(error, "game_genre")
+}
+
+/** DB without the S8 style migration: retry without the style columns. */
+function isMissingStyleColumn(error: { code?: string | null; message?: string | null } | null) {
+  return (
+    isMissingColumnError(error, "card_style") ||
+    isMissingColumnError(error, "accent_color") ||
+    isMissingColumnError(error, "listing_tags")
+  )
 }
 
 function lookingForRequirementError(raw: { role?: string; level?: string }[]): string | null {
@@ -106,7 +116,12 @@ export async function createTeam(input: CreateTeamInput): Promise<CreateTeamResu
     jamEndDate,
     coverMode,
     gameGenre,
+    cardStyle,
+    accentColor,
+    listingTags,
   } = parsed.data
+
+  const style = normalizeTeamStyle({ cardStyle, accentColor, listingTags })
 
   const cover = normalizeTeamCover({ coverMode, gameGenre })
   if (!cover.ok) {
@@ -185,10 +200,16 @@ export async function createTeam(input: CreateTeamInput): Promise<CreateTeamResu
     expires_at: jamDates.expiresAt,
   }
 
-  let { error } = await supabase.from("teams").insert([{ ...teamData, ...cover.value }])
+  const insertWith = async (extra: Record<string, unknown>) =>
+    (await supabase.from("teams").insert([{ ...teamData, ...extra }])).error
+  let error = await insertWith({ ...cover.value, ...style })
+  if (isMissingStyleColumn(error)) {
+    console.error("[createTeam] style columns missing, saved without style (run s8_listing_customization migration)")
+    error = await insertWith(cover.value)
+  }
   if (isMissingCoverColumn(error)) {
     console.error("[createTeam] cover columns missing, saved without cover (run team_cover_genre migration)")
-    ;({ error } = await supabase.from("teams").insert([teamData]))
+    error = await insertWith({})
   }
 
   if (error) {
@@ -286,7 +307,13 @@ export async function updateTeamJamListing(
     jamEndDate,
     coverMode,
     gameGenre,
+    cardStyle,
+    accentColor,
+    listingTags,
   } = parsed.data
+
+  // Only style fields the client sent are written (omitted fields keep their stored value).
+  const stylePatch = buildTeamStylePatch({ cardStyle, accentColor, listingTags })
 
   // Only touch the cover when the client sends it (older forms omit both fields).
   const coverProvided = coverMode !== undefined || gameGenre !== undefined
@@ -378,12 +405,16 @@ export async function updateTeamJamListing(
   const runUpdate = (patch: Record<string, unknown>) =>
     supabase.from("teams").update(patch).eq("id", teamId).eq("user_id", user.id)
 
-  let { error: updateError } = await runUpdate(
-    coverProvided ? { ...listingPatch, ...cover.value } : listingPatch,
-  )
+  const coverPatch = coverProvided ? cover.value : {}
+  const runUpdateWith = async (extra: Record<string, unknown>) => (await runUpdate({ ...listingPatch, ...extra })).error
+  let updateError = await runUpdateWith({ ...coverPatch, ...stylePatch })
+  if (Object.keys(stylePatch).length > 0 && isMissingStyleColumn(updateError)) {
+    console.error("[updateTeamJamListing] style columns missing, saved without style (run s8_listing_customization migration)")
+    updateError = await runUpdateWith(coverPatch)
+  }
   if (coverProvided && isMissingCoverColumn(updateError)) {
     console.error("[updateTeamJamListing] cover columns missing, saved without cover (run team_cover_genre migration)")
-    ;({ error: updateError } = await runUpdate(listingPatch))
+    updateError = await runUpdateWith({})
   }
 
   if (updateError) {
