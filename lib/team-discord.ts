@@ -20,7 +20,7 @@ export function discordLinkFromEmbed(embed: TeamDiscordEmbed): string | null {
  * `select("*")` on teams.
  */
 export const TEAMS_READABLE_COLUMNS =
-  "id, user_id, team_name, game_name, description, engine, language, looking_for, created_at, expires_at, experience_required, team_vibe, jam_id, jam_start_date, jam_end_date, jam_completion_xp_claimed" as const
+  "id, user_id, team_name, game_name, description, engine, language, looking_for, created_at, expires_at, experience_required, team_vibe, jam_id, jam_start_date, jam_end_date, jam_completion_xp_claimed, cover_mode, game_genre" as const
 
 function isMissingFunction(error: { code?: string; message?: string } | null): boolean {
   if (!error) return false

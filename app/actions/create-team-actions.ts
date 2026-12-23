@@ -19,6 +19,9 @@ import {
 } from "@/lib/constants"
 import { enqueueSmartMatchEmailsForNewTeam } from "@/lib/smart-match-new-team-email"
 import { sendTeamCreationFollowUp } from "@/lib/mail"
+import { getPublicSiteUrl } from "@/lib/site-url"
+import { isMissingColumnError } from "@/lib/optional-column"
+import { normalizeTeamCover } from "@/lib/team-cover-schema"
 import { utcDayKey, validateJamEndDateChange, validateNewJamEndDate } from "@/lib/jam-end-date-rules"
 
 const ENGINE_VALUES = new Set<string>(ENGINE_OPTIONS.map((o) => o.value))
@@ -26,6 +29,16 @@ const LANGUAGE_VALUES = new Set<string>(LANGUAGE_OPTIONS.map((o) => o.value))
 const JAM_STYLE_VALUES = new Set<string>(JAM_STYLE_OPTIONS.map((o) => o.value))
 const EXPERIENCE_VALUES = new Set<string>(EXPERIENCE_OPTIONS.map((o) => o.value))
 const ROLE_VALUES = new Set<string>(ROLE_OPTIONS.map((o) => o.value))
+
+function optionLabel(options: readonly { value: string; label: string }[], value: string | null | undefined) {
+  if (!value) return null
+  return options.find((o) => o.value === value)?.label ?? value
+}
+
+/** Prod may run this code before the cover migration: retry without the cover columns. */
+function isMissingCoverColumn(error: { code?: string | null; message?: string | null } | null) {
+  return isMissingColumnError(error, "cover_mode") || isMissingColumnError(error, "game_genre")
+}
 
 function lookingForRequirementError(raw: { role?: string; level?: string }[]): string | null {
   const named = raw.filter((entry) => entry.role?.trim())
@@ -91,7 +104,14 @@ export async function createTeam(input: CreateTeamInput): Promise<CreateTeamResu
     jamId: rawJamId,
     jamStartDate,
     jamEndDate,
+    coverMode,
+    gameGenre,
   } = parsed.data
+
+  const cover = normalizeTeamCover({ coverMode, gameGenre })
+  if (!cover.ok) {
+    return { success: false, error: cover.error }
+  }
 
   if (!ENGINE_VALUES.has(engine)) {
     return { success: false, error: "Invalid engine." }
@@ -165,7 +185,11 @@ export async function createTeam(input: CreateTeamInput): Promise<CreateTeamResu
     expires_at: jamDates.expiresAt,
   }
 
-  const { error } = await supabase.from("teams").insert([teamData])
+  let { error } = await supabase.from("teams").insert([{ ...teamData, ...cover.value }])
+  if (isMissingCoverColumn(error)) {
+    console.error("[createTeam] cover columns missing, saved without cover (run team_cover_genre migration)")
+    ;({ error } = await supabase.from("teams").insert([teamData]))
+  }
 
   if (error) {
     return { success: false, error: error.message ?? "Could not create the squad." }
@@ -186,7 +210,22 @@ export async function createTeam(input: CreateTeamInput): Promise<CreateTeamResu
   // Best-effort transactional follow-up (doesn't block team creation).
   if (user.email) {
     try {
-      await sendTeamCreationFollowUp(user.email, teamName, teamId, user.id)
+      const openRoles = Array.from(
+        new Set(lookingFor.map((r) => optionLabel(ROLE_OPTIONS, r.role)).filter((r): r is string => Boolean(r))),
+      )
+      await sendTeamCreationFollowUp(
+        user.email,
+        {
+          teamId,
+          teamName,
+          jamName: safeJamName || null,
+          engine: optionLabel(ENGINE_OPTIONS, engine),
+          language: optionLabel(LANGUAGE_OPTIONS, language),
+          openRoles,
+          teamUrl: `${getPublicSiteUrl()}/teams/${teamId}`,
+        },
+        user.id,
+      )
     } catch {
       // Silent: email issues shouldn't block the primary flow.
     }
@@ -245,7 +284,16 @@ export async function updateTeamJamListing(
     jamId: rawJamId,
     jamStartDate,
     jamEndDate,
+    coverMode,
+    gameGenre,
   } = parsed.data
+
+  // Only touch the cover when the client sends it (older forms omit both fields).
+  const coverProvided = coverMode !== undefined || gameGenre !== undefined
+  const cover = normalizeTeamCover({ coverMode, gameGenre })
+  if (!cover.ok) {
+    return { success: false, error: cover.error }
+  }
 
   const { data: existing, error: fetchError } = await supabase
     .from("teams")
@@ -315,9 +363,7 @@ export async function updateTeamJamListing(
   const expiresAt = defaultTeamExpiresAtIso(jamEndIso)
   const jamStartIso = jamDates.jamStartIso
 
-  const { error: updateError } = await supabase
-    .from("teams")
-    .update({
+  const listingPatch = {
       team_name: teamName,
       game_name: gameName,
       description: description.trim(),
@@ -328,9 +374,17 @@ export async function updateTeamJamListing(
       jam_start_date: jamStartIso,
       jam_end_date: jamEndIso,
       expires_at: expiresAt,
-    })
-    .eq("id", teamId)
-    .eq("user_id", user.id)
+  }
+  const runUpdate = (patch: Record<string, unknown>) =>
+    supabase.from("teams").update(patch).eq("id", teamId).eq("user_id", user.id)
+
+  let { error: updateError } = await runUpdate(
+    coverProvided ? { ...listingPatch, ...cover.value } : listingPatch,
+  )
+  if (coverProvided && isMissingCoverColumn(updateError)) {
+    console.error("[updateTeamJamListing] cover columns missing, saved without cover (run team_cover_genre migration)")
+    ;({ error: updateError } = await runUpdate(listingPatch))
+  }
 
   if (updateError) {
     return { success: false, error: updateError.message }

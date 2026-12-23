@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { normalizeJamListingDates } from "@/lib/jam-listing-dates"
+import { refineTeamCover, teamCoverFields } from "@/lib/team-cover-schema"
 import { GAME_NAME_LIMITS, JAM_NAME_LIMITS, TEAM_NAME_LIMITS, checkNameLength, type NameLimit } from "@/lib/name-limits"
 
 const isoTimestamp = z
@@ -63,8 +64,12 @@ export const createTeamFormSchema = z
       .optional(),
     jamStartDate: optionalIsoTimestamp,
     jamEndDate: optionalIsoTimestamp,
+    ...teamCoverFields,
   })
-  .superRefine(refineJamListingDates)
+  .superRefine((data, ctx) => {
+    refineJamListingDates(data, ctx)
+    refineTeamCover(data, ctx)
+  })
 
 export type CreateTeamLookingForEntry = { role: string; level: string }
 
@@ -87,7 +92,11 @@ export const updateTeamJamListingSchema = z
       .optional(),
     jamStartDate: optionalIsoTimestamp,
     jamEndDate: optionalIsoTimestamp,
+    ...teamCoverFields,
   })
-  .superRefine(refineJamListingDates)
+  .superRefine((data, ctx) => {
+    refineJamListingDates(data, ctx)
+    refineTeamCover(data, ctx)
+  })
 
 export type UpdateTeamJamListingInput = z.infer<typeof updateTeamJamListingSchema>
