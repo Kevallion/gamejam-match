@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation"
 import { unsavedChangesSnapshot, useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard"
 import { useSearchParams } from "next/navigation"
 import type { DateRange } from "react-day-picker"
-import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -19,7 +18,6 @@ import { StepsV4 } from "@/components/wizard/steps-v4"
 import { NameLengthHint, nameDescribedBy, nameLengthError } from "@/components/name-length-hint"
 import { JAM_NAME_LIMITS, TEAM_NAME_LIMITS, checkNameLength } from "@/lib/name-limits"
 import { PitchField } from "@/components/wizard/pitch-field"
-import { WIZARD_CARD_CLASS, WIZARD_CARD_CONTENT_CLASS } from "@/components/wizard/wizard-surface"
 
 import { WizardActions } from "@/components/wizard/wizard-actions"
 import { isCoarsePointer, revealFirstError } from "@/lib/reveal-first-error"
@@ -561,7 +559,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
     <>
       {/* INT-6 loading state: the session check runs before the form can show. */}
       {checkingAuth && (
-        <div aria-busy="true" aria-label="Loading the squad form" className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 md:p-6">
+        <div aria-busy="true" aria-label="Loading the squad form" className="flex flex-col gap-5 py-4">
           <div className="grid grid-cols-4 gap-2">
             {STEP_LABELS.map((label) => (
               <Skeleton key={label} className="h-12 rounded-xl" />
@@ -577,22 +575,21 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
       {!checkingAuth && !user && (
         <section
           role="status"
-          className="flex flex-col items-start gap-3 rounded-2xl border border-dashed border-border bg-card/60 p-6"
+          className="flex flex-col items-start gap-3 py-6"
         >
-          <span className="inline-flex size-12 items-center justify-center rounded-xl border border-teal/50 text-teal" aria-hidden>
-            <LogIn className="size-5" />
-          </span>
-          <h2 className="text-xl font-extrabold text-foreground">Sign in to form a squad</h2>
-          <p className="text-base text-muted-foreground">You need a GameJamCrew account to create a squad listing.</p>
+          <h2 className="inline-flex items-center gap-2 text-xl font-extrabold text-foreground">
+            <LogIn className="size-5 text-teal" aria-hidden />
+            Sign in to form a squad
+          </h2>
+          <p className="max-w-prose text-base text-muted-foreground">You need a GameJamCrew account to create a squad listing.</p>
           <SignInButton next="/create-team" className="min-h-11 px-4 text-base font-bold" />
         </section>
       )}
 
       {/* Form (shown only when user is signed in) */}
       {user && (
-        <div className={cn(!isEmbeddedInvite && "min-w-0 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-6")}>
-        <Card className={cn(WIZARD_CARD_CLASS, "min-w-0")}>
-          <CardContent className={WIZARD_CARD_CONTENT_CLASS}>
+        <div className={cn(!isEmbeddedInvite && "min-w-0 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10")}>
+        <div className="min-w-0">
             <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex scroll-mt-24 flex-col gap-6">
               <StepsV4 labels={STEP_LABELS} current={step} />
               <h2 className="text-2xl font-extrabold tracking-tight text-foreground">
@@ -703,11 +700,11 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                         </p>
                       )}
 
-                      <div className="flex flex-col gap-3">
+                      <div className="flex flex-col divide-y divide-border/60 border-y border-border/60 dark:divide-white/[0.07] dark:border-white/[0.07]">
                         {roles.map((entry) => (
                           <div
                             key={entry.id}
-                            className="group flex flex-col gap-3 rounded-2xl border border-border/40 bg-secondary/30 p-4 sm:flex-row sm:items-center"
+                            className="group flex flex-col gap-3 py-4 sm:flex-row sm:items-center"
                           >
                             {(() => {
                               const isLockedInviteRole =
@@ -887,7 +884,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                     )}
 
                     {inviteContext && (
-                      <div className="flex flex-col gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-4">
+                      <div className="flex flex-col gap-3 border-l-2 border-primary/50 py-1 pl-4">
                         <Label htmlFor="inviteMessage" className="text-sm font-bold text-foreground">
                           Invitation message for {inviteContext.inviteeUsername}
                         </Label>
@@ -914,8 +911,8 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                       </div>
                     )}
 
-                                        <details className="group rounded-2xl border border-border/50 bg-secondary/20">
-                        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 py-2 text-sm font-bold text-foreground [&::-webkit-details-marker]:hidden">
+                                        <details className="group border-y border-border/60 dark:border-white/[0.07]">
+                        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 py-3 text-base font-bold text-foreground [&::-webkit-details-marker]:hidden">
                           <span>
                             More options{" "}
                             <span className="font-normal text-muted-foreground">(jam style, experience)</span>
@@ -969,7 +966,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
 
                 {step === 4 && (
                   <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-right-2 duration-200 motion-reduce:animate-none">
-                    <dl className="grid grid-cols-1 gap-x-6 gap-y-4 rounded-2xl border border-border bg-background/40 p-4 text-base sm:grid-cols-2 md:p-6 [overflow-wrap:anywhere]">
+                    <dl className="grid grid-cols-1 gap-x-6 gap-y-5 border-y border-border/60 py-5 text-base dark:border-white/[0.07] sm:grid-cols-2 [overflow-wrap:anywhere]">
                       <ReviewItem label="Squad name" value={teamName.trim()} />
                       <ReviewItem label="Jam" value={jamName.trim()} />
                       <ReviewItem label="Jam dates" value={formatJamDateRangeReview(jamDateRange, FLEXIBLE_DATES_LABEL).text} />
@@ -1060,8 +1057,7 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                 </WizardActions>
               </div>
             </form>
-          </CardContent>
-        </Card>
+        </div>
         {!isEmbeddedInvite ? (
           <SquadPreviewCard
             teamName={teamName}
@@ -1135,9 +1131,9 @@ function SquadPreviewCard({
   const previewStatus = getJamListingStatus(jamStartDate ?? null, jamEndDate ?? null)
   const timing = formatSquadCardTiming(jamStartDate ?? null, jamEndDate ?? null, previewStatus)
   return (
-    <aside aria-label="Listing preview" className="hidden min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-6 lg:sticky lg:top-24 lg:flex">
+    <aside aria-label="Listing preview" className="hidden min-w-0 flex-col gap-3 lg:sticky lg:top-24 lg:flex">
       <h2 className="text-base font-extrabold text-muted-foreground">Preview</h2>
-      <div className="overflow-hidden rounded-xl border border-border bg-background/50">
+      <div className="overflow-hidden rounded-2xl border border-border/60 bg-card dark:border-white/[0.07]">
         <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-border bg-muted/30">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={coverSrc} alt="" aria-hidden="true" className="size-full object-cover" />

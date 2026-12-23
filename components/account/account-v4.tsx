@@ -94,23 +94,23 @@ export function AccountState({
     <section
       role={kind === "error" ? "alert" : "status"}
       className={cn(
-        "flex min-w-0 flex-col items-start gap-3 rounded-2xl border border-dashed border-border bg-card/60 p-6",
-        kind === "error" && "border-solid border-destructive/40",
+        "flex min-w-0 flex-col items-start gap-3 py-6",
+        kind === "error" && "border-l-2 border-destructive/60 pl-4",
         className,
       )}
     >
       <h2 className="text-xl font-extrabold text-foreground">{title}</h2>
-      {children ? <div className="text-base text-muted-foreground">{children}</div> : null}
-      {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+      {children ? <div className="max-w-prose text-base text-muted-foreground">{children}</div> : null}
+      {actions ? <div className="flex flex-wrap gap-2 pt-1">{actions}</div> : null}
     </section>
   )
 }
 
 export function AccountSkeleton({ rows = 4, label }: { rows?: number; label: string }) {
   return (
-    <div aria-busy="true" aria-label={label} className="flex min-w-0 flex-col gap-3">
+    <div aria-busy="true" aria-label={label} className="flex min-w-0 flex-col divide-y divide-border/60 dark:divide-white/[0.07]">
       {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4">
+        <div key={i} className="flex items-center gap-4 py-4">
           <Skeleton className="size-11 shrink-0 rounded-full" />
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <Skeleton className="h-5 w-1/3 rounded" />

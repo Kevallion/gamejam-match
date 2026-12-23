@@ -47,6 +47,7 @@ export function AuthForm({
   autoLinkNotice,
 }: AuthFormProps) {
   const Heading = headingLevel
+  const isModal = headingLevel === "h2"
   const returnTo = safeRelativeNextPath(next, "/dashboard")
   const [uncontrolledMode, setUncontrolledMode] = useState<AuthOtpPurpose>(initialMode)
   const mode = controlledMode ?? uncontrolledMode
@@ -115,7 +116,7 @@ export function AuthForm({
       }
       setMagicSent(true)
       setIsMagicLoading(false)
-      toast.success(isSignUp ? "Check your email" : "Check your email", {
+      toast.success("Check your email", {
         description: successMessage,
       })
     } catch {
@@ -127,19 +128,17 @@ export function AuthForm({
   }
 
   const providerBtn =
-    "min-h-12 w-full gap-2 rounded-xl border border-border bg-card text-base font-bold text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:opacity-50"
+    "min-h-12 w-full gap-2 rounded-xl border border-border/70 bg-background text-base font-bold text-foreground hover:border-teal hover:bg-muted/40 dark:border-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:opacity-50"
   const textLink =
     "-my-2.5 inline-block cursor-pointer py-2.5 font-bold text-teal underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 
   // INT-6 confirmation state (mockup auth.html "Check your email"): replaces the form once the link is sent.
   if (magicSent) {
     return (
-      <div className={cn("flex flex-col items-center gap-4 pt-8 pb-6 text-center", headingLevel === "h2" ? "px-14" : "px-6")}>
-        <span className="inline-flex size-14 items-center justify-center rounded-2xl border border-teal/50 text-teal" aria-hidden>
-          <AppIcon icon={Mail} size="md" />
-        </span>
+      <div className={cn("flex flex-col items-start gap-4 text-left", isModal ? "px-6 pt-8 pb-6 items-center text-center" : "py-2")}>
+        <AppIcon icon={Mail} size="lg" className="text-teal" />
         <Heading className="text-2xl font-extrabold tracking-tight text-foreground">Check your email</Heading>
-        <p role="status" className="text-base text-muted-foreground [overflow-wrap:anywhere]">
+        <p role="status" className="text-base leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
           {isSignUp
             ? SIGN_UP_OTP_SUCCESS_MESSAGE
             : "If an account exists for this email, we've sent you a sign-in link."}
@@ -147,7 +146,7 @@ export function AuthForm({
         <p className="text-base text-muted-foreground [overflow-wrap:anywhere]">
           Sent to <span className="font-bold text-foreground">{email.trim()}</span>
         </p>
-        <div className="flex w-full flex-col gap-2">
+        <div className="mt-2 flex w-full flex-col gap-2">
           <Button type="button" variant="outline" className={providerBtn} onClick={() => setMagicSent(false)}>
             Use a different email
           </Button>
@@ -163,8 +162,8 @@ export function AuthForm({
 
   return (
     <div className="flex flex-col">
-      {/* INT-6 (mockup auth.html / signup.html). The modal (h2) has a 44 px close button in the corner: keep the title clear of it. */}
-      <div className={cn("space-y-1 pt-6 pb-4", headingLevel === "h2" ? "pl-6 pr-14" : "px-6")}>
+      {/* INT-6 / UI-ANTI-AI-P4: modal keeps card padding; /signup renders directly on canvas with zero outer box. */}
+      <div className={cn("space-y-1 pb-5", isModal ? "pt-6 pl-6 pr-14" : "pt-0 px-0")}>
         <Heading className="text-2xl font-extrabold tracking-tight text-foreground">
           {isSignUp ? "Create your account" : "Welcome back"}
         </Heading>
@@ -173,7 +172,7 @@ export function AuthForm({
         </p>
       </div>
 
-      <div className="flex flex-col gap-4 px-6 pb-6">
+      <div className={cn("flex flex-col gap-5", isModal ? "px-6 pb-6" : "px-0 pb-0")}>
         <Tabs
           value={mode}
           onValueChange={(value) => {
@@ -182,19 +181,19 @@ export function AuthForm({
         >
           <TabsList
             aria-label="Sign in or sign up"
-            className="h-[54px] w-full overflow-hidden rounded-xl border border-border bg-background p-1 scrollbar-none snap-none [scrollbar-width:none] [-ms-overflow-style:none] md:w-full"
+            className="h-[52px] w-full overflow-hidden rounded-xl bg-muted/50 p-1 dark:bg-white/[0.04] scrollbar-none snap-none [scrollbar-width:none] [-ms-overflow-style:none] md:w-full"
           >
             <TabsTrigger
               value="signin"
               aria-controls={undefined}
-              className="h-11 min-h-11 flex-1 rounded-lg border border-transparent text-base font-extrabold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal data-[state=active]:border-teal data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-none"
+              className="h-11 min-h-11 flex-1 rounded-lg border border-transparent text-base font-extrabold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal data-[state=active]:border-teal data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-none"
             >
               Sign in
             </TabsTrigger>
             <TabsTrigger
               value="signup"
               aria-controls={undefined}
-              className="h-11 min-h-11 flex-1 rounded-lg border border-transparent text-base font-extrabold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal data-[state=active]:border-teal data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-none"
+              className="h-11 min-h-11 flex-1 rounded-lg border border-transparent text-base font-extrabold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal data-[state=active]:border-teal data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-none"
             >
               Sign up
             </TabsTrigger>
@@ -208,7 +207,7 @@ export function AuthForm({
           </p>
         ) : null}
 
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2.5">
           <Button onClick={handleSignInDiscord} disabled={isLoading} variant="outline" className={providerBtn}>
             {isLoading ? (
               <AppIcon icon={LoaderCircle} size="md" className="animate-spin" />
@@ -237,7 +236,7 @@ export function AuthForm({
           ) : null}
         </div>
 
-        <p className="flex items-center gap-3 text-base font-bold text-muted-foreground before:flex-1 before:border-t before:border-border before:content-[''] after:flex-1 after:border-t after:border-border after:content-['']">
+        <p className="flex items-center gap-3 text-base font-bold text-muted-foreground before:flex-1 before:border-t before:border-border/60 before:content-[''] after:flex-1 after:border-t after:border-border/60 after:content-[''] dark:before:border-white/[0.08] dark:after:border-white/[0.08]">
           or with email
         </p>
 
@@ -311,4 +310,3 @@ export function AuthForm({
     </div>
   )
 }
-

@@ -120,7 +120,7 @@ export function SquadTitleV4({
 
       {/* INT-8: v4 illustrated squad banner + overlapping deterministic SVG icon */}
       <div className="flex min-w-0 flex-col">
-        <div className="relative h-32 w-full overflow-hidden rounded-2xl border border-border bg-muted/30 min-[901px]:h-44">
+        <div className="relative h-32 w-full overflow-hidden rounded-2xl border border-border/60 bg-muted/30 dark:border-white/[0.07] min-[901px]:h-44">
           <img src={coverSrc} alt="" aria-hidden="true" className="size-full object-cover" />
         </div>
         <div className="flex min-w-0 items-end gap-4 px-3 min-[901px]:px-5">
@@ -202,7 +202,7 @@ export type SquadSeatMember = {
 
 type SeatRow = { kind: "member"; member: SquadSeatMember } | { kind: "open"; seat: SquadOpenSeat; index: number }
 
-const ROW = "grid min-h-18 min-w-0 grid-cols-[3rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 rounded-2xl border p-4 min-[561px]:grid-cols-[3.5rem_minmax(0,1fr)_auto]"
+const ROW = "grid min-h-18 min-w-0 grid-cols-[3rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-2 py-4 min-[561px]:grid-cols-[3.5rem_minmax(0,1fr)_auto]"
 
 /**
  * v4 "Seats": members first, then the open seats (dashed). Pager A: 6 rows per page on desktop, 4 on mobile.
@@ -231,7 +231,7 @@ export function SquadSeatsV4({
   return (
     <div className="flex min-w-0 flex-col gap-3">
       {emptyMembersNote ? <p className="text-base text-muted-foreground">{emptyMembersNote}</p> : null}
-      <ul className="flex min-w-0 flex-col gap-3" aria-label="Seats">
+      <ul className="flex min-w-0 flex-col divide-y divide-border/60 border-y border-border/60 dark:divide-white/[0.07] dark:border-white/[0.07]" aria-label="Seats">
         {paged.slice.map((row) =>
           row.kind === "member" ? (
             <MemberRow
@@ -241,7 +241,7 @@ export function SquadSeatsV4({
               showKudos={showKudos}
             />
           ) : (
-            <li key={`o-${row.seat.key}-${row.index}`} className={cn(ROW, "border-dashed border-control-border bg-transparent")}>
+            <li key={`o-${row.seat.key}-${row.index}`} className={cn(ROW, "bg-transparent")}>
               <span className="grid size-12 place-items-center rounded-full border-2 border-dashed border-control-border min-[561px]:size-14">
                 <TagMark kind="role" value={row.seat.key} size="sm" />
               </span>
@@ -266,7 +266,7 @@ export function SquadSeatsV4({
 
 function MemberRow({ member, isYou, showKudos }: { member: SquadSeatMember; isYou: boolean; showKudos: boolean }) {
   return (
-    <li className={cn(ROW, "border-border bg-card transition-colors hover:border-teal motion-reduce:transition-none", showKudos && !isYou && "grid-cols-[3rem_minmax(0,1fr)_auto]")}>
+    <li className={cn(ROW, "transition-colors hover:bg-muted/40 motion-reduce:transition-none", showKudos && !isYou && "grid-cols-[3rem_minmax(0,1fr)_auto]")}>
       <UserAvatar src={member.avatarUrl} fallbackName={member.username} size="lg" decorative className="max-[560px]:size-12" />
       <div className="min-w-0">
         <p className="text-lg font-extrabold text-foreground">
@@ -357,14 +357,17 @@ export function SquadInfoBoxV4({
   return (
     <aside
       aria-label="Squad info"
-      className={cn("flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-4 min-[901px]:p-6", className)}
+      className={cn(
+        "flex min-w-0 flex-col gap-5 border-t border-border/60 pt-6 dark:border-white/[0.07] min-[901px]:border-l min-[901px]:border-t-0 min-[901px]:pl-8 min-[901px]:pt-0",
+        className,
+      )}
       {...rest}
     >
       {primary ? <div className="flex min-w-0 flex-col gap-2">{primary}</div> : null}
       {shownAvatars.length + shownOpen.length > 0 ? (
         <div className="flex flex-wrap items-center gap-2" aria-label={`${team?.members ?? members.length} of ${seatTotal} seats filled`} role="img">
           {shownAvatars.map((m) => (
-            <UserAvatar key={m.userId} src={m.avatarUrl} fallbackName={m.username} size="xs" decorative className="size-11 border-2 border-card" />
+            <UserAvatar key={m.userId} src={m.avatarUrl} fallbackName={m.username} size="xs" decorative className="size-11 border-2 border-background" />
           ))}
           {shownOpen.map((s, i) => (
             <span key={`${s.key}-${i}`} className="grid size-11 place-items-center rounded-full border-2 border-dashed border-control-border">

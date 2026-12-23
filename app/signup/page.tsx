@@ -41,16 +41,16 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
   const startInSignIn = isItchUsernameTaken || rawMode === "signin"
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col bg-background">
       <PublicHeaderV4 hideSignUp />
-      {/* INT-6 (mockup signup.html): pitch on the left from 1024 px, the form card on the right. */}
-      <main id="main-content" tabIndex={-1} className="flex flex-1 items-center px-4 py-8 lg:px-6 min-[901px]:py-16">
-        <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[minmax(0,1fr)_30rem]">
+      {/* INT-6 / UI-ANTI-AI-P4: canvas-first two-column layout with whisper-thin vertical hairline, zero boxed wrappers. */}
+      <main id="main-content" tabIndex={-1} className="flex flex-1 items-center px-4 py-8 lg:px-6 min-[901px]:py-14">
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[minmax(0,1fr)_31rem]">
           <section aria-label="Why GameJamCrew" className="hidden min-w-0 lg:block">
             <p className="text-4xl font-extrabold leading-tight tracking-tight text-foreground">
               Find your crew for the next game jam.
             </p>
-            <p className="mt-4 max-w-[44ch] text-lg text-muted-foreground">
+            <p className="mt-4 max-w-[44ch] text-lg leading-relaxed text-muted-foreground">
               Post what you can do, join a squad that fits, and ship a small game together.
             </p>
             <ul className="mt-6 flex flex-col gap-3">
@@ -65,12 +65,12 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
                 </li>
               ))}
             </ul>
-            <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-card">
+            <div className="mt-8 overflow-hidden rounded-2xl bg-muted/30 dark:bg-white/[0.02]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/art/hero.svg" alt="" aria-hidden="true" className="aspect-[16/10] w-full object-cover" />
             </div>
           </section>
-          <div className="mx-auto w-full max-w-[30rem] min-w-0">
+          <div className="mx-auto w-full max-w-[30rem] min-w-0 lg:max-w-none lg:border-l lg:border-border/60 lg:pl-12 lg:dark:border-white/[0.07]">
             {startInSignIn ? (
               <SignupAuthCard
                 initialMode="signin"

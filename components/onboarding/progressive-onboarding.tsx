@@ -230,7 +230,7 @@ export function ProgressiveOnboarding({ initial }: { initial: OnboardingProgress
     <form onSubmit={onSubmit} noValidate className="flex min-w-0 flex-col gap-6">
       <StepsV4 labels={STEP_LABELS} current={step} label="Profile setup steps" />
 
-      <div className="min-w-0 rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <div className="min-w-0 border-t border-border/60 pt-6 dark:border-white/[0.07]">
         {step === 1 ? (
           <fieldset className="flex min-w-0 flex-col gap-5">
             <legend className="mb-1 text-xl font-extrabold text-foreground">What do you bring to a squad?</legend>
@@ -460,7 +460,7 @@ export function ProgressiveOnboarding({ initial }: { initial: OnboardingProgress
               {review.map(([term, value]) => (
                 <div
                   key={term}
-                  className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border pb-2 last:border-b-0"
+                  className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border/60 pb-3 last:border-b-0 dark:border-white/[0.07]"
                 >
                   <dt className="font-bold text-muted-foreground">{term}</dt>
                   <dd className="min-w-0 font-extrabold text-foreground [overflow-wrap:anywhere]">{value || "Not set"}</dd>
@@ -482,7 +482,7 @@ export function ProgressiveOnboarding({ initial }: { initial: OnboardingProgress
         {formError ? <p role="alert" className="mt-4 text-base font-bold text-destructive-text">{formError}</p> : null}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-5 dark:border-white/[0.07]">
         {step > 1 ? (
           <button type="button" className={BTN_SECONDARY} disabled={pending} onClick={() => goTo((step - 1) as StepNumber)}>
             <ArrowLeft className="size-4" aria-hidden />

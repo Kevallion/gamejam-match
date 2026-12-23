@@ -41,7 +41,7 @@ import {
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 import { TagMark } from "@/components/tag-icon"
-import { AppIcon, IconTile, type AppIconTone } from "@/components/ui/app-icon"
+import { AppIcon, IconTile } from "@/components/ui/app-icon"
 import { ICON } from "@/lib/icons"
 import { EmailPreferencesRows } from "@/components/settings/email-preferences"
 import { ItchConnectionSection } from "@/components/settings/itch-connection-section"
@@ -51,7 +51,7 @@ import { useSignOut } from "@/hooks/use-sign-out"
 import { unsavedChangesSnapshot, useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard"
 import { NameLengthHint, nameDescribedBy, nameLengthError } from "@/components/name-length-hint"
 import { USERNAME_LIMITS, checkNameLength } from "@/lib/name-limits"
-import { ACC_BTN, ACC_BTN_PRIMARY, AccountPageHead, AccountState } from "@/components/account/account-v4"
+import { ACC_BTN, ACC_BTN_PRIMARY, AccountPageHead } from "@/components/account/account-v4"
 
 /** Anchors of the Settings panels: `/dashboard?tab=settings#settings-notifications`. */
 export const SETTINGS_SECTION_IDS = {
@@ -85,10 +85,9 @@ function panelFromHash(hash: string): SettingsPanel | null {
 const settingsTabId = (id: SettingsPanel) => `settings-tab-${id}`
 
 const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-const CARD = "rounded-2xl border border-border bg-card text-card-foreground"
 const FIELD = "h-11 w-full rounded-xl border-border bg-background text-base"
 const TRIGGER = "w-full rounded-xl border-border bg-background text-base data-[size=default]:h-11"
-const ROW = "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-border bg-background/40 p-4"
+const ROW = "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4"
 
 /**
  * INT-5: settings section nav (v4 "set-nav"). One tablist: a vertical list from 901 px, a flat sticky
@@ -119,7 +118,7 @@ function SettingsNav({ active, onChange }: { active: SettingsPanel; onChange: (i
     else if (right > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = right - strip.clientWidth
   }, [active])
   return (
-    <div className="sticky top-[calc(7rem+env(safe-area-inset-top,0px))] z-20 -mx-4 border-b border-border bg-background px-4 min-[901px]:static min-[901px]:mx-0 min-[901px]:flex min-[901px]:flex-col min-[901px]:gap-3 min-[901px]:rounded-2xl min-[901px]:border min-[901px]:bg-card min-[901px]:p-2">
+    <div className="sticky top-[calc(7rem+env(safe-area-inset-top,0px))] z-20 -mx-4 border-b border-border/60 bg-background px-4 dark:border-white/[0.07] min-[901px]:static min-[901px]:mx-0 min-[901px]:flex min-[901px]:flex-col min-[901px]:gap-3 min-[901px]:border-b-0 min-[901px]:px-0">
       <div
         role="tablist"
         aria-label="Settings sections"
@@ -146,8 +145,8 @@ function SettingsNav({ active, onChange }: { active: SettingsPanel; onChange: (i
                 "-mb-px inline-flex min-h-12 shrink-0 flex-col items-start justify-center whitespace-nowrap border-b-[3px] px-3 text-left text-base font-extrabold transition-colors motion-reduce:transition-none first:pl-0",
                 "min-[901px]:mb-0 min-[901px]:w-full min-[901px]:rounded-xl min-[901px]:border-b-0 min-[901px]:px-4 min-[901px]:py-2 min-[901px]:first:pl-4",
                 selected
-                  ? "border-teal text-foreground min-[901px]:bg-teal/15"
-                  : "border-transparent text-muted-foreground hover:text-foreground min-[901px]:hover:bg-muted",
+                  ? "border-teal text-foreground min-[901px]:bg-teal/12"
+                  : "border-transparent text-muted-foreground hover:text-foreground min-[901px]:hover:bg-muted/50",
                 FOCUS,
               )}
             >
@@ -157,7 +156,7 @@ function SettingsNav({ active, onChange }: { active: SettingsPanel; onChange: (i
           )
         })}
       </div>
-      <p className="hidden border-t border-border/60 px-4 pb-2 pt-3 text-base text-muted-foreground min-[901px]:block">
+      <p className="hidden border-t border-border/60 px-4 pt-4 text-base text-muted-foreground dark:border-white/[0.07] min-[901px]:block">
         Profile and preferences apply when you save. Other settings save on their own.
       </p>
     </div>
@@ -166,7 +165,7 @@ function SettingsNav({ active, onChange }: { active: SettingsPanel; onChange: (i
 
 function SaveBar({ saving }: { saving: boolean }) {
   return (
-    <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 border-t border-border/60 pt-4">
+    <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 border-t border-border/60 pt-6 dark:border-white/[0.07]">
       <p className="text-base text-muted-foreground">Saves your profile and default preferences.</p>
       <button type="submit" disabled={saving} className={ACC_BTN_PRIMARY}>
         {saving ? (
@@ -187,7 +186,6 @@ function SectionCard({
   panel,
   activePanel,
   icon,
-  tone,
   title,
   description,
   danger,
@@ -195,37 +193,32 @@ function SectionCard({
   children,
 }: {
   id?: string
-  /** Settings panel this card is (tabpanel, hidden unless selected). */
+  /** Settings panel this section is (tabpanel, hidden unless selected). */
   panel?: SettingsPanel
   activePanel?: SettingsPanel
   icon: SectionIcon
-  tone: AppIconTone
   title: string
   description: string
   danger?: boolean
   className?: string
   children: ReactNode
 }) {
+  const titleId = id ? id + "-title" : undefined
   return (
     <section
       id={id}
       role={panel ? "tabpanel" : undefined}
       hidden={panel ? panel !== activePanel : undefined}
-      aria-labelledby={panel ? settingsTabId(panel) : id ? `${id}-title` : undefined}
-      className={cn(
-        CARD,
-        "flex min-w-0 flex-col gap-4 p-4 min-[901px]:p-6",
-        danger && "border-destructive/40",
-        className,
-      )}
+      aria-labelledby={panel ? settingsTabId(panel) : titleId}
+      className={cn("flex min-w-0 flex-col gap-7", className)}
     >
-      <header className="flex items-start gap-3">
-        <IconTile icon={icon} tone={tone} />
+      <header className="flex items-start gap-3 border-b border-border/60 pb-5 dark:border-white/[0.07]">
+        <AppIcon icon={icon} size="md" tone={danger ? "destructive" : "teal"} className="mt-1 shrink-0" />
         <div className="min-w-0 flex-1">
-          <h2 id={id ? `${id}-title` : undefined} className={cn("font-display text-xl font-extrabold tracking-tight", danger ? "text-destructive" : "text-foreground")}>
+          <h2 id={titleId} className={cn("font-display text-2xl font-extrabold tracking-tight", danger ? "text-destructive" : "text-foreground")}>
             {title}
           </h2>
-          <p className="text-base text-muted-foreground">{description}</p>
+          <p className="mt-0.5 text-base text-muted-foreground">{description}</p>
         </div>
       </header>
       {children}
@@ -310,7 +303,7 @@ function ExperienceSelect({ id, value, onChange, disabled }: { id: string; value
 /** One role slot (Primary / Secondary): equal panels side by side from sm. */
 function RoleSlot({ title, role, children }: { title: string; role: string; children: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-background/40 p-3">
+    <div className="flex min-w-0 flex-col gap-4 border-t border-border/60 pt-4 dark:border-white/[0.07]">
       <div className="flex min-h-6 items-center justify-between gap-2">
         <span className="text-base font-extrabold text-foreground">{title}</span>
         {role ? <TagMark kind="role" value={role} size="xs" /> : <span className="text-base text-muted-foreground">Not set</span>}
@@ -403,7 +396,7 @@ function DirectoryVisibilityRow({ initialVisible }: { initialVisible: boolean })
   }
 
   return (
-    <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4">
+    <li className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
       <div className="min-w-0 flex-1 basis-48">
         <label htmlFor={switchId} className="text-base font-bold text-foreground">
           Show me in the member directory
@@ -675,33 +668,33 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
         }
       />
       {!profile || loadError ? (
-        <AccountState
-          kind="error"
-          title="Settings unavailable"
-          actions={
-            onRetry ? (
-              <button type="button" className={ACC_BTN_PRIMARY} onClick={onRetry}>
-                Try again
-              </button>
-            ) : null
-          }
+        <div
+          role="alert"
+          className="flex min-w-0 flex-col items-start gap-3 border-t border-destructive/40 py-6"
         >
-          We could not load your settings. Check your connection and try again.
-        </AccountState>
+          <h2 className="text-xl font-extrabold text-foreground">Settings unavailable</h2>
+          <p className="text-base text-muted-foreground">
+            We could not load your settings. Check your connection and try again.
+          </p>
+          {onRetry ? (
+            <button type="button" className={ACC_BTN_PRIMARY} onClick={onRetry}>
+              Try again
+            </button>
+          ) : null}
+        </div>
       ) : (
-      <div className="grid min-w-0 gap-4 min-[901px]:grid-cols-12 min-[901px]:items-start min-[901px]:gap-6">
+      <div className="grid min-w-0 gap-8 min-[901px]:grid-cols-12 min-[901px]:items-start min-[901px]:gap-10">
       <div className="min-w-0 min-[901px]:sticky min-[901px]:top-24 min-[901px]:col-span-3">
         <SettingsNav active={panel} onChange={choosePanel} />
       </div>
 
-      <div className="grid min-w-0 gap-4 min-[901px]:col-span-9">
+      <div className="grid min-w-0 gap-8 min-[901px]:col-span-9 min-[901px]:border-l min-[901px]:border-border/60 min-[901px]:pl-10 min-[901px]:dark:border-white/[0.07]">
         <form onSubmit={handleSaveProfile} className="grid min-w-0 gap-4" aria-label="Profile and preferences">
             <SectionCard
               id={SETTINGS_SECTION_IDS.profile}
               panel="profile"
               activePanel={panel}
               icon={ICON.jammer}
-              tone="teal"
               title="Profile"
               description="Your name and links, shown on your profile and member cards."
             >
@@ -767,13 +760,12 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
               panel="public"
               activePanel={panel}
               icon={ICON.findJammers}
-              tone="lavender"
               title="Public profile"
               description="What other jammers see, and whether you show up in the directory."
             >
-              <div className="grid min-w-0 gap-4 min-[1100px]:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
-                <div className="min-w-0 rounded-xl border border-border bg-background/40 p-4">
-                <h2 className="font-display text-xl font-extrabold text-foreground">Your profile card</h2>
+              <div className="grid min-w-0 gap-8 min-[1100px]:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
+                <div className="min-w-0 space-y-3">
+                <h3 className="text-base font-bold text-muted-foreground">Your profile card</h3>
                 <ProfileCard
                   avatarUrl={avatarUrl || null}
                   displayName={displayName}
@@ -794,14 +786,14 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
                 />
                 </div>
                 <div className="flex min-w-0 flex-col gap-4">
-                  <ul className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border bg-background/40">
+                  <ul className="divide-y divide-border/60 border-y border-border/60 dark:divide-white/[0.07] dark:border-white/[0.07]">
                   {profile ? (
                     <DirectoryVisibilityRow
                       key={`${profile.id}-${profile.directory_visible === false ? "hidden" : "visible"}`}
                       initialVisible={profile.directory_visible !== false}
                     />
                   ) : (
-                    <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4">
+                    <li className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
                       <div className="min-w-0 flex-1 basis-48">
                         <p className="text-base font-bold text-foreground">Show me in the member directory</p>
                         <p className="text-base text-muted-foreground">This setting could not be loaded. Refresh the page to try again.</p>
@@ -824,7 +816,6 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
             panel="preferences"
             activePanel={panel}
             icon={ICON.filters}
-            tone="lavender"
             title="Default preferences"
             description="Pre-fill your availability posts automatically."
           >
@@ -872,7 +863,7 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
               </div>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-3 border-t border-border/60 pt-6 dark:border-white/[0.07]">
               <SubLabel>Jam defaults</SubLabel>
               <div className="grid min-w-0 gap-3 sm:grid-cols-3">
                 <Field id="profile-jam-style" label="Jam Style" hint={<Hint>The vibe you prefer during game jams</Hint>}>
@@ -925,7 +916,7 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
               </div>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-3 border-t border-border/60 pt-6 dark:border-white/[0.07]">
               <SubLabel
                 id="profile-programming-languages"
                 icon={ICON.programmingLanguage}
@@ -951,8 +942,8 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
                       className={cn(
                         "inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg border px-3 text-base font-bold transition-colors",
                         selected
-                          ? "border-lavender/60 bg-lavender/20 text-foreground"
-                          : "border-border bg-background/50 text-muted-foreground hover:text-foreground",
+                          ? "border-teal bg-teal/12 text-foreground"
+                          : "border-border/70 bg-background text-muted-foreground hover:text-foreground dark:border-white/[0.08]",
                         FOCUS,
                       )}
                     >
@@ -960,7 +951,7 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
                         {option.short}
                       </span>
                       {option.label}
-                      {selected ? <AppIcon icon={ICON.confirm} size="xs" tone="lavender" /> : null}
+                      {selected ? <AppIcon icon={ICON.confirm} size="xs" tone="teal" /> : null}
                     </button>
                   )
                 })}
@@ -977,11 +968,10 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
           panel="notifications"
           activePanel={panel}
           icon={ICON.notifications}
-          tone="peach"
           title="Notifications"
           description="Get notified about squad applications and invites"
         >
-          <div className={ROW}>
+          <div className={cn(ROW, "border-b border-border/60 dark:border-white/[0.07]")}>
             <div className="min-w-0 flex-1 basis-48">
               <p className="text-base font-bold text-foreground">Push notifications</p>
               <p className="text-base text-muted-foreground">Alerts on this device for applications, invites and replies.</p>
@@ -990,7 +980,7 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
               <PushNotificationManager />
             </div>
           </div>
-          <div className="rounded-xl border border-border bg-background/40 p-3">
+          <div>
             <EmailPreferencesRows
               key={`${profile?.email_preferences_available === true}-${profile?.email_team_activity !== false}-${profile?.email_matching_announcements !== false}`}
               initial={readEmailPreferences(profile)}
@@ -1004,16 +994,15 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
           panel="account"
           activePanel={panel}
           icon={ICON.locked}
-          tone="primary"
           title="Account"
           description="Connected accounts, cookies, sessions and account deletion"
         >
           <ItchConnectionSection />
 
-          <div id="privacy" className="scroll-mt-32 space-y-2 lg:scroll-mt-24">
+          <div id="privacy" className="scroll-mt-32 space-y-3 lg:scroll-mt-24">
             <SubLabel>Privacy and sessions</SubLabel>
-            <ul className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border bg-background/40">
-              <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4">
+            <ul className="divide-y divide-border/60 border-y border-border/60 dark:divide-white/[0.07] dark:border-white/[0.07]">
+              <li className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
                 <div className="min-w-0 flex-1 basis-48">
                   <p className="text-base font-bold text-foreground">Cookie settings</p>
                   <p className="text-base text-muted-foreground">Allow or refuse optional analytics on this browser.</p>
@@ -1023,7 +1012,7 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
                   Cookie settings
                 </Button>
               </li>
-              <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4">
+              <li className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
                 <div className="min-w-0 flex-1 basis-48">
                   <p className="text-base font-bold text-foreground">Log out of all devices</p>
                   <p className="text-base text-muted-foreground">Ends every session of your account, including this one.</p>
@@ -1044,7 +1033,7 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
 
           <div className="space-y-2">
             <SubLabel>Danger zone</SubLabel>
-            <div className={cn(ROW, "border-destructive/30 bg-destructive/5")}>
+            <div className={cn(ROW, "rounded-xl bg-destructive/[0.06] px-4")}>
               <div className="min-w-0 flex-1 basis-56">
                 <p className="text-base font-bold text-foreground">Delete Account</p>
                 <p className="text-base text-muted-foreground">Permanently delete your account and all associated data. This cannot be undone.</p>

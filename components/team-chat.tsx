@@ -1,7 +1,6 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { UserAvatar } from "@/components/user-avatar"
@@ -365,24 +364,24 @@ export function TeamChat({
   }
 
   return (
-    <Card className="rounded-2xl border-border/50">
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+    <section aria-label="Squad chat" className="flex min-w-0 flex-col gap-4">
+      <div className="flex flex-row items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <MessageCircle className="size-5 shrink-0 text-primary" aria-hidden />
           <div className="min-w-0">
-            <h2 className="text-base font-semibold text-foreground">Squad chat</h2>
+            <h2 className="text-xl font-extrabold text-foreground">Squad chat</h2>
             <p className="text-base text-muted-foreground max-lg:hidden">Chat with your squad directly here.</p>
           </div>
         </div>
         <ChatUnreadBadge count={unreadCount} capped={unreadCapped} />
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
+      </div>
+      <div className="flex flex-col gap-3">
         <div
           ref={listRef}
           onScroll={handleListScroll}
           tabIndex={0}
           className={cn(
-            "scroll-styled overflow-y-auto overflow-x-hidden rounded-xl border border-border/60 bg-background/40 p-3",
+            "scroll-styled overflow-y-auto overflow-x-hidden border-y border-border/60 py-3 dark:border-white/[0.07]",
             listClassName ?? "h-72",
           )}
         >
@@ -506,7 +505,7 @@ export function TeamChat({
             <span>{sendError}</span>
           </p>
         ) : null}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   )
 }

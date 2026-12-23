@@ -105,9 +105,9 @@ function ListDetail<T extends { id: string }>({
   }
 
   return (
-    <div className="grid min-w-0 gap-4 min-[901px]:grid-cols-12 min-[901px]:items-start">
-      <div className={cn("flex min-w-0 flex-col gap-3 min-[901px]:col-span-5", selected && "max-[900px]:hidden")}>
-        <ul className="flex min-w-0 flex-col gap-2" aria-label={label}>
+    <div className="grid min-w-0 gap-6 min-[901px]:grid-cols-12 min-[901px]:items-start min-[901px]:gap-8">
+      <div className={cn("flex min-w-0 flex-col gap-4 min-[901px]:col-span-5", selected && "max-[900px]:hidden")}>
+        <ul className="flex min-w-0 flex-col divide-y divide-border/60 border-y border-border/60 dark:divide-white/[0.07] dark:border-white/[0.07]" aria-label={label}>
           {paged.slice.map((item) => {
             const view = renderItem(item)
             const current = item.id === selectedId
@@ -119,8 +119,10 @@ function ListDetail<T extends { id: string }>({
                   aria-current={current ? "true" : undefined}
                   onClick={() => onSelect(item.id)}
                   className={cn(
-                    "flex min-h-11 w-full min-w-0 items-center gap-3 rounded-2xl border bg-card p-4 text-left transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal",
-                    current ? "border-teal" : "border-border hover:border-teal/60",
+                    "flex min-h-11 w-full min-w-0 items-center gap-3 border-l-2 px-3 py-4 text-left transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal",
+                    current
+                      ? "border-l-teal bg-muted/50"
+                      : "border-l-transparent hover:bg-muted/40",
                   )}
                 >
                   {view.avatar}
@@ -131,7 +133,7 @@ function ListDetail<T extends { id: string }>({
                     </span>
                     <span className="min-w-0 text-base text-muted-foreground [overflow-wrap:anywhere]">{view.sub}</span>
                   </span>
-                  {view.age ? <span className="shrink-0 self-start text-base text-muted-foreground">{view.age}</span> : null}
+                  {view.age ? <span className="shrink-0 self-start text-base tabular-nums text-muted-foreground">{view.age}</span> : null}
                 </button>
               </li>
             )
@@ -139,16 +141,16 @@ function ListDetail<T extends { id: string }>({
         </ul>
         {paged.pageCount > 1 ? <PagerA page={paged.page} pageCount={paged.pageCount} onPageChange={paged.setPage} label={label} /> : null}
       </div>
-      <div className={cn("min-w-0 min-[901px]:col-span-7", !selected && "max-[900px]:hidden")}>
+      <div className={cn("min-w-0 min-[901px]:col-span-7 min-[901px]:border-l min-[901px]:border-border/60 min-[901px]:pl-8 dark:min-[901px]:border-white/[0.07]", !selected && "max-[900px]:hidden")}>
         {selected ? (
-          <div className="flex min-w-0 flex-col gap-3">
+          <div className="flex min-w-0 flex-col gap-4">
             <button type="button" className={cn(ACC_BTN, "self-start min-[901px]:hidden")} onClick={() => onSelect(null)}>
               Back to inbox
             </button>
             {renderDetail(selected)}
           </div>
         ) : (
-          <p className="rounded-2xl border border-dashed border-border p-6 text-base text-muted-foreground">{emptyDetail}</p>
+          <p className="py-4 text-base text-muted-foreground">{emptyDetail}</p>
         )}
       </div>
     </div>
@@ -157,7 +159,7 @@ function ListDetail<T extends { id: string }>({
 
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <section aria-label={label} className="flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-4 min-[901px]:p-6">
+    <section aria-label={label} className="flex min-w-0 flex-col gap-5 py-1">
       {children}
     </section>
   )
@@ -165,7 +167,7 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
 
 function Quote({ text }: { text: string }) {
   return (
-    <blockquote className="whitespace-pre-wrap rounded-xl border border-border bg-background/60 p-4 text-base leading-relaxed text-foreground [overflow-wrap:anywhere]">
+    <blockquote className="whitespace-pre-wrap border-l-2 border-teal/50 py-1 pl-4 text-base leading-relaxed text-foreground [overflow-wrap:anywhere]">
       “{text}”
     </blockquote>
   )
@@ -290,7 +292,11 @@ export function InboxV4(props: InboxV4Props) {
 
           <div {...panel("applications")}>
             {applications.length === 0 ? (
-              <AccountState kind="empty" title="No applications to review">
+              <AccountState
+                kind="empty"
+                title="No applications to review"
+                actions={<Link href="/create-team" className={ACC_BTN}>Form a squad</Link>}
+              >
                 When someone applies to a squad you captain, it shows up here.
               </AccountState>
             ) : (
@@ -340,7 +346,11 @@ export function InboxV4(props: InboxV4Props) {
 
           <div {...panel("invitations")}>
             {invitations.length === 0 ? (
-              <AccountState kind="empty" title="No invitations">
+              <AccountState
+                kind="empty"
+                title="No invitations"
+                actions={<Link href="/dashboard?tab=availability&new=1" className={ACC_BTN}>Post availability</Link>}
+              >
                 When a captain invites you to a squad, it shows up here.
               </AccountState>
             ) : (
@@ -472,18 +482,22 @@ function ActivityList({ items }: { items: NormalizedNotificationFeedItem[] }) {
   const paged = usePaged(items, 6, 4)
   if (items.length === 0) {
     return (
-      <AccountState kind="empty" title="No recent activity">
+      <AccountState
+        kind="empty"
+        title="No recent activity"
+        actions={<Link href="/teams" className={ACC_BTN}>Explore squads</Link>}
+      >
         Squad updates and replies to your requests show up here.
       </AccountState>
     )
   }
   return (
-    <div className="flex min-w-0 flex-col gap-3">
-      <ul className="flex min-w-0 flex-col gap-2" aria-label="Recent activity">
+    <div className="flex min-w-0 flex-col gap-4">
+      <ul className="flex min-w-0 flex-col divide-y divide-border/60 border-y border-border/60 dark:divide-white/[0.07] dark:border-white/[0.07]" aria-label="Recent activity">
         {paged.slice.map((item) => (
-          <li key={item.id} className="flex min-w-0 items-start justify-between gap-4 rounded-2xl border border-border bg-card p-4">
+          <li key={item.id} className="flex min-w-0 items-start justify-between gap-4 px-2 py-4 transition-colors hover:bg-muted/40 motion-reduce:transition-none">
             <p className="min-w-0 text-base text-foreground [overflow-wrap:anywhere]">{item.message}</p>
-            <span className="shrink-0 text-base text-muted-foreground">{shortAge(item.created_at)}</span>
+            <span className="shrink-0 text-base tabular-nums text-muted-foreground">{shortAge(item.created_at)}</span>
           </li>
         ))}
       </ul>

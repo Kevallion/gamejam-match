@@ -43,12 +43,12 @@ export function SignupAuthCard({
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       {isItchUsernameTaken ? (
         <section
           role="region"
           aria-labelledby="itch-username-taken-heading"
-          className="rounded-2xl border border-peach/60 bg-card p-5"
+          className="rounded-r-2xl border-l-4 border-peach bg-muted/40 p-5 dark:bg-white/[0.04]"
         >
           <div className="flex items-start gap-3">
             <AppIcon icon={CircleAlert} size="md" className="mt-0.5 shrink-0 text-peach" />
@@ -79,7 +79,7 @@ export function SignupAuthCard({
 
             <a
               href={ITCH_FORCE_NEW_HREF}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-center text-base font-bold leading-tight text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-border/70 bg-background px-4 py-2.5 text-center text-base font-bold leading-tight text-foreground transition-colors hover:border-teal hover:bg-muted/40 dark:border-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
             >
               <ItchIoIcon className="size-5 shrink-0 text-[#FA5C5C]" />
               Create a new account anyway
@@ -92,7 +92,7 @@ export function SignupAuthCard({
         </section>
       ) : null}
 
-      <div ref={formCardRef} className="rounded-2xl border border-border bg-card">
+      <div ref={formCardRef} className="min-w-0">
         <AuthForm
           mode={mode}
           onModeChange={setMode}

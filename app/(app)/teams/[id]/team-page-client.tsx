@@ -501,7 +501,7 @@ export function TeamPageClient() {
       <div className="flex min-h-dvh flex-col bg-background min-[901px]:min-h-0">
         <Navbar />
         <SquadMain>
-          <div role="alert" className="mx-auto flex max-w-xl flex-col items-start gap-4 rounded-2xl border border-border bg-card p-6">
+          <div role="alert" className="mx-auto flex max-w-xl flex-col items-start gap-4 border-l-2 border-destructive/60 py-2 pl-5">
             <h1 className="text-2xl font-extrabold text-foreground">Could not load the squad</h1>
             <p className="text-base text-muted-foreground">Check your connection and try again.</p>
             <div className="flex flex-wrap gap-2">
@@ -602,7 +602,7 @@ export function TeamPageClient() {
             <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 min-[901px]:grid-cols-[minmax(0,1fr)_20rem] min-[901px]:items-start xl:grid-cols-[minmax(0,1fr)_21rem]">
               <div className="flex min-w-0 flex-col gap-10">
                 {showOwnerIncompleteBanner ? (
-                  <div className={cn("flex min-w-0 flex-col items-start gap-2 rounded-2xl border border-primary/40 bg-primary/5 p-4", onMobile("squad"), onDesktopOverview)}>
+                  <div className={cn("flex min-w-0 flex-col items-start gap-2 border-l-2 border-primary bg-primary/5 px-4 py-3", onMobile("squad"), onDesktopOverview)}>
                     <p className="text-base font-extrabold text-foreground">Your squad profile is incomplete</p>
                     <p className="text-base text-muted-foreground">Add a description and a Discord link to attract more jammers.</p>
                     <Link prefetch={false} href={`/teams/${squad.id}/manage?section=settings`} className={SQUAD_BTN_PRIMARY}>
@@ -642,7 +642,7 @@ export function TeamPageClient() {
                     <p className="text-base text-muted-foreground">No description yet.</p>
                   )}
                   {isJamFinished ? (
-                    <p className="rounded-2xl border border-lavender/35 bg-lavender/10 p-4 text-base text-lavender-text">
+                    <p className="border-l-2 border-lavender/60 bg-lavender/5 px-4 py-3 text-base text-lavender-text">
                       Jam ended: leave kudos to your teammates to help them build a stronger public profile.
                     </p>
                   ) : null}

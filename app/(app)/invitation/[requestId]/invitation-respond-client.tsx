@@ -130,7 +130,7 @@ export function InvitationRespondClient(props: {
         <MainRegion className="flex-1">
           <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 pb-8">
             {crumbs}
-            <section className="flex flex-col items-start gap-4 rounded-2xl border border-border bg-card p-6">
+            <section className="flex flex-col items-start gap-4 py-4">
               <h1 className="text-2xl font-extrabold text-foreground">This invitation is no longer available</h1>
               <p className="text-base text-muted-foreground">
                 It may have been accepted, declined, or cancelled. Check your inbox or your squads.
@@ -167,7 +167,7 @@ export function InvitationRespondClient(props: {
             </Link>
           </div>
 
-          <section aria-labelledby="invitation-squad" className="flex min-w-0 flex-col gap-6 rounded-2xl border border-border bg-card p-6">
+          <section aria-labelledby="invitation-squad" className="flex min-w-0 flex-col gap-6 border-t border-border/60 pt-6 dark:border-white/[0.07]">
             <div className="flex min-w-0 flex-col gap-2">
               <h2 id="invitation-squad" className="text-2xl font-extrabold text-foreground [overflow-wrap:anywhere]">
                 You&apos;re invited to <span className="text-teal">{squadName}</span>
@@ -190,7 +190,7 @@ export function InvitationRespondClient(props: {
             </div>
 
             {props.inviteMessage?.trim() ? (
-              <blockquote className="rounded-2xl border border-lavender/35 bg-lavender/10 p-4">
+              <blockquote className="border-l-2 border-lavender/60 py-1 pl-4">
                 <p className="mb-2 text-base font-bold text-lavender-text">Message from the captain</p>
                 <p className="whitespace-pre-wrap text-base leading-relaxed text-foreground [overflow-wrap:anywhere]">
                   {props.inviteMessage.trim()}

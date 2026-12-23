@@ -15,12 +15,11 @@ type FooterProps = {
 }
 
 /**
- * INT-7: v4 footer (public page PUB-v4.1). Thin top border, no shadow, 16 px text, 44 px targets.
- * Links: How it works, Legal notice, Privacy, Explore, plus the cookie settings, feedback and socials.
+ * INT-7 / UI-ANTI-AI-P4: v4 footer. Whisper-thin top hairline, no shadow, 16 px text, 44 px targets.
  */
 export function Footer({ tagline, className }: FooterProps) {
   return (
-    <footer className={cn("shrink-0 border-t border-border bg-background", className)}>
+    <footer className={cn("shrink-0 border-t border-border/60 bg-background dark:border-white/[0.07]", className)}>
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-6 pb-8 pt-6 max-[900px]:px-4 max-[900px]:pb-6 max-[900px]:pt-4 min-[901px]:flex-row min-[901px]:items-center min-[901px]:justify-between">
         <div className="flex min-w-0 flex-col gap-2">
           <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-6 gap-y-0 text-base">
@@ -54,7 +53,7 @@ export function Footer({ tagline, className }: FooterProps) {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <p className="inline-flex items-center gap-2 text-base text-muted-foreground">
             Made with
-            <Heart className="size-4 text-pink" aria-label="love" role="img" />
+            <Heart className="size-4 text-teal" aria-label="love" role="img" />
             by a fellow jammer
           </p>
           <div className="flex items-center gap-1">

@@ -129,14 +129,14 @@ export function ItchConnectionSection() {
   const lastSyncedLabel = formatShortDate(connection?.lastSyncedAt)
 
   return (
-    <div id="settings-itch" className="scroll-mt-32 space-y-2 lg:scroll-mt-24">
-      <p className="text-base font-bold text-muted-foreground">Connected accounts</p>
+    <div id="settings-itch" className="scroll-mt-32 space-y-3 lg:scroll-mt-24">
+      <h3 className="text-base font-bold text-muted-foreground">Connected accounts</h3>
 
-      <div className="flex flex-col gap-3 rounded-xl border border-border bg-background/40 p-4">
+      <div className="flex flex-col gap-3 border-y border-border/60 py-4 dark:border-white/[0.07]">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <div className="flex min-w-0 flex-1 basis-56 items-start gap-3">
             <span
-              className="mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-[#FA5C5C]"
+              className="mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted/60 text-[#FA5C5C]"
               aria-hidden
             >
               <ItchIoIcon className="size-5" />

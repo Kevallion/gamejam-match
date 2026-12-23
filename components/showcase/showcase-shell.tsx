@@ -14,9 +14,8 @@ import { COMPOSE_AVAILABILITY_HREF, dashboardHref } from "@/components/app-shell
 import { cn } from "@/lib/utils"
 
 /**
- * INT-6: "How it works" in the v4 structure (mockup showcase.html): three tabs (Find, Team up, Jam),
- * three numbered steps each, the two next actions, and one product preview per tab from 901 px.
- * Replaces the former seven-section long scroll. The tab is kept in `?view=`.
+ * INT-6 / UI-ANTI-AI-P4: "How it works" on canvas with whisper-thin hairlines,
+ * flat tabular step numbers, and 1 solid accent color (teal). Tab is kept in `?view=`.
  */
 
 type ViewId = "find" | "team" | "jam"
@@ -47,7 +46,7 @@ const PANELS: Panel[] = [
       { href: "/teams", label: "Explore squads", primary: true },
       { href: COMPOSE_AVAILABILITY_HREF, label: "Post availability" },
     ],
-    preview: { url: "gamejamcrew.com/teams", component: MockTeamGrid, cursor: { x: "70%", y: "18%" }, cursorLabel: "Viewing Neon Runners", accent: "border-teal" },
+    preview: { url: "gamejamcrew.com/teams", component: MockTeamGrid, cursor: { x: "70%", y: "18%" }, cursorLabel: "Viewing Neon Runners", accent: "border-border/60 dark:border-white/[0.08]" },
   },
   {
     id: "team",
@@ -62,7 +61,7 @@ const PANELS: Panel[] = [
       { href: "/create-team", label: "Form a squad", primary: true },
       { href: dashboardHref("inbox"), label: "Open inbox" },
     ],
-    preview: { url: "gamejamcrew.com/find-members", component: MockInviteModal, cursor: { x: "75%", y: "72%" }, cursorLabel: "Sending invite", accent: "border-pink" },
+    preview: { url: "gamejamcrew.com/find-members", component: MockInviteModal, cursor: { x: "75%", y: "72%" }, cursorLabel: "Sending invite", accent: "border-border/60 dark:border-white/[0.08]" },
   },
   {
     id: "jam",
@@ -77,7 +76,7 @@ const PANELS: Panel[] = [
       { href: dashboardHref(), label: "Open dashboard", primary: true },
       { href: dashboardHref("achievements"), label: "See rewards" },
     ],
-    preview: { url: "gamejamcrew.com/dashboard", component: MockDashboard, cursor: { x: "72%", y: "56%" }, cursorLabel: "Accepting SynthWave_Alex", accent: "border-lavender" },
+    preview: { url: "gamejamcrew.com/dashboard", component: MockDashboard, cursor: { x: "72%", y: "56%" }, cursorLabel: "Accepting SynthWave_Alex", accent: "border-border/60 dark:border-white/[0.08]" },
   },
 ]
 
@@ -87,25 +86,30 @@ const PREFIX = "showcase"
 function PanelBody({ panel }: { panel: Panel }) {
   const Preview = panel.preview.component
   return (
-    <div className="flex min-w-0 flex-col gap-6">
-      <p className="text-lg text-muted-foreground">{panel.intro}</p>
-      <ol className="grid min-w-0 grid-cols-1 gap-4 min-[901px]:grid-cols-3">
+    <div className="flex min-w-0 flex-col gap-8">
+      <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground">{panel.intro}</p>
+      <ol className="grid min-w-0 grid-cols-1 divide-y divide-border/60 border-y border-border/60 dark:divide-white/[0.07] dark:border-white/[0.07] min-[901px]:grid-cols-3 min-[901px]:divide-x min-[901px]:divide-y-0">
         {panel.steps.map((step, i) => (
-          <li key={step.title} className="flex min-w-0 flex-col gap-2 rounded-2xl border border-border bg-card p-4 min-[901px]:p-6">
-            <span aria-hidden className="mb-1 grid size-11 place-items-center rounded-xl border border-teal text-base font-extrabold text-teal">
-              {i + 1}
+          <li key={step.title} className="flex min-w-0 flex-col gap-2 py-5 first:pt-4 last:pb-4 min-[901px]:px-6 min-[901px]:py-6 min-[901px]:first:pl-0 min-[901px]:last:pr-0">
+            <span aria-hidden className="text-base font-extrabold text-teal tabular-nums">
+              0{i + 1}
             </span>
             <h2 className="text-xl font-extrabold text-foreground">{step.title}</h2>
-            <p className="text-base text-muted-foreground">{step.body}</p>
+            <p className="text-base leading-relaxed text-muted-foreground">{step.body}</p>
           </li>
         ))}
       </ol>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-3">
         {panel.actions.map((a) => (
           <Link
             key={a.href}
             href={a.href}
-            className={cn(BTN, a.primary ? "border-teal bg-teal font-extrabold text-teal-foreground hover:opacity-90" : "border-border bg-card text-foreground hover:bg-muted")}
+            className={cn(
+              BTN,
+              a.primary
+                ? "border-teal bg-teal font-extrabold text-teal-foreground hover:bg-teal/90"
+                : "border-border/70 bg-background text-foreground hover:border-teal hover:bg-muted/40 dark:border-white/[0.12]",
+            )}
           >
             {a.label}
           </Link>
@@ -135,7 +139,7 @@ function ShowcaseTabsView({ view, onChange }: { view: ViewId; onChange: (id: Vie
         onChange={onChange}
         label="How it works"
         idPrefix={PREFIX}
-        className="mb-6"
+        className="mb-8"
       />
       {PANELS.map((panel) => (
         <div
@@ -161,13 +165,13 @@ function ShowcaseTabs() {
 
 export function ShowcaseShell() {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col bg-background">
       <Navbar />
       <MainRegion className="flex-1 px-4 pb-16 pt-6 lg:px-6 min-[901px]:pt-10">
         <div className="mx-auto w-full max-w-6xl">
-          <div className="mb-4 min-w-0 min-[901px]:mb-6">
+          <div className="mb-6 min-w-0 min-[901px]:mb-8">
             <h1 className="text-3xl font-extrabold tracking-tight text-foreground min-[901px]:text-4xl">How it works</h1>
-            <p className="mt-1 text-base text-muted-foreground">From finding a squad to shipping a game, in three steps.</p>
+            <p className="mt-2 text-base text-muted-foreground">From finding a squad to shipping a game, in three steps.</p>
           </div>
           <Suspense fallback={<ShowcaseTabsView view="find" onChange={() => {}} />}>
             <ShowcaseTabs />
