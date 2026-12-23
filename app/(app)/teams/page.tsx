@@ -9,14 +9,14 @@ export const metadata: Metadata = {
   title: "Find a Squad",
   description: "Browse open game jam squads looking for developers, artists, audio designers and more. Find your perfect jam squad.",
   openGraph: {
-    title: "Find a Squad — GameJamCrew",
+    title: "Find a Squad | GameJamCrew",
     description:
       "Browse open game jam squads looking for developers, artists, audio designers and more. Find your perfect jam squad.",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Find a Squad — GameJamCrew",
+    title: "Find a Squad | GameJamCrew",
     description:
       "Browse open game jam squads looking for developers, artists, audio designers and more. Find your perfect jam squad.",
   },
