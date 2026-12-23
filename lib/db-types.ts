@@ -73,4 +73,8 @@ export interface TeamRow {
   /** Squad card cover: engine art (default) or game-genre art. */
   cover_mode?: "engine" | "genre" | null
   game_genre?: string | null
+  /** S8 listing customization. */
+  card_style?: "banner" | "minimal" | null
+  accent_color?: "teal" | "lavender" | "amber" | "rose" | "sky" | "neutral" | null
+  listing_tags?: string[] | null
 }
