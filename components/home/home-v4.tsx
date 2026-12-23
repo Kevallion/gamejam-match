@@ -2,9 +2,9 @@
 
 /* eslint-disable @next/next/no-img-element -- decorative static art from /public */
 
-import { Suspense, useEffect, useMemo, useState } from "react"
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
-import { ArrowRight, CalendarDays, ExternalLink, Hand, Inbox, UsersRound } from "lucide-react"
+import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, ExternalLink, Hand, Inbox, UsersRound } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { TeamGrid } from "@/components/team-grid"
 import { COMPOSE_AVAILABILITY_HREF, dashboardHref } from "@/components/app-shell/nav-config"
@@ -27,6 +27,7 @@ import { useMyActiveSquads } from "@/hooks/use-my-squads"
 import { useSquadUnread } from "@/hooks/use-squad-unread"
 import { squadTileSrc } from "@/lib/v4-art"
 import { cn } from "@/lib/utils"
+import { selectFeaturedJams } from "@/components/home/featured-jams"
 
 /**
  * INT-10: signed-in home on `/` (v4 mockup home.html), inside the signed-in shell.
@@ -61,17 +62,6 @@ function useSignedInUserId() {
   return uid
 }
 
-/** Featured jam: the live jam, otherwise the next active/upcoming one. */
-function pickFeatured(jams: JamRow[], now: number): JamRow | null {
-  const active = jams.filter((j) => {
-    const e = j.ends_at ? Date.parse(j.ends_at) : NaN
-    return !Number.isFinite(e) || e > now
-  })
-  const live = active.find((j) => j.is_live || (j.starts_at && Date.parse(j.starts_at) <= now))
-  if (live) return live
-  return active[0] ?? null
-}
-
 function jamPill(jam: JamRow, now: number): { label: string; live: boolean } {
   if (jam.is_live) return { label: "Live now", live: true }
   const s = jam.starts_at ? Date.parse(jam.starts_at) : NaN
@@ -90,12 +80,226 @@ function useNow() {
   return now
 }
 
-function FeaturedJam({ jams, state, reload }: { jams: JamRow[]; state: "loading" | "ready" | "error"; reload: () => void }) {
-  const now = useNow()
-  const jam = state === "ready" ? pickFeatured(jams, now) : null
+const AUTO_ADVANCE_MS = 6000
+const SWIPE_MIN_PX = 48
+
+/** Live-listens to prefers-reduced-motion and tab visibility. */
+function useAutoPlayBlockers() {
+  const [reduced, setReduced] = useState(false)
+  const [hidden, setHidden] = useState(false)
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const onMq = () => setReduced(mq.matches)
+    const onVis = () => setHidden(document.visibilityState === "hidden")
+    onMq()
+    onVis()
+    mq.addEventListener("change", onMq)
+    document.addEventListener("visibilitychange", onVis)
+    return () => {
+      mq.removeEventListener("change", onMq)
+      document.removeEventListener("visibilitychange", onVis)
+    }
+  }, [])
+  return reduced || hidden
+}
+
+function FeaturedSlide({ jam, now, titleId }: { jam: JamRow | null; now: number; titleId?: string }) {
   const pill = jam ? jamPill(jam, now) : null
   const safeJamUrl = jam ? toSafeExternalUrl(jam.url) : null
   const recruitingLabel = jam ? formatRecruitingSquads(jam.recruiting_squads_count) : null
+  return (
+    <div className="grid justify-items-start gap-4 max-[900px]:gap-2">
+      <span
+        className={cn(
+          "inline-flex items-center gap-2 text-base font-bold",
+          pill?.live ? "text-foreground" : "text-teal",
+        )}
+      >
+        {pill?.live ? (
+          <span aria-hidden className="size-2 shrink-0 rounded-full bg-destructive" />
+        ) : (
+          <CalendarDays className="size-4 shrink-0" aria-hidden />
+        )}
+        {pill?.label ?? "Next jam"}
+      </span>
+      <h2 id={titleId} className="text-2xl font-extrabold leading-tight text-foreground sm:text-3xl [overflow-wrap:anywhere]">
+        {jam ? (
+          <Link
+            href={jamDetailHref(jam)}
+            className="rounded-md transition-colors hover:text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          >
+            {jam.title}
+          </Link>
+        ) : (
+          "Ready for your next jam"
+        )}
+      </h2>
+      <p className="inline-flex items-center gap-1.5 text-base tabular-nums text-muted-foreground [overflow-wrap:anywhere]">
+        {jam && recruitingLabel ? (
+          <>
+            <UsersRound className="size-4 shrink-0" aria-hidden />
+            <span>{recruitingLabel}</span>
+          </>
+        ) : (
+          "Browse recruiting squads or post your availability so captains can find you."
+        )}
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <Link href={jam ? jamDetailHref(jam) : "/teams"} className={BTN_PRIMARY}>
+          {jam ? "View jam" : "Find a squad"}
+        </Link>
+        <Link href={jam ? jamCreateSquadHref(jam.title) : "/create-team"} className={BTN_SECONDARY}>
+          Create a squad
+        </Link>
+        {jam && safeJamUrl ? (
+          <a
+            href={safeJamUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-base font-bold text-muted-foreground transition-colors hover:text-foreground motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            aria-label={`${jam.title} on itch.io (opens in a new tab)`}
+          >
+            itch.io
+            <ExternalLink className="size-4 shrink-0" aria-hidden />
+          </a>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+const CAROUSEL_ICON_BTN =
+  "inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+
+function FeaturedCarousel({ jams, now }: { jams: JamRow[]; now: number }) {
+  const count = jams.length
+  const [index, setIndex] = useState(0)
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const [announce, setAnnounce] = useState("")
+  const [timerKey, setTimerKey] = useState(0)
+  const blocked = useAutoPlayBlockers()
+  const swipeStart = useRef<{ x: number; y: number; id: number } | null>(null)
+  const active = count > 0 ? index % count : 0
+  const paused = hovered || focused || blocked
+
+  useEffect(() => {
+    if (paused || count < 2) return
+    const id = window.setTimeout(() => setIndex((i) => (i + 1) % count), AUTO_ADVANCE_MS)
+    return () => window.clearTimeout(id)
+  }, [paused, count, active, timerKey])
+
+  const goTo = useCallback(
+    (next: number) => {
+      const target = ((next % count) + count) % count
+      setIndex(target)
+      setTimerKey((k) => k + 1)
+      setAnnounce(`Jam ${target + 1} of ${count}: ${jams[target]?.title ?? ""}`)
+    },
+    [count, jams],
+  )
+
+  return (
+    <div
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Featured jams"
+      className="grid min-w-0 gap-4 [touch-action:pan-y]"
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") setHovered(true)
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === "mouse") setHovered(false)
+      }}
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false)
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft") {
+          e.preventDefault()
+          goTo(active - 1)
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault()
+          goTo(active + 1)
+        }
+      }}
+      onPointerDown={(e) => {
+        if (e.pointerType === "mouse") return
+        swipeStart.current = { x: e.clientX, y: e.clientY, id: e.pointerId }
+      }}
+      onPointerUp={(e) => {
+        const start = swipeStart.current
+        swipeStart.current = null
+        if (!start || start.id !== e.pointerId) return
+        const dx = e.clientX - start.x
+        const dy = e.clientY - start.y
+        if (Math.abs(dx) >= SWIPE_MIN_PX && Math.abs(dx) > Math.abs(dy) * 1.5) goTo(active + (dx < 0 ? 1 : -1))
+      }}
+      onPointerCancel={() => {
+        swipeStart.current = null
+      }}
+    >
+      <div aria-live="off" className="grid min-w-0 [grid-template-areas:'stack']">
+        {jams.map((jam, i) => {
+          const current = i === active
+          return (
+            <div
+              key={jam.id}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${i + 1} of ${count}`}
+              aria-hidden={current ? undefined : true}
+              inert={!current}
+              className={cn(
+                "min-w-0 transition-[opacity,transform] duration-300 ease-out [grid-area:stack] motion-reduce:transition-none",
+                current ? "translate-x-0 opacity-100" : "pointer-events-none invisible translate-x-2 opacity-0",
+              )}
+            >
+              <FeaturedSlide jam={jam} now={now} titleId={current ? "home-featured-title" : undefined} />
+            </div>
+          )
+        })}
+      </div>
+      <div className="-ml-3 flex items-center gap-1">
+        <button type="button" aria-label="Previous jam" className={CAROUSEL_ICON_BTN} onClick={() => goTo(active - 1)}>
+          <ChevronLeft className="size-5" strokeWidth={1.75} aria-hidden />
+        </button>
+        <div className="flex items-center">
+          {jams.map((jam, i) => (
+            <button
+              key={jam.id}
+              type="button"
+              aria-label={`Go to jam ${i + 1} of ${count}`}
+              aria-current={i === active ? "true" : undefined}
+              onClick={() => goTo(i)}
+              className="group inline-flex size-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-teal max-[360px]:w-8"
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  "block h-2 rounded-full transition-[width,background-color] duration-200 motion-reduce:transition-none",
+                  i === active ? "w-5 bg-teal" : "w-2 bg-muted-foreground/40 group-hover:bg-muted-foreground/70",
+                )}
+              />
+            </button>
+          ))}
+        </div>
+        <button type="button" aria-label="Next jam" className={CAROUSEL_ICON_BTN} onClick={() => goTo(active + 1)}>
+          <ChevronRight className="size-5" strokeWidth={1.75} aria-hidden />
+        </button>
+      </div>
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
+        {announce}
+      </p>
+    </div>
+  )
+}
+
+function FeaturedJam({ jams, state, reload }: { jams: JamRow[]; state: "loading" | "ready" | "error"; reload: () => void }) {
+  const now = useNow()
+  const featured = useMemo(() => (state === "ready" ? selectFeaturedJams(jams, now) : []), [jams, now, state])
+  const isCarousel = featured.length >= 2
 
   let body: React.ReactNode
   if (state === "loading") {
@@ -122,71 +326,16 @@ function FeaturedJam({ jams, state, reload }: { jams: JamRow[]; state: "loading"
         </button>
       </div>
     )
+  } else if (isCarousel) {
+    body = <FeaturedCarousel jams={featured} now={now} />
   } else {
-    body = (
-      <div className="grid justify-items-start gap-4 max-[900px]:gap-2">
-        <span
-          className={cn(
-            "inline-flex items-center gap-2 text-base font-bold",
-            pill?.live ? "text-foreground" : "text-teal",
-          )}
-        >
-          {pill?.live ? (
-            <span aria-hidden className="size-2 shrink-0 rounded-full bg-destructive" />
-          ) : (
-            <CalendarDays className="size-4 shrink-0" aria-hidden />
-          )}
-          {pill?.label ?? "Next jam"}
-        </span>
-        <h2 id="home-featured-title" className="text-2xl font-extrabold leading-tight text-foreground sm:text-3xl [overflow-wrap:anywhere]">
-          {jam ? (
-            <Link
-              href={jamDetailHref(jam)}
-              className="rounded-md transition-colors hover:text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-            >
-              {jam.title}
-            </Link>
-          ) : (
-            "Ready for your next jam"
-          )}
-        </h2>
-        <p className="inline-flex items-center gap-1.5 text-base tabular-nums text-muted-foreground [overflow-wrap:anywhere]">
-          {jam && recruitingLabel ? (
-            <>
-              <UsersRound className="size-4 shrink-0" aria-hidden />
-              <span>{recruitingLabel}</span>
-            </>
-          ) : (
-            "Browse recruiting squads or post your availability so captains can find you."
-          )}
-        </p>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link href={jam ? jamDetailHref(jam) : "/teams"} className={BTN_PRIMARY}>
-            {jam ? "View jam" : "Find a squad"}
-          </Link>
-          <Link href={jam ? jamCreateSquadHref(jam.title) : "/create-team"} className={BTN_SECONDARY}>
-            Create a squad
-          </Link>
-          {jam && safeJamUrl ? (
-            <a
-              href={safeJamUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-base font-bold text-muted-foreground transition-colors hover:text-foreground motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-              aria-label={`${jam.title} on itch.io (opens in a new tab)`}
-            >
-              itch.io
-              <ExternalLink className="size-4 shrink-0" aria-hidden />
-            </a>
-          ) : null}
-        </div>
-      </div>
-    )
+    body = <FeaturedSlide jam={featured[0] ?? null} now={now} titleId="home-featured-title" />
   }
 
   return (
     <section
-      aria-labelledby="home-featured-title"
+      aria-labelledby={isCarousel ? undefined : "home-featured-title"}
+      aria-label={isCarousel ? "Featured jams" : undefined}
       className="grid min-w-0 grid-cols-1 items-center gap-6 rounded-2xl border border-border bg-card p-6 max-[900px]:p-4 md:grid-cols-[minmax(0,1fr)_220px]"
     >
       <div className="min-w-0">{body}</div>
