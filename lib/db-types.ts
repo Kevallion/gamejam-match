@@ -50,6 +50,10 @@ export interface ProfileRow {
   unlocked_titles?: unknown
   current_title?: string | null
   profile_roles?: ProfileRoleRow[] | null
+  /** S7 visual profile customization. */
+  banner_preset?: "none" | "teal-grid" | "lavender-wave" | "amber-dots" | "rose-horizon" | "sky-nodes" | "neutral-slate" | null
+  profile_accent?: "teal" | "lavender" | "amber" | "rose" | "sky" | "neutral" | null
+  profile_section_order?: ("about" | "games" | "squads" | "badges")[] | null
 }
 
 export interface TeamRow {
