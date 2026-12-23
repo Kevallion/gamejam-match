@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { Compass } from "lucide-react"
+import { usePathname } from "next/navigation"
+import { Compass, HelpCircle } from "lucide-react"
 import { AppIcon } from "@/components/ui/app-icon"
 import { AuthModal } from "@/components/auth-modal"
 import { Navbar } from "@/components/navbar"
@@ -18,8 +19,15 @@ const BTN_SECONDARY =
 
 /**
  * INT-9 / UI-ANTI-AI-P4: Reusable v4 public navbar (identical to PUB-v4.1 PublicHeader).
- * Used on /signup, /legal, /privacy, and signed-out 404.
+ * NAV-GUEST-CLEANUP: single guest header for every signed-out page (/, /teams, /showcase, /signup, ...).
  */
+const NAV_LINK =
+  "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 text-base font-extrabold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal max-[480px]:w-11 max-[480px]:px-0"
+
+function navLinkClass(active: boolean) {
+  return cn(NAV_LINK, active ? "text-foreground underline decoration-teal decoration-2 underline-offset-8" : "text-muted-foreground hover:text-foreground")
+}
+
 export function PublicHeaderV4({
   onSignIn,
   hideSignUp = false,
@@ -27,6 +35,9 @@ export function PublicHeaderV4({
   onSignIn?: () => void
   hideSignUp?: boolean
 }) {
+  const pathname = usePathname() ?? ""
+  const exploreActive = pathname === "/teams" || pathname.startsWith("/teams/")
+  const howActive = pathname === "/showcase" || pathname.startsWith("/showcase/")
   const [authOpen, setAuthOpen] = useState(false)
   const handleSignIn = onSignIn ?? (() => setAuthOpen(true))
 
@@ -42,14 +53,14 @@ export function PublicHeaderV4({
               GameJamCrew
             </span>
           </Link>
-          <nav aria-label="Main" className="flex min-w-0">
-            <Link
-              href="/teams"
-              aria-label="Explore"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-base font-extrabold text-muted-foreground transition-colors hover:text-foreground motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal max-[480px]:w-11 max-[480px]:px-0"
-            >
+          <nav aria-label="Main" className="flex min-w-0 gap-1">
+            <Link href="/teams" aria-label="Explore" aria-current={exploreActive ? "page" : undefined} className={navLinkClass(exploreActive)}>
               <Compass className="size-5 min-[481px]:hidden" aria-hidden />
               <span className="max-[480px]:hidden">Explore</span>
+            </Link>
+            <Link href="/showcase" aria-label="How it works" aria-current={howActive ? "page" : undefined} className={navLinkClass(howActive)}>
+              <HelpCircle className="size-5 min-[481px]:hidden" aria-hidden />
+              <span className="max-[480px]:hidden">How it works</span>
             </Link>
           </nav>
           <span className="flex-1" />

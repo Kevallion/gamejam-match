@@ -2,6 +2,7 @@
 
 /* eslint-disable react-hooks/set-state-in-effect */
 
+import { PublicHeaderV4 } from "@/components/landing/public-header-v4"
 import { cn } from "@/lib/utils"
 import { Bell, Gamepad2, Hand, Heart, HelpCircle, LayoutDashboard, LoaderCircle, LogIn, LogOut, Menu, MessageSquareText, Monitor, Moon, PenLine, Sun, UserRoundSearch, UsersRound } from "lucide-react"
 import { FEEDBACK_URL } from "@/components/FeedbackButton"
@@ -203,6 +204,10 @@ function NavbarChrome() {
   const navTitle =
     profile?.current_title?.trim() ||
     (user ? "Rookie Jammer" : "")
+
+  // NAV-GUEST-CLEANUP: signed-out visitors (and SSR / auth loading) always get the shared PublicHeaderV4,
+  // so the guest bar never switches to this chrome. Signed-in users inside AppShell never reach here.
+  if (loading || !user) return <PublicHeaderV4 />
 
   return (
     <>
