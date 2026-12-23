@@ -5,6 +5,7 @@ import { isEmailCategoryEnabled } from "@/lib/email-preferences-server"
 import { buildUnsubscribeUrls } from "@/lib/email-unsubscribe"
 import type { EmailCategory } from "@/lib/email-unsubscribe-token"
 import { areSquadMatchEmailsEnabled } from "@/lib/squad-match-emails"
+import { buildTeamCreationFollowUpEmail } from "@/lib/team-creation-email"
 
 export type { EmailCategory } from "@/lib/email-unsubscribe-token"
 
@@ -169,48 +170,33 @@ export async function sendLaunchJamAnnouncement(
 }
 
 /**
- * Follow-up après la création d'une équipe :
- * - annonce que le squad est live
- * - encourage à inviter des membres via "Find Members"
- * - donne un lien direct vers la page de gestion de l'équipe
+ * Team creation guide (validated mockup team-creation-guide.html): squad is
+ * live, then 3 steps (complete listing, invite jammers, share the public link).
+ * All user fields are escaped in buildTeamCreationFollowUpEmail.
  */
+export type TeamCreationFollowUpDetails = {
+  teamId: string
+  teamName: string
+  jamName?: string | null
+  engine?: string | null
+  language?: string | null
+  openRoles?: readonly string[] | null
+  teamUrl?: string | null
+}
+
 export async function sendTeamCreationFollowUp(
   to: string,
-  teamName: string,
-  teamId: string,
+  details: TeamCreationFollowUpDetails,
   recipientUserId: string,
 ): Promise<boolean> {
-  const safeTeamName = escapeHtml(teamName)
-
   const siteUrl = getPublicSiteUrl()
-  const findMembersUrl = `${siteUrl}/find-members`
-  const manageTeamUrl = `${siteUrl}/teams/${teamId}/manage`
+  const mail = buildTeamCreationFollowUpEmail({
+    ...details,
+    teamUrl: details.teamUrl ?? `${siteUrl}/teams/${details.teamId}`,
+    siteUrl,
+  })
 
-  const subject = "Your squad is live! | GameJamCrew"
-  const layoutTitle = "Your squad is live"
-
-  const accent = "#14b8a6"
-  const ctaStyle = `display:inline-block;padding:12px 24px;background-color:${accent};color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;`
-
-  const contentHtml = `
-      <p style="margin:0 0 16px;color:#1f2937;font-size:16px;font-weight:700;line-height:1.6;">
-        Your squad is now live.
-      </p>
-      <p style="margin:0 0 16px;color:#4b5563;font-size:16px;line-height:1.65;">
-        Your squad <strong style="color:#1f2937;">${safeTeamName}</strong> is ready. Next step: browse <strong style="color:#1f2937;">"Members"</strong> to invite people manually.
-      </p>
-      <p style="margin:0 0 24px;text-align:center;">
-        <a href="${findMembersUrl}" style="${ctaStyle}" target="_blank" rel="noopener noreferrer">Members</a>
-      </p>
-      <p style="margin:0 0 16px;color:#4b5563;font-size:15px;line-height:1.6;">
-        You can manage everything from your <a href="${manageTeamUrl}" style="color:${accent};text-decoration:underline;font-weight:700;" target="_blank" rel="noopener noreferrer">squad management page</a>.
-      </p>
-      <p style="margin:0;color:#6b7280;font-size:14px;line-height:1.5;">
-        — The GameJamCrew team
-      </p>
-    `
-
-  return sendEmailWithLayout(to, subject, layoutTitle, contentHtml, {
+  return sendEmailWithLayout(to, mail.subject, mail.layoutTitle, mail.contentHtml, {
     recipient: { userId: recipientUserId, category: "matching_announcements" },
   })
 }
