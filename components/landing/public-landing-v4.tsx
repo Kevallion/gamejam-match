@@ -4,8 +4,9 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { ArrowRight, Compass } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { AuthModal } from "@/components/auth-modal"
+import { PublicHeaderV4 } from "@/components/landing/public-header-v4"
 import { AppIcon } from "@/components/ui/app-icon"
 import { PagerA } from "@/components/ui/pager-a"
 import { StickyPageTabs, stickyPagePanelId, stickyPageTabId } from "@/components/app-shell/sticky-page-tabs"
@@ -42,40 +43,6 @@ const HAIRLINE = "border-border/60 dark:border-white/[0.07]"
 /* ----------------------------------------------------------------------------------------------- */
 /* Header                                                                                           */
 /* ----------------------------------------------------------------------------------------------- */
-
-function PublicHeader({ onSignIn }: { onSignIn: () => void }) {
-  return (
-    <header className={cn("sticky top-0 z-40 border-b bg-background/95 backdrop-blur-sm pt-[env(safe-area-inset-top,0px)]", HAIRLINE)}>
-      <div className="mx-auto flex min-h-16 w-full max-w-7xl items-center gap-2 px-4 py-2 min-[901px]:gap-4 lg:px-6">
-        <Link href="/" aria-label="GameJamCrew home" className="flex min-h-11 shrink-0 items-center gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
-            <AppIcon icon={ICON.jam} size="xl" className="text-primary-foreground" />
-          </span>
-          <span className="font-display text-lg font-extrabold tracking-tight max-[560px]:hidden" translate="no">
-            GameJamCrew
-          </span>
-        </Link>
-        <nav aria-label="Main" className="flex min-w-0">
-          <Link
-            href="/teams"
-            aria-label="Explore"
-            className="inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-base font-extrabold text-muted-foreground transition-colors hover:text-foreground active:opacity-85 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal max-[480px]:w-11 max-[480px]:px-0"
-          >
-            <Compass className="size-5 min-[481px]:hidden" aria-hidden />
-            <span className="max-[480px]:hidden">Explore</span>
-          </Link>
-        </nav>
-        <span className="flex-1" />
-        <button type="button" data-auth-trigger="" onClick={onSignIn} className={cn(BTN_SECONDARY, "max-[560px]:px-3 min-[901px]:px-6")}>
-          Sign in
-        </button>
-        <Link href="/signup" className={cn(BTN_PRIMARY, "max-[560px]:px-3 min-[901px]:px-6")}>
-          Sign up
-        </Link>
-      </div>
-    </header>
-  )
-}
 
 /* ----------------------------------------------------------------------------------------------- */
 /* Framed renders                                                                                   */
@@ -566,7 +533,7 @@ export function PublicLandingV4({ squads }: { squads: PublicLandingSquad[] | nul
   const openSignIn = () => setAuthOpen(true)
   return (
     <div className="flex min-h-dvh flex-col bg-background" data-page="public-v4">
-      <PublicHeader onSignIn={openSignIn} />
+      <PublicHeaderV4 onSignIn={openSignIn} />
       <main id="main-content" tabIndex={-1} className="flex-1 pb-16 max-[900px]:pb-12">
         <Hero onSignIn={openSignIn} />
         <Tour />

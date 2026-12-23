@@ -2,6 +2,7 @@
 
 /* eslint-disable react-hooks/set-state-in-effect */
 
+import { PublicHeaderV4 } from "@/components/landing/public-header-v4"
 import { cn } from "@/lib/utils"
 import { Bell, Gamepad2, Hand, Heart, HelpCircle, LayoutDashboard, LoaderCircle, LogIn, LogOut, Menu, MessageSquareText, Monitor, Moon, PenLine, Sun, UserRoundSearch, UsersRound } from "lucide-react"
 import { FEEDBACK_URL } from "@/components/FeedbackButton"
@@ -56,6 +57,9 @@ const NAV_ITEMS = [
   { href: "/create-profile", label: "Available", icon: Hand },
   { href: "/showcase", label: "How it works", icon: HelpCircle },
 ] as const
+
+/** NAV-GUEST-CLEANUP: signed-out visitors only see the public set, matching PublicHeaderV4. */
+const GUEST_NAV_ITEMS = NAV_ITEMS.filter((item) => item.href === "/teams" || item.href === "/showcase")
 
 type NavbarProfile = {
   username?: string | null
@@ -201,6 +205,10 @@ function NavbarChrome() {
     profile?.current_title?.trim() ||
     (user ? "Rookie Jammer" : "")
 
+  // NAV-GUEST-CLEANUP: signed-out visitors (and SSR / auth loading) always get the shared PublicHeaderV4,
+  // so the guest bar never switches to this chrome. Signed-in users inside AppShell never reach here.
+  if (loading || !user) return <PublicHeaderV4 />
+
   return (
     <>
       {/* Floating Desktop Navbar - Hidden on mobile */}
@@ -220,7 +228,7 @@ function NavbarChrome() {
 
           {/* Nav Links */}
           <div className="flex shrink-0 items-center gap-1">
-            {NAV_ITEMS.map((item) => {
+            {(user ? NAV_ITEMS : GUEST_NAV_ITEMS).map((item) => {
               const Icon = item.icon
               return (
                 <Button key={item.href} variant="ghost" asChild size="sm" className="relative gap-2 rounded-xl text-muted-foreground after:absolute after:inset-x-0 after:-inset-y-1.5 hover:text-foreground hover:bg-muted">
@@ -552,7 +560,7 @@ function NavbarChrome() {
 
                     {/* Nav Links */}
                     <nav className="mt-4 flex flex-col gap-1">
-                      {NAV_ITEMS.map((item) => {
+                      {(user ? NAV_ITEMS : GUEST_NAV_ITEMS).map((item) => {
                         const Icon = item.icon
                         return (
                           <Link
