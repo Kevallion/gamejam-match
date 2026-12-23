@@ -6,15 +6,7 @@ import { type JammerCardData, type SquadOption } from "@/components/player-card"
 import { DirectoryCard } from "@/components/directory-card"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty"
-import { UserRoundSearch, LoaderCircle } from "lucide-react"
+import { LoaderCircle } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { toast } from "sonner"
 import { ROLE_STYLES } from "@/lib/constants"
@@ -270,41 +262,38 @@ export function DirectoryGrid({
   return (
     <section className={cn(embedded ? "min-w-0" : "px-4 pb-16 pt-4 sm:px-6 lg:pb-24")}>
       <div className={cn(embedded ? "w-full" : "mx-auto w-full max-w-6xl")}>
-        <div className="mb-4 flex items-center justify-between">
-          <p className="text-base text-muted-foreground">
-            Showing <span className="font-bold text-foreground">{jammers.length}</span> {jammers.length === 1 ? "jammer" : "jammers"} in the directory
+        <div className="mb-5 flex items-center justify-between">
+          <p className="text-base text-muted-foreground" aria-live="polite">
+            Showing <span className="font-bold tabular-nums text-foreground">{jammers.length}</span>{" "}
+            {jammers.length === 1 ? "jammer" : "jammers"} in the directory
           </p>
         </div>
 
         {jammers.length === 0 ? (
-          <Empty className="rounded-2xl border-border bg-card">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <UserRoundSearch />
-              </EmptyMedia>
-              <EmptyTitle>
-                {hasActiveFilters ? "No jammers match these filters" : "No jammers in the directory yet"}
-              </EmptyTitle>
-              <EmptyDescription>
-                {hasActiveFilters
-                  ? "Reset the filters to see every jammer."
-                  : "Look at jammers who posted availability."}
-              </EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent>
-              <div className="flex flex-wrap justify-center gap-2">
-                {onReset && hasActiveFilters ? (
-                  <Button type="button" className="rounded-xl" onClick={onReset}>
-                    Reset filters
-                  </Button>
-                ) : onSwitchToAvailable ? (
-                  <Button type="button" variant="outline" className="rounded-xl" onClick={onSwitchToAvailable}>
-                    Browse available jammers
-                  </Button>
-                ) : null}
-              </div>
-            </EmptyContent>
-          </Empty>
+          <div className="flex flex-col items-start gap-4 py-10">
+            <p className="text-base font-semibold text-muted-foreground">
+              {hasActiveFilters
+                ? "No jammers match your current filters."
+                : "No jammers in the directory yet."}
+            </p>
+            {onReset && hasActiveFilters ? (
+              <button
+                type="button"
+                onClick={onReset}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-teal bg-teal px-5 text-base font-extrabold text-teal-foreground transition-colors hover:bg-teal/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+              >
+                Reset filters
+              </button>
+            ) : onSwitchToAvailable ? (
+              <button
+                type="button"
+                onClick={onSwitchToAvailable}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border/70 bg-background px-5 text-base font-extrabold text-foreground transition-colors hover:border-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal dark:border-white/[0.1]"
+              >
+                Browse available jammers
+              </button>
+            ) : null}
+          </div>
         ) : (
           <ul className="app-card-grid grid w-full list-none grid-cols-1 items-stretch gap-4 p-0 sm:grid-cols-2 xl:grid-cols-3">
             {paged.slice.map((jammer) => (
@@ -344,3 +333,4 @@ export function DirectoryGrid({
     </section>
   )
 }
+

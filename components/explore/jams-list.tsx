@@ -21,6 +21,8 @@ export type JamRow = {
   ends_at: string | null
   is_live: boolean
   recruiting_squads_count: number
+  host?: string | null
+  joined_count?: number
 }
 
 type LoadState = "loading" | "ready" | "error"
@@ -93,6 +95,15 @@ function normalizeUpcomingJams(raw: unknown, nowMs: number): JamRow[] {
     const countRaw = typeof row.recruiting_squads_count === "number" ? row.recruiting_squads_count : 0
     const recruitingSquadsCount = Number.isFinite(countRaw) && countRaw > 0 ? Math.floor(countRaw) : 0
 
+    const hostRaw = typeof row.host === "string" ? row.host.trim() : ""
+    const joinedRaw =
+      typeof row.joinedCount === "number"
+        ? row.joinedCount
+        : typeof row.joined_count === "number"
+          ? row.joined_count
+          : 0
+    const joinedCount = Number.isFinite(joinedRaw) && joinedRaw > 0 ? Math.floor(joinedRaw) : 0
+
     items.push({
       id,
       slug: typeof row.slug === "string" ? row.slug : null,
@@ -102,6 +113,8 @@ function normalizeUpcomingJams(raw: unknown, nowMs: number): JamRow[] {
       ends_at: endsAt,
       is_live: isLive,
       recruiting_squads_count: recruitingSquadsCount,
+      host: hostRaw || null,
+      joined_count: joinedCount,
     })
   }
   return items

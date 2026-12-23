@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import Link from "next/link"
-import { Check, Clock, Target, Timer, UsersRound } from "lucide-react"
+import { Check, Clock, Target, UsersRound } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { toSafeExternalUrl } from "@/lib/safe-url"
 import { engineOptionKey, languageOptionLabel } from "@/lib/constants"
@@ -205,13 +205,13 @@ export function TeamCard({
   return (
     <article
       className={cn(
-        "group relative flex h-full min-w-0 flex-row overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-teal motion-reduce:transition-none sm:flex-col",
+        "group relative flex h-full min-w-0 flex-row overflow-hidden rounded-2xl border border-border/70 bg-card transition-colors hover:border-teal motion-reduce:transition-none dark:border-white/[0.08] sm:flex-col",
         "has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-ring has-[h3_a:focus-visible]:ring-offset-2 has-[h3_a:focus-visible]:ring-offset-background",
         isRecommended && "border-teal",
       )}
     >
       {/* Illustrated SVG cover: left column on mobile (<640px), 16:9 top banner on desktop (>=640px) */}
-      <div className="relative w-[104px] shrink-0 overflow-hidden border-r border-border bg-muted/30 min-[380px]:w-28 sm:aspect-[16/9] sm:w-full sm:border-b sm:border-r-0">
+      <div className="relative w-[104px] shrink-0 overflow-hidden border-r border-border/60 bg-muted/30 dark:border-white/[0.07] min-[380px]:w-28 sm:aspect-[16/9] sm:w-full sm:border-b sm:border-r-0">
         <img
           src={coverSrc}
           alt=""
@@ -228,7 +228,7 @@ export function TeamCard({
           </span>
         ) : null}
         <span
-          className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full border border-border bg-background/90 px-2 py-0.5 text-base font-extrabold tabular-nums text-foreground sm:bottom-2.5 sm:left-auto sm:right-2.5 sm:px-2.5"
+          className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-lg bg-background/85 px-2 py-0.5 text-base font-extrabold tabular-nums text-foreground backdrop-blur-[2px] sm:bottom-2.5 sm:left-auto sm:right-2.5 sm:px-2.5"
         >
           <UsersRound className="size-4 text-teal" aria-hidden />
           <span>
@@ -292,12 +292,12 @@ export function TeamCard({
           </div>
           <p
             className={cn(
-              "flex min-w-0 items-center gap-1.5 text-base",
+              "flex min-w-0 items-center gap-2 text-base tabular-nums",
               timing.live ? "font-extrabold text-foreground" : "font-semibold text-muted-foreground",
             )}
           >
-            {timing.icon === "timer" ? (
-              <Timer className="size-4 shrink-0" aria-hidden />
+            {timing.live ? (
+              <span aria-hidden className="size-2 shrink-0 rounded-full bg-destructive" />
             ) : timing.icon === "check" ? (
               <Check className="size-4 shrink-0" aria-hidden />
             ) : (
@@ -310,3 +310,4 @@ export function TeamCard({
     </article>
   )
 }
+

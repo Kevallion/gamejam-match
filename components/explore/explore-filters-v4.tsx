@@ -25,8 +25,8 @@ export type ExploreFiltersV4Props = {
   onSelectDone?: () => void
 }
 
-const ITEM =
-  "flex min-h-11 w-full items-center gap-3 rounded-xl border px-3 text-left text-base font-bold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+const RAIL_ROW =
+  "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-base transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 
 function FilterCount({ value }: { value: number | null | undefined }) {
   if (value == null) return null
@@ -38,10 +38,8 @@ function FilterCount({ value }: { value: number | null | undefined }) {
 }
 
 /**
- * INT-8 / INT-10: v4 Explore left filter column (notes/itch-mockup/v4/explore.html).
+ * Unboxed Explore left filter rail aligned with JamsFilterRail (Anti-AI UI + DS-1).
  * Used in the desktop sidebar (>= 1024 px) and inside the mobile filter drawer (< 1024 px).
- * Includes live dataset counts on every filter item.
- * DS-1: >= 16 px text, >= 44 px targets, thin borders, no shadows.
  */
 export function ExploreFiltersV4({
   role,
@@ -68,10 +66,24 @@ export function ExploreFiltersV4({
   const recruitingActive = !hasActiveFilters && sort === "spots"
 
   return (
-    <div className="flex min-w-0 flex-col gap-6">
+    <div className="flex min-w-0 flex-col divide-y divide-border/60 dark:divide-white/[0.07]">
       {/* Browse */}
-      <div className="flex flex-col gap-1">
-        <p className="px-1 text-base font-extrabold text-muted-foreground">Browse</p>
+      <div className="flex flex-col gap-1 pb-5" role="group" aria-label="Browse">
+        <div className="mb-1 flex items-center justify-between px-3">
+          <p className="text-base font-extrabold text-foreground">Browse</p>
+          {hasActiveFilters ? (
+            <button
+              type="button"
+              onClick={() => {
+                onReset()
+                onSelectDone?.()
+              }}
+              className="inline-flex min-h-11 items-center rounded-lg px-2 text-base font-bold text-teal underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            >
+              Reset
+            </button>
+          ) : null}
+        </div>
         <button
           type="button"
           aria-pressed={allSquadsActive}
@@ -81,10 +93,10 @@ export function ExploreFiltersV4({
             onSelectDone?.()
           }}
           className={cn(
-            ITEM,
+            RAIL_ROW,
             allSquadsActive
-              ? "border-teal bg-teal/15 text-foreground"
-              : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+              ? "bg-teal/15 font-extrabold text-foreground"
+              : "font-semibold text-muted-foreground hover:bg-muted/50 hover:text-foreground",
           )}
         >
           <UsersRound className="size-4 shrink-0 text-teal" aria-hidden />
@@ -100,10 +112,10 @@ export function ExploreFiltersV4({
             onSelectDone?.()
           }}
           className={cn(
-            ITEM,
+            RAIL_ROW,
             recruitingActive
-              ? "border-teal bg-teal/15 text-foreground"
-              : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+              ? "bg-teal/15 font-extrabold text-foreground"
+              : "font-semibold text-muted-foreground hover:bg-muted/50 hover:text-foreground",
           )}
         >
           <Flame className="size-4 shrink-0 text-amber-ink" aria-hidden />
@@ -113,7 +125,10 @@ export function ExploreFiltersV4({
         <Link
           href="/teams?tab=jams"
           onClick={() => onSelectDone?.()}
-          className={cn(ITEM, "border-transparent text-muted-foreground hover:border-border hover:text-foreground")}
+          className={cn(
+            RAIL_ROW,
+            "font-semibold text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+          )}
         >
           <Radio className="size-4 shrink-0 text-pink" aria-hidden />
           <span className="min-w-0 flex-1 truncate">Live jams</span>
@@ -122,7 +137,10 @@ export function ExploreFiltersV4({
         <Link
           href="/teams?tab=jammers"
           onClick={() => onSelectDone?.()}
-          className={cn(ITEM, "border-transparent text-muted-foreground hover:border-border hover:text-foreground")}
+          className={cn(
+            RAIL_ROW,
+            "font-semibold text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+          )}
         >
           <Hand className="size-4 shrink-0 text-lavender" aria-hidden />
           <span className="min-w-0 flex-1 truncate">Available jammers</span>
@@ -131,8 +149,8 @@ export function ExploreFiltersV4({
       </div>
 
       {/* Role needed */}
-      <div className="flex flex-col gap-1" role="group" aria-label="Role needed">
-        <p className="px-1 text-base font-extrabold text-muted-foreground">Role needed</p>
+      <div className="flex flex-col gap-1 py-5" role="group" aria-label="Role needed">
+        <p className="mb-1 px-3 text-base font-extrabold text-foreground">Role needed</p>
         {ROLE_OPTIONS.map((opt) => {
           const active = role === opt.value
           return (
@@ -142,10 +160,10 @@ export function ExploreFiltersV4({
               aria-pressed={active}
               onClick={() => toggle(role, opt.value, onRoleChange)}
               className={cn(
-                ITEM,
+                RAIL_ROW,
                 active
-                  ? "border-teal bg-teal/15 text-foreground"
-                  : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+                  ? "bg-teal/15 font-extrabold text-foreground"
+                  : "font-semibold text-muted-foreground hover:bg-muted/50 hover:text-foreground",
               )}
             >
               <TagMark kind="role" value={opt.value} size="xs" />
@@ -157,8 +175,8 @@ export function ExploreFiltersV4({
       </div>
 
       {/* Engine */}
-      <div className="flex flex-col gap-1" role="group" aria-label="Engine">
-        <p className="px-1 text-base font-extrabold text-muted-foreground">Engine</p>
+      <div className="flex flex-col gap-1 py-5" role="group" aria-label="Engine">
+        <p className="mb-1 px-3 text-base font-extrabold text-foreground">Engine</p>
         {ENGINE_OPTIONS.map((opt) => {
           const active = engine === opt.value
           return (
@@ -168,10 +186,10 @@ export function ExploreFiltersV4({
               aria-pressed={active}
               onClick={() => toggle(engine, opt.value, onEngineChange)}
               className={cn(
-                ITEM,
+                RAIL_ROW,
                 active
-                  ? "border-teal bg-teal/15 text-foreground"
-                  : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+                  ? "bg-teal/15 font-extrabold text-foreground"
+                  : "font-semibold text-muted-foreground hover:bg-muted/50 hover:text-foreground",
               )}
             >
               {opt.value === "pico8" || opt.value === "custom" ? (
@@ -189,8 +207,8 @@ export function ExploreFiltersV4({
       </div>
 
       {/* Language */}
-      <div className="flex flex-col gap-1" role="group" aria-label="Language">
-        <p className="px-1 text-base font-extrabold text-muted-foreground">Language</p>
+      <div className="flex flex-col gap-1 pt-5" role="group" aria-label="Language">
+        <p className="mb-1 px-3 text-base font-extrabold text-foreground">Language</p>
         {LANGUAGE_OPTIONS.map((opt) => {
           const active = language === opt.value
           const code = shortLanguageCode(opt.value)
@@ -201,10 +219,10 @@ export function ExploreFiltersV4({
               aria-pressed={active}
               onClick={() => toggle(language, opt.value, onLanguageChange)}
               className={cn(
-                ITEM,
+                RAIL_ROW,
                 active
-                  ? "border-teal bg-teal/15 text-foreground"
-                  : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+                  ? "bg-teal/15 font-extrabold text-foreground"
+                  : "font-semibold text-muted-foreground hover:bg-muted/50 hover:text-foreground",
               )}
             >
               <span className="inline-flex w-7 shrink-0 items-center justify-center text-base font-extrabold text-teal">

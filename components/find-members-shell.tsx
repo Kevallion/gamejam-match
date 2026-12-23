@@ -181,11 +181,11 @@ export function FindMembersShell({
 
           {/* v4 2-column layout: left filter sidebar on desktop (>=1024px) + main column */}
           <div className="grid min-w-0 gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start lg:gap-8">
-            <aside aria-label="Jammer filters" className="hidden min-w-0 lg:block">
+            <aside aria-label="Jammer filters" className="hidden min-w-0 lg:sticky lg:top-20 lg:block">
               <JammersFiltersV4 {...filterProps} />
             </aside>
 
-            <div className="flex min-w-0 flex-col gap-4">
+            <div className="flex min-w-0 flex-col gap-5">
               {/* Top controls: Available / Directory tabs + Search + Mobile Filters button */}
               <div className="flex min-w-0 flex-wrap items-center gap-3">
                 <Tabs
@@ -194,7 +194,7 @@ export function FindMembersShell({
                     replaceUrlWithFilters({ view: next === "directory" ? "directory" : null })
                   }
                 >
-                  <TabsList className="h-11 rounded-xl border border-border bg-card p-1">
+                  <TabsList className="h-11 rounded-xl border border-border/70 bg-background p-1 dark:border-white/[0.1]">
                     <TabsTrigger
                       value="available"
                       aria-controls={undefined}
@@ -214,7 +214,7 @@ export function FindMembersShell({
                   </TabsList>
                 </Tabs>
 
-                <div className="relative flex min-w-0 flex-1 items-center overflow-hidden rounded-xl border border-border bg-card focus-within:ring-2 focus-within:ring-ring sm:min-w-[14rem]">
+                <div className="relative flex min-w-0 flex-1 items-center overflow-hidden rounded-xl border border-border/70 bg-background focus-within:ring-2 focus-within:ring-ring dark:border-white/[0.1] sm:min-w-[14rem]">
                   <Search className="ml-3.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
                   <label htmlFor="find-members-search" className="sr-only">
                     Search jammers by name
@@ -236,20 +236,20 @@ export function FindMembersShell({
                   <SheetTrigger asChild>
                     <button
                       type="button"
-                      className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal lg:hidden"
+                      className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-border/70 bg-background px-4 text-base font-bold text-foreground transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal dark:border-white/[0.1] lg:hidden"
                     >
                       <SlidersHorizontal className="size-4 text-teal" aria-hidden />
                       <span>Filters</span>
                       {activeFilterCount > 0 ? (
-                        <span className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-full bg-teal px-1.5 text-base font-extrabold text-teal-foreground">
+                        <span className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-full bg-teal px-1.5 text-base font-extrabold tabular-nums text-teal-foreground">
                           {activeFilterCount}
                         </span>
                       ) : null}
                     </button>
                   </SheetTrigger>
-                  <SheetContent side="left" className="w-[300px] overflow-y-auto border-r border-border bg-background p-5 sm:w-[340px]">
+                  <SheetContent side="left" className="w-[300px] overflow-y-auto border-r border-border/60 bg-background p-5 sm:w-[340px] dark:border-white/[0.08]">
                     <SheetHeader className="mb-4 p-0 text-left">
-                      <SheetTitle className="text-xl font-extrabold text-foreground">Filters</SheetTitle>
+                      <SheetTitle className="text-xl font-extrabold text-foreground">Filter jammers</SheetTitle>
                     </SheetHeader>
                     <JammersFiltersV4 {...filterProps} onSelectDone={() => setDrawerOpen(false)} />
                   </SheetContent>
@@ -265,9 +265,9 @@ export function FindMembersShell({
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-3.5 text-base font-bold text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                    className="inline-flex min-h-11 items-center rounded-xl px-3 text-base font-bold text-teal underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
                   >
-                    Clear filters
+                    Reset filters
                   </button>
                 </div>
               ) : null}
@@ -321,3 +321,4 @@ export function FindMembersShell({
     </div>
   )
 }
+
