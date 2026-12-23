@@ -109,12 +109,69 @@ export function squadArtPair(idOrSlug: string, engine?: string | null): SquadArt
   return pickPair(pairs, idOrSlug)
 }
 
-export function squadCoverSrc(idOrSlug: string, engine?: string | null): string {
-  return squadArtPair(idOrSlug, engine).cover
+/** BATCH-FRONT-1: optional "Game style" covers, one matched cover + tile pair per genre. */
+export type GameGenre =
+  | "platformer"
+  | "cozy"
+  | "horror"
+  | "rpg"
+  | "puzzle"
+  | "scifi"
+  | "arcade"
+  | "narrative"
+  | "strategy"
+  | "rhythm"
+  | "shooter"
+  | "survival"
+
+export type SquadCoverMode = "engine" | "genre"
+
+export const GAME_GENRES: readonly { slug: GameGenre; label: string }[] = [
+  { slug: "platformer", label: "Platformer" },
+  { slug: "cozy", label: "Cozy" },
+  { slug: "horror", label: "Horror" },
+  { slug: "rpg", label: "RPG" },
+  { slug: "puzzle", label: "Puzzle" },
+  { slug: "scifi", label: "Sci-fi" },
+  { slug: "arcade", label: "Arcade" },
+  { slug: "narrative", label: "Narrative" },
+  { slug: "strategy", label: "Strategy" },
+  { slug: "rhythm", label: "Rhythm" },
+  { slug: "shooter", label: "Shooter" },
+  { slug: "survival", label: "Survival" },
+]
+
+export const GENRE_ART_PAIRS: Record<GameGenre, SquadArtPair> = Object.fromEntries(
+  GAME_GENRES.map(({ slug }) => [slug, { cover: `/art/genre-${slug}.svg`, tile: `/art/tile-genre-${slug}.svg` }]),
+) as Record<GameGenre, SquadArtPair>
+
+export function isGameGenre(value: string | null | undefined): value is GameGenre {
+  return typeof value === "string" && Object.prototype.hasOwnProperty.call(GENRE_ART_PAIRS, value)
 }
 
-export function squadTileSrc(idOrSlug: string, engine?: string | null): string {
-  return squadArtPair(idOrSlug, engine).tile
+/** Genre pair when the squad opted into "Game style" with a valid slug, else null (engine fallback). */
+function genrePair(coverMode?: SquadCoverMode | null, gameGenre?: string | null): SquadArtPair | null {
+  if (coverMode !== "genre") return null
+  const slug = (gameGenre ?? "").trim().toLowerCase()
+  return isGameGenre(slug) ? GENRE_ART_PAIRS[slug] : null
+}
+
+export function squadCoverSrc(
+  idOrSlug: string,
+  engine?: string | null,
+  coverMode?: SquadCoverMode | null,
+  gameGenre?: string | null,
+): string {
+  return (genrePair(coverMode, gameGenre) ?? squadArtPair(idOrSlug, engine)).cover
+}
+
+export function squadTileSrc(
+  idOrSlug: string,
+  engine?: string | null,
+  coverMode?: SquadCoverMode | null,
+  gameGenre?: string | null,
+): string {
+  return (genrePair(coverMode, gameGenre) ?? squadArtPair(idOrSlug, engine)).tile
 }
 
 export function jamCoverSrc(nameOrId: string): string {

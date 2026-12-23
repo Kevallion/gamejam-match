@@ -36,7 +36,8 @@ import { track } from "@vercel/analytics"
 import { ENGINE_OPTIONS, EXPERIENCE_OPTIONS, ROLE_OPTIONS, engineOptionLabel, languageOptionLabel } from "@/lib/constants"
 import { JamStyleSelectItems } from "@/components/jam-style-select-items"
 import { TagMark } from "@/components/tag-icon"
-import { squadCoverSrc } from "@/lib/v4-art"
+import { squadCoverSrc, type SquadCoverMode } from "@/lib/v4-art"
+import { CoverArtworkPicker } from "@/components/squad/cover-artwork-picker"
 import { formatSquadCardTiming, shortLanguageCode } from "@/components/team-card"
 import { getJamListingStatus } from "@/lib/jam-calendar-status"
 import { Check, Clock, Timer } from "lucide-react"
@@ -107,6 +108,8 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
   const [teamName, setTeamName] = useState("")
   const [jamName, setJamName] = useState(() => queryJamName)
   const [engine, setEngine] = useState("")
+  const [coverMode, setCoverMode] = useState<SquadCoverMode>("engine")
+  const [gameGenre, setGameGenre] = useState<string | null>(null)
   const [language, setLanguage] = useState("")
   const [teamVibe, setTeamVibe] = useState("")
   const [experienceRequired, setExperienceRequired] = useState("")
@@ -389,6 +392,8 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
     teamName,
     jamName,
     engine,
+    coverMode,
+    gameGenre,
     language,
     teamVibe,
     experienceRequired,
@@ -476,6 +481,9 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
         jamName: jamName.trim(),
         description: effectiveDescription,
         engine,
+        // BATCH-FRONT-1: cover choice, persisted once the server action accepts these fields.
+        cover_mode: coverMode === "genre" && gameGenre ? "genre" : "engine",
+        game_genre: coverMode === "genre" ? gameGenre : null,
         language,
         lookingFor: cleanRoles,
         discordLink: discordLinkValue,
@@ -826,6 +834,18 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                         <FieldError id="language-error" message={fieldErrors.language} />
                       </div>
                     </div>
+
+                    <CoverArtworkPicker
+                      artKey={teamName.trim() || jamName.trim()}
+                      engine={engine}
+                      coverMode={coverMode}
+                      gameGenre={gameGenre}
+                      onCoverModeChange={(mode) => {
+                        setCoverMode(mode)
+                        if (mode === "genre" && !gameGenre) setGameGenre("platformer")
+                      }}
+                      onGameGenreChange={setGameGenre}
+                    />
                   </div>
                 )}
 
@@ -1063,6 +1083,8 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
             teamName={teamName}
             jamName={jamName}
             engine={engine}
+            coverMode={coverMode}
+            gameGenre={gameGenre}
             language={language}
             roles={getCleanRoles().map((r) => r.role)}
             description={description}
@@ -1113,10 +1135,14 @@ function SquadPreviewCard({
   description,
   jamStartDate,
   jamEndDate,
+  coverMode,
+  gameGenre,
 }: {
   teamName: string
   jamName: string
   engine: string
+  coverMode: SquadCoverMode
+  gameGenre: string | null
   language: string
   roles: string[]
   description: string
@@ -1124,7 +1150,7 @@ function SquadPreviewCard({
   jamEndDate?: string | null
 }) {
   const pitch = description.trim().split("\n")[0] ?? ""
-  const coverSrc = squadCoverSrc(teamName.trim() || jamName.trim() || "tide-pool-club", engine)
+  const coverSrc = squadCoverSrc(teamName.trim() || jamName.trim() || "tide-pool-club", engine, coverMode, gameGenre)
   const totalSeats = Math.max(1, 1 + roles.length)
   const fillPct = Math.round((1 / totalSeats) * 100)
   const langCode = language ? shortLanguageCode(language) : ""

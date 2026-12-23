@@ -51,6 +51,9 @@ type SquadViewData = {
   jam_start_date: string | null
   jam_end_date: string | null
   created_at: string | null
+  /** Optional until the cover columns ship; missing values fall back to engine art. */
+  cover_mode?: "engine" | "genre" | null
+  game_genre?: string | null
 }
 
 type SquadMember = SquadMemberView
@@ -576,6 +579,8 @@ export function TeamPageClient() {
               jamEndDate={squad.jam_end_date}
               createdAt={squad.created_at}
               nowMs={clockMs}
+              coverMode={squad.cover_mode ?? null}
+              gameGenre={squad.game_genre ?? null}
               end={
                 isOwner && !xpClaimed && clockMs !== null && isJamFinished ? (
                   <ClaimJamXpButton
