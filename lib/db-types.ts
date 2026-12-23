@@ -70,4 +70,7 @@ export interface TeamRow {
   jam_start_date?: string
   jam_end_date?: string
   jam_completion_xp_claimed?: boolean | null
+  /** Squad card cover: engine art (default) or game-genre art. */
+  cover_mode?: "engine" | "genre" | null
+  game_genre?: string | null
 }

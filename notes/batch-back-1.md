@@ -32,7 +32,7 @@ Branch `feat/mail-guide-and-genre-back` from `origin/master` `69455ba`. Local co
   - `createTeam` always writes `cover_mode` / `game_genre` (default `engine` / `null`).
   - `updateTeamJamListing` writes them only when the client sends `coverMode` or `gameGenre`, so older forms do not reset a cover.
   - Both retry without the cover columns when the DB has not migrated yet (`isMissingColumnError`), so this code is safe on prod before the migration.
-- Selects: `TEAMS_READABLE_COLUMNS` / `TEAMS_PUBLIC_COLUMNS` were **not** changed on purpose: adding columns there would break every teams read on prod until the migration runs there. Read the cover with `TEAM_COVER_COLUMNS` (`"cover_mode, game_genre"`), or add it to those lists in the same release as the prod migration.
+- Selects: after the prod migration, `cover_mode, game_genre` were added to `TEAMS_READABLE_COLUMNS` (`lib/team-discord.ts`) and `TEAMS_PUBLIC_COLUMNS` (`lib/teams-public.ts`), and optional `cover_mode` / `game_genre` to `TeamRow` (`lib/db-types.ts`). Other teams selects in `lib/` and `app/actions/` only read ids, names or owners and do not need the cover.
 
 ## Contract for Sentinelle
 
@@ -50,3 +50,14 @@ Branch `feat/mail-guide-and-genre-back` from `origin/master` `69455ba`. Local co
 - `tsc --noEmit`: 0 errors.
 - `next build --webpack` with placeholder env vars set in the process only: pass.
 - No change to `components/**`, `public/art/**` or `lib/v4-art.ts`.
+
+## Follow-up after approval (23 Dec 2026, 19:16 Paris time)
+
+- Prod migration applied on **production `loegnuaklxacxfkjcvdr`** with `apply_migration` (recorded version `20261223181737 team_cover_genre`, 19:17 Paris time). The SQL is identical to the staging file (same MD5).
+- Verified read-only on prod:
+  - `cover_mode text NOT NULL DEFAULT 'engine'` and `game_genre text NULL`.
+  - Constraints `teams_cover_mode_check`, `teams_game_genre_check`, `teams_cover_genre_required_check` (`cover_mode <> 'genre' OR game_genre IS NOT NULL`).
+  - `has_column_privilege` SELECT = true for anon and authenticated on both columns.
+  - 3 teams, all 3 with `cover_mode = 'engine'` and `game_genre` NULL.
+- Branch rebased onto `origin/master` `459b768` without conflict.
+- Not merged into `master` (handled by Capitaine).
