@@ -149,6 +149,9 @@ export function TeamAnnouncementPublic({
             nowMs={nowMs}
             coverMode={team.cover_mode ?? null}
             gameGenre={team.game_genre ?? null}
+            cardStyle={team.card_style ?? null}
+            accentColor={team.accent_color ?? null}
+            listingTags={team.listing_tags ?? null}
           />
 
           <StickyPageTabs

@@ -10,6 +10,8 @@ import { engineOptionKey, languageOptionLabel } from "@/lib/constants"
 import { TagIconRow, TagMark } from "@/components/tag-icon"
 import { getJamListingStatus, type JamListingStatus } from "@/lib/jam-calendar-status"
 import { squadCoverSrc } from "@/lib/v4-art"
+import type { AccentColor, CardStyle } from "@/lib/team-style-schema"
+import { formatListingTagsText, normalizeAccentColor, normalizeCardStyle, normalizeListingTags } from "@/lib/team-style-ui"
 
 type RoleBadge = {
   label: string
@@ -50,6 +52,9 @@ export type TeamCardData = {
   /** Optional cover choice: "genre" uses the game style art, anything else the engine art. */
   cover_mode?: "engine" | "genre" | null
   game_genre?: string | null
+  card_style?: CardStyle | null
+  accent_color?: AccentColor | null
+  listing_tags?: string[] | null
 }
 
 const LANG_CODE: Record<string, string> = {
@@ -204,46 +209,75 @@ export function TeamCard({
   const hasEngineIcon = ["godot", "unity", "unreal", "gamemaker", "construct", "defold", "gdevelop"].includes(engineKey)
   const coverSrc = squadCoverSrc(team.id, team.engine, team.cover_mode, team.game_genre)
   const timing = formatSquadCardTiming(team.jamStartDate, team.jamEndDate, jamStatus)
+  const cardStyle = normalizeCardStyle(team.card_style)
+  const accentColor = normalizeAccentColor(team.accent_color)
+  const listingTagsText = formatListingTagsText(normalizeListingTags(team.listing_tags))
 
   return (
     <article
+      data-squad-accent={accentColor}
       className={cn(
-        "group relative flex h-full min-w-0 flex-row overflow-hidden rounded-2xl border border-border/70 bg-card transition-colors hover:border-teal motion-reduce:transition-none dark:border-white/[0.08] sm:flex-col",
+        "group relative flex h-full min-w-0 overflow-hidden rounded-2xl border border-border/70 bg-card transition-colors hover:border-[var(--squad-accent)] motion-reduce:transition-none dark:border-white/[0.08]",
+        cardStyle === "minimal" ? "flex-col" : "flex-row sm:flex-col",
         "has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-ring has-[h3_a:focus-visible]:ring-offset-2 has-[h3_a:focus-visible]:ring-offset-background",
         isRecommended && "border-teal",
       )}
     >
-      {/* Illustrated SVG cover: left column on mobile (<640px), 16:9 top banner on desktop (>=640px) */}
-      <div className="relative w-[104px] shrink-0 overflow-hidden border-r border-border/60 bg-muted/30 dark:border-white/[0.07] min-[380px]:w-28 sm:aspect-[16/9] sm:w-full sm:border-b sm:border-r-0">
-        <img
-          src={coverSrc}
-          alt=""
-          aria-hidden="true"
-          className="size-full object-cover"
-        />
-        {isRecommended ? (
+      {cardStyle === "minimal" ? (
+        <div className="h-1 w-full shrink-0 bg-[var(--squad-accent)]" aria-hidden="true" />
+      ) : (
+        /* Illustrated SVG cover: left column on mobile (<640px), 16:9 top banner on desktop (>=640px) */
+        <div className="relative w-[104px] shrink-0 overflow-hidden border-r-2 border-r-[var(--squad-accent)] bg-muted/30 min-[380px]:w-28 sm:aspect-[16/9] sm:w-full sm:border-b-2 sm:border-r-0 sm:border-b-[var(--squad-accent)]">
+          <img
+            src={coverSrc}
+            alt=""
+            aria-hidden="true"
+            className="size-full object-cover"
+          />
+          {isRecommended ? (
+            <span
+              aria-label="Perfect match for your profile"
+              className="pointer-events-none absolute right-2.5 top-2.5 hidden items-center gap-1 rounded-full border border-teal/50 bg-background/90 px-2.5 py-0.5 text-base font-extrabold text-teal sm:inline-flex"
+            >
+              <Target className="size-4" aria-hidden />
+              Match
+            </span>
+          ) : null}
           <span
-            aria-label="Perfect match for your profile"
-            className="pointer-events-none absolute right-2.5 top-2.5 hidden items-center gap-1 rounded-full border border-teal/50 bg-background/90 px-2.5 py-0.5 text-base font-extrabold text-teal sm:inline-flex"
+            className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-lg bg-background/85 px-2 py-0.5 text-base font-extrabold tabular-nums text-foreground backdrop-blur-[2px] sm:bottom-2.5 sm:left-auto sm:right-2.5 sm:px-2.5"
           >
-            <Target className="size-4" aria-hidden />
-            Match
+            <UsersRound className="size-4 text-[var(--squad-accent)]" aria-hidden />
+            <span>
+              {team.members}/{totalSeats}
+            </span>
+            <span className="sr-only"> seats filled</span>
           </span>
-        ) : null}
-        <span
-          className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-lg bg-background/85 px-2 py-0.5 text-base font-extrabold tabular-nums text-foreground backdrop-blur-[2px] sm:bottom-2.5 sm:left-auto sm:right-2.5 sm:px-2.5"
-        >
-          <UsersRound className="size-4 text-teal" aria-hidden />
-          <span>
-            {team.members}/{totalSeats}
-          </span>
-          <span className="sr-only"> seats filled</span>
-        </span>
-      </div>
+        </div>
+      )}
 
       {/* Body */}
       <div className="flex min-w-0 flex-1 flex-col gap-2 p-3.5 sm:p-4">
         <div className="min-w-0">
+          {cardStyle === "minimal" ? (
+            <div className="mb-1 flex min-w-0 items-center justify-between gap-2 text-base font-extrabold tabular-nums text-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <UsersRound className="size-4 text-[var(--squad-accent)]" aria-hidden />
+                <span>
+                  {team.members}/{totalSeats}
+                </span>
+                <span className="sr-only"> seats filled</span>
+              </span>
+              {isRecommended ? (
+                <span
+                  aria-label="Perfect match for your profile"
+                  className="inline-flex items-center gap-1 text-base font-extrabold text-teal"
+                >
+                  <Target className="size-4" aria-hidden />
+                  Match
+                </span>
+              ) : null}
+            </div>
+          ) : null}
           <h3 className="min-w-0 text-lg font-extrabold leading-snug text-foreground">
             <Link
               prefetch={false}
@@ -259,6 +293,11 @@ export function TeamCard({
             {hasEngineIcon ? <TagMark kind="engine" value={team.engine} size="xs" /> : null}
             <span className="min-w-0 truncate">{jamLabel}</span>
           </p>
+          {listingTagsText ? (
+            <p className="mt-1 min-w-0 truncate text-base text-muted-foreground">
+              {listingTagsText}
+            </p>
+          ) : null}
         </div>
 
         {/* Open roles */}

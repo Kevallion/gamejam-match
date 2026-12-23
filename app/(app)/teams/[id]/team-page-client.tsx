@@ -15,6 +15,7 @@ import { fetchTeamDiscordLink, TEAMS_READABLE_COLUMNS } from "@/lib/team-discord
 import { anonymousMemberRows, fetchTeamMemberCounts } from "@/lib/team-member-counts"
 import { formatTeamToCardData, type TeamRowDb } from "@/lib/team-utils"
 import type { TeamCardData } from "@/components/team-card"
+import type { AccentColor, CardStyle } from "@/lib/team-style-schema"
 import { MessageCircle } from "lucide-react"
 import { toast } from "sonner"
 import { ROLE_STYLES } from "@/lib/constants"
@@ -54,6 +55,9 @@ type SquadViewData = {
   /** Optional until the cover columns ship; missing values fall back to engine art. */
   cover_mode?: "engine" | "genre" | null
   game_genre?: string | null
+  card_style?: CardStyle | null
+  accent_color?: AccentColor | null
+  listing_tags?: string[] | null
 }
 
 type SquadMember = SquadMemberView
@@ -229,7 +233,7 @@ export function TeamPageClient() {
 
       const { data: teamData, error: teamDataError } = await supabase
         .from("teams")
-        .select("id, user_id, team_name, game_name, description, engine, language, jam_start_date, jam_end_date, created_at, cover_mode, game_genre")
+        .select("id, user_id, team_name, game_name, description, engine, language, jam_start_date, jam_end_date, created_at, cover_mode, game_genre, card_style, accent_color, listing_tags")
         .eq("id", teamId)
         .single()
 
@@ -581,6 +585,9 @@ export function TeamPageClient() {
               nowMs={clockMs}
               coverMode={squad.cover_mode ?? null}
               gameGenre={squad.game_genre ?? null}
+              cardStyle={squad.card_style ?? null}
+              accentColor={squad.accent_color ?? null}
+              listingTags={squad.listing_tags ?? null}
               end={
                 isOwner && !xpClaimed && clockMs !== null && isJamFinished ? (
                   <ClaimJamXpButton

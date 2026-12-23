@@ -1000,3 +1000,18 @@ html[data-consent-open] body {
 .font-emoji {
   font-family: var(--font-sans), "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
 }
+
+/* S8 squad listing accents (DS-1 curated AA/AAA dark + warm-cream light tokens) */
+[data-squad-accent="teal"] { --squad-accent: #43c6b9; --squad-on-accent: #0a2120; }
+[data-squad-accent="lavender"] { --squad-accent: #b4a5f8; --squad-on-accent: #171128; }
+[data-squad-accent="amber"] { --squad-accent: #e8b454; --squad-on-accent: #231703; }
+[data-squad-accent="rose"] { --squad-accent: #ec89b0; --squad-on-accent: #240a16; }
+[data-squad-accent="sky"] { --squad-accent: #6cc2ef; --squad-on-accent: #071f2b; }
+[data-squad-accent="neutral"] { --squad-accent: #9b96ad; --squad-on-accent: #13111c; }
+
+.light [data-squad-accent="teal"] { --squad-accent: #0f766e; --squad-on-accent: #faf7f2; }
+.light [data-squad-accent="lavender"] { --squad-accent: #5b42b8; --squad-on-accent: #faf7f2; }
+.light [data-squad-accent="amber"] { --squad-accent: #965f08; --squad-on-accent: #faf7f2; }
+.light [data-squad-accent="rose"] { --squad-accent: #a12f62; --squad-on-accent: #faf7f2; }
+.light [data-squad-accent="sky"] { --squad-accent: #0c6591; --squad-on-accent: #faf7f2; }
+.light [data-squad-accent="neutral"] { --squad-accent: #575266; --squad-on-accent: #faf7f2; }
