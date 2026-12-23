@@ -47,6 +47,9 @@ export type TeamCardData = {
   createdAt?: string | null
   /** Linked row in external_jams — jam name links to itch.io when url is set */
   itchJam?: { title: string | null; url: string | null } | null
+  /** Optional cover choice: "genre" uses the game style art, anything else the engine art. */
+  cover_mode?: "engine" | "genre" | null
+  game_genre?: string | null
 }
 
 const LANG_CODE: Record<string, string> = {
@@ -199,7 +202,7 @@ export function TeamCard({
   const jamLabel = (team.itchJam?.title?.trim() || team.jam || "").trim() || "Open project"
   const engineKey = engineOptionKey(team.engine)
   const hasEngineIcon = ["godot", "unity", "unreal", "gamemaker", "construct", "defold", "gdevelop"].includes(engineKey)
-  const coverSrc = squadCoverSrc(team.id, team.engine)
+  const coverSrc = squadCoverSrc(team.id, team.engine, team.cover_mode, team.game_genre)
   const timing = formatSquadCardTiming(team.jamStartDate, team.jamEndDate, jamStatus)
 
   return (

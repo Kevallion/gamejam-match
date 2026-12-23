@@ -33,6 +33,8 @@ export type TeamRowDb = {
   jam_id?: string | null
   jam_start_date?: string | null
   jam_end_date?: string | null
+  cover_mode?: "engine" | "genre" | null
+  game_genre?: string | null
   created_at?: string | null
 }
 
@@ -81,5 +83,7 @@ export function formatTeamToCardData(t: TeamRowDb): TeamCardData {
     jamStartDate: t.jam_start_date ?? null,
     jamEndDate: t.jam_end_date ?? null,
     createdAt: t.created_at ?? null,
+    cover_mode: t.cover_mode === "genre" ? "genre" : "engine",
+    game_genre: t.game_genre ?? null,
   }
 }

@@ -44,6 +44,8 @@ export type RawSquadRow = {
   looking_for: unknown
   jam_start_date?: string | null
   jam_end_date?: string | null
+  cover_mode?: "engine" | "genre" | null
+  game_genre?: string | null
   created_at?: string | null
   jam_id?: string | null
   external_jams?:
@@ -240,5 +242,7 @@ export function formatSquadToTeamCardData(
     jamEndDate: row.jam_end_date ?? null,
     createdAt: row.created_at ?? null,
     itchJam: ext ? { title: ext.title ?? null, url: safeExtUrl } : null,
+    cover_mode: row.cover_mode === "genre" ? "genre" : "engine",
+    game_genre: row.game_genre ?? null,
   }
 }

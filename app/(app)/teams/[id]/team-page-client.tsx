@@ -51,6 +51,9 @@ type SquadViewData = {
   jam_start_date: string | null
   jam_end_date: string | null
   created_at: string | null
+  /** Optional until the cover columns ship; missing values fall back to engine art. */
+  cover_mode?: "engine" | "genre" | null
+  game_genre?: string | null
 }
 
 type SquadMember = SquadMemberView
@@ -226,7 +229,7 @@ export function TeamPageClient() {
 
       const { data: teamData, error: teamDataError } = await supabase
         .from("teams")
-        .select("id, user_id, team_name, game_name, description, engine, language, jam_start_date, jam_end_date, created_at")
+        .select("id, user_id, team_name, game_name, description, engine, language, jam_start_date, jam_end_date, created_at, cover_mode, game_genre")
         .eq("id", teamId)
         .single()
 
@@ -576,6 +579,8 @@ export function TeamPageClient() {
               jamEndDate={squad.jam_end_date}
               createdAt={squad.created_at}
               nowMs={clockMs}
+              coverMode={squad.cover_mode ?? null}
+              gameGenre={squad.game_genre ?? null}
               end={
                 isOwner && !xpClaimed && clockMs !== null && isJamFinished ? (
                   <ClaimJamXpButton

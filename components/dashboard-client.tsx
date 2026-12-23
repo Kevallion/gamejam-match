@@ -105,6 +105,8 @@ type TeamRow = {
     | null
   jam_start_date?: string | null
   jam_end_date?: string | null
+  cover_mode?: "engine" | "genre" | null
+  game_genre?: string | null
   created_at?: string | null
   team_members?: { count?: number | null }[]
 }
@@ -557,6 +559,8 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
       createdAt: t.created_at ?? null,
       teamVibe: t.team_vibe ?? null,
       expiresAt: t.expires_at ?? null,
+      cover_mode: t.cover_mode === "genre" ? "genre" : "engine",
+      game_genre: t.game_genre ?? null,
     }
   }
 

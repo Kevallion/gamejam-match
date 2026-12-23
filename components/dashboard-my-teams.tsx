@@ -70,6 +70,8 @@ export type TeamData = {
   isOwner: boolean
   jamStartDate?: string | null
   jamEndDate?: string | null
+  cover_mode?: "engine" | "genre" | null
+  game_genre?: string | null
   createdAt?: string | null
   teamVibe?: string | null
   expiresAt?: string | null
