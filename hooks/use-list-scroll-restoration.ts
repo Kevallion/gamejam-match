@@ -73,29 +73,48 @@ export function useListScrollRestoration(listId: string, ready: boolean) {
     if (!ready) return
     const y = readY(listId)
     if (y == null || y === 0) return
+    const initialPathname = window.location.pathname
     let cancelled = false
-    const apply = () => {
+    let frame = 0
+    let observer: ResizeObserver | null = null
+    let timers: number[] = []
+    const interactionEvents = ["pointerdown", "mousedown", "wheel", "touchstart", "touchmove", "keydown"] as const
+    const listenerOptions: AddEventListenerOptions = { passive: true, capture: true }
+    // Restoration is a short one-shot window. Any user interaction, a route
+    // change or the end of the window tears everything down so focusin or
+    // layout changes can never scroll the page back while browsing.
+    const stopRestoring = () => {
       if (cancelled) return
-      if (Math.abs(window.scrollY - y) > 1) {
-        window.scrollTo(0, y)
+      cancelled = true
+      cancelAnimationFrame(frame)
+      observer?.disconnect()
+      window.removeEventListener("focusin", apply)
+      for (const type of interactionEvents) window.removeEventListener(type, stopRestoring, listenerOptions)
+      for (const id of timers) window.clearTimeout(id)
+      timers = []
+    }
+    function apply() {
+      if (cancelled) return
+      if (window.location.pathname !== initialPathname) {
+        stopRestoring()
+        return
+      }
+      if (Math.abs(window.scrollY - (y as number)) > 1) {
+        window.scrollTo(0, y as number)
       }
     }
+    for (const type of interactionEvents) window.addEventListener(type, stopRestoring, listenerOptions)
     apply()
-    const frame = requestAnimationFrame(() => {
+    frame = requestAnimationFrame(() => {
       apply()
-      requestAnimationFrame(apply)
+      frame = requestAnimationFrame(apply)
     })
-    const observer = new ResizeObserver(() => apply())
+    observer = new ResizeObserver(() => apply())
     observer.observe(document.documentElement)
     // Focus restoration on the opened card can scroll it into view after our first apply.
     window.addEventListener("focusin", apply)
-    const timers = [50, 100, 200, 400, 800, 1200].map((ms) => window.setTimeout(apply, ms))
-    return () => {
-      cancelled = true
-      cancelAnimationFrame(frame)
-      observer.disconnect()
-      window.removeEventListener("focusin", apply)
-      for (const id of timers) window.clearTimeout(id)
-    }
+    timers = [50, 100, 200, 400, 800, 1200].map((ms) => window.setTimeout(apply, ms))
+    timers.push(window.setTimeout(stopRestoring, 1250))
+    return stopRestoring
   }, [listId, ready])
 }
