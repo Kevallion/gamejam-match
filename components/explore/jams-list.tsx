@@ -23,6 +23,8 @@ export type JamRow = {
   recruiting_squads_count: number
   host?: string | null
   joined_count?: number
+  /** Safe absolute http(s) cover URL from itch.io, or null (fall back to local art). */
+  image_url?: string | null
 }
 
 type LoadState = "loading" | "ready" | "error"
@@ -104,6 +106,9 @@ function normalizeUpcomingJams(raw: unknown, nowMs: number): JamRow[] {
           : 0
     const joinedCount = Number.isFinite(joinedRaw) && joinedRaw > 0 ? Math.floor(joinedRaw) : 0
 
+    const imageRaw =
+      typeof row.imageUrl === "string" ? row.imageUrl : typeof row.image_url === "string" ? row.image_url : null
+
     items.push({
       id,
       slug: typeof row.slug === "string" ? row.slug : null,
@@ -115,6 +120,7 @@ function normalizeUpcomingJams(raw: unknown, nowMs: number): JamRow[] {
       recruiting_squads_count: recruitingSquadsCount,
       host: hostRaw || null,
       joined_count: joinedCount,
+      image_url: toSafeExternalUrl(imageRaw),
     })
   }
   return items
