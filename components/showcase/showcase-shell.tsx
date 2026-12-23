@@ -61,7 +61,7 @@ const PANELS: Panel[] = [
       { href: "/create-team", label: "Form a squad", primary: true },
       { href: dashboardHref("inbox"), label: "Open inbox" },
     ],
-    preview: { url: "gamejamcrew.com/find-members", component: MockInviteModal, cursor: { x: "75%", y: "72%" }, cursorLabel: "Sending invite", accent: "border-border/60 dark:border-white/[0.08]" },
+    preview: { url: "gamejamcrew.com/teams?tab=jammers", component: MockInviteModal, cursor: { x: "70%", y: "86%" }, cursorLabel: "Sending invite", accent: "border-border/60 dark:border-white/[0.08]" },
   },
   {
     id: "jam",
@@ -76,7 +76,7 @@ const PANELS: Panel[] = [
       { href: dashboardHref(), label: "Open dashboard", primary: true },
       { href: dashboardHref("achievements"), label: "See rewards" },
     ],
-    preview: { url: "gamejamcrew.com/dashboard", component: MockDashboard, cursor: { x: "72%", y: "56%" }, cursorLabel: "Accepting SynthWave_Alex", accent: "border-border/60 dark:border-white/[0.08]" },
+    preview: { url: "gamejamcrew.com/dashboard", component: MockDashboard, cursor: { x: "30%", y: "85%" }, cursorLabel: "Accepting SynthWave_Alex", accent: "border-border/60 dark:border-white/[0.08]" },
   },
 ]
 
