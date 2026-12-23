@@ -1,293 +1,179 @@
+/* eslint-disable @next/next/no-img-element */
 "use client"
 
-import {
-  UsersRound,
-  Inbox,
-  UserRoundSearch,
-  Trophy,
-  Settings,
-  Bell,
-  Gamepad2,
-  Check,
-  X,
-  Send,
-  Clock,
-  MessageSquareText,
-} from "lucide-react"
+import { Bell, Check, Gamepad2, Plus, Search, UsersRound, X } from "lucide-react"
+import { cn } from "@/lib/utils"
 
-const AVATAR_COLORS: Record<string, string> = {
-  PixelDev42: "from-teal/70 to-primary/70",
-  "SynthWave_Alex": "from-mint/70 to-teal/70",
+/**
+ * HOW-IT-WORKS-VISUALS: Mock 3 mirrors the current v4 dashboard: app top bar with
+ * Home / Dashboard / Explore / Squad, greeting header, flat "Needs you" hairline list
+ * with an application to accept, and flat "My squads" rows with illustrated tiles.
+ */
+
+const NAV = [
+  { label: "Home", active: false },
+  { label: "Dashboard", active: true },
+  { label: "Explore", active: false },
+  { label: "Squad", active: false },
+]
+
+const SQUADS = [
+  { name: "Neon Runners", jam: "GMTK Game Jam 2026", tile: "/art/tile-moss-mirrors.svg", members: 3, seats: 4, captain: true, status: "Recruiting" },
+  { name: "Tide Ledger", jam: "Ludum Dare 59", tile: "/art/tile-tide-ledger.svg", members: 4, seats: 4, captain: false, status: "Squad complete" },
+]
+
+function MockTopBar() {
+  return (
+    <div className="border-b border-border/60 bg-card dark:border-white/[0.07]">
+      <div className="mx-auto flex min-h-16 w-full items-center gap-3 px-6 py-2">
+        <span className="flex min-h-11 shrink-0 items-center gap-2">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-primary text-primary-foreground">
+            <Gamepad2 className="size-6" aria-hidden />
+          </span>
+          <span className="font-display text-lg font-extrabold tracking-tight text-foreground">GameJamCrew</span>
+        </span>
+        <div className="ml-2 flex items-center gap-2">
+          {NAV.map((item) => (
+            <span
+              key={item.label}
+              className={cn(
+                "inline-flex min-h-11 items-center rounded-xl border px-3 text-base font-extrabold xl:px-4",
+                item.active ? "border-teal/55 bg-teal/15 text-teal" : "border-transparent text-muted-foreground",
+              )}
+            >
+              {item.label}
+            </span>
+          ))}
+        </div>
+        <div className="ml-auto flex items-center gap-2">
+          <span className="hidden h-11 w-48 items-center gap-2 rounded-xl border border-border/70 bg-background px-3 text-base text-muted-foreground xl:inline-flex">
+            <Search className="size-4" aria-hidden />
+            Search
+          </span>
+          <span className="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-[var(--neo-shadow)] bg-pink px-4 text-base font-extrabold text-pink-foreground">
+            <Plus className="size-5" aria-hidden />
+            Create
+          </span>
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-background text-foreground">
+            <Bell className="size-5" aria-hidden />
+          </span>
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-teal/15 text-base font-extrabold text-foreground">
+            PD
+          </span>
+        </div>
+      </div>
+    </div>
+  )
 }
 
-function InitialsAvatar({ name, className }: { name: string; className?: string }) {
-  const initials = name
-    .replace(/_/g, " ")
-    .split(/[\s_]/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0].toUpperCase())
-    .join("")
-  const gradient = AVATAR_COLORS[name] ?? "from-lavender/70 to-primary/70"
+function SectionTitle({ title, meta, action }: { title: string; meta?: string; action?: string }) {
   return (
-    <div
-      aria-label={name}
-      className={`flex items-center justify-center rounded-full bg-gradient-to-br text-base font-bold text-white ${gradient} ${className ?? ""}`}
-    >
-      {initials}
+    <div className="mb-3 flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+      <p className="text-2xl font-extrabold tracking-tight text-foreground">{title}</p>
+      {meta ? <span className="text-base font-bold tabular-nums text-muted-foreground">{meta}</span> : null}
+      {action ? <span className="ml-auto text-base font-bold text-teal">{action}</span> : null}
     </div>
   )
 }
 
 export function MockDashboard() {
   return (
-    <div className="bg-background text-foreground">
-      {/* Navbar */}
-      <header className="flex h-12 items-center justify-between border-b border-border/50 bg-background/80 px-4 backdrop-blur-sm">
-        <div className="flex items-center gap-2">
-          <div className="flex size-7 items-center justify-center rounded-lg bg-primary/15">
-            <Gamepad2 className="size-3.5 text-primary" />
+    <div className="min-w-0 bg-background text-foreground">
+      <MockTopBar />
+      <div className="mx-auto w-full max-w-6xl px-6 pb-8 pt-6">
+        <div className="mb-8 flex min-w-0 flex-wrap items-end justify-between gap-4 border-b border-border/60 pb-6 dark:border-white/[0.07]">
+          <div className="min-w-0">
+            <p className="text-base font-bold text-muted-foreground">Wednesday, Dec 23</p>
+            <p className="text-3xl font-extrabold tracking-tight text-foreground">Hey PixelDev, ready to jam?</p>
           </div>
-          <span className="text-base font-extrabold tracking-tight text-foreground">GameJamCrew</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <Bell className="size-4 text-muted-foreground" />
-            <span className="absolute -right-0.5 -top-0.5 flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-75" />
-              <span className="relative inline-flex size-2 rounded-full bg-primary" />
-            </span>
-          </div>
-          <InitialsAvatar name="PixelDev42" className="size-7 ring-2 ring-border/40" />
-        </div>
-      </header>
-
-      {/* Identity Header with XP bar */}
-      <section className="px-4 pt-4">
-        <div className="overflow-hidden rounded-2xl border border-border/50 bg-card/80 backdrop-blur-sm">
-          {/* XP Progress bar */}
-          <div className="h-1 w-full bg-muted/50">
-            <div
-              className="h-full bg-teal"
-              style={{ width: "68%" }}
-            />
-          </div>
-          <div className="flex items-center gap-3 p-4">
-            <InitialsAvatar
-              name="PixelDev42"
-              className="size-12 shrink-0 rounded-xl ring-2 ring-border/30 text-base"
-            />
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <p className="break-normal text-base font-semibold tracking-tight text-foreground">
-                  PixelDev42
-                </p>
-                <span className="shrink-0 rounded-full border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 text-base font-bold text-amber-600 dark:text-amber-400">
-                  Lv. 7
-                </span>
-              </div>
-              <p className="mt-0.5 text-base text-muted-foreground">
-                Seasoned Jammer
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3 KPI Cards */}
-      <div className="grid grid-cols-1 gap-2 px-4 pt-3 min-[480px]:grid-cols-3">
-        {/* Teams KPI */}
-        <div className="rounded-xl border border-teal/20 bg-teal/5 p-2.5">
-          <div className="flex items-center gap-2">
-            <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-teal/15">
-              <UsersRound className="size-3.5 text-teal" />
-            </div>
-            <div>
-              <p className="text-base font-medium text-muted-foreground">Squads</p>
-              <p className="text-base font-bold tabular-nums">2</p>
-            </div>
-          </div>
+          <span className="inline-flex min-h-11 items-center rounded-xl border border-teal bg-teal px-4 text-base font-extrabold text-teal-foreground">
+            Post availability
+          </span>
         </div>
 
-        {/* Activity KPI */}
-        <div className="rounded-xl border border-peach/20 bg-peach/5 p-2.5">
-          <div className="flex items-center gap-2">
-            <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-peach/15">
-              <Inbox className="size-3.5 text-peach" />
-            </div>
-            <div>
-              <p className="text-base font-medium text-muted-foreground">Activity</p>
-              <p className="text-base font-bold tabular-nums">5</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Availability KPI */}
-        <div className="rounded-xl border border-lavender/20 bg-lavender/5 p-2.5">
-          <div className="flex items-center gap-2">
-            <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-lavender/15">
-              <UserRoundSearch className="size-3.5 text-lavender" />
-            </div>
-            <div>
-              <p className="text-base font-medium text-muted-foreground">Available</p>
-              <p className="text-base font-bold tabular-nums">1</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Tabs */}
-      <div className="px-4 pt-4">
-        <div className="flex min-w-0 flex-wrap gap-1 rounded-xl border border-border/50 bg-muted/30 p-1">
-          {[
-            { icon: UsersRound, label: "Squads", color: "text-teal", active: false },
-            { icon: Inbox, label: "Inbox", color: "text-peach", active: true },
-            { icon: UserRoundSearch, label: "Available", color: "text-lavender", active: false },
-            { icon: Trophy, label: "Rewards", color: "text-peach", active: false },
-            { icon: Settings, label: "Settings", color: "text-muted-foreground", active: false },
-          ].map((tab) => (
-            <div
-              key={tab.label}
-              className={`flex flex-1 items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-base font-semibold ${
-                tab.active
-                  ? "border border-peach/30 bg-background/80 text-peach shadow-sm"
-                  : "text-muted-foreground"
-              }`}
-            >
-              <tab.icon className={`size-3 ${tab.active ? tab.color : ""}`} />
-              <span className="hidden sm:inline">{tab.label}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Inbox - Incoming Applications */}
-      <div className="px-4 pt-4">
-        <div className="rounded-2xl border border-border/50 bg-card/50 p-4">
-          <div className="mb-3 flex items-center gap-3">
-            <div className="flex size-8 items-center justify-center rounded-xl bg-mint/15">
-              <Inbox className="size-4 text-mint" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-foreground">Incoming Applications</h2>
-              <p className="text-base text-muted-foreground">Players who want to join your squads</p>
-            </div>
-            <span className="ml-auto rounded-full bg-mint px-2 py-0.5 text-base font-bold text-mint-foreground">
-              1 pending
-            </span>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            {[
-              { name: "SynthWave_Alex", team: "Neon Runners", role: "Developer", roleEmoji: "< >", roleColor: "bg-teal/15 text-teal", time: "2h ago" },
-            ].map((app, i) => (
-              <div
-                key={i}
-                className="group relative overflow-hidden rounded-xl border border-border/50 bg-card transition-colors hover:border-mint/30"
-              >
-                {/* Top accent line on hover */}
-                <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-mint/60 via-teal/40 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
-                
-                <div className="flex flex-col gap-3 p-3">
-                  {/* Top row: avatar + user info */}
-                  <div className="flex items-start gap-3">
-                    <div className="relative">
-                      <InitialsAvatar
-                        name={app.name}
-                        className="size-9 shrink-0 ring-2 ring-mint/20"
-                      />
-                      {/* Online dot */}
-                      <span className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full border-2 border-card bg-mint" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <h3 className="text-base font-bold text-foreground">{app.name}</h3>
-                        <span className={`rounded-full px-1.5 py-0.5 text-base font-semibold ${app.roleColor}`}>
-                          {app.roleEmoji} {app.role}
-                        </span>
-                      </div>
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-base text-muted-foreground">
-                        <span>
-                          Applying to <span className="font-semibold text-foreground">{app.team}</span>
-                        </span>
-                        <span className="inline-flex items-center gap-0.5">
-                          <Clock className="size-3" />
-                          {app.time}
-                        </span>
-                      </div>
-                    </div>
+        <div className="grid min-w-0 gap-10 lg:grid-cols-12 lg:items-start">
+          <section className="min-w-0 lg:col-span-7">
+            <SectionTitle title="Needs you" meta="1 to answer" action="Open inbox" />
+            <p className="mb-1 flex items-center gap-2 text-base font-extrabold text-muted-foreground">
+              Applications to review
+              <span className="font-bold tabular-nums text-foreground">1</span>
+            </p>
+            <ul className="flex flex-col divide-y divide-border/60 border-y border-border/60 dark:divide-white/[0.07] dark:border-white/[0.07]">
+              <li className="flex min-w-0 flex-col gap-3 py-3.5 xl:flex-row xl:items-center">
+                <div className="flex min-w-0 flex-1 items-start gap-3">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-mint/20 text-base font-extrabold text-foreground">
+                    SA
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-base font-extrabold text-foreground [overflow-wrap:anywhere]">
+                      SynthWave_Alex applied to Neon Runners
+                    </p>
+                    <p className="text-base text-muted-foreground [overflow-wrap:anywhere]">
+                      Developer <span aria-hidden>·</span> “Happy to help with gameplay and tools in Unity.”
+                    </p>
                   </div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <span className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-teal bg-teal px-4 text-base font-extrabold text-teal-foreground">
+                    <Check className="size-4" aria-hidden /> Accept
+                  </span>
+                  <span className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-background px-4 text-base font-bold text-foreground">
+                    <X className="size-4" aria-hidden /> Decline
+                  </span>
+                </div>
+              </li>
+              <li className="flex min-w-0 flex-col gap-3 py-3.5 xl:flex-row xl:items-center">
+                <div className="min-w-0 flex-1">
+                  <p className="text-base font-extrabold text-foreground">You are invited to Lantern Drift</p>
+                  <p className="text-base text-muted-foreground">
+                    Audio seat <span aria-hidden>·</span> Brackeys Game Jam 2026.2
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <span className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-teal bg-teal px-4 text-base font-extrabold text-teal-foreground">
+                    <Check className="size-4" aria-hidden /> Accept
+                  </span>
+                  <span className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-background px-4 text-base font-bold text-foreground">
+                    <X className="size-4" aria-hidden /> Decline
+                  </span>
+                </div>
+              </li>
+            </ul>
+          </section>
 
-                  {/* Motivation box */}
-                  <div className="relative overflow-hidden rounded-lg bg-secondary/50">
-                    <div className="absolute inset-y-0 left-0 w-0.5 bg-gradient-to-b from-mint/60 to-lavender/40" />
-                    <div className="px-3 py-2">
-                      <div className="mb-1 flex items-center gap-1 text-base font-bold text-muted-foreground/80">
-                        <MessageSquareText className="size-3" />
-                        Motivation
-                      </div>
-                      <p className="text-base leading-relaxed text-foreground/80">
-                        Super excited to join! I&apos;ve been working with Unity for 3 years…
+          <section className="min-w-0 lg:col-span-5">
+            <SectionTitle title="My squads" meta="2" />
+            <ul className="flex flex-col divide-y divide-border/60 border-y border-border/60 dark:divide-white/[0.07] dark:border-white/[0.07]">
+              {SQUADS.map((squad) => (
+                <li key={squad.name} className="flex min-w-0 flex-col gap-3 py-4">
+                  <div className="flex min-w-0 items-center gap-3.5">
+                    <img src={squad.tile} alt="" aria-hidden="true" className="size-12 shrink-0 rounded-xl object-cover" />
+                    <div className="min-w-0 flex-1">
+                      <p className="flex flex-wrap items-center gap-2">
+                        <span className="text-lg font-extrabold text-foreground [overflow-wrap:anywhere]">{squad.name}</span>
+                        <span aria-hidden className="text-muted-foreground">·</span>
+                        <span className="text-base font-bold text-muted-foreground">{squad.status}</span>
+                        {squad.captain ? (
+                          <>
+                            <span aria-hidden className="text-muted-foreground">·</span>
+                            <span className="text-base font-extrabold text-teal">Captain</span>
+                          </>
+                        ) : null}
+                      </p>
+                      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base text-muted-foreground">
+                        <span className="min-w-0 truncate">{squad.jam}</span>
+                        <span aria-hidden>·</span>
+                        <span className="inline-flex items-center gap-1.5 font-bold tabular-nums text-foreground">
+                          <UsersRound className="size-4 text-teal" aria-hidden />
+                          {squad.members}/{squad.seats}
+                        </span>
                       </p>
                     </div>
                   </div>
-
-                  {/* Action buttons */}
-                  <div className="flex items-center gap-2">
-                    <button className="flex items-center gap-1 rounded-lg bg-green-600 px-3 py-1.5 text-base font-semibold text-white shadow-sm transition-colors hover:bg-green-700">
-                      <Check className="size-3" />
-                      Accept
-                    </button>
-                    <button className="flex items-center gap-1 rounded-lg border border-red-500/50 px-3 py-1.5 text-base font-semibold text-red-600 transition-colors hover:bg-red-500/10">
-                      <X className="size-3" />
-                      Decline
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Sent Applications Section */}
-      <div className="px-4 py-4">
-        <div className="rounded-2xl border border-border/50 bg-card/50 p-4">
-          <div className="mb-3 flex items-center gap-3">
-            <div className="flex size-8 items-center justify-center rounded-xl bg-teal/15">
-              <Send className="size-4 text-teal" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-foreground">My Sent Applications</h2>
-              <p className="text-base text-muted-foreground">Track your applications to join a squad</p>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            {[
-              { team: "Dreamweaver Studio", role: "3D Artist", roleColor: "bg-peach/15 text-peach", status: "accepted" },
-              { team: "Cosmic Creators", role: "Developer", roleColor: "bg-teal/15 text-teal", status: "pending" },
-            ].map((app, i) => (
-              <div
-                key={i}
-                className="flex items-center justify-between rounded-xl border border-border/40 bg-background/50 px-3 py-2.5"
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="break-normal text-base font-medium text-foreground">{app.team}</span>
-                  <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-base font-semibold ${app.roleColor}`}>
-                    {app.role}
-                  </span>
-                </div>
-                <span className={`shrink-0 rounded-lg px-2 py-0.5 text-base font-medium ${
-                  app.status === "accepted" 
-                    ? "bg-success/10 text-success" 
-                    : "bg-muted text-muted-foreground"
-                }`}>
-                  {app.status === "accepted" ? "Accepted" : "Pending"}
-                </span>
-              </div>
-            ))}
-          </div>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </div>
     </div>
