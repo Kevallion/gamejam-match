@@ -13,6 +13,7 @@ import { StickyPageTabs, stickyPagePanelId, stickyPageTabId } from "@/components
 import { usePaged } from "@/components/explore/use-paged"
 import { engineOptionKey, engineOptionLabel } from "@/lib/constants"
 import { ICON } from "@/lib/icons"
+import { squadTileSrc, type SquadCoverMode } from "@/lib/v4-art"
 import { cn } from "@/lib/utils"
 
 /**
@@ -29,6 +30,8 @@ export type PublicLandingSquad = {
   engine: string | null
   language: string | null
   openSeats: number
+  cover_mode?: SquadCoverMode | null
+  game_genre?: string | null
 }
 
 const BTN =
@@ -300,24 +303,6 @@ function Tour() {
 /* Squads recruiting now (pager A)                                                                  */
 /* ----------------------------------------------------------------------------------------------- */
 
-const TILES = [
-  "pixel-orchard",
-  "neon-koi",
-  "cozy-crabs",
-  "lantern-drift",
-  "moss-mirrors",
-  "quiet-arcade",
-  "salt-signal",
-  "tide-ledger",
-] as const
-
-/** Stable decorative tile per squad (the v4 mockup art), picked from the squad id. */
-function tileFor(id: string): string {
-  let h = 0
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0
-  return `/landing/tiles/tile-${TILES[h % TILES.length]}.svg`
-}
-
 const LANGUAGE_CODES: Record<string, string> = {
   english: "EN",
   french: "FR",
@@ -352,7 +337,7 @@ function SquadRow({ squad }: { squad: PublicLandingSquad }) {
         aria-label={`${squad.name}, ${jam}, ${spots}`}
         className="grid h-full grid-cols-[48px_minmax(0,1fr)] items-center gap-x-4 gap-y-2 rounded-2xl border border-border/60 bg-card p-4 transition-colors hover:border-teal active:opacity-90 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal dark:border-white/[0.08] max-[560px]:px-4 max-[560px]:py-3"
       >
-        <img src={tileFor(squad.id)} alt="" width={48} height={48} className="size-12 rounded-xl" />
+        <img src={squadTileSrc(squad.id, squad.engine, squad.cover_mode, squad.game_genre)} alt="" width={48} height={48} className="size-12 rounded-xl" />
         <span className="grid min-w-0">
           <b className="truncate font-extrabold text-foreground">{squad.name}</b>
           <span className="truncate font-bold text-teal">{jam}</span>

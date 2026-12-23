@@ -22,7 +22,7 @@ async function fetchRecruitingSquads(
   // Read a few more rows than shown: full squads (no open seat) are filtered out below.
   const { data, error } = await supabase
     .from("teams")
-    .select("id, team_name, game_name, looking_for, engine, language")
+    .select("id, team_name, game_name, looking_for, engine, language, cover_mode, game_genre")
     .gt("expires_at", nowIso)
     .order("created_at", { ascending: false })
     .limit(48)
@@ -40,6 +40,8 @@ async function fetchRecruitingSquads(
         engine: (row.engine as string | null) ?? null,
         language: (row.language as string | null) ?? null,
         openSeats: Math.max(0, roles.length - members),
+        cover_mode: row.cover_mode === "engine" || row.cover_mode === "genre" ? row.cover_mode : null,
+        game_genre: (row.game_genre as string | null) ?? null,
       }
     })
     .filter((squad) => squad.openSeats > 0)
