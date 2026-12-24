@@ -71,6 +71,7 @@ import { gamificationRewardHasToast } from "@/lib/gamification-reward-types"
 import { toast } from "sonner"
 import { ENGINE_OPTIONS, EXPERIENCE_STYLES, ROLE_STYLES, parseProgrammingLanguages } from "@/lib/constants"
 import { isMissingColumnError } from "@/lib/optional-column"
+import { PROFILE_STYLE_COLUMNS } from "@/lib/profile-style-schema"
 import {
   fetchDashboardJoinRequests,
   getRecommendedTeams,
@@ -688,15 +689,21 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
           : (async () => {
           const withRoles =
             "id, has_completed_onboarding, onboarding_version, jam_id, username, avatar_url, default_role, default_engine, engine, default_language, portfolio_url, jam_style, xp, current_title, directory_visible, role, experience, experience_level, language, bio, portfolio_link, profile_roles(role, experience_level, is_primary)"
-          const withLanguages = await supabase
+          const withExtras = await supabase
             .from("profiles")
-            .select(`${withRoles}, programming_languages`)
+            .select(`${withRoles}, programming_languages, ${PROFILE_STYLE_COLUMNS}`)
             .eq("id", uid)
             .maybeSingle()
-          if (withLanguages.error && isMissingColumnError(withLanguages.error, "programming_languages")) {
+          if (
+            withExtras.error &&
+            (isMissingColumnError(withExtras.error, "programming_languages") ||
+              isMissingColumnError(withExtras.error, "banner_preset") ||
+              isMissingColumnError(withExtras.error, "profile_accent") ||
+              isMissingColumnError(withExtras.error, "profile_section_order"))
+          ) {
             return supabase.from("profiles").select(withRoles).eq("id", uid).maybeSingle()
           }
-          return withLanguages
+          return withExtras
         })(),
         fetchDashboardJoinRequests(uid, supabase),
         supabase
@@ -872,6 +879,11 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
               xp: typeof (profileData as { xp?: number | null }).xp === "number" ? (profileData as { xp: number }).xp : 0,
               current_title: (profileData as { current_title?: string | null }).current_title ?? null,
               directory_visible: (profileData as { directory_visible?: boolean | null }).directory_visible !== false,
+              banner_preset: (profileData as { banner_preset?: string | null }).banner_preset ?? null,
+              profile_accent: (profileData as { profile_accent?: string | null }).profile_accent ?? null,
+              profile_section_order: Array.isArray((profileData as { profile_section_order?: unknown }).profile_section_order)
+                ? ((profileData as { profile_section_order?: string[] | null }).profile_section_order ?? null)
+                : null,
               email_team_activity: emailPrefsResult.success ? emailPrefsResult.prefs.emailTeamActivity : null,
               email_matching_announcements: emailPrefsResult.success
                 ? emailPrefsResult.prefs.emailMatchingAnnouncements

@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { ProfileCard } from "@/components/profile-card"
 import { ProfileAvatarPicker } from "@/components/profile-avatar-picker"
+import { ProfileStylePicker } from "@/components/profile/profile-style-picker"
 import { levelFromTotalXp } from "@/lib/gamification-level"
 import { PushNotificationManager } from "@/components/push-notification-manager"
 import {
@@ -340,6 +341,10 @@ export type ProfileSettingsProfile = {
   email_preferences_available?: boolean
   /** DIR-2: false hides the profile from the member directory. Defaults to true. */
   directory_visible?: boolean | null
+  /** S7 visual profile customization. */
+  banner_preset?: string | null
+  profile_accent?: string | null
+  profile_section_order?: string[] | null
 }
 
 type ProfileSettingsProps = {
@@ -809,6 +814,18 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
                   ) : null}
                 </div>
               </div>
+              {profile ? (
+                <ProfileStylePicker
+                  key={`${profile.id}-${profile.banner_preset ?? "none"}-${profile.profile_accent ?? "teal"}`}
+                  initialBannerPreset={profile.banner_preset}
+                  initialProfileAccent={profile.profile_accent}
+                  initialSectionOrder={profile.profile_section_order}
+                  displayName={displayName}
+                  avatarUrl={avatarUrl || null}
+                  currentTitle={profile.current_title}
+                  level={levelFromTotalXp(typeof profile.xp === "number" ? profile.xp : 0)}
+                />
+              ) : null}
             </SectionCard>
 
           <SectionCard

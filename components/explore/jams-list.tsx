@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
-import { CalendarDays, ExternalLink, UsersRound } from "lucide-react"
+import { Bookmark, CalendarDays, ExternalLink, List, UsersRound } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { PagerA } from "@/components/ui/pager-a"
 import { usePaged } from "@/components/explore/use-paged"
+import { useJamBookmarks } from "@/components/explore/use-jam-bookmarks"
+import { JamCalendarView } from "@/components/explore/jam-calendar-view"
 import { cn } from "@/lib/utils"
 import { toSafeExternalUrl } from "@/lib/safe-url"
 import { buildJamDetailHref } from "@/lib/upcoming-jams-api"
@@ -23,6 +25,8 @@ export type JamRow = {
   recruiting_squads_count: number
   host?: string | null
   joined_count?: number
+  /** Safe absolute http(s) cover URL from itch.io, or null (fall back to local art). */
+  image_url?: string | null
 }
 
 type LoadState = "loading" | "ready" | "error"
@@ -104,6 +108,9 @@ function normalizeUpcomingJams(raw: unknown, nowMs: number): JamRow[] {
           : 0
     const joinedCount = Number.isFinite(joinedRaw) && joinedRaw > 0 ? Math.floor(joinedRaw) : 0
 
+    const imageRaw =
+      typeof row.imageUrl === "string" ? row.imageUrl : typeof row.image_url === "string" ? row.image_url : null
+
     items.push({
       id,
       slug: typeof row.slug === "string" ? row.slug : null,
@@ -115,6 +122,7 @@ function normalizeUpcomingJams(raw: unknown, nowMs: number): JamRow[] {
       recruiting_squads_count: recruitingSquadsCount,
       host: hostRaw || null,
       joined_count: joinedCount,
+      image_url: toSafeExternalUrl(imageRaw),
     })
   }
   return items
@@ -203,7 +211,19 @@ export function useJams(limit = 50) {
   return { jams, state, reload }
 }
 
-export function JamRows({ jams, now }: { jams: JamRow[]; now?: number }) {
+export function JamRows({
+  jams,
+  now,
+  savedSlugs,
+  pendingSlugs,
+  onToggleBookmark,
+}: {
+  jams: JamRow[]
+  now?: number
+  savedSlugs?: ReadonlySet<string>
+  pendingSlugs?: ReadonlySet<string>
+  onToggleBookmark?: (jam: JamRow) => void
+}) {
   const [mountNow] = useState(() => Date.now())
   const nowMs = now ?? mountNow
 
@@ -254,6 +274,37 @@ export function JamRows({ jams, now }: { jams: JamRow[]; now?: number }) {
                 <Link href={jamCreateSquadHref(title)} className={BTN_SECONDARY}>
                   Create a squad
                 </Link>
+                {onToggleBookmark ? (
+                  <button
+                    type="button"
+                    aria-pressed={savedSlugs?.has((jam.slug ?? jam.id).toLowerCase()) ?? false}
+                    aria-label={
+                      savedSlugs?.has((jam.slug ?? jam.id).toLowerCase())
+                        ? `Remove ${title} from saved jams`
+                        : `Save ${title}`
+                    }
+                    disabled={pendingSlugs?.has((jam.slug ?? jam.id).toLowerCase()) ?? false}
+                    onClick={() => onToggleBookmark(jam)}
+                    className={cn(
+                      BTN_SECONDARY,
+                      "px-3",
+                      savedSlugs?.has((jam.slug ?? jam.id).toLowerCase()) &&
+                        "border-teal bg-teal/10 text-foreground",
+                    )}
+                  >
+                    <Bookmark
+                      className={cn(
+                        "size-4 shrink-0",
+                        savedSlugs?.has((jam.slug ?? jam.id).toLowerCase()) &&
+                          "fill-current text-teal",
+                      )}
+                      aria-hidden
+                    />
+                    <span>
+                      {savedSlugs?.has((jam.slug ?? jam.id).toLowerCase()) ? "Saved" : "Save"}
+                    </span>
+                  </button>
+                ) : null}
                 {safeUrl ? (
                   <a
                     href={safeUrl}
@@ -323,25 +374,102 @@ export function JamsStateBlock({ state, onRetry, emptyText }: { state: LoadState
   )
 }
 
-/** Jams list with pager A: 3 rows per page on desktop (single-row sections), 4 on mobile. */
+/** Jams list with List / Monthly calendar toggle, optional Saved filter, and pager A. */
 export function JamsPaged({ heading = "Jams" }: { heading?: string }) {
   const { jams, state, reload } = useJams()
-  const paged = usePaged(jams, 3, 4)
+  const { authState, bookmarksBySlug, savedCount, pendingSlugs, toggleBookmark } = useJamBookmarks()
+  const [viewMode, setViewMode] = useState<"list" | "calendar">("list")
+  const [savedOnly, setSavedOnly] = useState(false)
+
+  const savedSlugSet = new Set(bookmarksBySlug.keys())
+  const visibleJams =
+    savedOnly && savedCount > 0
+      ? jams.filter((j) => savedSlugSet.has((j.slug ?? j.id).toLowerCase()))
+      : jams
+  const paged = usePaged(visibleJams, 3, 4, `${viewMode}|${savedOnly}`)
+
+  const handleToggle = (jam: JamRow) => {
+    const slug = jam.slug?.trim() || jam.id.trim()
+    void toggleBookmark({
+      slug,
+      title: jam.title,
+      starts_at: jam.starts_at,
+      ends_at: jam.ends_at,
+      url: jam.url,
+    })
+  }
+
   return (
     <section aria-labelledby="explore-jams-title" className="min-w-0">
-      <div className="mb-4 flex items-center gap-3">
-        <h2 id="explore-jams-title" className="text-2xl font-extrabold text-foreground">
-          {heading}
-        </h2>
-        {state === "ready" ? (
-          <span className="text-base font-bold tabular-nums text-muted-foreground">{jams.length}</span>
-        ) : null}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <h2 id="explore-jams-title" className="text-2xl font-extrabold text-foreground">
+            {heading}
+          </h2>
+          {state === "ready" ? (
+            <span className="text-base font-bold tabular-nums text-muted-foreground">
+              {visibleJams.length}
+            </span>
+          ) : null}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {authState === "signed_in" && savedCount > 0 ? (
+            <button
+              type="button"
+              aria-pressed={savedOnly}
+              onClick={() => setSavedOnly((v) => !v)}
+              className={cn(
+                BTN_SECONDARY,
+                "px-3",
+                savedOnly && "border-teal bg-teal/10 text-foreground",
+              )}
+            >
+              <Bookmark className={cn("size-4 shrink-0", savedOnly && "fill-current text-teal")} aria-hidden />
+              <span className="tabular-nums">Saved ({savedCount})</span>
+            </button>
+          ) : null}
+          <div role="group" aria-label="Jams view mode" className="inline-flex items-center gap-1">
+            <button
+              type="button"
+              aria-pressed={viewMode === "list"}
+              onClick={() => setViewMode("list")}
+              className={cn(
+                BTN_SECONDARY,
+                "px-3",
+                viewMode === "list" && "border-teal bg-teal/10 text-foreground",
+              )}
+            >
+              <List className="size-4 shrink-0" aria-hidden />
+              <span>List</span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewMode === "calendar"}
+              onClick={() => setViewMode("calendar")}
+              className={cn(
+                BTN_SECONDARY,
+                "px-3",
+                viewMode === "calendar" && "border-teal bg-teal/10 text-foreground",
+              )}
+            >
+              <CalendarDays className="size-4 shrink-0" aria-hidden />
+              <span>Calendar</span>
+            </button>
+          </div>
+        </div>
       </div>
-      {state !== "ready" || jams.length === 0 ? (
+      {state !== "ready" || visibleJams.length === 0 ? (
         <JamsStateBlock state={state} onRetry={reload} emptyText="No upcoming jams on the calendar yet" />
+      ) : viewMode === "calendar" ? (
+        <JamCalendarView jams={visibleJams} savedSlugs={savedSlugSet} />
       ) : (
         <>
-          <JamRows jams={paged.slice} />
+          <JamRows
+            jams={paged.slice}
+            savedSlugs={savedSlugSet}
+            pendingSlugs={pendingSlugs}
+            onToggleBookmark={handleToggle}
+          />
           <PagerA page={paged.page} pageCount={paged.pageCount} onPageChange={paged.setPage} label={heading} />
         </>
       )}

@@ -153,6 +153,16 @@ a,
   --engine-custom: #A8AAB8;
 }
 
+/* S7 profile accent scope: resolves dark vs warm-cream .light DS-1 tokens */
+.profile-accent-scope {
+  --profile-accent: var(--profile-accent-dark, #43c6b9);
+  --profile-accent-fg: var(--profile-accent-on-dark, #0a2120);
+}
+.light .profile-accent-scope {
+  --profile-accent: var(--profile-accent-light, #0f766e);
+  --profile-accent-fg: var(--profile-accent-on-light, #faf7f2);
+}
+
 /* Light mode - off-white game design document aesthetic */
 .light {
   /* Warm cream paper (Wisllor, 24 Nov 2026): cool off-white felt overexposed against the neo stamp. */

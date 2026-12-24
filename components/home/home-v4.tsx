@@ -171,7 +171,15 @@ function FeaturedSlide({ jam, now, titleId }: { jam: JamRow | null; now: number;
 const CAROUSEL_ICON_BTN =
   "inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 
-function FeaturedCarousel({ jams, now }: { jams: JamRow[]; now: number }) {
+function FeaturedCarousel({
+  jams,
+  now,
+  onActiveChange,
+}: {
+  jams: JamRow[]
+  now: number
+  onActiveChange?: (index: number) => void
+}) {
   const count = jams.length
   const [index, setIndex] = useState(0)
   const [hovered, setHovered] = useState(false)
@@ -182,6 +190,10 @@ function FeaturedCarousel({ jams, now }: { jams: JamRow[]; now: number }) {
   const swipeStart = useRef<{ x: number; y: number; id: number } | null>(null)
   const active = count > 0 ? index % count : 0
   const paused = hovered || focused || blocked
+
+  useEffect(() => {
+    onActiveChange?.(active)
+  }, [active, onActiveChange])
 
   useEffect(() => {
     if (paused || count < 2) return
@@ -296,10 +308,101 @@ function FeaturedCarousel({ jams, now }: { jams: JamRow[]; now: number }) {
   )
 }
 
+const HERO_FALLBACK_SRC = "/art/hero.svg"
+
+/**
+ * HOME-CAROUSEL-ITCH-COVER: right panel of the featured jam block.
+ * Shows the active jam's itch.io cover (decorative, the title sits on the left),
+ * crossfading when the carousel moves. Falls back to /art/hero.svg when the jam
+ * has no safe cover URL or the cover failed to load. Failures are tracked per URL,
+ * so one broken cover never hides the covers of other slides.
+ */
+function FeaturedCover({ jams, activeIndex }: { jams: JamRow[]; activeIndex: number }) {
+  const [failedSrcs, setFailedSrcs] = useState<ReadonlySet<string>>(() => new Set())
+  const [loadedSrcs, setLoadedSrcs] = useState<ReadonlySet<string>>(() => new Set())
+  const markLoaded = useCallback((src: string) => {
+    setLoadedSrcs((prev) => {
+      if (prev.has(src)) return prev
+      const next = new Set(prev)
+      next.add(src)
+      return next
+    })
+  }, [])
+  const markFailed = useCallback((src: string) => {
+    setFailedSrcs((prev) => {
+      if (prev.has(src)) return prev
+      const next = new Set(prev)
+      next.add(src)
+      return next
+    })
+  }, [])
+
+  const activeJam = jams[activeIndex] ?? null
+  const activeSrc = activeJam ? toSafeExternalUrl(activeJam.image_url ?? null) : null
+  // Loading covers keep the fallback visible until they have decoded (no blank panel).
+  const showActive = activeSrc !== null && !failedSrcs.has(activeSrc) && loadedSrcs.has(activeSrc)
+
+  // Unique, safe cover URLs across the featured jams (kept mounted so slide changes crossfade).
+  const coverSrcs: string[] = []
+  for (const jam of jams) {
+    const src = toSafeExternalUrl(jam.image_url ?? null)
+    if (src && !coverSrcs.includes(src)) coverSrcs.push(src)
+  }
+
+  return (
+    <div
+      aria-hidden="true"
+      data-featured-cover={showActive ? "jam" : "fallback"}
+      className="relative hidden aspect-[4/3] w-full overflow-hidden rounded-xl border border-border bg-muted/40 md:block"
+    >
+      <img
+        src={HERO_FALLBACK_SRC}
+        alt=""
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-0 size-full object-cover transition-opacity duration-300 ease-out motion-reduce:transition-none",
+          showActive ? "opacity-0" : "opacity-100",
+        )}
+      />
+      {coverSrcs.map((src) => {
+        if (failedSrcs.has(src)) return null
+        const current = showActive && src === activeSrc
+        return (
+          <img
+            key={src}
+            src={src}
+            alt=""
+            aria-hidden="true"
+            referrerPolicy="no-referrer"
+            decoding="async"
+            onLoad={(e) => {
+              if (e.currentTarget.naturalWidth === 0) markFailed(src)
+              else markLoaded(src)
+            }}
+            onError={() => markFailed(src)}
+            ref={(img) => {
+              // Cached responses can finish (or fail) before React attaches the handlers.
+              if (!img || !img.complete) return
+              if (img.naturalWidth === 0) markFailed(src)
+              else markLoaded(src)
+            }}
+            className={cn(
+              "absolute inset-0 size-full object-cover object-center transition-opacity duration-300 ease-out motion-reduce:transition-none",
+              current ? "opacity-100" : "opacity-0",
+            )}
+          />
+        )
+      })}
+    </div>
+  )
+}
+
 function FeaturedJam({ jams, state, reload }: { jams: JamRow[]; state: "loading" | "ready" | "error"; reload: () => void }) {
   const now = useNow()
   const featured = useMemo(() => (state === "ready" ? selectFeaturedJams(jams, now) : []), [jams, now, state])
   const isCarousel = featured.length >= 2
+  const [carouselIndex, setCarouselIndex] = useState(0)
+  const coverIndex = isCarousel && featured.length > 0 ? carouselIndex % featured.length : 0
 
   let body: React.ReactNode
   if (state === "loading") {
@@ -327,7 +430,7 @@ function FeaturedJam({ jams, state, reload }: { jams: JamRow[]; state: "loading"
       </div>
     )
   } else if (isCarousel) {
-    body = <FeaturedCarousel jams={featured} now={now} />
+    body = <FeaturedCarousel jams={featured} now={now} onActiveChange={setCarouselIndex} />
   } else {
     body = <FeaturedSlide jam={featured[0] ?? null} now={now} titleId="home-featured-title" />
   }
@@ -339,9 +442,7 @@ function FeaturedJam({ jams, state, reload }: { jams: JamRow[]; state: "loading"
       className="grid min-w-0 grid-cols-1 items-center gap-6 rounded-2xl border border-border bg-card p-6 max-[900px]:p-4 md:grid-cols-[minmax(0,1fr)_220px]"
     >
       <div className="min-w-0">{body}</div>
-      <div className="hidden aspect-[4/3] w-full overflow-hidden rounded-xl border border-border bg-muted/40 md:block">
-        <img src="/art/hero.svg" alt="" aria-hidden="true" className="size-full object-cover" />
-      </div>
+      <FeaturedCover jams={state === "ready" ? featured : []} activeIndex={coverIndex} />
     </section>
   )
 }
