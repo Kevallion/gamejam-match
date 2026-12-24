@@ -6,7 +6,14 @@ import {
   persistUpcomingJams,
   type UpcomingJamRow,
   type UpcomingJamsWriter,
+  ITCH_JAMS_USER_AGENT,
 } from "@/lib/upcoming-jams"
+import {
+  applyEnrichedCovers,
+  enrichJamCovers,
+  preserveExistingCovers,
+  selectCoverEnrichmentBatch,
+} from "@/lib/jam-cover-enrichment"
 
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
@@ -54,6 +61,37 @@ export async function GET(request: Request) {
   }
 
   const admin = createAdminClient()
+
+  // Covers: the listing only carries covers for its featured strip. Keep covers
+  // already stored, then fetch a small batch of jam pages (og:image) for jams
+  // that still have none.
+  let jams = parsed.jams
+  let coversPreserved = 0
+  let coverStats: Record<string, unknown> = { skipped: true }
+  const { data: existingRows, error: existingError } = await admin
+    .from("upcoming_jams")
+    .select("itch_id, image_url")
+    .not("image_url", "is", null)
+  if (existingError) {
+    // Without the stored covers, the upsert would reset enriched covers to null.
+    return NextResponse.json(
+      { ok: false, wrote: false, reason: "existing_covers_read_failed", error: existingError.message },
+      { status: 500 },
+    )
+  }
+  {
+    const existing = new Map<number, string | null>(
+      (existingRows ?? []).map((row) => [Number(row.itch_id), (row.image_url as string | null) ?? null]),
+    )
+    const merged = preserveExistingCovers(jams, existing)
+    coversPreserved = merged.filter((jam, i) => jam.imageUrl && !jams[i].imageUrl).length
+    jams = merged
+    const batch = selectCoverEnrichmentBatch(jams)
+    const enriched = await enrichJamCovers(batch, { userAgent: ITCH_JAMS_USER_AGENT })
+    jams = applyEnrichedCovers(jams, enriched.covers)
+    coverStats = { batch: batch.length, ...enriched.stats }
+  }
+
   const writer: UpcomingJamsWriter = {
     async upsert(rows: UpcomingJamRow[]) {
       const { error } = await admin
@@ -73,8 +111,12 @@ export async function GET(request: Request) {
   }
 
   try {
-    const result = await persistUpcomingJams(writer, parsed)
-    return NextResponse.json({ ok: true, ...result })
+    const result = await persistUpcomingJams(writer, { ok: true, jams })
+    return NextResponse.json({
+      ok: true,
+      ...result,
+      covers: { preserved: coversPreserved, withCover: jams.filter((jam) => jam.imageUrl).length, ...coverStats },
+    })
   } catch (err) {
     return NextResponse.json(
       {
