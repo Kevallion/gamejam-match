@@ -273,11 +273,15 @@ function FeaturedCarousel({
           )
         })}
       </div>
-      <div className="-ml-3 flex items-center gap-1">
+      {/* HOME-CAROUSEL-MOBILE-FIX: below md the dot row is replaced by a compact counter so prev, position and next stay inside the card from 320 px. */}
+      <div className="flex w-full min-w-0 items-center justify-between gap-2 md:justify-start md:gap-1">
         <button type="button" aria-label="Previous jam" className={CAROUSEL_ICON_BTN} onClick={() => goTo(active - 1)}>
           <ChevronLeft className="size-5" strokeWidth={1.75} aria-hidden />
         </button>
-        <div className="flex items-center">
+        <p aria-hidden="true" className="min-w-0 text-center text-base font-bold tabular-nums text-muted-foreground md:hidden">
+          {active + 1} / {count}
+        </p>
+        <div className="hidden items-center md:flex">
           {jams.map((jam, i) => (
             <button
               key={jam.id}
@@ -285,7 +289,7 @@ function FeaturedCarousel({
               aria-label={`Go to jam ${i + 1} of ${count}`}
               aria-current={i === active ? "true" : undefined}
               onClick={() => goTo(i)}
-              className="group inline-flex size-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-teal max-[360px]:w-8"
+              className="group inline-flex size-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-teal"
             >
               <span
                 aria-hidden
@@ -353,7 +357,7 @@ function FeaturedCover({ jams, activeIndex }: { jams: JamRow[]; activeIndex: num
     <div
       aria-hidden="true"
       data-featured-cover={showActive ? "jam" : "fallback"}
-      className="relative hidden aspect-[4/3] w-full overflow-hidden rounded-xl border border-border bg-muted/40 md:block"
+      className="relative order-first h-36 w-full overflow-hidden rounded-xl border border-border bg-muted/40 sm:h-40 md:order-none md:aspect-[4/3] md:h-auto md:w-[220px]"
     >
       <img
         src={HERO_FALLBACK_SRC}
