@@ -4,10 +4,12 @@
 
 import { useMemo, useState, type KeyboardEvent } from "react"
 import Link from "next/link"
-import { ArrowLeft, CalendarDays, ExternalLink, Search, User, Users, UsersRound, X } from "lucide-react"
+import { ArrowLeft, Bell, Bookmark, CalendarDays, CalendarPlus, ExternalLink, Search, User, Users, UsersRound, X } from "lucide-react"
 import { TeamCard } from "@/components/team-card"
 import { JammerGrid, useMySquadOptions } from "@/components/explore/jammers-panel"
 import { formatRecruitingSquads, jamCreateSquadHref } from "@/components/explore/jams-list"
+import { useJamBookmarks } from "@/components/explore/use-jam-bookmarks"
+import type { JamBookmarkRow } from "@/lib/jam-bookmarks-schema"
 import { usePaged } from "@/components/explore/use-paged"
 import { PagerA } from "@/components/ui/pager-a"
 import { Input } from "@/components/ui/input"
@@ -88,7 +90,13 @@ function JamCoverFallback() {
   )
 }
 
-export function JamDetailClient({ data }: { data: JamDetailData }) {
+export function JamDetailClient({
+  data,
+  demoBookmarks,
+}: {
+  data: JamDetailData
+  demoBookmarks?: JamBookmarkRow[]
+}) {
   const { jam, squads, jammers, jammersCount } = data
   const mySquads = useMySquadOptions()
 
@@ -96,12 +104,42 @@ export function JamDetailClient({ data }: { data: JamDetailData }) {
   const [squadQuery, setSquadQuery] = useState("")
   const [jammerQuery, setJammerQuery] = useState("")
   const [imageFailed, setImageFailed] = useState(false)
+  const [signedOutHint, setSignedOutHint] = useState(false)
+  const {
+    authState: bookmarkAuthState,
+    pendingSlugs,
+    getBookmark,
+    toggleBookmark,
+    updateReminders,
+  } = useJamBookmarks(
+    demoBookmarks !== undefined
+      ? { initialBookmarks: demoBookmarks, demoMode: true }
+      : undefined,
+  )
 
   const safeJamUrl = toSafeExternalUrl(jam.url)
   const safeImageUrl = toSafeExternalUrl(jam.imageUrl)
   const dateRangeLabel = formatJamDateRange(jam.starts_at, jam.ends_at)
   const recruitingLabel = formatRecruitingSquads(jam.recruiting_squads_count)
   const createSquadHref = jamCreateSquadHref(jam.title)
+  const currentBookmark = getBookmark(jam.slug)
+  const isSaved = currentBookmark !== null
+  const isBookmarkPending = pendingSlugs.has(jam.slug.toLowerCase())
+  const icsHref = `/api/jams/${encodeURIComponent(jam.slug)}/ics`
+
+  const handleToggleSave = async () => {
+    setSignedOutHint(false)
+    const res = await toggleBookmark({
+      slug: jam.slug,
+      title: jam.title,
+      starts_at: jam.starts_at,
+      ends_at: jam.ends_at,
+      url: safeJamUrl,
+    })
+    if (!res.ok && res.needsAuth) {
+      setSignedOutHint(true)
+    }
+  }
 
   const filteredSquads = useMemo(() => {
     const q = squadQuery.trim().toLowerCase()
@@ -234,6 +272,102 @@ export function JamDetailClient({ data }: { data: JamDetailData }) {
                 <Link href={createSquadHref} className={cn(BTN_PRIMARY, "w-full")}>
                   Create a squad
                 </Link>
+
+                <button
+                  type="button"
+                  aria-pressed={isSaved}
+                  disabled={isBookmarkPending}
+                  onClick={() => void handleToggleSave()}
+                  className={cn(
+                    BTN_SECONDARY,
+                    "w-full",
+                    isSaved && "border-teal bg-teal/10 text-foreground",
+                  )}
+                >
+                  <Bookmark
+                    className={cn("size-4 shrink-0", isSaved && "fill-current text-teal")}
+                    aria-hidden
+                  />
+                  <span>{isSaved ? "Saved" : "Save jam"}</span>
+                </button>
+
+                {signedOutHint || bookmarkAuthState === "signed_out" ? (
+                  signedOutHint ? (
+                    <p role="status" className="text-base text-muted-foreground">
+                      <Link
+                        href={`/signup?next=${encodeURIComponent(`/jams/${jam.slug}`)}`}
+                        className="font-bold text-teal underline underline-offset-4"
+                      >
+                        Sign in
+                      </Link>{" "}
+                      to save jams and enable reminders.
+                    </p>
+                  ) : null
+                ) : null}
+
+                {isSaved && currentBookmark ? (
+                  <div
+                    aria-label="Jam reminders"
+                    className="flex w-full flex-col gap-1.5 border-t border-border/60 pt-3 dark:border-white/[0.07]"
+                  >
+                    <p className="inline-flex items-center gap-1.5 text-base font-bold text-muted-foreground">
+                      <Bell className="size-4 shrink-0 text-teal" aria-hidden />
+                      <span>Reminders</span>
+                    </p>
+                    <button
+                      type="button"
+                      aria-pressed={currentBookmark.reminder_7d}
+                      disabled={isBookmarkPending}
+                      onClick={() =>
+                        void updateReminders(jam.slug, {
+                          reminder7d: !currentBookmark.reminder_7d,
+                        })
+                      }
+                      className={cn(
+                        "inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3 text-left text-base font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal",
+                        currentBookmark.reminder_7d
+                          ? "border-teal/70 bg-teal/10 text-foreground"
+                          : "border-border/60 bg-background text-muted-foreground hover:text-foreground dark:border-white/[0.08]",
+                      )}
+                    >
+                      <span>Remind me 7 days before</span>
+                      <span className="tabular-nums text-teal">
+                        {currentBookmark.reminder_7d ? "On" : "Off"}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={currentBookmark.reminder_1d}
+                      disabled={isBookmarkPending}
+                      onClick={() =>
+                        void updateReminders(jam.slug, {
+                          reminder1d: !currentBookmark.reminder_1d,
+                        })
+                      }
+                      className={cn(
+                        "inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3 text-left text-base font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal",
+                        currentBookmark.reminder_1d
+                          ? "border-teal/70 bg-teal/10 text-foreground"
+                          : "border-border/60 bg-background text-muted-foreground hover:text-foreground dark:border-white/[0.08]",
+                      )}
+                    >
+                      <span>Remind me 1 day before</span>
+                      <span className="tabular-nums text-teal">
+                        {currentBookmark.reminder_1d ? "On" : "Off"}
+                      </span>
+                    </button>
+                  </div>
+                ) : null}
+
+                <a
+                  href={icsHref}
+                  download={`${jam.slug}.ics`}
+                  className={cn(BTN_SECONDARY, "w-full")}
+                >
+                  <CalendarPlus className="size-4 shrink-0 text-teal" aria-hidden />
+                  <span>Add to calendar (.ics)</span>
+                </a>
+
                 {safeJamUrl ? (
                   <a
                     href={safeJamUrl}

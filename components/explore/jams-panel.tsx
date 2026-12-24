@@ -2,8 +2,10 @@
 
 import { useMemo, useState } from "react"
 import Link from "next/link"
-import { ArrowUpDown, Search, SlidersHorizontal, X } from "lucide-react"
-import { useJams } from "@/components/explore/jams-list"
+import { ArrowUpDown, Bookmark, CalendarDays, List, Search, SlidersHorizontal, X } from "lucide-react"
+import { useJams, type JamRow } from "@/components/explore/jams-list"
+import { useJamBookmarks } from "@/components/explore/use-jam-bookmarks"
+import { JamCalendarView } from "@/components/explore/jam-calendar-view"
 import { usePaged } from "@/components/explore/use-paged"
 import { JamCard } from "@/components/explore/jam-card"
 import { JamsFilterRail } from "@/components/explore/jams-filter-rail"
@@ -52,18 +54,26 @@ export function JamsPanel() {
   const [mountNow] = useState(() => Date.now())
   const [filters, setFilters] = useState<JamFilterState>(DEFAULT_JAM_FILTERS)
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [viewMode, setViewMode] = useState<"list" | "calendar">("list")
+  const [savedOnly, setSavedOnly] = useState(false)
+  const { authState, bookmarksBySlug, savedCount, pendingSlugs, toggleBookmark } = useJamBookmarks()
+  const savedSlugSet = useMemo(() => new Set(bookmarksBySlug.keys()), [bookmarksBySlug])
 
   const filtered = useMemo(() => {
     const matched = filterJams(jams, filters, mountNow)
-    return sortJams(matched, filters.sort, mountNow)
-  }, [jams, filters, mountNow])
+    const scoped =
+      savedOnly && savedCount > 0
+        ? matched.filter((jam) => savedSlugSet.has((jam.slug ?? jam.id).toLowerCase()))
+        : matched
+    return sortJams(scoped, filters.sort, mountNow)
+  }, [jams, filters, mountNow, savedOnly, savedCount, savedSlugSet])
 
   const counts = useMemo(
     () => (state === "ready" ? computeJamFacetCounts(jams, filters, mountNow) : null),
     [jams, filters, mountNow, state],
   )
 
-  const resetKey = `${filters.query}|${filters.status}|${filters.recruitingOnly}|${filters.when}|${filters.length}|${filters.sort}`
+  const resetKey = `${filters.query}|${filters.status}|${filters.recruitingOnly}|${filters.when}|${filters.length}|${filters.sort}|${savedOnly}`
   const paged = usePaged(filtered, PAGE_SIZE, PAGE_SIZE, resetKey)
 
   const activeRailCount = countActiveRailFilters(filters)
@@ -71,6 +81,18 @@ export function JamsPanel() {
 
   const resetAll = () => {
     setFilters((prev) => ({ ...DEFAULT_JAM_FILTERS, sort: prev.sort }))
+    setSavedOnly(false)
+  }
+
+  const handleToggleJamBookmark = (jam: JamRow) => {
+    const slug = jam.slug?.trim() || jam.id.trim()
+    void toggleBookmark({
+      slug,
+      title: jam.title,
+      starts_at: jam.starts_at,
+      ends_at: jam.ends_at,
+      url: jam.url,
+    })
   }
 
   const chips: RemovableChip[] = []
@@ -147,6 +169,54 @@ export function JamsPanel() {
                   {resultsLabel}
                 </p>
               ) : null}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {authState === "signed_in" && savedCount > 0 ? (
+                <button
+                  type="button"
+                  aria-pressed={savedOnly}
+                  onClick={() => setSavedOnly((v) => !v)}
+                  className={cn(
+                    "inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 text-base font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal",
+                    savedOnly
+                      ? "border-teal bg-teal/10 text-foreground"
+                      : "border-border/70 bg-background text-muted-foreground hover:border-teal hover:text-foreground dark:border-white/[0.1]",
+                  )}
+                >
+                  <Bookmark className={cn("size-4 shrink-0", savedOnly && "fill-current text-teal")} aria-hidden />
+                  <span className="tabular-nums">Saved ({savedCount})</span>
+                </button>
+              ) : null}
+              <div role="group" aria-label="Jams view mode" className="inline-flex items-center gap-1">
+                <button
+                  type="button"
+                  aria-pressed={viewMode === "list"}
+                  onClick={() => setViewMode("list")}
+                  className={cn(
+                    "inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-base font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal",
+                    viewMode === "list"
+                      ? "border-teal bg-teal/10 text-foreground"
+                      : "border-border/70 bg-background text-muted-foreground hover:border-teal hover:text-foreground dark:border-white/[0.1]",
+                  )}
+                >
+                  <List className="size-4 shrink-0" aria-hidden />
+                  <span>List</span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={viewMode === "calendar"}
+                  onClick={() => setViewMode("calendar")}
+                  className={cn(
+                    "inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-base font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal",
+                    viewMode === "calendar"
+                      ? "border-teal bg-teal/10 text-foreground"
+                      : "border-border/70 bg-background text-muted-foreground hover:border-teal hover:text-foreground dark:border-white/[0.1]",
+                  )}
+                >
+                  <CalendarDays className="size-4 shrink-0" aria-hidden />
+                  <span>Calendar</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -303,14 +373,25 @@ export function JamsPanel() {
                 </Link>
               )}
             </div>
+          ) : viewMode === "calendar" ? (
+            <JamCalendarView jams={filtered} savedSlugs={savedSlugSet} />
           ) : (
             <>
               <ul className="grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2">
-                {paged.slice.map((jam) => (
-                  <li key={jam.id} className="min-w-0">
-                    <JamCard jam={jam} nowMs={mountNow} />
-                  </li>
-                ))}
+                {paged.slice.map((jam) => {
+                  const key = (jam.slug ?? jam.id).toLowerCase()
+                  return (
+                    <li key={jam.id} className="min-w-0">
+                      <JamCard
+                        jam={jam}
+                        nowMs={mountNow}
+                        saved={savedSlugSet.has(key)}
+                        bookmarkPending={pendingSlugs.has(key)}
+                        onToggleBookmark={handleToggleJamBookmark}
+                      />
+                    </li>
+                  )
+                })}
               </ul>
               <PagerA
                 page={paged.page}

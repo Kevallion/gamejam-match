@@ -20,6 +20,14 @@ import { StickyPageTabs, stickyPagePanelId, stickyPageTabId } from "@/components
 import { PagerA } from "@/components/ui/pager-a"
 import { usePaged } from "@/components/explore/use-paged"
 import { ProfileItchGamesSection } from "@/components/profile/profile-itch-games-section"
+import { ProfileBanner } from "@/components/profile/profile-banner"
+import {
+  profileAccentStyle,
+  resolveBannerPreset,
+  resolveProfileAccent,
+  resolveProfileSectionOrder,
+  type ProfileSection,
+} from "@/lib/profile-style-ui"
 import type { ProfileItchGame } from "@/lib/itch-games-schema"
 import {
   ACC_BTN,
@@ -57,6 +65,10 @@ export type JammerProfileV4Props = {
   shippedGames?: ProfileItchGame[]
   /** True when the own profile has nothing filled in yet (no bio, roles, engine or squads). */
   emptyOwn?: boolean
+  /** S7 visual profile customization (optional; falls back to defaults). */
+  bannerPreset?: string | null
+  profileAccent?: string | null
+  profileSectionOrder?: readonly string[] | null
 }
 
 function labelOf(options: readonly { value: string; label: string }[], raw: string | null | undefined): string | null {
@@ -127,7 +139,13 @@ export function JammerProfileV4({
   inviteControl,
   shippedGames = [],
   emptyOwn,
+  bannerPreset,
+  profileAccent,
+  profileSectionOrder,
 }: JammerProfileV4Props) {
+  const resolvedBanner = resolveBannerPreset(bannerPreset)
+  const resolvedAccent = resolveProfileAccent(profileAccent)
+  const resolvedSectionOrder = resolveProfileSectionOrder(profileSectionOrder)
   const [view, setView] = useViewParam(VIEWS, "about")
   const tabs = [
     { id: "about" as const, label: "About" },
@@ -196,8 +214,78 @@ export function JammerProfileV4({
     { value: currentRows.length, label: "Squads" },
   ]
 
+  const renderProfileSection = (section: ProfileSection) => {
+    if (section === "about") {
+      return (
+        <section key="about" data-profile-section="about" aria-labelledby="jammer-about-heading" className="min-w-0 space-y-3">
+          <h2 id="jammer-about-heading" className="text-xl font-extrabold text-foreground">
+            About
+          </h2>
+          {bio ? (
+            <p className="whitespace-pre-line text-base leading-relaxed text-foreground/90 [overflow-wrap:anywhere]">
+              {bio}
+            </p>
+          ) : isOwn ? (
+            <p className="text-base text-muted-foreground">
+              No bio yet.{" "}
+              <Link href="/dashboard?tab=settings" className={ACC_LINK}>
+                Add one in Settings
+              </Link>
+            </p>
+          ) : (
+            <p className="text-base text-muted-foreground">{displayName} has not written a bio yet.</p>
+          )}
+        </section>
+      )
+    }
+
+    if (section === "games") {
+      return (
+        <div key="games" data-profile-section="games" className="min-w-0">
+          <ProfileItchGamesSection isOwn={isOwn} displayName={displayName} initialGames={shippedGames} />
+        </div>
+      )
+    }
+
+    if (section === "squads") {
+      return (
+        <section key="squads" data-profile-section="squads" aria-labelledby="jammer-squads-inline-heading" className="min-w-0 space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="jammer-squads-inline-heading" className="text-xl font-extrabold text-foreground">
+              Squads
+            </h2>
+            <span className="text-base font-bold tabular-nums text-muted-foreground">
+              {currentRows.length}
+            </span>
+          </div>
+          {currentRows.length === 0 ? (
+            <p className="text-base text-muted-foreground">
+              {isOwn ? "You are not in a squad yet." : `${displayName} is not in a squad right now.`}
+            </p>
+          ) : (
+            <PagedRows rows={currentRows} label="Current squads" desktop={4} mobile={3} />
+          )}
+        </section>
+      )
+    }
+
+    return (
+      <section key="badges" data-profile-section="badges" aria-labelledby="jammer-badges" className="min-w-0 space-y-3">
+        <h2 id="jammer-badges" className="text-xl font-extrabold text-foreground">
+          Badges
+        </h2>
+        <div className="empty:hidden">{badges}</div>
+        <p className="hidden text-base text-muted-foreground [div:empty+&]:block">No badges earned yet.</p>
+      </section>
+    )
+  }
+
   return (
-    <div className="mx-auto w-full min-w-0 max-w-6xl">
+    <div
+      style={profileAccentStyle(resolvedAccent)}
+      data-profile-accent={resolvedAccent}
+      className="profile-accent-scope mx-auto w-full min-w-0 max-w-6xl"
+    >
       {!isOwn ? (
         <nav aria-label="Breadcrumb" className="mb-4">
           <ol className="flex min-w-0 flex-wrap items-center gap-x-2 text-base text-muted-foreground">
@@ -220,10 +308,14 @@ export function JammerProfileV4({
         </nav>
       ) : null}
 
-      {/* Canvas-first profile header — single dominant focal point */}
+      {resolvedBanner !== "none" ? (
+        <ProfileBanner preset={resolvedBanner} className="mb-5" />
+      ) : null}
+
+      {/* Canvas-first profile header with DS-1 accent line */}
       <section
         aria-label={`${displayName}'s profile`}
-        className="mb-6 flex min-w-0 flex-col gap-5 pb-6 min-[901px]:mb-8 min-[901px]:flex-row min-[901px]:items-center min-[901px]:justify-between"
+        className="mb-6 flex min-w-0 flex-col gap-5 border-b border-border/60 pb-6 dark:border-white/[0.07] min-[901px]:mb-8 min-[901px]:flex-row min-[901px]:items-center min-[901px]:justify-between"
       >
         <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
           <div className="shrink-0">
@@ -244,7 +336,10 @@ export function JammerProfileV4({
               <h1 className="text-3xl font-extrabold tracking-tight text-foreground [overflow-wrap:anywhere] min-[901px]:text-4xl">
                 {displayName}
               </h1>
-              <p className="mt-1 text-base font-bold tabular-nums text-muted-foreground [overflow-wrap:anywhere]">
+              <p
+                className="mt-1 text-base font-bold tabular-nums [overflow-wrap:anywhere]"
+                style={{ color: "var(--profile-accent)" }}
+              >
                 {subtitleParts.join(" · ")}
               </p>
             </div>
@@ -339,30 +434,16 @@ export function JammerProfileV4({
 
       <div {...panel("about")}>
         <div className="grid min-w-0 gap-10 min-[901px]:grid-cols-12 min-[901px]:items-start">
-          <div className="flex min-w-0 flex-col gap-10 min-[901px]:col-span-8">
-            <section aria-labelledby="jammer-about-heading" className="min-w-0 space-y-3">
-              <h2 id="jammer-about-heading" className="text-xl font-extrabold text-foreground">
-                About
-              </h2>
-              {bio ? (
-                <p className="whitespace-pre-line text-base leading-relaxed text-foreground/90 [overflow-wrap:anywhere]">
-                  {bio}
-                </p>
-              ) : isOwn ? (
-                <p className="text-base text-muted-foreground">
-                  No bio yet.{" "}
-                  <Link href="/dashboard?tab=settings" className={ACC_LINK}>
-                    Add one in Settings
-                  </Link>
-                </p>
-              ) : (
-                <p className="text-base text-muted-foreground">{displayName} has not written a bio yet.</p>
-              )}
-            </section>
-
-            <div className="border-t border-border/60 pt-8 dark:border-white/[0.07]">
-              <ProfileItchGamesSection isOwn={isOwn} displayName={displayName} initialGames={shippedGames} />
-            </div>
+          <div className="flex min-w-0 flex-col divide-y divide-border/60 dark:divide-white/[0.07] min-[901px]:col-span-8 [&>*:not(:first-child)]:pt-8 [&>*:not(:last-child)]:pb-8">
+            {resolvedSectionOrder.length > 0 ? (
+              resolvedSectionOrder.map((sec) => renderProfileSection(sec))
+            ) : (
+              <p className="text-base text-muted-foreground">
+                {isOwn
+                  ? "All profile sections are currently hidden. Update your section order in Settings."
+                  : `${displayName} has hidden their profile sections.`}
+              </p>
+            )}
           </div>
 
           <aside
@@ -376,21 +457,16 @@ export function JammerProfileV4({
               <dl className="grid grid-cols-3 gap-4 border-y border-border/60 py-4 dark:border-white/[0.07]">
                 {stats.map((stat) => (
                   <div key={stat.label} className="min-w-0">
-                    <dd className="text-3xl font-extrabold tabular-nums leading-none text-foreground">
+                    <dd
+                      className="text-3xl font-extrabold tabular-nums leading-none"
+                      style={{ color: "var(--profile-accent)" }}
+                    >
                       {stat.value}
                     </dd>
                     <dt className="mt-1.5 text-base font-bold text-muted-foreground">{stat.label}</dt>
                   </div>
                 ))}
               </dl>
-            </section>
-
-            <section aria-labelledby="jammer-badges" className="min-w-0 space-y-3">
-              <h2 id="jammer-badges" className="text-xl font-extrabold text-foreground">
-                Badges
-              </h2>
-              <div className="empty:hidden">{badges}</div>
-              <p className="hidden text-base text-muted-foreground [div:empty+&]:block">No badges earned yet.</p>
             </section>
           </aside>
         </div>
