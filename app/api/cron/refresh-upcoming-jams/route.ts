@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { isValidCronAuthHeader } from "@/lib/cron-auth"
 import {
   fetchItchJamsListingHtml,
   parseItchJamsListing,
@@ -32,7 +33,7 @@ export async function GET(request: Request) {
   }
 
   const auth = request.headers.get("authorization")
-  if (auth !== `Bearer ${secret}`) {
+  if (!isValidCronAuthHeader(auth, secret)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 

@@ -3,6 +3,9 @@
 import { createClient } from "@/lib/supabase/server"
 import { toSafeExternalUrl } from "@/lib/safe-url"
 import {
+  MAX_TEAM_LINKS,
+  MAX_TEAM_NOTES,
+  MAX_TEAM_TASKS,
   TEAM_LINK_COLUMNS,
   TEAM_NOTE_COLUMNS,
   TEAM_TASK_COLUMNS,
@@ -29,10 +32,40 @@ import {
 } from "@/lib/team-workspace-schema"
 
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>
+type DbErrorLike = { code?: string | null; message?: string | null } | null | undefined
 
-function firstZodError(err: { flatten: () => { fieldErrors: Record<string, string[] | undefined>; formErrors: string[] } }, fallback: string) {
+const NEUTRAL_SQUAD_ACCESS_ERROR = "Squad not found or access denied."
+
+function firstZodError(
+  err: { flatten: () => { fieldErrors: Record<string, string[] | undefined>; formErrors: string[] } },
+  fallback: string,
+) {
   const flat = err.flatten()
   return Object.values(flat.fieldErrors).flat().find(Boolean) ?? flat.formErrors[0] ?? fallback
+}
+
+function mapWorkspaceDbError(
+  scope: string,
+  error: DbErrorLike,
+  fallback: string,
+  quotaMessage?: string,
+): string {
+  if (error) {
+    console.error(`[team-workspace:${scope}]`, {
+      code: error.code ?? null,
+      message: error.message ?? null,
+    })
+  }
+  if (error?.code === "23514") {
+    const msg = (error.message ?? "").toLowerCase()
+    if (quotaMessage && msg.includes("limit reached")) {
+      return quotaMessage
+    }
+    if (msg.includes("assignee")) {
+      return "Assignee must be a member of this squad."
+    }
+  }
+  return fallback
 }
 
 async function requireTeamMember(
@@ -54,23 +87,39 @@ async function requireTeamMember(
     .eq("id", teamId)
     .maybeSingle()
 
-  if (teamError || !team) {
-    return { ok: false, error: "Squad not found." }
+  if (teamError) {
+    console.error("[team-workspace:requireTeamMember]", {
+      code: teamError.code ?? null,
+      message: teamError.message ?? null,
+    })
+    return { ok: false, error: NEUTRAL_SQUAD_ACCESS_ERROR }
+  }
+
+  if (!team) {
+    return { ok: false, error: NEUTRAL_SQUAD_ACCESS_ERROR }
   }
 
   if (team.user_id === user.id) {
     return { ok: true, userId: user.id, ownerId: team.user_id as string }
   }
 
-  const { data: member } = await supabase
+  const { data: member, error: memberError } = await supabase
     .from("team_members")
     .select("id")
     .eq("team_id", teamId)
     .eq("user_id", user.id)
     .maybeSingle()
 
+  if (memberError) {
+    console.error("[team-workspace:requireTeamMember:member]", {
+      code: memberError.code ?? null,
+      message: memberError.message ?? null,
+    })
+    return { ok: false, error: NEUTRAL_SQUAD_ACCESS_ERROR }
+  }
+
   if (!member) {
-    return { ok: false, error: "Only squad members can access this workspace." }
+    return { ok: false, error: NEUTRAL_SQUAD_ACCESS_ERROR }
   }
 
   return { ok: true, userId: user.id, ownerId: team.user_id as string }
@@ -131,7 +180,14 @@ export async function getTeamWorkspace(
 
   const err = tasksRes.error ?? notesRes.error ?? linksRes.error
   if (err) {
-    return { success: false, error: err.message ?? "Could not load squad workspace." }
+    return {
+      success: false,
+      error: mapWorkspaceDbError(
+        "getTeamWorkspace",
+        err,
+        "Could not load the squad workspace. Please try again.",
+      ),
+    }
   }
 
   return {
@@ -157,7 +213,12 @@ export async function createTeamTask(
   if (!access.ok) return { success: false, error: access.error }
 
   if (parsed.data.assigneeId) {
-    const valid = await isValidTeamAssignee(supabase, parsed.data.teamId, access.ownerId, parsed.data.assigneeId)
+    const valid = await isValidTeamAssignee(
+      supabase,
+      parsed.data.teamId,
+      access.ownerId,
+      parsed.data.assigneeId,
+    )
     if (!valid) {
       return { success: false, error: "Assignee must be a member of this squad." }
     }
@@ -178,7 +239,15 @@ export async function createTeamTask(
     .single()
 
   if (error || !data) {
-    return { success: false, error: error?.message ?? "Could not create task." }
+    return {
+      success: false,
+      error: mapWorkspaceDbError(
+        "createTeamTask",
+        error,
+        "Could not create task. Please try again.",
+        `Task limit reached for this squad (max ${MAX_TEAM_TASKS}).`,
+      ),
+    }
   }
   return { success: true, task: data as TeamTaskRow }
 }
@@ -196,7 +265,12 @@ export async function updateTeamTask(
   if (!access.ok) return { success: false, error: access.error }
 
   if (parsed.data.assigneeId) {
-    const valid = await isValidTeamAssignee(supabase, parsed.data.teamId, access.ownerId, parsed.data.assigneeId)
+    const valid = await isValidTeamAssignee(
+      supabase,
+      parsed.data.teamId,
+      access.ownerId,
+      parsed.data.assigneeId,
+    )
     if (!valid) {
       return { success: false, error: "Assignee must be a member of this squad." }
     }
@@ -217,7 +291,16 @@ export async function updateTeamTask(
     .select(TEAM_TASK_COLUMNS)
     .maybeSingle()
 
-  if (error) return { success: false, error: error.message ?? "Could not update task." }
+  if (error) {
+    return {
+      success: false,
+      error: mapWorkspaceDbError(
+        "updateTeamTask",
+        error,
+        "Could not update task. Please try again.",
+      ),
+    }
+  }
   if (!data) return { success: false, error: "Task not found." }
   return { success: true, task: data as TeamTaskRow }
 }
@@ -240,7 +323,16 @@ export async function deleteTeamTask(
     .eq("id", parsed.data.taskId)
     .eq("team_id", parsed.data.teamId)
 
-  if (error) return { success: false, error: error.message ?? "Could not delete task." }
+  if (error) {
+    return {
+      success: false,
+      error: mapWorkspaceDbError(
+        "deleteTeamTask",
+        error,
+        "Could not delete task. Please try again.",
+      ),
+    }
+  }
   return { success: true }
 }
 
@@ -268,7 +360,15 @@ export async function createTeamNote(
     .single()
 
   if (error || !data) {
-    return { success: false, error: error?.message ?? "Could not create note." }
+    return {
+      success: false,
+      error: mapWorkspaceDbError(
+        "createTeamNote",
+        error,
+        "Could not create note. Please try again.",
+        `Note limit reached for this squad (max ${MAX_TEAM_NOTES}).`,
+      ),
+    }
   }
   return { success: true, note: data as TeamNoteRow }
 }
@@ -297,7 +397,16 @@ export async function updateTeamNote(
     .select(TEAM_NOTE_COLUMNS)
     .maybeSingle()
 
-  if (error) return { success: false, error: error.message ?? "Could not update note." }
+  if (error) {
+    return {
+      success: false,
+      error: mapWorkspaceDbError(
+        "updateTeamNote",
+        error,
+        "Could not update note. Please try again.",
+      ),
+    }
+  }
   if (!data) return { success: false, error: "Note not found." }
   return { success: true, note: data as TeamNoteRow }
 }
@@ -320,7 +429,16 @@ export async function deleteTeamNote(
     .eq("id", parsed.data.noteId)
     .eq("team_id", parsed.data.teamId)
 
-  if (error) return { success: false, error: error.message ?? "Could not delete note." }
+  if (error) {
+    return {
+      success: false,
+      error: mapWorkspaceDbError(
+        "deleteTeamNote",
+        error,
+        "Could not delete note. Please try again.",
+      ),
+    }
+  }
   return { success: true }
 }
 
@@ -355,7 +473,15 @@ export async function createTeamLink(
     .single()
 
   if (error || !data) {
-    return { success: false, error: error?.message ?? "Could not add link." }
+    return {
+      success: false,
+      error: mapWorkspaceDbError(
+        "createTeamLink",
+        error,
+        "Could not add link. Please try again.",
+        `Link limit reached for this squad (max ${MAX_TEAM_LINKS}).`,
+      ),
+    }
   }
   return { success: true, link: data as TeamLinkRow }
 }
@@ -378,6 +504,15 @@ export async function deleteTeamLink(
     .eq("id", parsed.data.linkId)
     .eq("team_id", parsed.data.teamId)
 
-  if (error) return { success: false, error: error.message ?? "Could not delete link." }
+  if (error) {
+    return {
+      success: false,
+      error: mapWorkspaceDbError(
+        "deleteTeamLink",
+        error,
+        "Could not delete link. Please try again.",
+      ),
+    }
+  }
   return { success: true }
 }

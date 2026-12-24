@@ -4,12 +4,33 @@ import { createClient } from "@/lib/supabase/server"
 import { toSafeExternalUrl } from "@/lib/safe-url"
 import {
   JAM_BOOKMARK_COLUMNS,
+  MAX_JAM_BOOKMARKS,
   toggleJamBookmarkSchema,
   updateJamBookmarkRemindersSchema,
   type JamBookmarkRow,
   type ToggleJamBookmarkInput,
   type UpdateJamBookmarkRemindersInput,
 } from "@/lib/jam-bookmarks-schema"
+
+type DbErrorLike = { code?: string | null; message?: string | null } | null | undefined
+
+function mapBookmarkDbError(
+  scope: string,
+  error: DbErrorLike,
+  fallback: string,
+  quotaMessage?: string,
+): string {
+  if (error) {
+    console.error(`[jam-bookmarks:${scope}]`, {
+      code: error.code ?? null,
+      message: error.message ?? null,
+    })
+  }
+  if (error?.code === "23514" && quotaMessage && (error.message ?? "").toLowerCase().includes("limit reached")) {
+    return quotaMessage
+  }
+  return fallback
+}
 
 export type ListMyJamBookmarksResult =
   | { success: true; bookmarks: JamBookmarkRow[] }
@@ -43,7 +64,14 @@ export async function listMyJamBookmarks(): Promise<ListMyJamBookmarksResult> {
     .order("created_at", { ascending: false })
 
   if (error) {
-    return { success: false, error: error.message ?? "Could not load jam bookmarks." }
+    return {
+      success: false,
+      error: mapBookmarkDbError(
+        "listMyJamBookmarks",
+        error,
+        "Could not load jam bookmarks. Please try again.",
+      ),
+    }
   }
 
   return { success: true, bookmarks: (data ?? []) as JamBookmarkRow[] }
@@ -79,7 +107,14 @@ export async function toggleJamBookmark(
     .maybeSingle()
 
   if (lookupError) {
-    return { success: false, error: lookupError.message ?? "Could not check bookmark status." }
+    return {
+      success: false,
+      error: mapBookmarkDbError(
+        "toggleJamBookmark:lookup",
+        lookupError,
+        "Could not check bookmark status. Please try again.",
+      ),
+    }
   }
 
   if (existing?.id) {
@@ -90,7 +125,14 @@ export async function toggleJamBookmark(
       .eq("user_id", user.id)
 
     if (deleteError) {
-      return { success: false, error: deleteError.message ?? "Could not remove bookmark." }
+      return {
+        success: false,
+        error: mapBookmarkDbError(
+          "toggleJamBookmark:delete",
+          deleteError,
+          "Could not remove bookmark. Please try again.",
+        ),
+      }
     }
     return { success: true, bookmarked: false }
   }
@@ -112,7 +154,15 @@ export async function toggleJamBookmark(
     .single()
 
   if (insertError || !inserted) {
-    return { success: false, error: insertError?.message ?? "Could not save bookmark." }
+    return {
+      success: false,
+      error: mapBookmarkDbError(
+        "toggleJamBookmark:insert",
+        insertError,
+        "Could not save bookmark. Please try again.",
+        `Saved jam limit reached (max ${MAX_JAM_BOOKMARKS}).`,
+      ),
+    }
   }
 
   return { success: true, bookmarked: true, bookmark: inserted as JamBookmarkRow }
@@ -151,7 +201,14 @@ export async function updateJamBookmarkReminders(
     .maybeSingle()
 
   if (error) {
-    return { success: false, error: error.message ?? "Could not update reminders." }
+    return {
+      success: false,
+      error: mapBookmarkDbError(
+        "updateJamBookmarkReminders",
+        error,
+        "Could not update reminders. Please try again.",
+      ),
+    }
   }
   if (!data) {
     return { success: false, error: "Bookmark not found." }
