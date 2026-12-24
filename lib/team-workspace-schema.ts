@@ -7,6 +7,10 @@ export type TeamTaskStatus = (typeof TEAM_TASK_STATUSES)[number]
 export const TEAM_LINK_KINDS = ["repo", "design", "discord", "itch", "other"] as const
 export type TeamLinkKind = (typeof TEAM_LINK_KINDS)[number]
 
+export const MAX_TEAM_TASKS = 200
+export const MAX_TEAM_NOTES = 50
+export const MAX_TEAM_LINKS = 50
+
 export const TEAM_TASK_COLUMNS =
   "id, team_id, title, status, assignee_id, due_label, position, created_by, created_at, updated_at" as const
 export const TEAM_NOTE_COLUMNS =

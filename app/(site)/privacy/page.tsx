@@ -6,18 +6,18 @@ import { CookieSettingsButton } from "@/components/consent/cookie-settings-butto
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "Privacy policy for GameJamCrew — how we collect, use and protect your data on our Game Jam squad finder platform.",
+    "Privacy policy for GameJamCrew - how we collect, use and protect your data on our Game Jam squad finder platform.",
   openGraph: {
-    title: "Privacy Policy — GameJamCrew",
+    title: "Privacy Policy - GameJamCrew",
     description:
-      "Privacy policy for GameJamCrew — how we collect, use and protect your data on our Game Jam squad finder platform.",
+      "Privacy policy for GameJamCrew - how we collect, use and protect your data on our Game Jam squad finder platform.",
     type: "website",
   },
   twitter: {
     card: "summary",
-    title: "Privacy Policy — GameJamCrew",
+    title: "Privacy Policy - GameJamCrew",
     description:
-      "Privacy policy for GameJamCrew — how we collect, use and protect your data on our Game Jam squad finder platform.",
+      "Privacy policy for GameJamCrew - how we collect, use and protect your data on our Game Jam squad finder platform.",
   },
 }
 
@@ -85,6 +85,22 @@ const SECTIONS: LegalSection[] = [
               <strong className="text-foreground">Squad chat:</strong>{" "}
               Messages you post in a squad&apos;s chat are stored so members can
               see the conversation history for that squad.
+            </li>
+            <li>
+              <strong className="text-foreground">Private squad workspace:</strong>{" "}
+              Tasks, notes, and shared links created in a squad workspace are
+              stored privately for that squad&apos;s owner and members only.
+              Workspace items are deleted automatically when the squad is
+              deleted, and author or assignee references are cleared if an
+              account is deleted.
+            </li>
+            <li>
+              <strong className="text-foreground">Saved jams and reminders:</strong>{" "}
+              When you bookmark a jam, we store its title, link, dates, your
+              reminder preferences (7 days and 1 day before start), and the
+              timestamps when reminders were sent to avoid duplicates. Removing
+              a bookmark deletes it immediately, and all saved jams are deleted
+              when you delete your account.
             </li>
             <li>
               <strong className="text-foreground">Availability posts:</strong>{" "}

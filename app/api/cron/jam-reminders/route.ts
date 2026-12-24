@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { isValidCronAuthHeader } from "@/lib/cron-auth"
 
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
@@ -46,7 +47,7 @@ export async function GET(request: Request) {
   }
 
   const auth = request.headers.get("authorization")
-  if (auth !== `Bearer ${secret}`) {
+  if (!isValidCronAuthHeader(auth, secret)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
@@ -142,33 +143,71 @@ export async function GET(request: Request) {
       const link = `/jams/${row.jam_slug}`
 
       if (isOneDayWindow && row.reminder_1d && !row.reminded_1d_at) {
+        // Reserve atomically first (at-most-once delivery across concurrent runs).
+        const { data: reserved, error: reserveErr } = await admin
+          .from("jam_bookmarks")
+          .update({ reminded_1d_at: nowIso })
+          .eq("id", row.id)
+          .is("reminded_1d_at", null)
+          .select("id")
+          .maybeSingle()
+
+        if (reserveErr) {
+          console.error("[cron:jam-reminders] reserve 1d failed", {
+            code: reserveErr.code ?? null,
+            message: reserveErr.message ?? null,
+          })
+          continue
+        }
+        if (!reserved) continue
+
         const { error: nErr } = await admin.from("notifications").insert({
           user_id: row.user_id,
           type: "jam_reminder",
           message: `${jamTitle} starts tomorrow (${toIsoDate(row.starts_at)}).`,
           link,
         })
-        if (!nErr) {
-          const { error: uErr } = await admin
-            .from("jam_bookmarks")
-            .update({ reminded_1d_at: nowIso })
-            .eq("id", row.id)
-          if (!uErr) bookmarksReminded1d++
+        if (nErr) {
+          console.error("[cron:jam-reminders] notify 1d failed", {
+            code: nErr.code ?? null,
+            message: nErr.message ?? null,
+          })
+          continue
         }
+        bookmarksReminded1d++
       } else if (!isOneDayWindow && row.reminder_7d && !row.reminded_7d_at) {
+        // Reserve atomically first (at-most-once delivery across concurrent runs).
+        const { data: reserved, error: reserveErr } = await admin
+          .from("jam_bookmarks")
+          .update({ reminded_7d_at: nowIso })
+          .eq("id", row.id)
+          .is("reminded_7d_at", null)
+          .select("id")
+          .maybeSingle()
+
+        if (reserveErr) {
+          console.error("[cron:jam-reminders] reserve 7d failed", {
+            code: reserveErr.code ?? null,
+            message: reserveErr.message ?? null,
+          })
+          continue
+        }
+        if (!reserved) continue
+
         const { error: nErr } = await admin.from("notifications").insert({
           user_id: row.user_id,
           type: "jam_reminder",
           message: `${jamTitle} starts in less than a week (${toIsoDate(row.starts_at)}).`,
           link,
         })
-        if (!nErr) {
-          const { error: uErr } = await admin
-            .from("jam_bookmarks")
-            .update({ reminded_7d_at: nowIso })
-            .eq("id", row.id)
-          if (!uErr) bookmarksReminded7d++
+        if (nErr) {
+          console.error("[cron:jam-reminders] notify 7d failed", {
+            code: nErr.code ?? null,
+            message: nErr.message ?? null,
+          })
+          continue
         }
+        bookmarksReminded7d++
       }
     }
   }

@@ -1,4 +1,4 @@
-import assert from "node:assert/strict"
+﻿import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { register } from "node:module"
 import { dirname, join } from "node:path"
@@ -159,7 +159,7 @@ await test("enrichment stops on HTTP 429", async () => {
 
 await test("cron keeps CRON_SECRET auth and wires enrichment; no long dashes in new strings", () => {
   const cron = readFileSync(join(root, "app/api/cron/refresh-upcoming-jams/route.ts"), "utf8")
-  assert.match(cron, /Bearer \$\{secret\}/)
+  assert.match(cron, /isValidCronAuthHeader\(auth, secret\)/)
   assert.match(cron, /enrichJamCovers/)
   assert.match(cron, /preserveExistingCovers/)
   const lib = readFileSync(join(root, "lib/jam-cover-enrichment.ts"), "utf8")

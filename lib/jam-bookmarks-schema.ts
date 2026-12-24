@@ -1,6 +1,8 @@
 import { z } from "zod"
 import { toSafeExternalUrl } from "@/lib/safe-url"
 
+export const MAX_JAM_BOOKMARKS = 200
+
 export const JAM_BOOKMARK_COLUMNS =
   "id, user_id, jam_slug, jam_title, starts_at, end_at, jam_url, reminder_7d, reminder_1d, reminded_7d_at, reminded_1d_at, created_at" as const
 
