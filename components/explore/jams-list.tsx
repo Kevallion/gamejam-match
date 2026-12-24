@@ -470,7 +470,13 @@ export function JamsPaged({ heading = "Jams" }: { heading?: string }) {
             pendingSlugs={pendingSlugs}
             onToggleBookmark={handleToggle}
           />
-          <PagerA page={paged.page} pageCount={paged.pageCount} onPageChange={paged.setPage} label={heading} />
+          <PagerA
+            className="min-w-0 max-w-full"
+            page={paged.page}
+            pageCount={paged.pageCount}
+            onPageChange={paged.setPage}
+            label={heading}
+          />
         </>
       )}
     </section>

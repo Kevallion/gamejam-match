@@ -1,36 +1,12 @@
 "use client"
 
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useRef, type ReactNode } from "react"
 import { AppIcon } from "@/components/ui/app-icon"
+import { pagerASlots, type PagerSlot } from "@/components/ui/pager-a-slots"
 import { ICON } from "@/lib/icons"
 import { cn } from "@/lib/utils"
 
-export type PagerSlot = number | "gap"
-
-/**
- * Pages shown by pager A (same rules as the v4 mockup).
- * `compact` (mobile, up to 3 number slots) shows only the current page between the gaps.
- * Desktop shows the current page and its neighbours.
- */
-export function pagerASlots(page: number, pages: number, compact: boolean): PagerSlot[] {
-  const all: PagerSlot[] = []
-  const slots = compact ? 3 : 5
-  if (pages <= slots + 2) {
-    for (let i = 1; i <= pages; i++) all.push(i)
-    return all
-  }
-  const edge = compact ? 3 : 4
-  if (page <= edge) {
-    for (let i = 1; i <= edge; i++) all.push(i)
-    return [...all, "gap", pages]
-  }
-  if (page >= pages - edge + 1) {
-    for (let i = pages - edge + 1; i <= pages; i++) all.push(i)
-    return [1, "gap", ...all]
-  }
-  if (compact) return [1, "gap", page, "gap", pages]
-  return [1, "gap", page - 1, page, page + 1, "gap", pages]
-}
+export { pagerASlots, type PagerSlot }
 
 export type PagerAProps = {
   /** Current page, 1-based. */
@@ -46,7 +22,10 @@ export type PagerAProps = {
 }
 
 const CELL =
-  "relative inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-lg px-2 text-base font-bold tabular-nums transition-[color,transform] duration-150 active:scale-[0.96] motion-reduce:transition-none motion-reduce:active:scale-100"
+  "relative inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-lg px-1 text-base font-bold tabular-nums transition-[color,transform] duration-150 active:scale-[0.96] motion-reduce:transition-none motion-reduce:active:scale-100 min-[901px]:px-2"
+
+const GAP =
+  "inline-flex h-11 min-w-3 items-center justify-center px-0.5 font-bold text-muted-foreground min-[901px]:min-w-6 min-[901px]:px-1"
 
 /**
  * INT-1: pager A from the v3.4 / v4 mockup.
@@ -55,13 +34,12 @@ const CELL =
  * Every target is 44 x 44 px. The nav keeps a 44 px height even when there is a single page
  * (rendered empty) so the layout does not shift. A polite live region announces "Page X of Y".
  * Keyboard: Tab reaches each enabled control; Left / Right on the pager move to the previous / next page.
+ * Compact and desktop slot rows are both in the DOM; CSS shows one, so the first paint never uses desktop slots on a narrow viewport.
  */
 export function PagerA({ page, pageCount, onPageChange, label, compact, className }: PagerAProps) {
   const pages = Math.max(1, Math.floor(pageCount))
   const current = Math.min(Math.max(1, Math.floor(page)), pages)
   const navRef = useRef<HTMLElement>(null)
-  const narrow = useNarrow()
-  const isCompact = compact ?? narrow
   const pendingFocus = useRef<"prev" | "next" | "page" | null>(null)
 
   // After a page change, keep focus on the control that was used; if it became disabled, focus the current page.
@@ -72,10 +50,10 @@ export function PagerA({ page, pageCount, onPageChange, label, compact, classNam
     if (!want || !nav) return
     const target =
       want === "page"
-        ? nav.querySelector<HTMLElement>('[data-pager-page][aria-current="page"]')
-        : nav.querySelector<HTMLButtonElement>(`[data-pager-${want}]`)
+        ? firstVisible(nav.querySelectorAll<HTMLElement>('[data-pager-page][aria-current="page"]'))
+        : firstVisible(nav.querySelectorAll<HTMLButtonElement>(`[data-pager-${want}]`))
     if (target && !(target as HTMLButtonElement).disabled) target.focus({ preventScroll: true })
-    else nav.querySelector<HTMLElement>('[aria-current="page"]')?.focus({ preventScroll: true })
+    else firstVisible(nav.querySelectorAll<HTMLElement>('[aria-current="page"]'))?.focus({ preventScroll: true })
   }, [current])
 
   const go = (to: number, from: "prev" | "next" | "page") => {
@@ -85,13 +63,20 @@ export function PagerA({ page, pageCount, onPageChange, label, compact, classNam
   }
 
   const single = pages < 2
+  const compactSlots = pagerASlots(current, pages, true)
+  const desktopSlots = pagerASlots(current, pages, false)
+  const showCompact = compact !== false
+  const showDesktop = compact !== true
 
   return (
     <nav
       ref={navRef}
       aria-label={`${label} pages`}
       data-slot="pager-a"
-      className={cn("mt-6 flex min-h-11 items-center justify-center gap-0 max-[900px]:mt-4", className)}
+      className={cn(
+        "mt-6 flex min-h-11 w-full max-w-full min-w-0 flex-nowrap items-center justify-center gap-0 max-[900px]:mt-4",
+        className,
+      )}
       onKeyDown={(event) => {
         if (event.key === "ArrowLeft" && current > 1) {
           event.preventDefault()
@@ -112,31 +97,16 @@ export function PagerA({ page, pageCount, onPageChange, label, compact, classNam
           >
             <AppIcon icon={ICON.navLeft} size="lg" />
           </PagerButton>
-          {pagerASlots(current, pages, isCompact).map((slot, i) =>
-            slot === "gap" ? (
-              <span key={`gap-${i}`} aria-hidden className="inline-flex h-11 min-w-4 items-center justify-center px-1 font-bold text-muted-foreground min-[901px]:min-w-6">
-                …
-              </span>
-            ) : (
-              <button
-                key={slot}
-                type="button"
-                data-pager-page={slot}
-                aria-label={`Page ${slot}`}
-                aria-current={slot === current ? "page" : undefined}
-                onClick={() => go(slot, "page")}
-                className={cn(
-                  CELL,
-                  "transition-colors motion-reduce:transition-none",
-                  slot === current
-                    ? "font-extrabold text-teal after:absolute after:bottom-1.5 after:left-3 after:right-3 after:h-0.5 after:rounded-full after:bg-teal after:content-['']"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {slot}
-              </button>
-            ),
-          )}
+          {showCompact ? (
+            <span className={cn(compact === true ? "contents" : "contents min-[901px]:hidden")}>
+              <PagerSlotRow slots={compactSlots} current={current} onGo={go} />
+            </span>
+          ) : null}
+          {showDesktop ? (
+            <span className={cn(compact === false ? "contents" : "hidden min-[901px]:contents")}>
+              <PagerSlotRow slots={desktopSlots} current={current} onGo={go} />
+            </span>
+          ) : null}
           <PagerButton
             kind="next"
             disabled={current === pages}
@@ -151,6 +121,42 @@ export function PagerA({ page, pageCount, onPageChange, label, compact, classNam
         </>
       )}
     </nav>
+  )
+}
+
+function PagerSlotRow({
+  slots,
+  current,
+  onGo,
+}: {
+  slots: PagerSlot[]
+  current: number
+  onGo: (to: number, from: "prev" | "next" | "page") => void
+}) {
+  return slots.map((slot, i) =>
+    slot === "gap" ? (
+      <span key={`gap-${i}`} aria-hidden className={GAP}>
+        …
+      </span>
+    ) : (
+      <button
+        key={slot}
+        type="button"
+        data-pager-page={slot}
+        aria-label={`Page ${slot}`}
+        aria-current={slot === current ? "page" : undefined}
+        onClick={() => onGo(slot, "page")}
+        className={cn(
+          CELL,
+          "transition-colors motion-reduce:transition-none",
+          slot === current
+            ? "font-extrabold text-teal after:absolute after:bottom-1.5 after:left-2 after:right-2 after:h-0.5 after:rounded-full after:bg-teal after:content-[''] min-[901px]:after:left-3 min-[901px]:after:right-3"
+            : "text-muted-foreground hover:text-foreground",
+        )}
+      >
+        {slot}
+      </button>
+    ),
   )
 }
 
@@ -182,16 +188,9 @@ function PagerButton({
   )
 }
 
-/** True below 901 px. False on the server and on first paint. */
-function useNarrow() {
-  const [narrow, setNarrow] = useState(false)
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 900px)")
-    const update = () => setNarrow(mq.matches)
-    update()
-    mq.addEventListener("change", update)
-    return () => mq.removeEventListener("change", update)
-  }, [])
-  return narrow
+function firstVisible<T extends HTMLElement>(nodes: NodeListOf<T>): T | null {
+  for (const node of nodes) {
+    if (node.getClientRects().length > 0) return node
+  }
+  return null
 }
-
