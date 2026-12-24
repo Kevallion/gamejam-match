@@ -18,6 +18,7 @@ import { usersShareATeam } from "@/lib/kudos-collaboration"
 import { kudosCountsMapFromRpcRows, type KudosCountRow } from "@/lib/kudos"
 import { fetchTeammateDiscordUsernames, readOwnDiscordUsername } from "@/lib/profile-discord"
 import { isMissingColumnError } from "@/lib/optional-column"
+import { PROFILE_STYLE_COLUMNS } from "@/lib/profile-style-schema"
 import { MainRegion } from "@/components/main-region"
 import { SquadMain } from "@/components/squad/squad-v4"
 import { JammerProfileV4 } from "@/components/account/jammer-profile-v4"
@@ -137,16 +138,22 @@ export default async function JammerPublicProfilePage({ params }: PageProps) {
   }
   const profileColumns =
     "username, avatar_url, bio, xp, current_title, default_role, default_engine, portfolio_url, jam_style, default_language, profile_roles(role, experience_level, is_primary)"
-  const profileWithLanguages = await supabase
+  const profileWithExtras = await supabase
     .from("profiles")
-    .select(`${profileColumns}, programming_languages`)
+    .select(`${profileColumns}, programming_languages, ${PROFILE_STYLE_COLUMNS}`)
     .eq("id", userId)
     .maybeSingle()
 
-  const profileResult =
-    profileWithLanguages.error && isMissingColumnError(profileWithLanguages.error, "programming_languages")
-      ? await supabase.from("profiles").select(profileColumns).eq("id", userId).maybeSingle()
-      : profileWithLanguages
+  const missingExtras =
+    profileWithExtras.error &&
+    (isMissingColumnError(profileWithExtras.error, "programming_languages") ||
+      isMissingColumnError(profileWithExtras.error, "banner_preset") ||
+      isMissingColumnError(profileWithExtras.error, "profile_accent") ||
+      isMissingColumnError(profileWithExtras.error, "profile_section_order"))
+
+  const profileResult = missingExtras
+    ? await supabase.from("profiles").select(profileColumns).eq("id", userId).maybeSingle()
+    : profileWithExtras
 
   const profile = profileResult.data
   if (!profile || profileResult.error) {
@@ -316,6 +323,13 @@ export default async function JammerPublicProfilePage({ params }: PageProps) {
           discordHandle={discordHandle}
           emptyOwn={emptyOwn}
           shippedGames={shippedGames}
+          bannerPreset={"banner_preset" in profile ? (profile.banner_preset as string | null) : null}
+          profileAccent={"profile_accent" in profile ? (profile.profile_accent as string | null) : null}
+          profileSectionOrder={
+            "profile_section_order" in profile && Array.isArray(profile.profile_section_order)
+              ? (profile.profile_section_order as string[])
+              : null
+          }
           card={{
             avatarUrl: profile.avatar_url ?? null,
             displayName,

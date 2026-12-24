@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { CalendarDays, Clock, ExternalLink, UsersRound } from "lucide-react"
+import { Bookmark, CalendarDays, Clock, ExternalLink, UsersRound } from "lucide-react"
 import {
   formatRecruitingSquads,
   jamCreateSquadHref,
@@ -22,7 +22,19 @@ const BTN_SECONDARY = cn(
 const LINK_ITCH =
   "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-base font-bold text-muted-foreground transition-colors hover:text-foreground motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
 
-export function JamCard({ jam, nowMs }: { jam: JamRow; nowMs: number }) {
+export function JamCard({
+  jam,
+  nowMs,
+  saved = false,
+  bookmarkPending = false,
+  onToggleBookmark,
+}: {
+  jam: JamRow
+  nowMs: number
+  saved?: boolean
+  bookmarkPending?: boolean
+  onToggleBookmark?: (jam: JamRow) => void
+}) {
   const live = isJamLive(jam, nowMs)
   const title = jam.title.trim() || "Untitled jam"
   const host = jam.host?.trim() || null
@@ -113,6 +125,23 @@ export function JamCard({ jam, nowMs }: { jam: JamRow; nowMs: number }) {
         <Link href={jamCreateSquadHref(title)} className={BTN_SECONDARY}>
           Create a squad
         </Link>
+        {onToggleBookmark ? (
+          <button
+            type="button"
+            aria-pressed={saved}
+            aria-label={saved ? `Remove ${title} from saved jams` : `Save ${title}`}
+            disabled={bookmarkPending}
+            onClick={() => onToggleBookmark(jam)}
+            className={cn(
+              BTN_SECONDARY,
+              "px-3",
+              saved && "border-teal bg-teal/10 text-foreground",
+            )}
+          >
+            <Bookmark className={cn("size-4 shrink-0", saved && "fill-current text-teal")} aria-hidden />
+            <span>{saved ? "Saved" : "Save"}</span>
+          </button>
+        ) : null}
         {safeUrl ? (
           <a
             href={safeUrl}
