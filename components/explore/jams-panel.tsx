@@ -394,6 +394,7 @@ export function JamsPanel() {
                 })}
               </ul>
               <PagerA
+                className="min-w-0 max-w-full"
                 page={paged.page}
                 pageCount={paged.pageCount}
                 onPageChange={paged.setPage}
