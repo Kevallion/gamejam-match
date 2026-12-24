@@ -175,10 +175,13 @@ function FeaturedCarousel({
   jams,
   now,
   onActiveChange,
+  swipeRef,
 }: {
   jams: JamRow[]
   now: number
   onActiveChange?: (index: number) => void
+  /** UX-POLISH-MOBILE: lets the parent card forward swipes started on the mobile cover banner. */
+  swipeRef?: React.RefObject<((direction: 1 | -1) => void) | null>
 }) {
   const count = jams.length
   const [index, setIndex] = useState(0)
@@ -210,6 +213,14 @@ function FeaturedCarousel({
     },
     [count, jams],
   )
+
+  useEffect(() => {
+    if (!swipeRef) return
+    swipeRef.current = (direction) => goTo(active + direction)
+    return () => {
+      swipeRef.current = null
+    }
+  }, [swipeRef, goTo, active])
 
   return (
     <div
@@ -357,12 +368,13 @@ function FeaturedCover({ jams, activeIndex }: { jams: JamRow[]; activeIndex: num
     <div
       aria-hidden="true"
       data-featured-cover={showActive ? "jam" : "fallback"}
-      className="relative order-first h-36 w-full overflow-hidden rounded-xl border border-border bg-muted/40 sm:h-40 md:order-none md:aspect-[4/3] md:h-auto md:w-[220px]"
+      className="relative order-first h-36 w-full select-none overflow-hidden rounded-xl border border-border bg-muted/40 [touch-action:pan-y] sm:h-40 md:order-none md:aspect-[4/3] md:h-auto md:w-[220px]"
     >
       <img
         src={HERO_FALLBACK_SRC}
         alt=""
         aria-hidden="true"
+        draggable={false}
         className={cn(
           "absolute inset-0 size-full object-cover transition-opacity duration-300 ease-out motion-reduce:transition-none",
           showActive ? "opacity-0" : "opacity-100",
@@ -379,6 +391,7 @@ function FeaturedCover({ jams, activeIndex }: { jams: JamRow[]; activeIndex: num
             aria-hidden="true"
             referrerPolicy="no-referrer"
             decoding="async"
+            draggable={false}
             onLoad={(e) => {
               if (e.currentTarget.naturalWidth === 0) markFailed(src)
               else markLoaded(src)
@@ -407,6 +420,10 @@ function FeaturedJam({ jams, state, reload }: { jams: JamRow[]; state: "loading"
   const isCarousel = featured.length >= 2
   const [carouselIndex, setCarouselIndex] = useState(0)
   const coverIndex = isCarousel && featured.length > 0 ? carouselIndex % featured.length : 0
+  // UX-POLISH-MOBILE: on mobile the cover banner sits above the text as a sibling of the carousel,
+  // so a swipe started on it never reached the carousel handlers. The card forwards it instead.
+  const swipeByRef = useRef<((direction: 1 | -1) => void) | null>(null)
+  const coverSwipeStart = useRef<{ x: number; y: number; id: number } | null>(null)
 
   let body: React.ReactNode
   if (state === "loading") {
@@ -434,7 +451,7 @@ function FeaturedJam({ jams, state, reload }: { jams: JamRow[]; state: "loading"
       </div>
     )
   } else if (isCarousel) {
-    body = <FeaturedCarousel jams={featured} now={now} onActiveChange={setCarouselIndex} />
+    body = <FeaturedCarousel jams={featured} now={now} onActiveChange={setCarouselIndex} swipeRef={swipeByRef} />
   } else {
     body = <FeaturedSlide jam={featured[0] ?? null} now={now} titleId="home-featured-title" />
   }
@@ -444,6 +461,24 @@ function FeaturedJam({ jams, state, reload }: { jams: JamRow[]; state: "loading"
       aria-labelledby={isCarousel ? undefined : "home-featured-title"}
       aria-label={isCarousel ? "Featured jams" : undefined}
       className="grid min-w-0 grid-cols-1 items-center gap-6 rounded-2xl border border-border bg-card p-6 max-[900px]:p-4 md:grid-cols-[minmax(0,1fr)_220px]"
+      onPointerDown={(e) => {
+        coverSwipeStart.current = null
+        if (e.pointerType === "mouse" || !swipeByRef.current) return
+        const cover = (e.target as HTMLElement | null)?.closest?.("[data-featured-cover]")
+        if (!cover || !e.currentTarget.contains(cover)) return
+        coverSwipeStart.current = { x: e.clientX, y: e.clientY, id: e.pointerId }
+      }}
+      onPointerUp={(e) => {
+        const start = coverSwipeStart.current
+        coverSwipeStart.current = null
+        if (!start || start.id !== e.pointerId) return
+        const dx = e.clientX - start.x
+        const dy = e.clientY - start.y
+        if (Math.abs(dx) >= SWIPE_MIN_PX && Math.abs(dx) > Math.abs(dy) * 1.5) swipeByRef.current?.(dx < 0 ? 1 : -1)
+      }}
+      onPointerCancel={() => {
+        coverSwipeStart.current = null
+      }}
     >
       <div className="min-w-0">{body}</div>
       <FeaturedCover jams={state === "ready" ? featured : []} activeIndex={coverIndex} />
