@@ -6,6 +6,8 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { useListScrollRestoration } from "@/hooks/use-list-scroll-restoration"
 import Link from "next/link"
 import { TeamCard, type TeamCardData } from "@/components/team-card"
+import type { AccentColor, CardStyle } from "@/lib/team-style-schema"
+import { normalizeAccentColor, normalizeCardStyle, normalizeListingTags } from "@/lib/team-style-ui"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getRecommendedTeams } from "@/lib/matchmaking"
 import { supabase } from "@/lib/supabase"
@@ -66,6 +68,9 @@ type TeamRowDb = {
   jam_end_date?: string | null
   cover_mode?: "engine" | "genre" | null
   game_genre?: string | null
+  card_style?: CardStyle | null
+  accent_color?: AccentColor | null
+  listing_tags?: string[] | null
   created_at?: string | null
   jam_id?: string | null
 }
@@ -145,6 +150,9 @@ function formatTeam(t: TeamRowDb): TeamWithMeta {
     jam_id: t.jam_id ?? null,
     cover_mode: t.cover_mode === "genre" ? "genre" : "engine",
     game_genre: t.game_genre ?? null,
+    card_style: normalizeCardStyle(t.card_style),
+    accent_color: normalizeAccentColor(t.accent_color),
+    listing_tags: normalizeListingTags(t.listing_tags),
   }
 }
 

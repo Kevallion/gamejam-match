@@ -16,6 +16,8 @@ import { DiscordIcon } from "@/components/brand-icons"
 import { JamStatusBadge } from "@/components/jam-status-badge"
 import { JamTitleBlock, TeamCard, type TeamCardData } from "@/components/team-card"
 import { squadCoverSrc, squadTileSrc } from "@/lib/v4-art"
+import type { AccentColor, CardStyle } from "@/lib/team-style-schema"
+import { formatListingTagsText, normalizeAccentColor, normalizeCardStyle, normalizeListingTags } from "@/lib/team-style-ui"
 import { PagerA } from "@/components/ui/pager-a"
 import { usePaged } from "@/components/explore/use-paged"
 import { SquadInfoBar } from "@/components/squad/squad-info-bar"
@@ -90,6 +92,9 @@ export function SquadTitleV4({
   end,
   coverMode,
   gameGenre,
+  cardStyle,
+  accentColor,
+  listingTags,
 }: {
   team: TeamCardData | null
   name: string
@@ -104,6 +109,9 @@ export function SquadTitleV4({
   /** Cover choice; falls back to the team's own fields, then to engine art. */
   coverMode?: "engine" | "genre" | null
   gameGenre?: string | null
+  cardStyle?: CardStyle | null
+  accentColor?: AccentColor | null
+  listingTags?: string[] | null
 }) {
   const status =
     nowMs !== null ? getJamListingStatus(jamStartDate, jamEndDate, { createdAtIso: createdAt, nowMs }) : null
@@ -112,9 +120,12 @@ export function SquadTitleV4({
   const artGenre = gameGenre ?? team?.game_genre ?? null
   const coverSrc = squadCoverSrc(artKey, engine, artMode, artGenre)
   const tileSrc = squadTileSrc(artKey, engine, artMode, artGenre)
+  const resolvedStyle = normalizeCardStyle(cardStyle ?? team?.card_style)
+  const resolvedAccent = normalizeAccentColor(accentColor ?? team?.accent_color)
+  const resolvedTagsText = formatListingTagsText(normalizeListingTags(listingTags ?? team?.listing_tags))
   const totalSeats = team ? Math.max(team.maxMembers, team.members, 1) : null
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div data-squad-accent={resolvedAccent} className="flex min-w-0 flex-col gap-4">
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-base font-bold text-muted-foreground">
         <Link href="/teams" className="inline-flex min-h-11 items-center rounded text-teal underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-teal">
           Explore
@@ -125,30 +136,54 @@ export function SquadTitleV4({
         </Link>
       </nav>
 
-      {/* INT-8: v4 illustrated squad banner + overlapping deterministic SVG icon */}
+      {/* INT-8 / S8: v4 illustrated squad banner or minimal 4 px accent bar */}
       <div className="flex min-w-0 flex-col">
-        <div className="relative h-32 w-full overflow-hidden rounded-2xl border border-border/60 bg-muted/30 dark:border-white/[0.07] min-[901px]:h-44">
-          <img src={coverSrc} alt="" aria-hidden="true" className="size-full object-cover" />
-        </div>
-        <div className="flex min-w-0 items-end gap-4 px-3 min-[901px]:px-5">
-          <div className="relative z-10 -mt-8 size-16 shrink-0 overflow-hidden rounded-2xl border-2 border-background bg-card min-[901px]:-mt-10 min-[901px]:size-20">
-            <img src={tileSrc} alt="" aria-hidden="true" className="size-full object-cover" />
-          </div>
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 pt-2">
-            {status && status.phase !== "dates_pending" ? <JamStatusBadge status={squadStatus(status)} /> : null}
-            {team && totalSeats !== null ? (
-              <span className="inline-flex items-center gap-1.5 text-base font-extrabold tabular-nums text-foreground">
-                <UsersRound className="size-4 text-teal" aria-hidden />
-                {team.members}/{totalSeats}
-                <span className="sr-only"> seats filled</span>
-              </span>
-            ) : null}
-            {end}
-          </div>
-        </div>
+        {resolvedStyle === "minimal" ? (
+          <>
+            <div className="h-1 w-full rounded-full bg-[var(--squad-accent)]" aria-hidden="true" />
+            <div className="flex min-w-0 flex-wrap items-center gap-2 pt-3">
+              {status && status.phase !== "dates_pending" ? <JamStatusBadge status={squadStatus(status)} /> : null}
+              {team && totalSeats !== null ? (
+                <span className="inline-flex items-center gap-1.5 text-base font-extrabold tabular-nums text-foreground">
+                  <UsersRound className="size-4 text-[var(--squad-accent)]" aria-hidden />
+                  {team.members}/{totalSeats}
+                  <span className="sr-only"> seats filled</span>
+                </span>
+              ) : null}
+              {end}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="relative h-32 w-full overflow-hidden rounded-2xl border border-border/60 border-b-2 border-b-[var(--squad-accent)] bg-muted/30 dark:border-white/[0.07] dark:border-b-[var(--squad-accent)] min-[901px]:h-44">
+              <img src={coverSrc} alt="" aria-hidden="true" className="size-full object-cover" />
+            </div>
+            <div className="flex min-w-0 items-end gap-4 px-3 min-[901px]:px-5">
+              <div className="relative z-10 -mt-8 size-16 shrink-0 overflow-hidden rounded-2xl border-2 border-background bg-card min-[901px]:-mt-10 min-[901px]:size-20">
+                <img src={tileSrc} alt="" aria-hidden="true" className="size-full object-cover" />
+              </div>
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 pt-2">
+                {status && status.phase !== "dates_pending" ? <JamStatusBadge status={squadStatus(status)} /> : null}
+                {team && totalSeats !== null ? (
+                  <span className="inline-flex items-center gap-1.5 text-base font-extrabold tabular-nums text-foreground">
+                    <UsersRound className="size-4 text-[var(--squad-accent)]" aria-hidden />
+                    {team.members}/{totalSeats}
+                    <span className="sr-only"> seats filled</span>
+                  </span>
+                ) : null}
+                {end}
+              </div>
+            </div>
+          </>
+        )}
         <h1 className="mt-3 text-balance text-2xl font-extrabold tracking-tight text-foreground [overflow-wrap:anywhere] min-[901px]:text-4xl">
           {name}
         </h1>
+        {resolvedTagsText ? (
+          <p className="mt-1.5 text-base text-muted-foreground [overflow-wrap:anywhere]">
+            {resolvedTagsText}
+          </p>
+        ) : null}
       </div>
 
       <SquadInfoBar

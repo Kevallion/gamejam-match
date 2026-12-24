@@ -38,6 +38,9 @@ import { JamStyleSelectItems } from "@/components/jam-style-select-items"
 import { TagMark } from "@/components/tag-icon"
 import { squadCoverSrc, type SquadCoverMode } from "@/lib/v4-art"
 import { CoverArtworkPicker } from "@/components/squad/cover-artwork-picker"
+import { ListingStylePicker } from "@/components/squad/listing-style-picker"
+import { DEFAULT_ACCENT_COLOR, DEFAULT_CARD_STYLE, type AccentColor, type CardStyle, type ListingTagSlug } from "@/lib/team-style-schema"
+import { formatListingTagsText } from "@/lib/team-style-ui"
 import { formatSquadCardTiming, shortLanguageCode } from "@/components/team-card"
 import { getJamListingStatus } from "@/lib/jam-calendar-status"
 import { Check, Clock, Timer } from "lucide-react"
@@ -110,6 +113,9 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
   const [engine, setEngine] = useState("")
   const [coverMode, setCoverMode] = useState<SquadCoverMode>("engine")
   const [gameGenre, setGameGenre] = useState<string | null>(null)
+  const [cardStyle, setCardStyle] = useState<CardStyle>(DEFAULT_CARD_STYLE)
+  const [accentColor, setAccentColor] = useState<AccentColor>(DEFAULT_ACCENT_COLOR)
+  const [listingTags, setListingTags] = useState<ListingTagSlug[]>([])
   const [language, setLanguage] = useState("")
   const [teamVibe, setTeamVibe] = useState("")
   const [experienceRequired, setExperienceRequired] = useState("")
@@ -394,6 +400,9 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
     engine,
     coverMode,
     gameGenre,
+    cardStyle,
+    accentColor,
+    listingTags,
     language,
     teamVibe,
     experienceRequired,
@@ -483,6 +492,9 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
         engine,
         coverMode: coverMode === "genre" && gameGenre ? "genre" : "engine",
         gameGenre: (coverMode === "genre" ? gameGenre : null) as Parameters<typeof createTeam>[0]["gameGenre"],
+        cardStyle,
+        accentColor,
+        listingTags,
         language,
         lookingFor: cleanRoles,
         discordLink: discordLinkValue,
@@ -834,16 +846,33 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
                       </div>
                     </div>
 
-                    <CoverArtworkPicker
-                      artKey={teamName.trim() || jamName.trim()}
-                      engine={engine}
-                      coverMode={coverMode}
-                      gameGenre={gameGenre}
-                      onCoverModeChange={(mode) => {
-                        setCoverMode(mode)
-                        if (mode === "genre" && !gameGenre) setGameGenre("platformer")
-                      }}
-                      onGameGenreChange={setGameGenre}
+                    <ListingStylePicker
+                      cardStyle={cardStyle}
+                      accentColor={accentColor}
+                      listingTags={listingTags}
+                      onCardStyleChange={setCardStyle}
+                      onAccentColorChange={setAccentColor}
+                      onListingTagsChange={setListingTags}
+                      previewTitle={teamName}
+                      previewJam={jamName}
+                      previewEngine={engine}
+                      previewCoverMode={coverMode}
+                      previewGameGenre={gameGenre}
+                      previewArtKey={teamName.trim() || jamName.trim()}
+                      coverPicker={
+                        <CoverArtworkPicker
+                          artKey={teamName.trim() || jamName.trim()}
+                          engine={engine}
+                          coverMode={coverMode}
+                          gameGenre={gameGenre}
+                          onCoverModeChange={(mode) => {
+                            setCoverMode(mode)
+                            if (mode === "genre" && !gameGenre) setGameGenre("platformer")
+                          }}
+                          onGameGenreChange={setGameGenre}
+                          className="border-t-0 pt-0"
+                        />
+                      }
                     />
                   </div>
                 )}
@@ -1084,6 +1113,9 @@ export function CreateTeamForm({ embeddedInvite = null, onCompleted }: CreateTea
             engine={engine}
             coverMode={coverMode}
             gameGenre={gameGenre}
+            cardStyle={cardStyle}
+            accentColor={accentColor}
+            listingTags={listingTags}
             language={language}
             roles={getCleanRoles().map((r) => r.role)}
             description={description}
@@ -1136,12 +1168,18 @@ function SquadPreviewCard({
   jamEndDate,
   coverMode,
   gameGenre,
+  cardStyle,
+  accentColor,
+  listingTags,
 }: {
   teamName: string
   jamName: string
   engine: string
   coverMode: SquadCoverMode
   gameGenre: string | null
+  cardStyle: CardStyle
+  accentColor: AccentColor
+  listingTags: ListingTagSlug[]
   language: string
   roles: string[]
   description: string
@@ -1155,21 +1193,35 @@ function SquadPreviewCard({
   const langCode = language ? shortLanguageCode(language) : ""
   const previewStatus = getJamListingStatus(jamStartDate ?? null, jamEndDate ?? null)
   const timing = formatSquadCardTiming(jamStartDate ?? null, jamEndDate ?? null, previewStatus)
+  const flatTagsText = formatListingTagsText(listingTags)
   return (
     <aside aria-label="Listing preview" className="hidden min-w-0 flex-col gap-3 lg:sticky lg:top-24 lg:flex">
       <h2 className="text-base font-extrabold text-muted-foreground">Preview</h2>
-      <div className="overflow-hidden rounded-2xl border border-border/60 bg-card dark:border-white/[0.07]">
-        <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-border bg-muted/30">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={coverSrc} alt="" aria-hidden="true" className="size-full object-cover" />
-          <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full border border-border bg-background/90 px-2.5 py-0.5 text-base font-extrabold tabular-nums text-foreground">
-            1/{totalSeats}
-          </span>
-        </div>
+      <div
+        data-squad-accent={accentColor}
+        className="overflow-hidden rounded-2xl border border-border/60 bg-card dark:border-white/[0.07]"
+      >
+        {cardStyle === "minimal" ? (
+          <div className="h-1 w-full bg-[var(--squad-accent)]" aria-hidden="true" />
+        ) : (
+          <div className="relative aspect-[16/9] w-full overflow-hidden border-b-2 border-[var(--squad-accent)] bg-muted/30">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={coverSrc} alt="" aria-hidden="true" className="size-full object-cover" />
+            <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full border border-border bg-background/90 px-2.5 py-0.5 text-base font-extrabold tabular-nums text-foreground">
+              1/{totalSeats}
+            </span>
+          </div>
+        )}
         <div className="flex min-w-0 flex-col gap-3 p-4">
           <div className="flex min-w-0 flex-col gap-1">
+            {cardStyle === "minimal" ? (
+              <p className="text-base font-extrabold tabular-nums text-[var(--squad-accent)]">1/{totalSeats}</p>
+            ) : null}
             <p className="text-xl font-extrabold text-foreground [overflow-wrap:anywhere]">{teamName.trim() || "Your squad name"}</p>
             <p className="text-base text-muted-foreground [overflow-wrap:anywhere]">{jamName.trim() || "Pick a jam"}</p>
+            {flatTagsText ? (
+              <p className="text-base text-muted-foreground [overflow-wrap:anywhere]">{flatTagsText}</p>
+            ) : null}
           </div>
           {pitch ? <p className="line-clamp-2 text-base text-muted-foreground [overflow-wrap:anywhere]">{pitch}</p> : null}
           {engine || language ? (

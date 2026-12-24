@@ -64,6 +64,9 @@ import { markNotificationsReadForJoinRequest, notifyApplicantDeclined } from "@/
 import { claimTeamJamCompletedXp } from "@/app/actions/team-gamification-actions"
 import { updateTeamJamListing } from "@/app/actions/create-team-actions"
 import { CoverArtworkPicker } from "@/components/squad/cover-artwork-picker"
+import { ListingStylePicker } from "@/components/squad/listing-style-picker"
+import { DEFAULT_ACCENT_COLOR, DEFAULT_CARD_STYLE, type AccentColor, type CardStyle, type ListingTagSlug } from "@/lib/team-style-schema"
+import { normalizeAccentColor, normalizeCardStyle, normalizeListingTags } from "@/lib/team-style-ui"
 import type { SquadCoverMode } from "@/lib/v4-art"
 import {
   dateInputToUtcEnd,
@@ -184,6 +187,9 @@ type TeamManageData = {
   /** Optional until the cover columns ship; missing values fall back to engine art. */
   cover_mode?: "engine" | "genre" | null
   game_genre?: string | null
+  card_style?: CardStyle | null
+  accent_color?: AccentColor | null
+  listing_tags?: string[] | null
   looking_for: { role: string; level: string }[]
   members: MemberRow[]
 }
@@ -268,6 +274,9 @@ export default function TeamManageClient() {
     jam_end_date: "",
     cover_mode: "engine" as SquadCoverMode,
     game_genre: null as string | null,
+    card_style: DEFAULT_CARD_STYLE as CardStyle,
+    accent_color: DEFAULT_ACCENT_COLOR as AccentColor,
+    listing_tags: [] as ListingTagSlug[],
     looking_for: [{ id: nextEditableRoleId(), role: "", level: "" }] as EditableRoleEntry[],
   })
   const [editRolesError, setEditRolesError] = useState("")
@@ -323,7 +332,7 @@ export default function TeamManageClient() {
       const { data: teamData, error: teamError } = await supabase
         .from("teams")
         .select(
-          "id, user_id, team_name, game_name, description, team_vibe, experience_required, engine, language, jam_id, jam_completion_xp_claimed, jam_start_date, jam_end_date, created_at, looking_for, cover_mode, game_genre",
+          "id, user_id, team_name, game_name, description, team_vibe, experience_required, engine, language, jam_id, jam_completion_xp_claimed, jam_start_date, jam_end_date, created_at, looking_for, cover_mode, game_genre, card_style, accent_color, listing_tags",
         )
         .eq("id", teamId)
         .single()
@@ -417,6 +426,9 @@ export default function TeamManageClient() {
         jam_end_date: isoTimestampToDateInput(td.jam_end_date),
         cover_mode: (teamData as { cover_mode?: string | null }).cover_mode === "genre" ? "genre" : "engine",
         game_genre: (teamData as { game_genre?: string | null }).game_genre ?? null,
+        card_style: normalizeCardStyle((teamData as { card_style?: unknown }).card_style),
+        accent_color: normalizeAccentColor((teamData as { accent_color?: unknown }).accent_color),
+        listing_tags: normalizeListingTags((teamData as { listing_tags?: unknown }).listing_tags),
         looking_for:
           (teamData.looking_for ?? []).length > 0
             ? (teamData.looking_for ?? []).map((entry: LookingForEntryInput) => ({
@@ -538,6 +550,9 @@ export default function TeamManageClient() {
     jam_end_date: editForm.jam_end_date,
     cover_mode: editForm.cover_mode,
     game_genre: editForm.game_genre,
+    card_style: editForm.card_style,
+    accent_color: editForm.accent_color,
+    listing_tags: editForm.listing_tags,
     looking_for: editForm.looking_for.map((entry) => ({ role: entry.role, level: entry.level })),
   })
   const [editBaseline, setEditBaseline] = useState<string | null>(null)
@@ -761,6 +776,9 @@ export default function TeamManageClient() {
         jamEndDate: jamYmd ? dateInputToUtcEnd(jamYmd.end) : undefined,
         coverMode: editForm.cover_mode === "genre" && editForm.game_genre ? "genre" : "engine",
         gameGenre: (editForm.cover_mode === "genre" ? editForm.game_genre : null) as Parameters<typeof updateTeamJamListing>[0]["gameGenre"],
+        cardStyle: editForm.card_style,
+        accentColor: editForm.accent_color,
+        listingTags: editForm.listing_tags,
       })
 
       if (!result.success) {
@@ -788,6 +806,9 @@ export default function TeamManageClient() {
               jam_end_date: jamEndIso,
               cover_mode: editForm.cover_mode === "genre" && editForm.game_genre ? "genre" : "engine",
               game_genre: editForm.cover_mode === "genre" ? editForm.game_genre : null,
+              card_style: editForm.card_style,
+              accent_color: editForm.accent_color,
+              listing_tags: editForm.listing_tags,
             }
           : null
       )
@@ -1338,19 +1359,36 @@ export default function TeamManageClient() {
                       </div>
                       </div>
                       <div className="min-w-0 lg:col-span-2">
-                        <CoverArtworkPicker
-                          artKey={team?.id ?? teamId}
-                          engine={team?.engine ?? ""}
-                          coverMode={editForm.cover_mode}
-                          gameGenre={editForm.game_genre}
-                          onCoverModeChange={(mode) =>
-                            setEditForm((prev) => ({
-                              ...prev,
-                              cover_mode: mode,
-                              game_genre: mode === "genre" && !prev.game_genre ? "platformer" : prev.game_genre,
-                            }))
+                        <ListingStylePicker
+                          cardStyle={editForm.card_style}
+                          accentColor={editForm.accent_color}
+                          listingTags={editForm.listing_tags}
+                          onCardStyleChange={(style) => setEditForm((prev) => ({ ...prev, card_style: style }))}
+                          onAccentColorChange={(accent) => setEditForm((prev) => ({ ...prev, accent_color: accent }))}
+                          onListingTagsChange={(tags) => setEditForm((prev) => ({ ...prev, listing_tags: tags }))}
+                          previewTitle={editForm.team_name}
+                          previewJam={editForm.game_name}
+                          previewEngine={team?.engine ?? ""}
+                          previewCoverMode={editForm.cover_mode}
+                          previewGameGenre={editForm.game_genre}
+                          previewArtKey={team?.id ?? teamId}
+                          coverPicker={
+                            <CoverArtworkPicker
+                              artKey={team?.id ?? teamId}
+                              engine={team?.engine ?? ""}
+                              coverMode={editForm.cover_mode}
+                              gameGenre={editForm.game_genre}
+                              onCoverModeChange={(mode) =>
+                                setEditForm((prev) => ({
+                                  ...prev,
+                                  cover_mode: mode,
+                                  game_genre: mode === "genre" && !prev.game_genre ? "platformer" : prev.game_genre,
+                                }))
+                              }
+                              onGameGenreChange={(genre) => setEditForm((prev) => ({ ...prev, game_genre: genre }))}
+                              className="border-t-0 pt-0"
+                            />
                           }
-                          onGameGenreChange={(genre) => setEditForm((prev) => ({ ...prev, game_genre: genre }))}
                         />
                       </div>
                       <div className="min-w-0">
