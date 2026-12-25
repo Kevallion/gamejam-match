@@ -153,7 +153,7 @@ function AppSearchField({
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder="Search…"
-        className="min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
+        className="h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
       />
       <kbd className="ml-auto rounded-md border border-border px-2 text-xs font-bold text-muted-foreground">
         /

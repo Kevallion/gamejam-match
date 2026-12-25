@@ -60,7 +60,7 @@ function AnnouncementCard({ post, onDelete, onRenew, isRenewing, profileAvatarUr
   const rawLevel = (post.experience || "beginner").toLowerCase()
   const roleValue = ROLE_STYLES[rawRole] ? rawRole : "other"
   const levelValue = EXPERIENCE_STYLES[rawLevel] ? rawLevel : "beginner"
-  const username = post.username || "Anonymous"
+  const username = post.username?.trim() || "Unnamed jammer"
 
   return (
     <Card className="group relative flex flex-col rounded-2xl border-border/50 bg-card transition-colors duration-200 motion-reduce:transition-none hover:border-lavender/30">
