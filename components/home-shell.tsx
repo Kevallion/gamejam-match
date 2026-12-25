@@ -37,7 +37,7 @@ import {
   useMySquadOptions,
 } from "@/components/explore/jammers-panel"
 import { JamsPanel } from "@/components/explore/jams-panel"
-import { useJams } from "@/components/explore/jams-list"
+import { EXPLORE_JAMS_FETCH_LIMIT, useJams } from "@/components/explore/jams-list"
 import { usePaged } from "@/components/explore/use-paged"
 import { ENGINE_OPTIONS, EXPERIENCE_OPTIONS, JAM_STYLE_OPTIONS, LANGUAGE_OPTIONS, ROLE_OPTIONS } from "@/lib/constants"
 import { cn } from "@/lib/utils"
@@ -67,7 +67,7 @@ export function HomeShell() {
   // INT-10: datasets for Explore sidebar live counts and the "Jammers looking for a squad" block below squads.
   const { players: availableJammers, state: jammersState, reload: reloadJammers } = useAvailableJammers()
   const mySquads = useMySquadOptions()
-  const { jams, state: jamsState } = useJams()
+  const { jams, state: jamsState } = useJams(EXPLORE_JAMS_FETCH_LIMIT)
   const liveJamsCount = useMemo(() => {
     if (jamsState !== "ready") return null
     return jams.filter((j) => j.is_live).length

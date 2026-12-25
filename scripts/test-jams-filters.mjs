@@ -5,6 +5,7 @@ import {
   countActiveRailFilters,
   filterJams,
   formatJamDateRange,
+  formatJamDetailDateRange,
   formatJamDuration,
   getJamLengthBucket,
   hasAnyJamFilter,
@@ -136,10 +137,48 @@ test("computeJamFacetCounts calculates dynamic cross-filtered counts", () => {
 
 test("formatJamDateRange & formatJamDuration omit redundant countdowns", () => {
   const range = formatJamDateRange(sampleJams[0])
-  assert.ok(range.includes("–"), `expected range with en-dash, got ${range}`)
+  assert.equal(range, "Dec 21 - Dec 24")
   assert.ok(!/starts in/i.test(range))
   assert.equal(formatJamDuration(sampleJams[0]), "3d")
   assert.equal(formatJamDuration(sampleJams[1]), "7d")
+})
+
+test("formatJamDateRange keeps same-year ranges concise and adds years when start and end differ", () => {
+  const sameYear = formatJamDateRange({
+    starts_at: "2026-12-21T12:00:00.000Z",
+    ends_at: "2026-12-24T12:00:00.000Z",
+  })
+  assert.equal(sameYear, "Dec 21 - Dec 24")
+
+  const sameDay = formatJamDateRange({
+    starts_at: "2026-12-21T12:00:00.000Z",
+    ends_at: "2026-12-21T18:00:00.000Z",
+  })
+  assert.equal(sameDay, "Dec 21")
+
+  const crossYear = formatJamDateRange({
+    starts_at: "2025-12-31T12:00:00.000Z",
+    ends_at: "2026-12-31T12:00:00.000Z",
+  })
+  assert.equal(crossYear, "Dec 31, 2025 - Dec 31, 2026")
+
+  const sampleCrossYear = formatJamDateRange(sampleJams[1])
+  assert.equal(sampleCrossYear, "Dec 26, 2026 - Jan 2, 2027")
+})
+
+test("formatJamDetailDateRange keeps same-year ranges concise and adds years across calendar years", () => {
+  assert.equal(
+    formatJamDetailDateRange("2026-12-21T12:00:00.000Z", "2026-12-24T12:00:00.000Z"),
+    "Dec 21 - Dec 24",
+  )
+  assert.equal(
+    formatJamDetailDateRange("2026-12-21T12:00:00.000Z", "2026-12-21T18:00:00.000Z"),
+    "Dec 21 - Dec 21",
+  )
+  assert.equal(
+    formatJamDetailDateRange("2025-12-31T12:00:00.000Z", "2026-12-31T12:00:00.000Z"),
+    "Dec 31, 2025 - Dec 31, 2026",
+  )
 })
 
 test("active filter counters work", () => {

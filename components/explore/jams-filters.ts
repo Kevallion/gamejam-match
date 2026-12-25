@@ -34,6 +34,24 @@ const HOUR_MS = 3_600_000
 const DAY_MS = 86_400_000
 
 const SHORT_DATE_FMT = new Intl.DateTimeFormat("en", { month: "short", day: "numeric" })
+const SHORT_DATE_YEAR_FMT = new Intl.DateTimeFormat("en", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+})
+const YEAR_FMT = new Intl.DateTimeFormat("en", { year: "numeric" })
+
+function jamYearsDiffer(startMs: number, endMs: number): boolean {
+  return YEAR_FMT.format(new Date(startMs)) !== YEAR_FMT.format(new Date(endMs))
+}
+
+function formatJamMonthDay(ms: number, includeYear: boolean): string {
+  return (includeYear ? SHORT_DATE_YEAR_FMT : SHORT_DATE_FMT).format(new Date(ms))
+}
+
+function joinJamDateRange(startLabel: string, endLabel: string): string {
+  return `${startLabel} - ${endLabel}`
+}
 
 function parseMs(iso: string | null | undefined): number {
   if (!iso) return NaN
@@ -219,7 +237,7 @@ export function hasAnyJamFilter(state: JamFilterState): boolean {
   return state.query.trim().length > 0 || countActiveRailFilters(state) > 0
 }
 
-/** Clean date range for jam cards (e.g. "Dec 20 – Dec 27"). Never shows redundant countdowns. */
+/** Clean date range for jam cards (e.g. "Dec 20 - Dec 27"). Never shows redundant countdowns. */
 export function formatJamDateRange(jam: Pick<JamRow, "starts_at" | "ends_at">): string {
   const startMs = parseMs(jam.starts_at)
   const endMs = parseMs(jam.ends_at)
@@ -227,9 +245,10 @@ export function formatJamDateRange(jam: Pick<JamRow, "starts_at" | "ends_at">): 
   const hasEnd = Number.isFinite(endMs)
 
   if (hasStart && hasEnd) {
-    const startLabel = SHORT_DATE_FMT.format(new Date(startMs))
-    const endLabel = SHORT_DATE_FMT.format(new Date(endMs))
-    return startLabel === endLabel ? startLabel : `${startLabel} – ${endLabel}`
+    const includeYear = jamYearsDiffer(startMs, endMs)
+    const startLabel = formatJamMonthDay(startMs, includeYear)
+    const endLabel = formatJamMonthDay(endMs, includeYear)
+    return startLabel === endLabel ? startLabel : joinJamDateRange(startLabel, endLabel)
   }
   if (hasStart) {
     return SHORT_DATE_FMT.format(new Date(startMs))
@@ -238,6 +257,23 @@ export function formatJamDateRange(jam: Pick<JamRow, "starts_at" | "ends_at">): 
     return `Ends ${SHORT_DATE_FMT.format(new Date(endMs))}`
   }
   return "Dates TBA"
+}
+
+/** Jam detail date range. Same-year stays concise; cross-year includes both years. */
+export function formatJamDetailDateRange(startsAt: string, endsAt: string): string | null {
+  const start = new Date(startsAt)
+  const end = new Date(endsAt)
+  const startMs = start.getTime()
+  const endMs = end.getTime()
+  const validStart = Number.isFinite(startMs)
+  const validEnd = Number.isFinite(endMs)
+  if (validStart && validEnd) {
+    const includeYear = jamYearsDiffer(startMs, endMs)
+    return joinJamDateRange(formatJamMonthDay(startMs, includeYear), formatJamMonthDay(endMs, includeYear))
+  }
+  if (validStart) return `Starts ${SHORT_DATE_FMT.format(start)}`
+  if (validEnd) return `Ends ${SHORT_DATE_FMT.format(end)}`
+  return null
 }
 
 export function formatJamDuration(jam: Pick<JamRow, "starts_at" | "ends_at">): string | null {

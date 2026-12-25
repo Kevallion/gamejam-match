@@ -29,6 +29,7 @@ function firstExternalJam(
 
 /**
  * Public active & upcoming jams from `public.upcoming_jams` (`end_at > now()`).
+ * Discovery lists keep jams with `joined_count >= 10`, or any jam that already has a recruiting squad.
  * Sorted with `is_live` ("Live now") first, then `starts_at` ascending.
  * Enriched with `recruiting_squads_count` from active `public.teams` (`expires_at > now()`).
  */
@@ -38,6 +39,7 @@ export async function GET(request: Request) {
   const nowIso = now.toISOString()
 
   let limit = 50
+  // Callers that omit `limit` keep the default cap. Explore requests `limit=all`.
   try {
     const url = new URL(request.url)
     limit = parseUpcomingJamsLimit(url.searchParams.get("limit"))

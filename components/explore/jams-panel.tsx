@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react"
 import Link from "next/link"
 import { ArrowUpDown, Bookmark, CalendarDays, List, Search, SlidersHorizontal, X } from "lucide-react"
-import { useJams, type JamRow } from "@/components/explore/jams-list"
+import { EXPLORE_JAMS_FETCH_LIMIT, useJams, type JamRow } from "@/components/explore/jams-list"
 import { useJamBookmarks } from "@/components/explore/use-jam-bookmarks"
 import { JamCalendarView } from "@/components/explore/jam-calendar-view"
 import { usePaged } from "@/components/explore/use-paged"
@@ -48,9 +48,9 @@ type RemovableChip = {
   label: string
 }
 
-/** Explore › Jams — Mix Option C (unboxed left filter rail) + Option B (2-column jam cards grid). */
+/** Explore > Jams: Mix Option C (unboxed left filter rail) + Option B (2-column jam cards grid). */
 export function JamsPanel() {
-  const { jams, state, reload } = useJams()
+  const { jams, state, reload } = useJams(EXPLORE_JAMS_FETCH_LIMIT)
   const [mountNow] = useState(() => Date.now())
   const [filters, setFilters] = useState<JamFilterState>(DEFAULT_JAM_FILTERS)
   const [drawerOpen, setDrawerOpen] = useState(false)
