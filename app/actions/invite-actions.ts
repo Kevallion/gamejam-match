@@ -11,6 +11,17 @@ type ProfileRoleRow = { role?: string | null; is_primary?: boolean | null }
 
 const ROLE_VALUES = new Set<string>(ROLE_OPTIONS.map((o) => o.value))
 
+function logInviteDbError(scope: string, error: { code?: string | null } | null | undefined) {
+  console.error(`[invite:${scope}]`, { code: error?.code ?? null })
+}
+
+function inviteInsertErrorMessage(error: { code?: string | null }): string {
+  if (error.code === "23505") {
+    return "An invitation is already pending for this jammer on this squad."
+  }
+  return "Could not send the invitation."
+}
+
 export type SendTeamInvitationInput = {
   teamId: string
   inviteeUserId: string
@@ -115,13 +126,8 @@ export async function sendTeamInvitation(input: SendTeamInvitationInput): Promis
     .single()
 
   if (insertError) {
-    if (insertError.code === "23505") {
-      return {
-        success: false,
-        error: "An invitation is already pending for this player on this team.",
-      }
-    }
-    return { success: false, error: insertError.message }
+    logInviteDbError("sendTeamInvitation", insertError)
+    return { success: false, error: inviteInsertErrorMessage(insertError) }
   }
 
   const requestId = inserted?.id as string | undefined
@@ -228,10 +234,8 @@ export async function sendProfileInvitation(
     .single()
 
   if (insertError) {
-    if (insertError.code === "23505") {
-      return { success: false, error: "An invitation is already pending for this jammer on this squad." }
-    }
-    return { success: false, error: insertError.message }
+    logInviteDbError("sendProfileInvitation", insertError)
+    return { success: false, error: inviteInsertErrorMessage(insertError) }
   }
 
   if (inserted?.id) {

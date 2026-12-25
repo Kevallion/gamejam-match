@@ -1,13 +1,39 @@
 import { createClient } from "@/lib/supabase/server"
+import { safeRelativeNextPath } from "@/lib/safe-next-path"
 import { NextResponse } from "next/server"
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic"
+
+const SIGN_IN_START_ERROR = "Could not start sign-in."
+
+function resolveAuthOrigin(request: Request): string {
+  const fromEnv = process.env.NEXT_PUBLIC_SITE_URL?.trim()
+  if (fromEnv) {
+    try {
+      return new URL(fromEnv).origin
+    } catch {
+      // Ignore an invalid configured site URL and fall through.
+    }
+  }
+  try {
+    return new URL(request.url).origin
+  } catch {
+    return "http://localhost:3000"
+  }
+}
+
+function sanitizedAuthError(error: { code?: string | null; status?: number | null } | null | undefined) {
+  return {
+    code: error?.code ?? null,
+    status: error?.status ?? null,
+  }
+}
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
-  const next = searchParams.get("next") ?? "/"
+  const next = safeRelativeNextPath(searchParams.get("next"), "/")
 
-  const origin = request.headers.get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+  const origin = resolveAuthOrigin(request)
   const redirectTo = `${origin}/auth/callback?next=${encodeURIComponent(next)}`
 
   try {
@@ -18,11 +44,12 @@ export async function GET(request: Request) {
       options: {
         redirectTo,
         skipBrowserRedirect: true,
-      }
+      },
     })
 
     if (error || !data?.url) {
-      return NextResponse.json({ error: error?.message || "No URL" }, { status: 400 })
+      console.error("[auth-url] Discord OAuth start failed:", sanitizedAuthError(error))
+      return NextResponse.json({ error: SIGN_IN_START_ERROR }, { status: 400 })
     }
 
     try {
@@ -40,7 +67,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ url: data.url })
   } catch (err) {
-    console.error("Erreur api/auth-url:", err)
-    return NextResponse.json({ error: "Server error" }, { status: 500 })
+    console.error("[auth-url] unexpected failure:", sanitizedAuthError(err as { code?: string | null; status?: number | null }))
+    return NextResponse.json({ error: SIGN_IN_START_ERROR }, { status: 500 })
   }
 }

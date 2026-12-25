@@ -39,7 +39,12 @@ assert("url: other host rejected", parseItchJamUrl("https://evil.example/jam/x")
 assert("test-fetch-jams: route file deleted", !existsSync(new URL("../app/api/test-fetch-jams/route.ts", import.meta.url)))
 const vercel = readFileSync(new URL("../vercel.json", import.meta.url), "utf8")
 assert("vercel.json: no cron points to test-fetch-jams", !vercel.includes("test-fetch-jams"))
-assert("vercel.json: daily itch.io sync cron kept", vercel.includes("/api/cron/sync-itch-jams"))
+assert("vercel.json: daily itch.io upcoming refresh cron kept", vercel.includes("/api/cron/refresh-upcoming-jams"))
+assert("vercel.json: unscheduled sync-itch-jams is not a Vercel cron", !vercel.includes("/api/cron/sync-itch-jams"))
+const leftoverSync = readFileSync(new URL("../app/api/cron/sync-itch-jams/route.ts", import.meta.url), "utf8")
+assert("sync-itch-jams: leftover route still checks CRON_SECRET", leftoverSync.includes("isCronRequestAuthorized") && leftoverSync.includes("CRON_SECRET"))
+const refreshCron = readFileSync(new URL("../app/api/cron/refresh-upcoming-jams/route.ts", import.meta.url), "utf8")
+assert("refresh-upcoming-jams: scheduled cron still checks CRON_SECRET", refreshCron.includes("isValidCronAuthHeader") && refreshCron.includes("CRON_SECRET"))
 
 if (failed > 0) {
   console.error(`\n${failed} check(s) failed`)

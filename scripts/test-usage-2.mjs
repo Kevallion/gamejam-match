@@ -219,14 +219,15 @@ const signup = readFileSync(join(appDir, "signup/page.tsx"), "utf8")
 assert("signup page: signed-in users are redirected to /dashboard", /getUser\(\)[\s\S]{0,120}redirect\("\/dashboard"\)/.test(signup))
 
 // ---------- cron/API auth untouched ----------
-for (const r of ["cleanup-expired-teams", "jam-reminders", "sync-itch-jams"]) {
+for (const r of ["cleanup-expired-teams", "jam-reminders", "refresh-upcoming-jams", "sync-itch-jams"]) {
   const src = readFileSync(join(appDir, "api/cron", r, "route.ts"), "utf8")
   assert(`cron ${r}: still checks the CRON_SECRET`, /CRON_SECRET/.test(src) && /Unauthorized/.test(src))
 }
 const importJam = readFileSync(join(appDir, "api/import-jam/route.ts"), "utf8")
 assert("api/import-jam: still gated by the cron secret", importJam.includes("isCronRequestAuthorized"))
 const vercelJson = JSON.parse(readFileSync(join(root, "vercel.json"), "utf8"))
-assert("vercel.json: the four ds20 crons are unchanged", vercelJson.crons.map((c) => c.path).sort().join(",") === "/api/cron/cleanup-expired-teams,/api/cron/jam-reminders,/api/cron/refresh-upcoming-jams,/api/cron/sync-itch-jams")
+assert("vercel.json: the scheduled crons are cleanup, jam-reminders, and refresh-upcoming-jams", vercelJson.crons.map((c) => c.path).sort().join(",") === "/api/cron/cleanup-expired-teams,/api/cron/jam-reminders,/api/cron/refresh-upcoming-jams")
+assert("vercel.json: sync-itch-jams is no longer a scheduled cron", !vercelJson.crons.some((c) => c.path === "/api/cron/sync-itch-jams"))
 for (const c of vercelJson.crons) assert(`vercel.json: cron ${c.path} skips the proxy (CRON_SECRET header reaches the handler)`, !runsProxy(c.path))
 
 // ---------- prefetch: list links no longer prefetch ----------
@@ -273,7 +274,7 @@ assert("prefetch: found the dynamic list links", dynamicLinks >= 15)
 const dragLink = readFileSync(join(root, "components/dashboard/click-unless-drag-link.tsx"), "utf8")
 assert("prefetch: ds20 squad-card wrapper ClickUnlessDragLink does not prefetch", /<Link prefetch=\{false\} href=\{href\}/.test(dragLink))
 const appHeader = readFileSync(join(root, "components/app-shell/app-header.tsx"), "utf8")
-assert("prefetch: header avatar link does not prefetch", /<Link\s+prefetch=\{false\}\s+href=\{avatarHref\}/.test(appHeader))
+assert("prefetch: header account menu links do not prefetch", /<Link href=\{item\.href\} prefetch=\{false\}>/.test(appHeader))
 
 if (failed > 0) {
   console.error(`\n${failed} check(s) failed`)

@@ -280,7 +280,7 @@ export function buildNormalizedFeedItem(
   }
 
   const senderResolved: NotificationSender = { username, avatar_url }
-  const message = rewriteNotificationMessage(row.type, row.message, username)
+  const message = collapseRepeatedDotLabels(rewriteNotificationMessage(row.type, row.message, username))
 
   return {
     ...row,
@@ -289,6 +289,19 @@ export function buildNormalizedFeedItem(
     teamResolved: normalizeTeam(row.team),
     actorUserId,
   }
+}
+
+/** Collapse adjacent repeated labels such as "Captain · Captain". */
+export function collapseRepeatedDotLabels(message: string): string {
+  if (!message.includes(" · ")) return message
+  const parts = message.split(" · ")
+  const collapsed: string[] = []
+  for (const part of parts) {
+    if (collapsed.length === 0 || collapsed[collapsed.length - 1] !== part) {
+      collapsed.push(part)
+    }
+  }
+  return collapsed.join(" · ")
 }
 
 function rewriteNotificationMessage(type: string, message: string, safeName: string): string {
@@ -317,7 +330,7 @@ function rewriteNotificationMessage(type: string, message: string, safeName: str
       return "A jammer applied to your squad."
     }
   }
-  return message
+  return collapseRepeatedDotLabels(message)
 }
 
 function notificationLooksLeaked(message: string): boolean {
@@ -348,6 +361,10 @@ export function dedupeNotificationFeed(
     if (item.type === "application_received") {
       const jr = unwrapJoinRequest(item.join_request)
       if (!item.join_request_id) continue
+      if (jr?.status && jr.status !== "pending") continue
+    }
+    if (item.type === "team_invitation") {
+      const jr = unwrapJoinRequest(item.join_request)
       if (jr?.status && jr.status !== "pending") continue
     }
     if (item.type === "player_joined" && item.team_id) {

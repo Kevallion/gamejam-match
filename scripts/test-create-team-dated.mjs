@@ -23,7 +23,7 @@ const requiredSnippets = [
   [actionSource, "create-team-actions.ts", "expiresAt: defaultTeamExpiresAtIso(result.end)"],
   [actionSource, "create-team-actions.ts", "expires_at: jamDates.expiresAt"],
   [actionSource, "create-team-actions.ts", "const teamId = crypto.randomUUID()"],
-  [actionSource, "create-team-actions.ts", 'supabase.from("teams").insert([teamData])'],
+  [actionSource, "create-team-actions.ts", 'supabase.from("teams").insert([{ ...teamData, ...extra }])'],
   [listingDates, "jam-listing-dates.ts", "endOfUtcCalendarDayIso(jamEndIso)"],
   [listingDates, "jam-listing-dates.ts", "dateInputToUtcStart(startYmd)"],
   [formSource, "create-team-form.tsx", "jamStartDate: jamYmd ? dateInputToUtcStart(jamYmd.start) : undefined"],
@@ -32,10 +32,11 @@ const requiredSnippets = [
   [formSource, "create-team-form.tsx", "validateOptionalJamRange"],
   [schemaSource, "team-listing-schema.ts", "jamStartDate: optionalIsoTimestamp"],
   [schemaSource, "team-listing-schema.ts", "jamEndDate: optionalIsoTimestamp"],
-  [schemaSource, "team-listing-schema.ts", ".superRefine(refineJamListingDates)"],
-  [announcement, "team-announcement-public.tsx", "formatJamCalendarDate(team.jamStartDate)"],
-  [announcement, "team-announcement-public.tsx", "formatJamCalendarDate(team.jamEndDate)"],
-  [jammer, "jammer/[userId]/page.tsx", "JamDatesChip"],
+  [schemaSource, "team-listing-schema.ts", "refineJamListingDates(data, ctx)"],
+  [announcement, "team-announcement-public.tsx", "jamStartDate={team.jamStartDate ?? null}"],
+  [announcement, "team-announcement-public.tsx", "jamEndDate={team.jamEndDate ?? null}"],
+  [jammer, "jammer/[userId]/page.tsx", "formatListingDatesLabel(team.jam_start_date, team.jam_end_date, team.created_at)"],
+  [jammer, "jammer/[userId]/page.tsx", "formatJamCalendarDate(team.jam_end_date)"],
   [jammer, "jammer/[userId]/page.tsx", "fetchPublicProfileDisplays"],
   [manage, "teams/[id]/manage/manage-client.tsx", "computeRenewedJamEndIso"],
   [manage, "teams/[id]/manage/manage-client.tsx", "endOfUtcCalendarDayIso(newEnd)"],
@@ -76,7 +77,8 @@ const cases = [
   {
     name: "createTeam still inserts without PostgREST return=representation",
     fn: () =>
-      actionSource.includes('supabase.from("teams").insert([teamData])') &&
+      actionSource.includes('supabase.from("teams").insert([{ ...teamData, ...extra }])') &&
+      !actionSource.includes(".insert([{ ...teamData, ...extra }]).select(") &&
       !actionSource.includes(".insert([teamData]).select(") &&
       actionSource.includes("const teamId = crypto.randomUUID()"),
   },
