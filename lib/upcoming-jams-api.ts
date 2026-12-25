@@ -48,6 +48,8 @@ export type UpcomingJamApiItem = {
 export const UPCOMING_JAMS_DEFAULT_LIMIT = 50
 /** Matches PostgREST's default max-rows ceiling so Explore can load every active jam. */
 export const UPCOMING_JAMS_MAX_LIMIT = 1000
+/** Discovery lists hide quiet jams unless a squad is already recruiting. */
+export const UPCOMING_JAMS_MIN_JOINED_COUNT = 10
 
 /** Allow only http: and https: URLs. Rejects javascript:, data:, relative paths, or invalid URLs. */
 export function validateHttpUrl(value: unknown): string | null {
@@ -222,9 +224,17 @@ export function countRecruitingSquadsByJam(
   return counts
 }
 
+export function jamPassesDiscoveryParticipantFilter(
+  joinedCount: number,
+  recruitingSquadsCount: number,
+): boolean {
+  return joinedCount >= UPCOMING_JAMS_MIN_JOINED_COUNT || recruitingSquadsCount > 0
+}
+
 /**
  * Filter, enrich, and sort `upcoming_jams` rows for the public API:
  *   - Drops ended jams (`end_at <= now`) and any row with an invalid/non-http(s) URL.
+ *   - Drops jams with `joined_count < 10` unless `recruiting_squads_count > 0`.
  *   - Sorts `is_live` (`starts_at <= now < ends_at`) FIRST, then `starts_at` ascending,
  *     with deterministic tie-breakers (`joinedCount` desc, `id` asc).
  */
@@ -288,16 +298,8 @@ export function buildUpcomingJamsApiResponse(
     })
   }
 
-  prepared.sort((a, b) => {
-    if (a.item.is_live !== b.item.is_live) return a.item.is_live ? -1 : 1
-    if (a.startMs !== b.startMs) return a.startMs - b.startMs
-    if (b.item.joinedCount !== a.item.joinedCount) return b.item.joinedCount - a.item.joinedCount
-    return a.item.id.localeCompare(b.item.id)
-  })
-
-  const sliced = prepared.slice(0, safeLimit)
   const squadCounts = countRecruitingSquadsByJam(
-    sliced.map((entry) => ({
+    prepared.map((entry) => ({
       id: entry.item.id,
       slug: entry.item.slug,
       title: entry.item.title,
@@ -305,7 +307,21 @@ export function buildUpcomingJamsApiResponse(
     activeSquads,
   )
 
-  return sliced.map((entry) => ({
+  const eligible = prepared.filter((entry) =>
+    jamPassesDiscoveryParticipantFilter(
+      entry.item.joinedCount,
+      squadCounts.get(entry.item.id) ?? 0,
+    ),
+  )
+
+  eligible.sort((a, b) => {
+    if (a.item.is_live !== b.item.is_live) return a.item.is_live ? -1 : 1
+    if (a.startMs !== b.startMs) return a.startMs - b.startMs
+    if (b.item.joinedCount !== a.item.joinedCount) return b.item.joinedCount - a.item.joinedCount
+    return a.item.id.localeCompare(b.item.id)
+  })
+
+  return eligible.slice(0, safeLimit).map((entry) => ({
     ...entry.item,
     recruiting_squads_count: squadCounts.get(entry.item.id) ?? 0,
   }))

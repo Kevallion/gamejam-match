@@ -9,10 +9,12 @@ import {
   countRecruitingSquadsByJam,
   extractItchJamSlug,
   normalizeJamMatchKey,
+  jamPassesDiscoveryParticipantFilter,
   parseUpcomingJamsLimit,
   resolveTeamsJamRedirect,
   UPCOMING_JAMS_DEFAULT_LIMIT,
   UPCOMING_JAMS_MAX_LIMIT,
+  UPCOMING_JAMS_MIN_JOINED_COUNT,
   validateHttpUrl,
 } from "../lib/upcoming-jams-api.ts"
 import { parseUpcomingJamsPayload } from "../lib/upcoming-jams.ts"
@@ -244,7 +246,7 @@ test("limit=all returns live and upcoming jams even when more than 100 jams are 
       host: null,
       start_at: "2026-12-20T00:00:00.000Z",
       end_at: "2026-12-28T00:00:00.000Z",
-      joined_count: 120 - i,
+      joined_count: 200 - i,
     })
   }
   for (let i = 0; i < 8; i += 1) {
@@ -277,6 +279,72 @@ test("limit=all returns live and upcoming jams even when more than 100 jams are 
   assert.equal(exploreAll.length, 128)
   assert.equal(exploreAll.filter((jam) => jam.is_live).length, 120)
   assert.equal(exploreAll.filter((jam) => !jam.is_live).length, 8)
+})
+
+test("buildUpcomingJamsApiResponse hides joined_count below 10 unless a squad is recruiting", () => {
+  assert.equal(UPCOMING_JAMS_MIN_JOINED_COUNT, 10)
+  assert.equal(jamPassesDiscoveryParticipantFilter(9, 0), false)
+  assert.equal(jamPassesDiscoveryParticipantFilter(9, 1), true)
+  assert.equal(jamPassesDiscoveryParticipantFilter(10, 0), true)
+
+  const rows = [
+    {
+      itch_id: 9,
+      title: "Quiet Jam",
+      url: "https://itch.io/jam/quiet-jam",
+      image_url: null,
+      host: null,
+      start_at: "2026-12-21T00:00:00.000Z",
+      end_at: "2026-12-28T00:00:00.000Z",
+      joined_count: 9,
+    },
+    {
+      itch_id: 10,
+      title: "Ten Jam",
+      url: "https://itch.io/jam/ten-jam",
+      image_url: null,
+      host: null,
+      start_at: "2026-12-21T00:00:00.000Z",
+      end_at: "2026-12-28T00:00:00.000Z",
+      joined_count: 10,
+    },
+    {
+      itch_id: 11,
+      title: "Squad Jam",
+      url: "https://itch.io/jam/squad-jam",
+      image_url: null,
+      host: null,
+      start_at: "2026-12-21T00:00:00.000Z",
+      end_at: "2026-12-28T00:00:00.000Z",
+      joined_count: 9,
+    },
+  ]
+  const squads = [
+    {
+      id: "squad-1",
+      game_name: "Squad Jam",
+      external_jam_itch_id: 11,
+      external_jam_title: "Squad Jam",
+      external_jam_url: "https://itch.io/jam/squad-jam",
+    },
+  ]
+
+  const result = buildUpcomingJamsApiResponse(rows, squads, now, 50)
+  assert.deepEqual(
+    result.map((jam) => jam.id),
+    ["10", "11"],
+  )
+  assert.equal(result.find((jam) => jam.id === "11")?.recruiting_squads_count, 1)
+  assert.equal(result.some((jam) => jam.id === "9"), false)
+})
+
+test("jam detail lookup does not apply the discovery participant filter", () => {
+  const detail = readFileSync(join(root, "lib/jams/get-jam-detail.ts"), "utf8")
+  const page = readFileSync(join(root, "app/(app)/jams/[slug]/page.tsx"), "utf8")
+  assert.equal(detail.includes("UPCOMING_JAMS_MIN_JOINED_COUNT"), false)
+  assert.equal(detail.includes("jamPassesDiscoveryParticipantFilter"), false)
+  assert.equal(page.includes("UPCOMING_JAMS_MIN_JOINED_COUNT"), false)
+  assert.equal(page.includes("joined_count < 10"), false)
 })
 
 test("Explore requests every active jam while Home and the landing carousel keep the default cap", () => {

@@ -29,6 +29,7 @@ function firstExternalJam(
 
 /**
  * Public active & upcoming jams from `public.upcoming_jams` (`end_at > now()`).
+ * Discovery lists keep jams with `joined_count >= 10`, or any jam that already has a recruiting squad.
  * Sorted with `is_live` ("Live now") first, then `starts_at` ascending.
  * Enriched with `recruiting_squads_count` from active `public.teams` (`expires_at > now()`).
  */

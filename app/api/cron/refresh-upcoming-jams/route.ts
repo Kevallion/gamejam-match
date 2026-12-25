@@ -3,8 +3,12 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { isValidCronAuthHeader } from "@/lib/cron-auth"
 import {
   fetchItchJamsListingHtml,
+  filterJamsForImportHorizon,
+  importHorizonIso,
+  isJamProtectedForImport,
   parseItchJamsListing,
   persistUpcomingJams,
+  type ImportProtectionRef,
   type UpcomingJamRow,
   type UpcomingJamsWriter,
   ITCH_JAMS_USER_AGENT,
@@ -18,6 +22,28 @@ import {
 
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
+
+type TeamSquadRow = {
+  id: string
+  game_name: string | null
+  external_jams:
+    | { itch_id: number | null; title: string | null; url: string | null }
+    | Array<{ itch_id: number | null; title: string | null; url: string | null }>
+    | null
+}
+
+type BookmarkProtectionRow = {
+  jam_slug: string | null
+  jam_title: string | null
+  jam_url: string | null
+}
+
+function firstExternalJam(
+  raw: TeamSquadRow["external_jams"],
+): { itch_id: number | null; title: string | null; url: string | null } | null {
+  if (!raw) return null
+  return Array.isArray(raw) ? (raw[0] ?? null) : raw
+}
 
 /**
  * Daily job on Vercel Hobby (hourly requires Pro): refresh public.upcoming_jams from a single itch.io/jams request.
@@ -62,11 +88,64 @@ export async function GET(request: Request) {
   }
 
   const admin = createAdminClient()
+  const now = new Date()
+  const nowIso = now.toISOString()
+  const horizonIso = importHorizonIso(now)
 
-  // Covers: the listing only carries covers for its featured strip. Keep covers
-  // already stored, then fetch a small batch of jam pages (og:image) for jams
-  // that still have none.
-  let jams = parsed.jams
+  const [squadsRes, bookmarksRes] = await Promise.all([
+    admin
+      .from("teams")
+      .select("id, game_name, jam_id, external_jams(itch_id, title, url)")
+      .gt("expires_at", nowIso),
+    admin.from("jam_bookmarks").select("jam_slug, jam_title, jam_url"),
+  ])
+
+  if (squadsRes.error) {
+    return NextResponse.json(
+      { ok: false, wrote: false, reason: "squad_protection_read_failed", error: squadsRes.error.message },
+      { status: 500 },
+    )
+  }
+  if (bookmarksRes.error) {
+    return NextResponse.json(
+      {
+        ok: false,
+        wrote: false,
+        reason: "bookmark_protection_read_failed",
+        error: bookmarksRes.error.message,
+      },
+      { status: 500 },
+    )
+  }
+
+  const squadRefs: ImportProtectionRef[] = ((squadsRes.data ?? []) as unknown as TeamSquadRow[]).flatMap(
+    (row) => {
+      const ext = firstExternalJam(row.external_jams)
+      return [
+        {
+          itchId: ext?.itch_id != null ? String(ext.itch_id) : null,
+          title: row.game_name,
+          url: ext?.url ?? null,
+        },
+        {
+          itchId: ext?.itch_id != null ? String(ext.itch_id) : null,
+          title: ext?.title ?? null,
+          url: ext?.url ?? null,
+        },
+      ]
+    },
+  )
+  const bookmarkRefs: ImportProtectionRef[] = ((bookmarksRes.data ?? []) as BookmarkProtectionRow[]).map(
+    (row) => ({
+      slug: row.jam_slug,
+      title: row.jam_title,
+      url: row.jam_url,
+    }),
+  )
+  const protectedRefs = [...squadRefs, ...bookmarkRefs]
+
+  // Horizon first so cover enrichment does not spend the daily budget on far-future jams.
+  let jams = filterJamsForImportHorizon(parsed.jams, protectedRefs, now)
   let coversPreserved = 0
   let coverStats: Record<string, unknown> = { skipped: true }
   const { data: existingRows, error: existingError } = await admin
@@ -100,11 +179,11 @@ export async function GET(request: Request) {
         .upsert(rows, { onConflict: "itch_id" })
       if (error) throw new Error(error.message)
     },
-    async deleteEnded(nowIso: string) {
+    async deleteEnded(endedNowIso: string) {
       const { data, error } = await admin
         .from("upcoming_jams")
         .delete()
-        .lte("end_at", nowIso)
+        .lte("end_at", endedNowIso)
         .select("itch_id")
       if (error) throw new Error(error.message)
       return (data ?? []).length
@@ -112,10 +191,59 @@ export async function GET(request: Request) {
   }
 
   try {
-    const result = await persistUpcomingJams(writer, { ok: true, jams })
+    let result
+    if (jams.length > 0) {
+      result = await persistUpcomingJams(writer, { ok: true, jams }, now)
+    } else {
+      const purged = await writer.deleteEnded(nowIso)
+      result = { wrote: true as const, upserted: 0, purged }
+    }
+
+    const { data: farRows, error: farError } = await admin
+      .from("upcoming_jams")
+      .select("itch_id, title, url, start_at")
+      .gt("start_at", horizonIso)
+    if (farError) {
+      return NextResponse.json(
+        { ok: false, wrote: false, reason: "horizon_cleanup_read_failed", error: farError.message },
+        { status: 500 },
+      )
+    }
+
+    const unprotectedFarIds = (farRows ?? [])
+      .filter((row) => {
+        const itchId = Number(row.itch_id)
+        if (!Number.isInteger(itchId) || itchId <= 0) return false
+        return !isJamProtectedForImport(
+          {
+            itchId,
+            title: typeof row.title === "string" ? row.title : "",
+            url: typeof row.url === "string" ? row.url : "",
+          },
+          protectedRefs,
+        )
+      })
+      .map((row) => Number(row.itch_id))
+
+    let horizonPurged = 0
+    if (unprotectedFarIds.length > 0) {
+      const { data: deletedFar, error: deleteFarError } = await admin
+        .from("upcoming_jams")
+        .delete()
+        .in("itch_id", unprotectedFarIds)
+        .select("itch_id")
+      if (deleteFarError) throw new Error(deleteFarError.message)
+      horizonPurged = (deletedFar ?? []).length
+    }
+
     return NextResponse.json({
       ok: true,
       ...result,
+      horizon: {
+        cutoff: horizonIso,
+        imported: jams.length,
+        purgedUnprotected: horizonPurged,
+      },
       covers: { preserved: coversPreserved, withCover: jams.filter((jam) => jam.imageUrl).length, ...coverStats },
     })
   } catch (err) {

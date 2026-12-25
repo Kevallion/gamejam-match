@@ -84,6 +84,7 @@ export function parseUpcomingJamsPayload(payload: unknown): UpcomingJam[] | null
 
 export const ITCH_JAMS_LISTING_URL = "https://itch.io/jams"
 export const ITCH_JAMS_USER_AGENT = "GameJamCrew/1.0 (+https://gamejamcrew.com)"
+export const UPCOMING_JAMS_IMPORT_HORIZON_MONTHS = 3
 
 const CALENDAR_MARKER = "R.Jam.FilteredJamCalendar("
 const CALENDAR_END = "), document.getElementById"
@@ -282,6 +283,114 @@ export function parseItchJamsListing(html: string): ParseListingResult {
   }
 
   return { ok: true, jams }
+}
+
+/**
+ * Add calendar months in UTC and clamp to the last day of the target month.
+ * Example: 31 Jan + 3 months becomes 30 Apr, not 1 May.
+ */
+export function addUtcMonths(from: Date, months: number): Date {
+  const year = from.getUTCFullYear()
+  const monthIndex = from.getUTCMonth() + months
+  const targetYear = year + Math.floor(monthIndex / 12)
+  const targetMonth = ((monthIndex % 12) + 12) % 12
+  const lastDay = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate()
+  const day = Math.min(from.getUTCDate(), lastDay)
+  return new Date(
+    Date.UTC(
+      targetYear,
+      targetMonth,
+      day,
+      from.getUTCHours(),
+      from.getUTCMinutes(),
+      from.getUTCSeconds(),
+      from.getUTCMilliseconds(),
+    ),
+  )
+}
+
+export function importHorizonIso(
+  now: Date = new Date(),
+  months = UPCOMING_JAMS_IMPORT_HORIZON_MONTHS,
+): string {
+  return addUtcMonths(now, months).toISOString()
+}
+
+export function isWithinImportHorizon(
+  startAt: string,
+  now: Date = new Date(),
+  months = UPCOMING_JAMS_IMPORT_HORIZON_MONTHS,
+): boolean {
+  const startMs = Date.parse(startAt)
+  if (!Number.isFinite(startMs)) return false
+  return startMs <= addUtcMonths(now, months).getTime()
+}
+
+export type ImportProtectionRef = {
+  itchId?: string | null
+  slug?: string | null
+  title?: string | null
+  url?: string | null
+}
+
+function protectionMatchKey(value: string | null | undefined): string {
+  if (typeof value !== "string") return ""
+  return value.trim().replace(/\s+/g, " ").toLowerCase()
+}
+
+function protectionSlugFromUrl(url: string | null | undefined): string | null {
+  if (typeof url !== "string" || !url.trim()) return null
+  try {
+    const parsed = new URL(url)
+    const match = /^\/jam\/([a-z0-9][a-z0-9_-]*)\/?$/i.exec(parsed.pathname)
+    return match ? match[1].toLowerCase() : null
+  } catch {
+    return null
+  }
+}
+
+function protectionJamId(raw: string | null | undefined): string | null {
+  if (typeof raw !== "string") return null
+  const trimmed = raw.trim()
+  return trimmed ? trimmed : null
+}
+
+/** Same keys as `squadMatchesJam`: itch id, itch slug, then normalized title. */
+export function jamMatchesProtectionRef(
+  jam: { itchId: number; title: string; url: string },
+  ref: ImportProtectionRef,
+): boolean {
+  const jamId = String(jam.itchId)
+  const jamSlug = protectionSlugFromUrl(jam.url) ?? `jam-${jamId}`
+  const refSlug =
+    (typeof ref.slug === "string" && ref.slug.trim() ? ref.slug.trim().toLowerCase() : null) ??
+    protectionSlugFromUrl(ref.url)
+  if (jamSlug && refSlug && jamSlug === refSlug) return true
+
+  const itchKey = protectionJamId(ref.itchId)
+  if (itchKey && itchKey === jamId) return true
+
+  const jamTitle = protectionMatchKey(jam.title)
+  const refTitle = protectionMatchKey(ref.title)
+  return Boolean(jamTitle && refTitle && jamTitle === refTitle)
+}
+
+export function isJamProtectedForImport(
+  jam: { itchId: number; title: string; url: string },
+  protectedRefs: readonly ImportProtectionRef[],
+): boolean {
+  return protectedRefs.some((ref) => jamMatchesProtectionRef(jam, ref))
+}
+
+/** Keep jams that start within 3 months, plus any jam already tied to a squad or bookmark. */
+export function filterJamsForImportHorizon<T extends { itchId: number; title: string; url: string; startAt: string }>(
+  jams: readonly T[],
+  protectedRefs: readonly ImportProtectionRef[],
+  now: Date = new Date(),
+): T[] {
+  return jams.filter(
+    (jam) => isWithinImportHorizon(jam.startAt, now) || isJamProtectedForImport(jam, protectedRefs),
+  )
 }
 
 export function filterAndSortUpcoming(
