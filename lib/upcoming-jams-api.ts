@@ -45,8 +45,9 @@ export type UpcomingJamApiItem = {
   joinedCount: number
 }
 
-const DEFAULT_LIMIT = 50
-const MAX_LIMIT = 100
+export const UPCOMING_JAMS_DEFAULT_LIMIT = 50
+/** Matches PostgREST's default max-rows ceiling so Explore can load every active jam. */
+export const UPCOMING_JAMS_MAX_LIMIT = 1000
 
 /** Allow only http: and https: URLs. Rejects javascript:, data:, relative paths, or invalid URLs. */
 export function validateHttpUrl(value: unknown): string | null {
@@ -107,11 +108,17 @@ export function normalizeJamMatchKey(value: string | null | undefined): string {
   return value.trim().replace(/\s+/g, " ").toLowerCase()
 }
 
-export function parseUpcomingJamsLimit(raw: string | null, defaultLimit = DEFAULT_LIMIT): number {
+export function parseUpcomingJamsLimit(
+  raw: string | null,
+  defaultLimit = UPCOMING_JAMS_DEFAULT_LIMIT,
+): number {
   if (!raw) return defaultLimit
-  const parsed = Number.parseInt(raw, 10)
+  const trimmed = raw.trim()
+  if (!trimmed) return defaultLimit
+  if (trimmed.toLowerCase() === "all") return UPCOMING_JAMS_MAX_LIMIT
+  const parsed = Number.parseInt(trimmed, 10)
   if (!Number.isFinite(parsed) || parsed < 1) return defaultLimit
-  return Math.min(MAX_LIMIT, parsed)
+  return Math.min(UPCOMING_JAMS_MAX_LIMIT, parsed)
 }
 
 /**
@@ -225,10 +232,10 @@ export function buildUpcomingJamsApiResponse(
   rows: ReadonlyArray<UpcomingJamDbRow>,
   activeSquads: ReadonlyArray<ActiveRecruitingSquad> = [],
   now: Date = new Date(),
-  limit = DEFAULT_LIMIT,
+  limit = UPCOMING_JAMS_DEFAULT_LIMIT,
 ): UpcomingJamApiItem[] {
   const nowMs = now.getTime()
-  const safeLimit = Math.max(0, Math.min(MAX_LIMIT, Math.floor(limit)))
+  const safeLimit = Math.max(0, Math.min(UPCOMING_JAMS_MAX_LIMIT, Math.floor(limit)))
   const seen = new Set<string>()
 
   type Prepared = {

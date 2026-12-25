@@ -7,6 +7,7 @@ import Link from "next/link"
 import { ArrowLeft, Bell, Bookmark, CalendarDays, CalendarPlus, ExternalLink, Search, User, Users, UsersRound, X } from "lucide-react"
 import { TeamCard } from "@/components/team-card"
 import { JammerGrid, useMySquadOptions } from "@/components/explore/jammers-panel"
+import { formatJamDetailDateRange } from "@/components/explore/jams-filters"
 import { formatRecruitingSquads, jamCreateSquadHref } from "@/components/explore/jams-list"
 import { useJamBookmarks } from "@/components/explore/use-jam-bookmarks"
 import type { JamBookmarkRow } from "@/lib/jam-bookmarks-schema"
@@ -19,7 +20,6 @@ import { cn } from "@/lib/utils"
 
 type ActiveTab = "squads" | "jammers"
 
-const DATE_FMT = new Intl.DateTimeFormat("en", { month: "short", day: "numeric" })
 const NUM_FMT = new Intl.NumberFormat("en-US")
 
 const BTN_BASE =
@@ -28,19 +28,6 @@ const BTN_PRIMARY = cn(BTN_BASE, "border-teal bg-teal text-teal-foreground hover
 const BTN_SECONDARY = cn(BTN_BASE, "border-border/70 bg-background text-foreground hover:border-teal active:opacity-90 dark:border-white/[0.1]")
 const LINK_ITCH =
   "inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg px-2 text-base font-bold text-muted-foreground transition-colors hover:text-foreground motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-
-function formatJamDateRange(startsAt: string, endsAt: string): string | null {
-  const start = new Date(startsAt)
-  const end = new Date(endsAt)
-  const validStart = Number.isFinite(start.getTime())
-  const validEnd = Number.isFinite(end.getTime())
-  if (validStart && validEnd) {
-    return `${DATE_FMT.format(start)} – ${DATE_FMT.format(end)}`
-  }
-  if (validStart) return `Starts ${DATE_FMT.format(start)}`
-  if (validEnd) return `Ends ${DATE_FMT.format(end)}`
-  return null
-}
 
 function JamCoverFallback() {
   return (
@@ -119,7 +106,7 @@ export function JamDetailClient({
 
   const safeJamUrl = toSafeExternalUrl(jam.url)
   const safeImageUrl = toSafeExternalUrl(jam.imageUrl)
-  const dateRangeLabel = formatJamDateRange(jam.starts_at, jam.ends_at)
+  const dateRangeLabel = formatJamDetailDateRange(jam.starts_at, jam.ends_at)
   const recruitingLabel = formatRecruitingSquads(jam.recruiting_squads_count)
   const createSquadHref = jamCreateSquadHref(jam.title)
   const currentBookmark = getBookmark(jam.slug)

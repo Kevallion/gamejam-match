@@ -11,6 +11,8 @@ import {
   normalizeJamMatchKey,
   parseUpcomingJamsLimit,
   resolveTeamsJamRedirect,
+  UPCOMING_JAMS_DEFAULT_LIMIT,
+  UPCOMING_JAMS_MAX_LIMIT,
   validateHttpUrl,
 } from "../lib/upcoming-jams-api.ts"
 import { parseUpcomingJamsPayload } from "../lib/upcoming-jams.ts"
@@ -216,12 +218,83 @@ test("countRecruitingSquadsByJam matches by itch_id, slug, and normalized title 
   assert.equal(counts.get("422"), 0)
 })
 
-test("parseUpcomingJamsLimit clamps to 1..100 and falls back to default", () => {
+test("parseUpcomingJamsLimit clamps to 1..1000, accepts all, and falls back to default", () => {
+  assert.equal(UPCOMING_JAMS_DEFAULT_LIMIT, 50)
+  assert.equal(UPCOMING_JAMS_MAX_LIMIT, 1000)
   assert.equal(parseUpcomingJamsLimit(null), 50)
   assert.equal(parseUpcomingJamsLimit("10"), 10)
-  assert.equal(parseUpcomingJamsLimit("999"), 100)
+  assert.equal(parseUpcomingJamsLimit("50"), 50)
+  assert.equal(parseUpcomingJamsLimit("999"), 999)
+  assert.equal(parseUpcomingJamsLimit("1000"), 1000)
+  assert.equal(parseUpcomingJamsLimit("1001"), 1000)
+  assert.equal(parseUpcomingJamsLimit("all"), 1000)
+  assert.equal(parseUpcomingJamsLimit("ALL"), 1000)
   assert.equal(parseUpcomingJamsLimit("0"), 50)
   assert.equal(parseUpcomingJamsLimit("abc"), 50)
+})
+
+test("limit=all returns live and upcoming jams even when more than 100 jams are live", () => {
+  const rows = []
+  for (let i = 0; i < 120; i += 1) {
+    rows.push({
+      itch_id: 1000 + i,
+      title: `Live Jam ${i}`,
+      url: `https://itch.io/jam/live-jam-${i}`,
+      image_url: null,
+      host: null,
+      start_at: "2026-12-20T00:00:00.000Z",
+      end_at: "2026-12-28T00:00:00.000Z",
+      joined_count: 120 - i,
+    })
+  }
+  for (let i = 0; i < 8; i += 1) {
+    rows.push({
+      itch_id: 2000 + i,
+      title: `Upcoming Jam ${i}`,
+      url: `https://itch.io/jam/upcoming-jam-${i}`,
+      image_url: null,
+      host: null,
+      start_at: `2026-12-${String(24 + i).padStart(2, "0")}T00:00:00.000Z`,
+      end_at: "2026-12-31T00:00:00.000Z",
+      joined_count: 10,
+    })
+  }
+
+  const defaultCap = buildUpcomingJamsApiResponse(rows, [], now, parseUpcomingJamsLimit(null))
+  assert.equal(defaultCap.length, 50)
+  assert.equal(defaultCap.every((jam) => jam.is_live), true)
+  assert.equal(defaultCap.some((jam) => !jam.is_live), false)
+
+  const previousMax = buildUpcomingJamsApiResponse(rows, [], now, 100)
+  assert.equal(previousMax.length, 100)
+  assert.equal(previousMax.every((jam) => jam.is_live), true)
+
+  const small = buildUpcomingJamsApiResponse(rows, [], now, parseUpcomingJamsLimit("12"))
+  assert.equal(small.length, 12)
+  assert.equal(small.every((jam) => jam.is_live), true)
+
+  const exploreAll = buildUpcomingJamsApiResponse(rows, [], now, parseUpcomingJamsLimit("all"))
+  assert.equal(exploreAll.length, 128)
+  assert.equal(exploreAll.filter((jam) => jam.is_live).length, 120)
+  assert.equal(exploreAll.filter((jam) => !jam.is_live).length, 8)
+})
+
+test("Explore requests every active jam while Home and the landing carousel keep the default cap", () => {
+  const panel = readFileSync(join(root, "components/explore/jams-panel.tsx"), "utf8")
+  const list = readFileSync(join(root, "components/explore/jams-list.tsx"), "utf8")
+  const home = readFileSync(join(root, "components/home/home-v4.tsx"), "utf8")
+  const landingHook = readFileSync(join(root, "hooks/use-upcoming-jams.ts"), "utf8")
+  const route = readFileSync(join(root, "app/api/jams/upcoming/route.ts"), "utf8")
+
+  assert.equal(panel.includes("useJams(EXPLORE_JAMS_FETCH_LIMIT)"), true)
+  assert.equal(list.includes('export const EXPLORE_JAMS_FETCH_LIMIT: JamsFetchLimit = "all"'), true)
+  assert.equal(list.includes("useJams(limit: JamsFetchLimit = UPCOMING_JAMS_DEFAULT_LIMIT)"), true)
+  assert.equal(list.includes("Math.min(100, Math.floor(limit))"), false)
+  assert.equal(home.includes("useJams()"), true)
+  assert.equal(home.includes("EXPLORE_JAMS_FETCH_LIMIT"), false)
+  assert.equal(landingHook.includes("fetch(UPCOMING_JAMS_API_PATH"), true)
+  assert.equal(landingHook.includes("limit="), false)
+  assert.equal(route.includes("parseUpcomingJamsLimit"), true)
 })
 
 test("CTA link helpers & /teams ?jam= redirect normalization", () => {

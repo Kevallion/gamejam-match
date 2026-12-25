@@ -12,7 +12,11 @@ import { useJamBookmarks } from "@/components/explore/use-jam-bookmarks"
 import { JamCalendarView } from "@/components/explore/jam-calendar-view"
 import { cn } from "@/lib/utils"
 import { toSafeExternalUrl } from "@/lib/safe-url"
-import { buildJamDetailHref } from "@/lib/upcoming-jams-api"
+import {
+  buildJamDetailHref,
+  UPCOMING_JAMS_DEFAULT_LIMIT,
+  UPCOMING_JAMS_MAX_LIMIT,
+} from "@/lib/upcoming-jams-api"
 
 export type JamRow = {
   id: string
@@ -43,6 +47,18 @@ const LINK_ITCH =
 const CACHE_TTL_MS = 30_000
 const jamsCache = new Map<number, { data: JamRow[]; fetchedAt: number }>()
 const jamsInFlight = new Map<number, Promise<JamRow[]>>()
+
+/** Home and other compact widgets keep the default API cap. Explore requests every active jam. */
+export type JamsFetchLimit = number | "all"
+export const EXPLORE_JAMS_FETCH_LIMIT: JamsFetchLimit = "all"
+
+function resolveJamsFetchLimit(limit: JamsFetchLimit): { cacheKey: number; queryValue: string } {
+  if (limit === "all") {
+    return { cacheKey: UPCOMING_JAMS_MAX_LIMIT, queryValue: "all" }
+  }
+  const cacheKey = Math.max(1, Math.min(UPCOMING_JAMS_MAX_LIMIT, Math.floor(limit)))
+  return { cacheKey, queryValue: String(cacheKey) }
+}
 
 export function jamDetailHref(jam: Pick<JamRow, "slug" | "id" | "title">): string {
   const key = jam.slug?.trim() || jam.id.trim()
@@ -128,20 +144,20 @@ function normalizeUpcomingJams(raw: unknown, nowMs: number): JamRow[] {
   return items
 }
 
-async function fetchUpcomingJams(limit: number, bypassCache: boolean): Promise<JamRow[]> {
-  const clamped = Math.max(1, Math.min(100, Math.floor(limit)))
+async function fetchUpcomingJams(limit: JamsFetchLimit, bypassCache: boolean): Promise<JamRow[]> {
+  const { cacheKey, queryValue } = resolveJamsFetchLimit(limit)
   const nowMs = Date.now()
   if (!bypassCache) {
-    const cached = jamsCache.get(clamped)
+    const cached = jamsCache.get(cacheKey)
     if (cached && nowMs - cached.fetchedAt < CACHE_TTL_MS) {
       return cached.data
     }
-    const pending = jamsInFlight.get(clamped)
+    const pending = jamsInFlight.get(cacheKey)
     if (pending) return pending
   }
 
   const request = (async () => {
-    const res = await fetch(`/api/jams/upcoming?limit=${clamped}`, {
+    const res = await fetch(`/api/jams/upcoming?limit=${queryValue}`, {
       headers: { Accept: "application/json" },
     })
     if (!res.ok) {
@@ -149,16 +165,16 @@ async function fetchUpcomingJams(limit: number, bypassCache: boolean): Promise<J
     }
     const json: unknown = await res.json()
     const normalized = normalizeUpcomingJams(json, Date.now())
-    jamsCache.set(clamped, { data: normalized, fetchedAt: Date.now() })
+    jamsCache.set(cacheKey, { data: normalized, fetchedAt: Date.now() })
     return normalized
   })()
 
-  jamsInFlight.set(clamped, request)
+  jamsInFlight.set(cacheKey, request)
   try {
     return await request
   } finally {
-    if (jamsInFlight.get(clamped) === request) {
-      jamsInFlight.delete(clamped)
+    if (jamsInFlight.get(cacheKey) === request) {
+      jamsInFlight.delete(cacheKey)
     }
   }
 }
@@ -181,7 +197,7 @@ function jamStatus(jam: JamRow, nowMs: number): { label: string; live: boolean }
 }
 
 /** Public read of GET /api/jams/upcoming: active & upcoming jams only (live first, then soonest). */
-export function useJams(limit = 50) {
+export function useJams(limit: JamsFetchLimit = UPCOMING_JAMS_DEFAULT_LIMIT) {
   const [jams, setJams] = useState<JamRow[]>([])
   const [state, setState] = useState<LoadState>("loading")
   const [reloadTick, setReloadTick] = useState(0)
@@ -376,7 +392,7 @@ export function JamsStateBlock({ state, onRetry, emptyText }: { state: LoadState
 
 /** Jams list with List / Monthly calendar toggle, optional Saved filter, and pager A. */
 export function JamsPaged({ heading = "Jams" }: { heading?: string }) {
-  const { jams, state, reload } = useJams()
+  const { jams, state, reload } = useJams(EXPLORE_JAMS_FETCH_LIMIT)
   const { authState, bookmarksBySlug, savedCount, pendingSlugs, toggleBookmark } = useJamBookmarks()
   const [viewMode, setViewMode] = useState<"list" | "calendar">("list")
   const [savedOnly, setSavedOnly] = useState(false)

@@ -38,6 +38,7 @@ export async function GET(request: Request) {
   const nowIso = now.toISOString()
 
   let limit = 50
+  // Callers that omit `limit` keep the default cap. Explore requests `limit=all`.
   try {
     const url = new URL(request.url)
     limit = parseUpcomingJamsLimit(url.searchParams.get("limit"))
