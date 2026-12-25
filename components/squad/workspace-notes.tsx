@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, type FormEvent } from "react"
+import { SquadMobileShowMore } from "@/components/squad/squad-mobile-accordion"
 import { Pencil, Plus, Trash2 } from "lucide-react"
 import {
   createTeamNote,
@@ -17,6 +18,7 @@ export type WorkspaceNotesProps = {
   notes: TeamNoteRow[]
   onNotesChange: (updater: (prev: TeamNoteRow[]) => TeamNoteRow[]) => void
   demoMode?: boolean
+  layout?: "default" | "mobile"
 }
 
 export function WorkspaceNotes({
@@ -24,6 +26,7 @@ export function WorkspaceNotes({
   notes,
   onNotesChange,
   demoMode = false,
+  layout = "default",
 }: WorkspaceNotesProps) {
   const [title, setTitle] = useState("")
   const [body, setBody] = useState("")
@@ -34,6 +37,9 @@ export function WorkspaceNotes({
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [addOpen, setAddOpen] = useState(false)
+  const [showAll, setShowAll] = useState(false)
+  const fieldSuffix = layout === "mobile" ? "-mobile" : ""
 
   const handleAdd = async (event: FormEvent) => {
     event.preventDefault()
@@ -149,14 +155,13 @@ export function WorkspaceNotes({
     }
   }
 
-  return (
-    <div className="flex min-w-0 flex-col gap-5">
+  const addForm = (
       <form onSubmit={handleAdd} className="flex min-w-0 flex-col gap-2.5" aria-label="Add shared note">
-        <label htmlFor="workspace-note-title" className="sr-only">
+        <label htmlFor={`workspace-note-title${fieldSuffix}`} className="sr-only">
           Note title
         </label>
         <input
-          id="workspace-note-title"
+          id={`workspace-note-title${fieldSuffix}`}
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -167,11 +172,11 @@ export function WorkspaceNotes({
             FOCUS,
           )}
         />
-        <label htmlFor="workspace-note-body" className="sr-only">
+        <label htmlFor={`workspace-note-body${fieldSuffix}`} className="sr-only">
           Note content
         </label>
         <textarea
-          id="workspace-note-body"
+          id={`workspace-note-body${fieldSuffix}`}
           rows={3}
           value={body}
           onChange={(e) => setBody(e.target.value)}
@@ -203,8 +208,11 @@ export function WorkspaceNotes({
           </button>
         </div>
       </form>
+  )
 
-      {notes.length === 0 ? (
+  const visibleNotes = layout === "mobile" && !showAll ? notes.slice(0, 3) : notes
+
+  const notesList = notes.length === 0 ? (
         <p role="status" className="border-t border-border/60 py-5 text-base text-muted-foreground dark:border-white/[0.07]">
           No shared notes yet. Capture game pitch ideas or meeting notes above.
         </p>
@@ -213,7 +221,7 @@ export function WorkspaceNotes({
           aria-label="Shared squad notes"
           className="divide-y divide-border/60 border-y border-border/60 dark:divide-white/[0.07] dark:border-white/[0.07]"
         >
-          {notes.map((note) => {
+          {visibleNotes.map((note) => {
             const isEditing = editingId === note.id
             const isConfirmingDelete = confirmDeleteId === note.id
             const isBusy = busyId === note.id
@@ -355,7 +363,49 @@ export function WorkspaceNotes({
             )
           })}
         </ul>
-      )}
+      )
+
+  if (layout === "mobile") {
+    return (
+      <div className="flex min-w-0 flex-col gap-3">
+        {addOpen ? (
+          <div className="flex min-w-0 flex-col gap-2">
+            {addForm}
+            <button
+              type="button"
+              onClick={() => setAddOpen(false)}
+              className={cn("inline-flex min-h-11 items-center self-start text-base font-bold text-muted-foreground", FOCUS)}
+            >
+              Cancel
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setAddOpen(true)}
+            className={cn(
+              "flex min-h-11 w-full items-center gap-2 py-2 text-left text-base font-bold text-teal",
+              FOCUS,
+            )}
+          >
+            <Plus className="size-4 shrink-0" aria-hidden />
+            Add a note
+          </button>
+        )}
+        {notesList}
+        <SquadMobileShowMore
+          expanded={showAll}
+          hiddenCount={Math.max(0, notes.length - 3)}
+          onToggle={() => setShowAll((value) => !value)}
+        />
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex min-w-0 flex-col gap-5">
+      {addForm}
+      {notesList}
     </div>
   )
 }

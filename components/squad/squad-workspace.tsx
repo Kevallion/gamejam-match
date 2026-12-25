@@ -1,17 +1,21 @@
 "use client"
 
-import { useCallback, useEffect, useState, type KeyboardEvent, type ReactNode } from "react"
-import { ChevronDown, Maximize2, MessageCircle, Minimize2 } from "lucide-react"
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { Maximize2, MessageCircle, Minimize2 } from "lucide-react"
 import { getTeamWorkspace, type TeamWorkspaceData } from "@/app/actions/team-workspace-actions"
 import { supabase } from "@/lib/supabase"
 import { WorkspaceTasks, type WorkspaceMemberOption } from "@/components/squad/workspace-tasks"
 import { WorkspaceNotes } from "@/components/squad/workspace-notes"
 import { WorkspaceLinks } from "@/components/squad/workspace-links"
+import { SquadMobileAccordion, SquadMobileTabSummary } from "@/components/squad/squad-mobile-accordion"
 import type { TeamLinkRow, TeamNoteRow, TeamTaskRow } from "@/lib/team-workspace-schema"
 import { cn } from "@/lib/utils"
+import { useKeyboardInset } from "@/hooks/use-keyboard-inset"
+import { useIsInAppShell } from "@/components/app-shell/app-shell-context"
 
 type WorkspaceTab = "overview" | "tasks" | "notes" | "links"
-type MobileSection = WorkspaceTab | "chat"
+type MobileTab = "overview" | "tasks" | "notes" | "chat"
 
 const WORKSPACE_TABS: { id: WorkspaceTab; label: string }[] = [
   { id: "overview", label: "Overview" },
@@ -20,13 +24,26 @@ const WORKSPACE_TABS: { id: WorkspaceTab; label: string }[] = [
   { id: "links", label: "Links" },
 ]
 
+const MOBILE_TABS: { id: MobileTab; label: string }[] = [
+  { id: "overview", label: "Overview" },
+  { id: "tasks", label: "Tasks" },
+  { id: "notes", label: "Notes" },
+  { id: "chat", label: "Chat" },
+]
+
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+
+function isMobileTab(value: string | null): value is MobileTab {
+  return value === "overview" || value === "tasks" || value === "notes" || value === "chat"
+}
 
 export type SquadWorkspaceProps = {
   teamId: string
   members: WorkspaceMemberOption[]
   overviewContent: ReactNode
   chatContent: ReactNode
+  mobileOverview?: ReactNode
+  mobileChatContent?: ReactNode
   unreadCount?: number
   unreadCapped?: boolean
   /** Optional initial workspace data for local visual verification fixtures. */
@@ -40,25 +57,34 @@ export function SquadWorkspace({
   members,
   overviewContent,
   chatContent,
+  mobileOverview,
+  mobileChatContent,
   unreadCount = 0,
   unreadCapped = false,
   initialWorkspace,
   demoMode = false,
 }: SquadWorkspaceProps) {
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const inAppShell = useIsInAppShell()
+  const tabParam = searchParams.get("tab")
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("overview")
   const [chatExpanded, setChatExpanded] = useState(false)
-  const [mobileOpen, setMobileOpen] = useState<Record<MobileSection, boolean>>({
-    overview: true,
-    tasks: false,
-    notes: false,
-    links: false,
-    chat: false,
-  })
+  const [mobileTab, setMobileTab] = useState<MobileTab>(isMobileTab(tabParam) ? tabParam : "overview")
+  const [tasksExpandAll, setTasksExpandAll] = useState(false)
+  const [tasksExpandTick, setTasksExpandTick] = useState(0)
+  const [notesOpen, setNotesOpen] = useState(true)
+  const [linksOpen, setLinksOpen] = useState(false)
+  const [chatHeight, setChatHeight] = useState<number | null>(null)
+  const chatWrapRef = useRef<HTMLDivElement | null>(null)
   const [tasks, setTasks] = useState<TeamTaskRow[]>(() => initialWorkspace?.tasks ?? [])
   const [notes, setNotes] = useState<TeamNoteRow[]>(() => initialWorkspace?.notes ?? [])
   const [links, setLinks] = useState<TeamLinkRow[]>(() => initialWorkspace?.links ?? [])
   const [loading, setLoading] = useState(!demoMode && !initialWorkspace)
   const [loadError, setLoadError] = useState<string | null>(null)
+
+  useKeyboardInset()
 
   const fetchWorkspace = useCallback(async () => {
     if (demoMode) return
@@ -117,6 +143,35 @@ export function SquadWorkspace({
     }
   }, [demoMode, fetchWorkspace, teamId])
 
+  useEffect(() => {
+    if (isMobileTab(tabParam)) setMobileTab(tabParam)
+    else if (!tabParam) setMobileTab("overview")
+  }, [tabParam])
+
+  useEffect(() => {
+    if (mobileTab !== "chat") return
+    const measure = () => {
+      const wrap = chatWrapRef.current
+      if (!wrap) return
+      const top = wrap.getBoundingClientRect().top
+      const hotbar = document.querySelector<HTMLElement>("nav.app-hotbar-mobile")
+      const hotbarTop = hotbar ? hotbar.getBoundingClientRect().top : window.innerHeight
+      const vv = window.visualViewport
+      const visibleBottom = vv ? vv.offsetTop + vv.height : window.innerHeight
+      const bottom = Math.min(hotbarTop, visibleBottom)
+      setChatHeight(Math.max(240, Math.round(bottom - top - 8)))
+    }
+    measure()
+    window.addEventListener("resize", measure)
+    window.visualViewport?.addEventListener("resize", measure)
+    window.visualViewport?.addEventListener("scroll", measure)
+    return () => {
+      window.removeEventListener("resize", measure)
+      window.visualViewport?.removeEventListener("resize", measure)
+      window.visualViewport?.removeEventListener("scroll", measure)
+    }
+  }, [mobileTab])
+
   const openTaskCount = tasks.filter((t) => t.status !== "done").length
   const allWorkspaceEmpty = !loading && tasks.length === 0 && notes.length === 0 && links.length === 0
 
@@ -130,11 +185,16 @@ export function SquadWorkspace({
   const jumpToWorkspaceSection = (section: WorkspaceTab) => {
     setActiveTab(section)
     setChatExpanded(false)
-    setMobileOpen((prev) => ({ ...prev, [section]: true }))
   }
 
-  const toggleMobileSection = (section: MobileSection) => {
-    setMobileOpen((prev) => ({ ...prev, [section]: !prev[section] }))
+  const selectMobileTab = (tab: MobileTab) => {
+    setMobileTab(tab)
+    const params = new URLSearchParams(searchParams.toString())
+    if (tab === "overview") params.delete("tab")
+    else params.set("tab", tab)
+    const query = params.toString()
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
+    window.scrollTo({ top: 0, behavior: "auto" })
   }
 
   const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -159,6 +219,30 @@ export function SquadWorkspace({
     const nextTab = WORKSPACE_TABS[nextIdx].id
     setActiveTab(nextTab)
     document.getElementById(`workspace-tab-${nextTab}`)?.focus()
+  }
+
+  const handleMobileTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (
+      event.key !== "ArrowLeft" &&
+      event.key !== "ArrowRight" &&
+      event.key !== "Home" &&
+      event.key !== "End"
+    ) {
+      return
+    }
+    event.preventDefault()
+    const idx = MOBILE_TABS.findIndex((t) => t.id === mobileTab)
+    const nextIdx =
+      event.key === "Home"
+        ? 0
+        : event.key === "End"
+          ? MOBILE_TABS.length - 1
+          : event.key === "ArrowRight"
+            ? (idx + 1) % MOBILE_TABS.length
+            : (idx - 1 + MOBILE_TABS.length) % MOBILE_TABS.length
+    const nextTab = MOBILE_TABS[nextIdx].id
+    selectMobileTab(nextTab)
+    document.getElementById(`mobile-workspace-tab-${nextTab}`)?.focus()
   }
 
   const workspaceSummaryStrip = (
@@ -271,6 +355,8 @@ export function SquadWorkspace({
 
   const unreadLabel =
     unreadCount > 0 ? (unreadCapped ? `${unreadCount}+` : String(unreadCount)) : null
+
+  const notesAllOpen = notesOpen && linksOpen
 
   return (
     <div className="min-w-0" data-squad-workspace="">
@@ -425,69 +511,161 @@ export function SquadWorkspace({
         </aside>
       </div>
 
-      {/* Mobile (< 901px) Mandatory Adjustment 2: Collapsible/expandable sections */}
-      <div
-        data-workspace-mobile=""
-        className="flex min-w-0 flex-col divide-y divide-border/60 border-y border-border/60 dark:divide-white/[0.07] dark:border-white/[0.07] min-[901px]:hidden"
-      >
-        {(
-          [
-            { id: "overview" as const, label: "Overview", meta: null },
-            { id: "tasks" as const, label: "Tasks", meta: String(tasks.length) },
-            { id: "notes" as const, label: "Notes", meta: String(notes.length) },
-            { id: "links" as const, label: "Links", meta: String(links.length) },
-            { id: "chat" as const, label: "Squad chat", meta: unreadLabel },
-          ] as const
-        ).map((sec) => {
-          const isOpen = mobileOpen[sec.id]
-          const panelId = `mobile-workspace-panel-${sec.id}`
-          return (
-            <section key={sec.id} className="min-w-0">
-              <button
-                type="button"
-                aria-expanded={isOpen}
-                aria-controls={panelId}
-                onClick={() => toggleMobileSection(sec.id)}
-                className={cn(
-                  "flex min-h-12 w-full items-center justify-between gap-3 py-3 text-left text-lg font-extrabold text-foreground transition-colors hover:text-teal",
-                  FOCUS,
-                )}
-              >
-                <span className="inline-flex items-center gap-2">
-                  <span>{sec.label}</span>
-                  {sec.meta ? (
-                    <span className="text-base font-bold tabular-nums text-muted-foreground">
-                      {sec.meta}
-                    </span>
-                  ) : null}
-                </span>
-                <ChevronDown
+      {/* Mobile (< 901px): 4 tabs and collapsible sections */}
+      <div data-workspace-mobile="" className="flex min-w-0 flex-col min-[901px]:hidden">
+        <div
+          data-squad-mobile-tabs=""
+          className={cn(
+            "sticky z-20 -mx-4 border-b border-border/60 bg-background px-2",
+            inAppShell
+              ? "top-[calc(4rem+env(safe-area-inset-top,0px)+2.75rem)]"
+              : "top-11",
+          )}
+        >
+          <div
+            role="tablist"
+            aria-label="Squad space"
+            onKeyDown={handleMobileTabKeyDown}
+            className="grid grid-cols-4"
+          >
+            {MOBILE_TABS.map((item) => {
+              const selected = mobileTab === item.id
+              return (
+                <button
+                  key={item.id}
+                  id={`mobile-workspace-tab-${item.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  aria-controls={`mobile-workspace-panel-${item.id}`}
+                  tabIndex={selected ? 0 : -1}
+                  onClick={() => selectMobileTab(item.id)}
                   className={cn(
-                    "size-5 shrink-0 text-muted-foreground transition-transform duration-150 motion-reduce:transition-none",
-                    isOpen && "rotate-180 text-teal",
+                    "relative inline-flex min-h-11 items-center justify-center gap-1 px-1 text-base font-extrabold",
+                    selected ? "text-foreground" : "text-muted-foreground",
+                    FOCUS,
                   )}
-                  aria-hidden
-                />
-              </button>
-              <div id={panelId} hidden={!isOpen} className="min-w-0 pb-5 pt-2">
-                {sec.id === "overview" ? (
-                  <div className="flex min-w-0 flex-col gap-6">
-                    {workspaceSummaryStrip}
-                    {overviewContent}
-                  </div>
-                ) : sec.id === "tasks" ? (
-                  tasksView
-                ) : sec.id === "notes" ? (
-                  notesView
-                ) : sec.id === "links" ? (
-                  linksView
-                ) : (
-                  chatContent
-                )}
-              </div>
-            </section>
-          )
-        })}
+                >
+                  <span>{item.label}</span>
+                  {item.id === "chat" && unreadLabel ? (
+                    <span className="text-base font-extrabold tabular-nums text-teal">{unreadLabel}</span>
+                  ) : null}
+                  {selected ? (
+                    <span aria-hidden="true" className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-teal" />
+                  ) : null}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        {loadError ? (
+          <p role="alert" className="py-3 text-base font-bold text-destructive">
+            {loadError}
+          </p>
+        ) : null}
+
+        <div
+          id="mobile-workspace-panel-overview"
+          role="tabpanel"
+          aria-labelledby="mobile-workspace-tab-overview"
+          hidden={mobileTab !== "overview"}
+          className="min-w-0 pt-2"
+        >
+          {mobileOverview ?? overviewContent}
+        </div>
+
+        <div
+          id="mobile-workspace-panel-tasks"
+          role="tabpanel"
+          aria-labelledby="mobile-workspace-tab-tasks"
+          hidden={mobileTab !== "tasks"}
+          className="min-w-0 pt-2"
+        >
+          <SquadMobileTabSummary
+            summary={`${tasks.length} task${tasks.length === 1 ? "" : "s"}`}
+            allOpen={tasksExpandAll}
+            onToggleAll={() => {
+              const next = !tasksExpandAll
+              setTasksExpandAll(next)
+              setTasksExpandTick((tick) => tick + 1)
+            }}
+          />
+          <WorkspaceTasks
+            teamId={teamId}
+            tasks={tasks}
+            members={members}
+            onTasksChange={setTasks}
+            demoMode={demoMode}
+            layout="mobile"
+            expandAll={tasksExpandAll}
+            expandTick={tasksExpandTick}
+          />
+        </div>
+
+        <div
+          id="mobile-workspace-panel-notes"
+          role="tabpanel"
+          aria-labelledby="mobile-workspace-tab-notes"
+          hidden={mobileTab !== "notes"}
+          className="min-w-0 pt-2"
+        >
+          <SquadMobileTabSummary
+            summary={`${notes.length} note${notes.length === 1 ? "" : "s"}, ${links.length} link${links.length === 1 ? "" : "s"}`}
+            allOpen={notesAllOpen}
+            onToggleAll={() => {
+              const next = !notesAllOpen
+              setNotesOpen(next)
+              setLinksOpen(next)
+            }}
+          />
+          <SquadMobileAccordion
+            id="mobile-notes-shared"
+            title="Shared notes"
+            meta={`${notes.length} note${notes.length === 1 ? "" : "s"}`}
+            open={notesOpen}
+            onToggle={() => setNotesOpen((value) => !value)}
+          >
+            <WorkspaceNotes
+              teamId={teamId}
+              notes={notes}
+              onNotesChange={setNotes}
+              demoMode={demoMode}
+              layout="mobile"
+            />
+          </SquadMobileAccordion>
+          <SquadMobileAccordion
+            id="mobile-notes-links"
+            title="Useful links"
+            meta={`${links.length} link${links.length === 1 ? "" : "s"}`}
+            open={linksOpen}
+            onToggle={() => setLinksOpen((value) => !value)}
+          >
+            <WorkspaceLinks
+              teamId={teamId}
+              links={links}
+              onLinksChange={setLinks}
+              demoMode={demoMode}
+              layout="mobile"
+            />
+          </SquadMobileAccordion>
+        </div>
+
+        <div
+          id="mobile-workspace-panel-chat"
+          role="tabpanel"
+          aria-labelledby="mobile-workspace-tab-chat"
+          hidden={mobileTab !== "chat"}
+          className="min-w-0"
+        >
+          <div
+            ref={chatWrapRef}
+            className="min-h-0"
+            style={chatHeight ? { height: `${chatHeight}px` } : { minHeight: "16rem" }}
+          >
+            {mobileChatContent ?? chatContent}
+          </div>
+        </div>
       </div>
     </div>
   )

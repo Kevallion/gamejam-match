@@ -1,4 +1,4 @@
-import { ViewTransition } from "react"
+import { Suspense, ViewTransition } from "react"
 import { notFound } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { TeamPageClient } from "./team-page-client"
@@ -23,7 +23,9 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
   // Navigation-only: a direct load or a refresh shows the page as before.
   return (
     <ViewTransition enter="vt-page-in" default="none">
-      <TeamPageClient />
+      <Suspense fallback={<div className="min-h-dvh" />}>
+        <TeamPageClient />
+      </Suspense>
     </ViewTransition>
   )
 }

@@ -33,6 +33,9 @@ type TeamChatProps = {
   onLatestMessageChange?: (messageId: string | null) => void
   /** Realtime message from someone else (not the current user). */
   onIncomingMessage?: (messageId: string) => void
+  /** Mobile squad chat tab: fill the remaining viewport and pin the composer. */
+  layout?: "default" | "mobile-fill"
+  composerId?: string
 }
 
 /** "X new" pill for the chat header. Renders nothing until a count above zero is passed. */
@@ -91,6 +94,8 @@ export function TeamChat({
   unreadCapped,
   onLatestMessageChange,
   onIncomingMessage,
+  layout = "default",
+  composerId = "team-chat-message",
 }: TeamChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>(demoMessages ?? [])
   const onIncomingRef = useRef(onIncomingMessage)
@@ -363,8 +368,14 @@ export function TeamChat({
     void submitMessage()
   }
 
+  const mobileFill = layout === "mobile-fill"
+
   return (
-    <section aria-label="Squad chat" className="flex min-w-0 flex-col gap-4">
+    <section
+      aria-label="Squad chat"
+      className={cn("flex min-w-0 flex-col", mobileFill ? "h-full min-h-0 gap-2" : "gap-4")}
+    >
+      {mobileFill ? null : (
       <div className="flex flex-row items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <MessageCircle className="size-5 shrink-0 text-primary" aria-hidden />
@@ -375,14 +386,15 @@ export function TeamChat({
         </div>
         <ChatUnreadBadge count={unreadCount} capped={unreadCapped} />
       </div>
-      <div className="flex flex-col gap-3">
+      )}
+      <div className={cn("flex flex-col gap-3", mobileFill && "min-h-0 flex-1")}>
         <div
           ref={listRef}
           onScroll={handleListScroll}
           tabIndex={0}
           className={cn(
             "scroll-styled overflow-y-auto overflow-x-hidden border-y border-border/60 py-3 dark:border-white/[0.07]",
-            listClassName ?? "h-72",
+            mobileFill ? "min-h-0 flex-1" : (listClassName ?? "h-72"),
           )}
         >
           {loading ? (
@@ -470,14 +482,20 @@ export function TeamChat({
             </div>
           )}
         </div>
-        <form onSubmit={handleSend} className="flex items-end gap-2 pt-1">
+        <form
+          onSubmit={handleSend}
+          className={cn(
+            "flex items-end gap-2 pt-1",
+            mobileFill && "shrink-0 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))]",
+          )}
+        >
           <ChatEmojiPicker disabled={sending} onSelect={insertAtCaret} />
-          <label htmlFor="team-chat-message" className="sr-only">
+          <label htmlFor={composerId} className="sr-only">
             Write a message
           </label>
           <Textarea
             ref={composerRef}
-            id="team-chat-message"
+            id={composerId}
             name="message"
             rows={1}
             autoComplete="off"
