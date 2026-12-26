@@ -11,7 +11,7 @@ const s7Source = readFileSync(s7Path, "utf8")
 const requiredSnippets = [
   [actionSource, "app/actions/create-team-actions.ts", "const teamId = crypto.randomUUID()"],
   [actionSource, "app/actions/create-team-actions.ts", "id: teamId"],
-  [actionSource, "app/actions/create-team-actions.ts", 'supabase.from("teams").insert([teamData])'],
+  [actionSource, "app/actions/create-team-actions.ts", 'supabase.from("teams").insert([{ ...teamData, ...extra }])'],
   [actionSource, "app/actions/create-team-actions.ts", "function resolvedJamDates"],
   [actionSource, "app/actions/create-team-actions.ts", "normalizeJamListingDates"],
   [actionSource, "app/actions/create-team-actions.ts", "jamDates.jamStartIso"],
@@ -40,7 +40,8 @@ const cases = [
   {
     name: "createTeam inserts without PostgREST return=representation",
     fn: () =>
-      actionSource.includes('supabase.from("teams").insert([teamData])') &&
+      actionSource.includes('supabase.from("teams").insert([{ ...teamData, ...extra }])') &&
+      !actionSource.includes(".insert([{ ...teamData, ...extra }]).select(") &&
       !actionSource.includes(".insert([teamData]).select(") &&
       !actionSource.includes('.select("id").single()'),
   },

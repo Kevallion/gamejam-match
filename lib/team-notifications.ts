@@ -422,7 +422,11 @@ export async function notifyOwnerPlayerJoined(input: {
     void insertNotification(authz.ownerUserId, "player_joined", message, teamPath, {
       team_id: ctx.teamId,
       sender_id: authz.joinerUserId,
+      join_request_id: ctx.request.id,
     })
+    if ((ctx.request.type ?? "").trim() === "invitation") {
+      void clearInviteeTeamInvitationNotification(authz.joinerUserId, ctx.request.id)
+    }
     return { success: true }
   } catch {
     return { success: false, error: "Could not send the notification.", code: "UNKNOWN" }
@@ -467,7 +471,27 @@ function buildSquadCompleteRewardSummaryLine(reward: GamificationRewardSummary):
   for (const b of badges) parts.push(formatBadgeLabel(b))
   const titles = reward.newTitles?.length ? reward.newTitles : reward.newTitle ? [reward.newTitle] : []
   for (const t of titles) parts.push(t)
-  return parts.join(" · ")
+  const collapsed: string[] = []
+  for (const part of parts) {
+    if (collapsed.length === 0 || collapsed[collapsed.length - 1] !== part) {
+      collapsed.push(part)
+    }
+  }
+  return collapsed.join(" · ")
+}
+
+async function clearInviteeTeamInvitationNotification(inviteeUserId: string, joinRequestId: string) {
+  try {
+    const admin = createAdminClient()
+    await admin
+      .from("notifications")
+      .delete()
+      .eq("user_id", inviteeUserId)
+      .eq("type", "team_invitation")
+      .eq("join_request_id", joinRequestId)
+  } catch {
+    // Silent error: leftover invitation notices should never break the join flow.
+  }
 }
 
 /**

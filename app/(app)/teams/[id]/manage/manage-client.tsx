@@ -839,7 +839,7 @@ export default function TeamManageClient() {
         .update({ jam_end_date: newEnd, expires_at: newExpiresAt })
         .eq("id", teamId)
       if (error) {
-        toast.error("Could not renew listing.", { description: error.message })
+        toast.error("Could not renew listing.", { description: "Please try again." })
         return
       }
       setTeam((prev) => (prev ? { ...prev, jam_end_date: newEnd } : null))
@@ -848,9 +848,9 @@ export default function TeamManageClient() {
         description: "Your jam end date was extended by 30 days; the listing stays in sync.",
       })
       setRenewListingDialogOpen(false)
-    } catch (err) {
+    } catch {
       toast.error("An error occurred.", {
-        description: err instanceof Error ? err.message : "Please try again.",
+        description: "Please try again.",
       })
     } finally {
       setRenewListingBusy(false)

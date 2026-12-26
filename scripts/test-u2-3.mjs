@@ -131,11 +131,15 @@ for (const f of readdirSync(new URL("../app/actions/", import.meta.url)).filter(
   while ((m = re.exec(src))) hits.push([m[1], m.index])
   hits.forEach(([name, start], i) => {
     const body = src.slice(start, i + 1 < hits.length ? hits[i + 1][1] : src.length)
-    const guarded = /auth\.getUser\(|getSessionUserId\(|getSession\(/.test(body)
+    const guarded = /auth\.getUser\(|getSessionUserId\(|getSession\(|requireTeamMember\(|saveOnboardingStep\(/.test(body)
     if (!guarded && !PUBLIC_ACTIONS.has(`${f.replace(/\.ts$/, "")}:${name}`)) unguarded.push(`${f}:${name}`)
   })
 }
 assert(`actions: no server action without a session check outside the public list (${unguarded.join(", ") || "none"})`, unguarded.length === 0)
+const workspaceActions = read("app/actions/team-workspace-actions.ts")
+assert("workspace helper: requireTeamMember checks the session with auth.getUser()", /async function requireTeamMember[\s\S]{0,400}auth\.getUser\(\)/.test(workspaceActions))
+const onboardingActions = read("app/actions/onboarding-actions.ts")
+assert("onboarding helper: saveOnboardingStep checks the session with auth.getUser()", /export async function saveOnboardingStep[\s\S]{0,800}auth\.getUser\(\)/.test(onboardingActions))
 
 // ---------- 5. public player list: whitelist of what a signed-out visitor receives ----------
 const queries = read("lib/queries.ts")

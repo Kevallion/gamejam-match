@@ -185,6 +185,14 @@ for (const file of [...walk("app"), ...walk("lib")]) {
     else if (/\busername\s*:/.test(m[2]) && !/discord_username/.test(m[2])) writers.push(file)
   }
   if (/profilePatch\s*=\s*\{[\s\S]{0,200}\busername\s*:/.test(src)) writers.push(file)
+  // createTeam / updateTeamJamListing now build teamData first, then insert/update a spread.
+  if (
+    file.startsWith("app/actions/") &&
+    /\.(insert|update|upsert)\(/.test(src) &&
+    (/\bteam_name\s*:/.test(src) || /\bgame_name\s*:/.test(src))
+  ) {
+    writers.push(file)
+  }
 }
 const unknown = [...new Set(writers)].filter((f) => !KNOWN.has(f))
 assert(`server writes of names only in known entry points (found: ${[...new Set(writers)].join(", ") || "none"})`, unknown.length === 0 && [...new Set(writers)].length >= 3)

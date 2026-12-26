@@ -48,8 +48,13 @@ function normalizeJamListingDates(input) {
   }
 }
 
+function endOfUtcCalendarDayIso(iso) {
+  const ymd = new Date(iso).toISOString().slice(0, 10)
+  return `${ymd}T23:59:59.999Z`
+}
+
 function defaultTeamExpiresAtIso(jamEndIso, now = new Date()) {
-  if (jamEndIso) return jamEndIso
+  if (jamEndIso) return endOfUtcCalendarDayIso(jamEndIso)
   return new Date(now.getTime() + THIRTY_DAYS_MS).toISOString()
 }
 
@@ -73,13 +78,13 @@ const requiredSnippets = [
   [helperSource, "lib/jam-listing-dates.ts", "JAM_DATES_PAIR_REQUIRED_MSG"],
   [helperSource, "lib/jam-listing-dates.ts", "startYmd > endYmd"],
   [schemaSource, "lib/team-listing-schema.ts", "optionalIsoTimestamp"],
-  [schemaSource, "lib/team-listing-schema.ts", "superRefine(refineJamListingDates)"],
+  [schemaSource, "lib/team-listing-schema.ts", "refineJamListingDates(data, ctx)"],
   [actionSource, "app/actions/create-team-actions.ts", "jam_start_date: jamDates.jamStartIso"],
   [actionSource, "app/actions/create-team-actions.ts", "jam_end_date: jamDates.jamEndIso"],
   [actionSource, "app/actions/create-team-actions.ts", "expires_at: jamDates.expiresAt"],
   [actionSource, "app/actions/create-team-actions.ts", "const teamId = crypto.randomUUID()"],
   [actionSource, "app/actions/create-team-actions.ts", "id: teamId"],
-  [actionSource, "app/actions/create-team-actions.ts", 'supabase.from("teams").insert([teamData])'],
+  [actionSource, "app/actions/create-team-actions.ts", 'supabase.from("teams").insert([{ ...teamData, ...extra }])'],
   [s7Source, "20261120140000_profiles_rls_lockdown.sql", "REVOKE SELECT ON TABLE public.teams FROM anon, authenticated"],
 ]
 
@@ -160,8 +165,8 @@ const cases = [
     fn: () => defaultTeamExpiresAtIso(null, now) === "2026-12-25T12:00:00.000Z",
   },
   {
-    name: "with dates, expires_at stays the jam end",
-    fn: () => defaultTeamExpiresAtIso(end, now) === end,
+    name: "with dates, expires_at is the end of the jam UTC calendar day",
+    fn: () => defaultTeamExpiresAtIso(end, now) === "2026-12-07T23:59:59.999Z",
   },
   {
     name: "createTeam insert uses NULL dates from the helper",
@@ -184,7 +189,8 @@ const cases = [
   {
     name: "createTeam inserts without PostgREST return=representation",
     fn: () =>
-      actionSource.includes('supabase.from("teams").insert([teamData])') &&
+      actionSource.includes('supabase.from("teams").insert([{ ...teamData, ...extra }])') &&
+      !actionSource.includes(".insert([{ ...teamData, ...extra }]).select(") &&
       !actionSource.includes('.select("id")') &&
       !actionSource.includes(".select('id')"),
   },
