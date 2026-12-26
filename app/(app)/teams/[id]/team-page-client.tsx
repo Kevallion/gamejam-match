@@ -462,7 +462,10 @@ export function TeamPageClient() {
     },
     [markChatRead],
   )
-  const onIncomingMessage = useCallback(() => {
+  const seenIncomingIdsRef = useRef(new Set<string>())
+  const onIncomingMessage = useCallback((messageId: string) => {
+    if (!messageId || seenIncomingIdsRef.current.has(messageId)) return
+    seenIncomingIdsRef.current.add(messageId)
     if (chatVisibleRef.current) return // onLatestMessageChange marks it read
     setUnread((prev) => {
       const count = Math.min(UNREAD_COUNT_CAP, (prev?.count ?? 0) + 1)

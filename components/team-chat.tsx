@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react"
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { UserAvatar } from "@/components/user-avatar"
@@ -115,6 +115,8 @@ export function TeamChat({
   const [loadError, setLoadError] = useState(false)
   const [sendError, setSendError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
+  const instanceId = useId().replace(/:/g, "")
+  const realtimeReloadRef = useRef(false)
 
   const bottomRef = useRef<HTMLDivElement | null>(null)
   const listRef = useRef<HTMLDivElement | null>(null)
@@ -182,6 +184,55 @@ export function TeamChat({
     }
   }, [teamId])
 
+  const appendMessage = useCallback((msg: ChatMessage) => {
+    setMessages((prev) => {
+      if (prev.some((item) => item.id === msg.id)) return prev
+      const next = [...prev, msg]
+      return next.length > 50 ? next.slice(next.length - 50) : next
+    })
+  }, [])
+
+  const ingestRow = useCallback(
+    async (row: MessageRow, options?: { notifyIncoming?: boolean }) => {
+      if (!row?.id) {
+        setReloadKey((key) => key + 1)
+        return
+      }
+
+      const isOwn = row.sender_id === currentUserId
+      const shouldStick = stickToBottomRef.current || isOwn
+      appendMessage(buildMessageFromRow(row))
+      if (options?.notifyIncoming && !isOwn) onIncomingRef.current?.(row.id)
+      if (shouldStick) {
+        stickToBottomRef.current = true
+        window.setTimeout(() => scrollToBottom(), 30)
+      }
+
+      await Promise.all([hydrateProfiles([row.sender_id]), hydrateRoles([row.sender_id])])
+      const hydrated = buildMessageFromRow(row)
+      setMessages((prev) =>
+        prev.map((item) =>
+          item.id === hydrated.id
+            ? {
+                ...item,
+                sender_username: hydrated.sender_username,
+                sender_avatar_url: hydrated.sender_avatar_url,
+                sender_role: hydrated.sender_role,
+              }
+            : item,
+        ),
+      )
+    },
+    [
+      appendMessage,
+      buildMessageFromRow,
+      currentUserId,
+      hydrateProfiles,
+      hydrateRoles,
+      scrollToBottom,
+    ],
+  )
+
   useEffect(() => {
     if (demoMode) {
       setMessages(demoMessages ?? [])
@@ -225,7 +276,14 @@ export function TeamChat({
 
         if (!isMounted) return
 
-        setMessages(rows.map((row) => buildMessageFromRow(row)))
+        const loaded = rows.map((row) => buildMessageFromRow(row))
+        setMessages((prev) => {
+          const loadedIds = new Set(loaded.map((item) => item.id))
+          const extras = prev.filter((item) => !loadedIds.has(item.id))
+          const next = [...loaded, ...extras]
+          next.sort((a, b) => a.created_at.localeCompare(b.created_at))
+          return next.length > 50 ? next.slice(next.length - 50) : next
+        })
         setLoadError(false)
         stickToBottomRef.current = true
         window.setTimeout(() => scrollToBottom("auto"), 50)
@@ -249,8 +307,11 @@ export function TeamChat({
   useEffect(() => {
     if (demoMode) return
 
+    // Desktop and mobile each mount a TeamChat. A shared topic makes the second
+    // subscriber join the same Realtime channel, then the join ack sees a
+    // binding mismatch and unsubscribes, so live inserts never reach the UI.
     const channel = supabase
-      .channel(`team-chat-${teamId}`)
+      .channel(`team-chat-${teamId}-${instanceId}`)
       .on(
         "postgres_changes",
         {
@@ -259,34 +320,21 @@ export function TeamChat({
           table: "team_messages",
           filter: `team_id=eq.${teamId}`,
         },
-        async (payload) => {
-          const row = payload.new as MessageRow
-          if (!row?.id) return
-
-          await Promise.all([hydrateProfiles([row.sender_id]), hydrateRoles([row.sender_id])])
-          const msg = buildMessageFromRow(row)
-          const isOwn = msg.sender_id === currentUserId
-          const shouldStick = stickToBottomRef.current || isOwn
-          if (!isOwn) onIncomingRef.current?.(msg.id)
-
-          setMessages((prev) => {
-            if (prev.some((item) => item.id === msg.id)) return prev
-            const next = [...prev, msg]
-            return next.length > 50 ? next.slice(next.length - 50) : next
-          })
-
-          if (shouldStick) {
-            stickToBottomRef.current = true
-            window.setTimeout(() => scrollToBottom(), 30)
-          }
+        (payload) => {
+          void ingestRow(payload.new as MessageRow, { notifyIncoming: true })
         },
       )
-      .subscribe()
+      .subscribe((status) => {
+        if (status !== "CHANNEL_ERROR" && status !== "TIMED_OUT") return
+        if (realtimeReloadRef.current) return
+        realtimeReloadRef.current = true
+        setReloadKey((key) => key + 1)
+      })
 
     return () => {
       void supabase.removeChannel(channel)
     }
-  }, [teamId, buildMessageFromRow, currentUserId, demoMode, scrollToBottom, hydrateProfiles, hydrateRoles])
+  }, [teamId, instanceId, demoMode, ingestRow])
 
   const insertAtCaret = (text: string) => {
     const el = composerRef.current
@@ -332,15 +380,23 @@ export function TeamChat({
 
     setSending(true)
     try {
-      const { error } = await supabase.from("team_messages").insert({
-        team_id: teamId,
-        sender_id: currentUserId,
-        content: trimmed,
-      })
+      const { data, error } = await supabase
+        .from("team_messages")
+        .insert({
+          team_id: teamId,
+          sender_id: currentUserId,
+          content: trimmed,
+        })
+        .select("id, team_id, sender_id, content, created_at")
+        .single()
 
       if (error) {
         setSendError(SEND_ERROR)
         return
+      }
+
+      if (data) {
+        void ingestRow(data as MessageRow)
       }
 
       void notifyTeamChatNewMessage(teamId)
