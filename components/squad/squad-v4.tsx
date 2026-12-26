@@ -545,29 +545,20 @@ export function SimilarSquadsV4({
   team,
   signedIn,
   className,
+  hideHeading = false,
   ...rest
 }: {
   team: TeamCardData | null
   signedIn: boolean
   nowMs: number | null
   className?: string
+  hideHeading?: boolean
 } & PanelAttrs) {
   const { state, items, retry } = useSimilarSquads(team, signedIn)
   // One row of 3 cards on desktop, 4 compact rows on mobile.
   const paged = usePaged(items, 3, 4)
-  return (
-    <SquadSection
-      headingId="squad-similar-title"
-      title="More squads like this"
-      action={
-        <Link href="/teams" className={LINK_MORE}>
-          Browse all
-        </Link>
-      }
-      className={className}
-      aria-busy={state === "loading" || undefined}
-      {...rest}
-    >
+  const body = (
+    <>
       {state === "loading" ? (
         <div className="grid gap-3 min-[901px]:grid-cols-3">
           {[0, 1, 2].map((i) => (
@@ -602,6 +593,34 @@ export function SimilarSquadsV4({
           ) : null}
         </>
       )}
+    </>
+  )
+
+  if (hideHeading) {
+    return (
+      <div className={cn("flex min-w-0 flex-col gap-4", className)} aria-busy={state === "loading" || undefined} {...rest}>
+        <Link href="/teams" className={LINK_MORE}>
+          Browse all
+        </Link>
+        {body}
+      </div>
+    )
+  }
+
+  return (
+    <SquadSection
+      headingId="squad-similar-title"
+      title="More squads like this"
+      action={
+        <Link href="/teams" className={LINK_MORE}>
+          Browse all
+        </Link>
+      }
+      className={className}
+      aria-busy={state === "loading" || undefined}
+      {...rest}
+    >
+      {body}
     </SquadSection>
   )
 }

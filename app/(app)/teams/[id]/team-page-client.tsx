@@ -23,6 +23,9 @@ import { SquadActions } from "@/components/squad/squad-actions"
 import type { SquadMemberView } from "@/components/squad/squad-members"
 import { ClaimJamXpButton } from "@/components/squad/claim-jam-xp-button"
 import { SquadWorkspace } from "@/components/squad/squad-workspace"
+import { SquadMobileHeader } from "@/components/squad/squad-mobile-header"
+import { SquadMobileOverview } from "@/components/squad/squad-mobile-overview"
+import { SquadMobileJam } from "@/components/squad/squad-mobile-jam"
 import {
   SQUAD_BTN,
   SQUAD_BTN_PRIMARY,
@@ -427,20 +430,29 @@ export function TeamPageClient() {
 
   // The chat counts as viewed when its panel is on screen: the Chat tab on mobile, the right column on desktop.
   const [chatPanel, setChatPanel] = useState<HTMLDivElement | null>(null)
+  const [mobileChatPanel, setMobileChatPanel] = useState<HTMLDivElement | null>(null)
   const [aboutOpen, setAboutOpen] = useState(false)
   useEffect(() => {
-    if (!chatPanel || typeof IntersectionObserver === "undefined") return
+    if (typeof IntersectionObserver === "undefined") return
+    const panels = [chatPanel, mobileChatPanel].filter((panel): panel is HTMLDivElement => Boolean(panel))
+    if (panels.length === 0) return
+    const visiblePanels = new Set<HTMLDivElement>()
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        const visible = Boolean(entry?.isIntersecting)
+      (entries) => {
+        for (const entry of entries) {
+          const target = entry.target as HTMLDivElement
+          if (entry.isIntersecting) visiblePanels.add(target)
+          else visiblePanels.delete(target)
+        }
+        const visible = visiblePanels.size > 0
         chatVisibleRef.current = visible
         if (visible) void markChatRead()
       },
       { threshold: 0.2 },
     )
-    observer.observe(chatPanel)
+    for (const panel of panels) observer.observe(panel)
     return () => observer.disconnect()
-  }, [chatPanel, markChatRead])
+  }, [chatPanel, mobileChatPanel, markChatRead])
 
   const onLatestMessageChange = useCallback(
     (messageId: string | null) => {
@@ -637,11 +649,103 @@ export function TeamPageClient() {
       </div>
     )
 
+    const mobileChatContent = (
+      <div ref={setMobileChatPanel} className="flex h-full min-h-0 min-w-0 flex-col">
+        <TeamChat
+          teamId={squad.id}
+          currentUserId={currentUserId}
+          layout="mobile-fill"
+          composerId="team-chat-message-mobile"
+          unreadCount={unread?.count}
+          unreadCapped={unread?.capped}
+          onLatestMessageChange={onLatestMessageChange}
+          onIncomingMessage={onIncomingMessage}
+        />
+      </div>
+    )
+
+    const renderClaimSlot = () =>
+      isOwner && !xpClaimed && clockMs !== null && isJamFinished ? (
+        <ClaimJamXpButton
+          teamId={squad.id}
+          ownerId={squad.user_id}
+          memberUserIds={members.map((member) => member.userId)}
+          jamEndDate={squad.jam_end_date}
+          nowMs={clockMs}
+          onClaimed={() => setXpClaimed(true)}
+        />
+      ) : null
+
+    const mobileOverview = (
+      <SquadMobileOverview
+        description={description}
+        aboutExtra={
+          isJamFinished ? (
+            <p className="mt-3 border-l-2 border-lavender/60 bg-lavender/5 px-4 py-3 text-base text-lavender-text">
+              Jam ended: leave kudos to your teammates to help them build a stronger public profile.
+            </p>
+          ) : null
+        }
+        seatsMeta={teamCardData ? squadSeatsMeta(teamCardData) : `${members.length} members`}
+        seats={
+          <div className="flex min-w-0 flex-col gap-3">
+            <SquadSeatsV4
+              members={members}
+              seats={seats}
+              currentUserId={currentUserId}
+              showKudos
+            />
+            {isOwner && openCount > 0 ? (
+              <Link prefetch={false} href="/find-members" className={SQUAD_BTN}>
+                Find jammers
+              </Link>
+            ) : null}
+          </div>
+        }
+        jam={
+          <SquadMobileJam
+            team={teamCardData}
+            name={squad.team_name}
+            engine={squad.engine}
+            language={squad.language}
+            jamStartDate={squad.jam_start_date}
+            jamEndDate={squad.jam_end_date}
+            createdAt={squad.created_at}
+            nowMs={clockMs}
+            coverMode={squad.cover_mode ?? null}
+            gameGenre={squad.game_genre ?? null}
+            cardStyle={squad.card_style ?? null}
+            accentColor={squad.accent_color ?? null}
+            listingTags={squad.listing_tags ?? null}
+            discordLink={squad.discord_link}
+            claimSlot={renderClaimSlot()}
+            isOwner={isOwner}
+            openCount={openCount}
+            teamId={squad.id}
+          />
+        }
+        similar={<SimilarSquadsV4 team={teamCardData} signedIn nowMs={clockMs} hideHeading />}
+        showSetupLink={showOwnerIncompleteBanner}
+        teamId={squad.id}
+      />
+    )
+
     return (
       <div className="flex min-h-dvh flex-col min-[901px]:min-h-0">
         <Navbar />
         <SquadMain>
-          <section data-squad-space="" className="flex min-w-0 flex-col gap-6 pb-8">
+          <section data-squad-space="" className="flex min-w-0 flex-col gap-6 pb-8 max-[900px]:gap-0 max-[900px]:pb-2">
+            <SquadMobileHeader
+              teamId={squad.id}
+              teamName={squad.team_name}
+              isOwner={isOwner}
+              discordLink={squad.discord_link}
+              jamStartDate={squad.jam_start_date}
+              jamEndDate={squad.jam_end_date}
+              createdAt={squad.created_at}
+              nowMs={clockMs}
+            />
+            <div className="hidden min-[901px]:block">
             <SquadTitleV4
               team={teamCardData}
               name={squad.team_name}
@@ -656,25 +760,17 @@ export function TeamPageClient() {
               cardStyle={squad.card_style ?? null}
               accentColor={squad.accent_color ?? null}
               listingTags={squad.listing_tags ?? null}
-              end={
-                isOwner && !xpClaimed && clockMs !== null && isJamFinished ? (
-                  <ClaimJamXpButton
-                    teamId={squad.id}
-                    ownerId={squad.user_id}
-                    memberUserIds={members.map((member) => member.userId)}
-                    jamEndDate={squad.jam_end_date}
-                    nowMs={clockMs}
-                    onClaimed={() => setXpClaimed(true)}
-                  />
-                ) : null
-              }
+              end={renderClaimSlot()}
             />
+            </div>
 
             <SquadWorkspace
               teamId={squad.id}
               members={workspaceMembers}
               overviewContent={overviewContent}
               chatContent={chatContent}
+              mobileOverview={mobileOverview}
+              mobileChatContent={mobileChatContent}
               unreadCount={unread?.count ?? 0}
               unreadCapped={unread?.capped ?? false}
             />

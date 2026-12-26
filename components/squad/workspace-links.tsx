@@ -6,6 +6,7 @@ import { createTeamLink, deleteTeamLink } from "@/app/actions/team-workspace-act
 import { TEAM_LINK_KINDS, type TeamLinkKind, type TeamLinkRow } from "@/lib/team-workspace-schema"
 import { toSafeExternalUrl } from "@/lib/safe-url"
 import { cn } from "@/lib/utils"
+import { SquadMobileShowMore } from "@/components/squad/squad-mobile-accordion"
 
 const LINK_KIND_LABEL: Record<TeamLinkKind, string> = {
   repo: "Repo",
@@ -22,6 +23,7 @@ export type WorkspaceLinksProps = {
   links: TeamLinkRow[]
   onLinksChange: (updater: (prev: TeamLinkRow[]) => TeamLinkRow[]) => void
   demoMode?: boolean
+  layout?: "default" | "mobile"
 }
 
 export function WorkspaceLinks({
@@ -29,6 +31,7 @@ export function WorkspaceLinks({
   links,
   onLinksChange,
   demoMode = false,
+  layout = "default",
 }: WorkspaceLinksProps) {
   const [label, setLabel] = useState("")
   const [kind, setKind] = useState<TeamLinkKind>("repo")
@@ -36,6 +39,9 @@ export function WorkspaceLinks({
   const [submitting, setSubmitting] = useState(false)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [addOpen, setAddOpen] = useState(false)
+  const [showAll, setShowAll] = useState(false)
+  const fieldSuffix = layout === "mobile" ? "-mobile" : ""
 
   const handleAdd = async (event: FormEvent) => {
     event.preventDefault()
@@ -109,16 +115,15 @@ export function WorkspaceLinks({
     }
   }
 
-  return (
-    <div className="flex min-w-0 flex-col gap-5">
+  const addForm = (
       <form onSubmit={handleAdd} className="flex min-w-0 flex-col gap-2.5" aria-label="Add squad link">
         <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_10rem]">
           <div>
-            <label htmlFor="workspace-link-label" className="sr-only">
+            <label htmlFor={`workspace-link-label${fieldSuffix}`} className="sr-only">
               Link label
             </label>
             <input
-              id="workspace-link-label"
+              id={`workspace-link-label${fieldSuffix}`}
               type="text"
               value={label}
               onChange={(e) => setLabel(e.target.value)}
@@ -131,11 +136,11 @@ export function WorkspaceLinks({
             />
           </div>
           <div>
-            <label htmlFor="workspace-link-kind" className="sr-only">
+            <label htmlFor={`workspace-link-kind${fieldSuffix}`} className="sr-only">
               Link category
             </label>
             <select
-              id="workspace-link-kind"
+              id={`workspace-link-kind${fieldSuffix}`}
               value={kind}
               onChange={(e) => setKind(e.target.value as TeamLinkKind)}
               className={cn(
@@ -153,11 +158,11 @@ export function WorkspaceLinks({
         </div>
 
         <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
-          <label htmlFor="workspace-link-url" className="sr-only">
+          <label htmlFor={`workspace-link-url${fieldSuffix}`} className="sr-only">
             Link URL
           </label>
           <input
-            id="workspace-link-url"
+            id={`workspace-link-url${fieldSuffix}`}
             type="url"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
@@ -187,8 +192,11 @@ export function WorkspaceLinks({
           </p>
         ) : null}
       </form>
+  )
 
-      {links.length === 0 ? (
+  const visibleLinks = layout === "mobile" && !showAll ? links.slice(0, 3) : links
+
+  const linksList = links.length === 0 ? (
         <p role="status" className="border-t border-border/60 py-5 text-base text-muted-foreground dark:border-white/[0.07]">
           No links yet. Pin your repo, Figma board, or itch.io submission page above.
         </p>
@@ -197,7 +205,7 @@ export function WorkspaceLinks({
           aria-label="Useful squad links"
           className="divide-y divide-border/60 border-y border-border/60 dark:divide-white/[0.07] dark:border-white/[0.07]"
         >
-          {links.map((item) => {
+          {visibleLinks.map((item) => {
             const safeUrl = toSafeExternalUrl(item.url)
             const isBusy = busyId === item.id
             return (
@@ -250,7 +258,49 @@ export function WorkspaceLinks({
             )
           })}
         </ul>
-      )}
+      )
+
+  if (layout === "mobile") {
+    return (
+      <div className="flex min-w-0 flex-col gap-3">
+        {addOpen ? (
+          <div className="flex min-w-0 flex-col gap-2">
+            {addForm}
+            <button
+              type="button"
+              onClick={() => setAddOpen(false)}
+              className={cn("inline-flex min-h-11 items-center self-start text-base font-bold text-muted-foreground", FOCUS)}
+            >
+              Cancel
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setAddOpen(true)}
+            className={cn(
+              "flex min-h-11 w-full items-center gap-2 py-2 text-left text-base font-bold text-teal",
+              FOCUS,
+            )}
+          >
+            <Plus className="size-4 shrink-0" aria-hidden />
+            Add a link
+          </button>
+        )}
+        {linksList}
+        <SquadMobileShowMore
+          expanded={showAll}
+          hiddenCount={Math.max(0, links.length - 3)}
+          onToggle={() => setShowAll((value) => !value)}
+        />
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex min-w-0 flex-col gap-5">
+      {addForm}
+      {linksList}
     </div>
   )
 }

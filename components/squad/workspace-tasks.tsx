@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent, type ReactNode } from "react"
+import { SquadMobileAccordion, SquadMobileShowMore } from "@/components/squad/squad-mobile-accordion"
 import { CheckCircle2, Circle, Clock, Plus, Trash2 } from "lucide-react"
 import {
   createTeamTask,
@@ -35,6 +36,10 @@ export type WorkspaceTasksProps = {
   members: WorkspaceMemberOption[]
   onTasksChange: (updater: (prev: TeamTaskRow[]) => TeamTaskRow[]) => void
   demoMode?: boolean
+  /** Mobile squad space: grouped accordions and a collapsed add row. Desktop stays default. */
+  layout?: "default" | "mobile"
+  expandAll?: boolean
+  expandTick?: number
 }
 
 export function WorkspaceTasks({
@@ -43,6 +48,9 @@ export function WorkspaceTasks({
   members,
   onTasksChange,
   demoMode = false,
+  layout = "default",
+  expandAll = false,
+  expandTick = 0,
 }: WorkspaceTasksProps) {
   const [title, setTitle] = useState("")
   const [assigneeId, setAssigneeId] = useState("")
@@ -50,6 +58,19 @@ export function WorkspaceTasks({
   const [submitting, setSubmitting] = useState(false)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [addOpen, setAddOpen] = useState(false)
+  const [doingOpen, setDoingOpen] = useState(true)
+  const [todoOpen, setTodoOpen] = useState(true)
+  const [doneOpen, setDoneOpen] = useState(false)
+  const [todoShowAll, setTodoShowAll] = useState(false)
+  const fieldSuffix = layout === "mobile" ? "-mobile" : ""
+
+  useEffect(() => {
+    if (layout !== "mobile" || expandTick === 0) return
+    setDoingOpen(expandAll)
+    setTodoOpen(expandAll)
+    setDoneOpen(expandAll)
+  }, [expandAll, expandTick, layout])
 
   const memberNameById = new Map(members.map((m) => [m.userId, m.username]))
 
@@ -158,15 +179,85 @@ export function WorkspaceTasks({
     }
   }
 
-  return (
-    <div className="flex min-w-0 flex-col gap-5">
+  const renderTaskRow = (task: TeamTaskRow) => {
+    const assigneeName = task.assignee_id ? memberNameById.get(task.assignee_id) : null
+    const isBusy = busyId === task.id
+    return (
+      <li
+        key={task.id}
+        className="flex min-w-0 items-start justify-between gap-3 py-3 transition-colors hover:bg-muted/30"
+      >
+        <div className="flex min-w-0 flex-1 items-start gap-2.5">
+          <button
+            type="button"
+            disabled={isBusy}
+            onClick={() => void handleCycleStatus(task)}
+            aria-label={`${task.title}: ${STATUS_LABEL[task.status]}. Click to mark as ${STATUS_LABEL[NEXT_STATUS[task.status]]}.`}
+            className={cn(
+              "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-2 text-base font-bold transition-colors hover:bg-muted/60 disabled:opacity-50",
+              task.status === "done"
+                ? "text-teal"
+                : task.status === "doing"
+                  ? "text-foreground"
+                  : "text-muted-foreground",
+              FOCUS,
+            )}
+          >
+            {task.status === "done" ? (
+              <CheckCircle2 className="size-4 shrink-0 text-teal" aria-hidden />
+            ) : task.status === "doing" ? (
+              <Clock className="size-4 shrink-0 text-teal" aria-hidden />
+            ) : (
+              <Circle className="size-4 shrink-0" aria-hidden />
+            )}
+            <span>{STATUS_LABEL[task.status]}</span>
+          </button>
+
+          <div className="min-w-0 flex-1 pt-2">
+            <p
+              className={cn(
+                "text-base font-extrabold [overflow-wrap:anywhere]",
+                task.status === "done"
+                  ? "text-muted-foreground line-through"
+                  : "text-foreground",
+              )}
+            >
+              {task.title}
+            </p>
+            {assigneeName || task.due_label ? (
+              <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-base text-muted-foreground">
+                {assigneeName ? <span>{assigneeName}</span> : null}
+                {assigneeName && task.due_label ? <span aria-hidden>·</span> : null}
+                {task.due_label ? <span className="tabular-nums">{task.due_label}</span> : null}
+              </p>
+            ) : null}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          disabled={isBusy}
+          aria-label={`Delete task ${task.title}`}
+          onClick={() => void handleDelete(task.id)}
+          className={cn(
+            "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted/60 hover:text-destructive disabled:opacity-50",
+            FOCUS,
+          )}
+        >
+          <Trash2 className="size-4" aria-hidden />
+        </button>
+      </li>
+    )
+  }
+
+  const addForm = (
       <form onSubmit={handleAdd} className="flex min-w-0 flex-col gap-3" aria-label="Add squad task">
         <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
-          <label htmlFor="workspace-task-title" className="sr-only">
+          <label htmlFor={`workspace-task-title${fieldSuffix}`} className="sr-only">
             Task title
           </label>
           <input
-            id="workspace-task-title"
+            id={`workspace-task-title${fieldSuffix}`}
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -192,11 +283,11 @@ export function WorkspaceTasks({
 
         <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
           <div>
-            <label htmlFor="workspace-task-assignee" className="sr-only">
+            <label htmlFor={`workspace-task-assignee${fieldSuffix}`} className="sr-only">
               Assignee (optional)
             </label>
             <select
-              id="workspace-task-assignee"
+              id={`workspace-task-assignee${fieldSuffix}`}
               value={assigneeId}
               onChange={(e) => setAssigneeId(e.target.value)}
               className={cn(
@@ -213,11 +304,11 @@ export function WorkspaceTasks({
             </select>
           </div>
           <div>
-            <label htmlFor="workspace-task-due" className="sr-only">
+            <label htmlFor={`workspace-task-due${fieldSuffix}`} className="sr-only">
               Due label (optional)
             </label>
             <input
-              id="workspace-task-due"
+              id={`workspace-task-due${fieldSuffix}`}
               type="text"
               value={dueLabel}
               onChange={(e) => setDueLabel(e.target.value)}
@@ -237,6 +328,89 @@ export function WorkspaceTasks({
           </p>
         ) : null}
       </form>
+  )
+
+  if (layout === "mobile") {
+    const doing = tasks.filter((task) => task.status === "doing")
+    const todo = tasks.filter((task) => task.status === "todo")
+    const done = tasks.filter((task) => task.status === "done")
+    const visibleTodo = todoShowAll ? todo : todo.slice(0, 3)
+    const groupList = (items: TeamTaskRow[], label: string, empty: string): ReactNode =>
+      items.length === 0 ? (
+        <p role="status" className="py-3 text-base text-muted-foreground">
+          {empty}
+        </p>
+      ) : (
+        <ul aria-label={label} className="divide-y divide-border/60 dark:divide-white/[0.07]">
+          {items.map((task) => renderTaskRow(task))}
+        </ul>
+      )
+
+    return (
+      <div className="flex min-w-0 flex-col">
+        {addOpen ? (
+          <div className="flex min-w-0 flex-col gap-2 border-b border-border/60 py-3 dark:border-white/[0.07]">
+            {addForm}
+            <button
+              type="button"
+              onClick={() => setAddOpen(false)}
+              className={cn("inline-flex min-h-11 items-center self-start text-base font-bold text-muted-foreground", FOCUS)}
+            >
+              Cancel
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setAddOpen(true)}
+            className={cn(
+              "flex min-h-11 w-full items-center gap-2 border-b border-border/60 py-2 text-left text-base font-bold text-teal dark:border-white/[0.07]",
+              FOCUS,
+            )}
+          >
+            <Plus className="size-4 shrink-0" aria-hidden />
+            Add a task
+          </button>
+        )}
+        <SquadMobileAccordion
+          id="mobile-tasks-doing"
+          title="Doing"
+          meta={`${doing.length} task${doing.length === 1 ? "" : "s"}`}
+          open={doingOpen}
+          onToggle={() => setDoingOpen((value) => !value)}
+        >
+          {groupList(doing, "Doing tasks", "No tasks in progress.")}
+        </SquadMobileAccordion>
+        <SquadMobileAccordion
+          id="mobile-tasks-todo"
+          title="To do"
+          meta={`${todo.length} task${todo.length === 1 ? "" : "s"}`}
+          open={todoOpen}
+          onToggle={() => setTodoOpen((value) => !value)}
+        >
+          {groupList(visibleTodo, "To do tasks", "No tasks waiting.")}
+          <SquadMobileShowMore
+            expanded={todoShowAll}
+            hiddenCount={Math.max(0, todo.length - 3)}
+            onToggle={() => setTodoShowAll((value) => !value)}
+          />
+        </SquadMobileAccordion>
+        <SquadMobileAccordion
+          id="mobile-tasks-done"
+          title="Done"
+          meta={`${done.length} task${done.length === 1 ? "" : "s"}`}
+          open={doneOpen}
+          onToggle={() => setDoneOpen((value) => !value)}
+        >
+          {groupList(done, "Done tasks", "No finished tasks yet.")}
+        </SquadMobileAccordion>
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex min-w-0 flex-col gap-5">
+      {addForm}
 
       {tasks.length === 0 ? (
         <p role="status" className="border-t border-border/60 py-5 text-base text-muted-foreground dark:border-white/[0.07]">
@@ -247,76 +421,7 @@ export function WorkspaceTasks({
           aria-label="Squad tasks"
           className="divide-y divide-border/60 border-y border-border/60 dark:divide-white/[0.07] dark:border-white/[0.07]"
         >
-          {tasks.map((task) => {
-            const assigneeName = task.assignee_id ? memberNameById.get(task.assignee_id) : null
-            const isBusy = busyId === task.id
-            return (
-              <li
-                key={task.id}
-                className="flex min-w-0 items-start justify-between gap-3 py-3 transition-colors hover:bg-muted/30"
-              >
-                <div className="flex min-w-0 flex-1 items-start gap-2.5">
-                  <button
-                    type="button"
-                    disabled={isBusy}
-                    onClick={() => void handleCycleStatus(task)}
-                    aria-label={`${task.title}: ${STATUS_LABEL[task.status]}. Click to mark as ${STATUS_LABEL[NEXT_STATUS[task.status]]}.`}
-                    className={cn(
-                      "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-2 text-base font-bold transition-colors hover:bg-muted/60 disabled:opacity-50",
-                      task.status === "done"
-                        ? "text-teal"
-                        : task.status === "doing"
-                          ? "text-foreground"
-                          : "text-muted-foreground",
-                      FOCUS,
-                    )}
-                  >
-                    {task.status === "done" ? (
-                      <CheckCircle2 className="size-4 shrink-0 text-teal" aria-hidden />
-                    ) : task.status === "doing" ? (
-                      <Clock className="size-4 shrink-0 text-teal" aria-hidden />
-                    ) : (
-                      <Circle className="size-4 shrink-0" aria-hidden />
-                    )}
-                    <span>{STATUS_LABEL[task.status]}</span>
-                  </button>
-
-                  <div className="min-w-0 flex-1 pt-2">
-                    <p
-                      className={cn(
-                        "text-base font-extrabold [overflow-wrap:anywhere]",
-                        task.status === "done"
-                          ? "text-muted-foreground line-through"
-                          : "text-foreground",
-                      )}
-                    >
-                      {task.title}
-                    </p>
-                    {assigneeName || task.due_label ? (
-                      <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-base text-muted-foreground">
-                        {assigneeName ? <span>{assigneeName}</span> : null}
-                        {assigneeName && task.due_label ? <span aria-hidden>·</span> : null}
-                        {task.due_label ? <span className="tabular-nums">{task.due_label}</span> : null}
-                      </p>
-                    ) : null}
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  disabled={isBusy}
-                  aria-label={`Delete task ${task.title}`}
-                  onClick={() => void handleDelete(task.id)}
-                  className={cn(
-                    "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted/60 hover:text-destructive disabled:opacity-50",
-                    FOCUS,
-                  )}
-                >
-                  <Trash2 className="size-4" aria-hidden />
-                </button>
-              </li>
-            )
-          })}
+          {tasks.map((task) => renderTaskRow(task))}
         </ul>
       )}
     </div>
