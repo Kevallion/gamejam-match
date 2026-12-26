@@ -816,7 +816,7 @@ export function ProfileSettings({ profile, onProfileUpdated, displayNameFallback
               </div>
               {profile ? (
                 <ProfileStylePicker
-                  key={`${profile.id}-${profile.banner_preset ?? "none"}-${profile.profile_accent ?? "teal"}`}
+                  key={`${profile.id}-${profile.banner_preset ?? "none"}-${profile.profile_accent ?? "teal"}-${(profile.profile_section_order ?? []).join(",")}`}
                   initialBannerPreset={profile.banner_preset}
                   initialProfileAccent={profile.profile_accent}
                   initialSectionOrder={profile.profile_section_order}

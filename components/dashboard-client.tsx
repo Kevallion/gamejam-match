@@ -682,6 +682,9 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
                 xp: bootstrap.profile.xp,
                 current_title: bootstrap.profile.current_title,
                 directory_visible: bootstrap.profile.directory_visible,
+                banner_preset: bootstrap.profile.banner_preset ?? null,
+                profile_accent: bootstrap.profile.profile_accent ?? null,
+                profile_section_order: bootstrap.profile.profile_section_order ?? null,
                 profile_roles: bootstrap.profile.profile_roles,
               },
               error: null,
@@ -738,6 +741,9 @@ export function DashboardClient({ defaultTab: defaultTabProp, fixture = null, bo
             xp?: number | null
             current_title?: string | null
             directory_visible?: boolean | null
+            banner_preset?: string | null
+            profile_accent?: string | null
+            profile_section_order?: string[] | null
             profile_roles?: SmartMatchRoleInput[] | null
           }
         | null
