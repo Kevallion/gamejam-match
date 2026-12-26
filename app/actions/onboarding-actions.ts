@@ -1,6 +1,7 @@
 "use server"
 
 import { createClient } from "@/lib/supabase/server"
+import { createAdminClient } from "@/lib/supabase/admin"
 import { sendEmailWithLayout } from "@/lib/mail"
 import { escapeHtml } from "@/lib/mail-template"
 import { CURRENT_ONBOARDING_VERSION } from "@/lib/onboarding"
@@ -370,34 +371,104 @@ export async function completeOnboarding(
 }
 
 
+/** Columns `authenticated` can SELECT after the S7 profiles lockdown. */
+const ONBOARDING_PUBLIC_SELECT =
+  "username, has_completed_onboarding, role, engine, language, default_role, default_engine, default_language, main_role, experience, experience_level, jam_style, programming_languages, bio, portfolio_link, portfolio_url"
+const ONBOARDING_PUBLIC_SELECT_FALLBACK =
+  "username, has_completed_onboarding, role, engine, language, default_role, default_engine, default_language, main_role, experience, experience_level, jam_style, bio, portfolio_link, portfolio_url"
+
+type OnboardingPrivateFields = {
+  onboarding_step: number | null
+  availability: string | null
+}
+
+/**
+ * `onboarding_step` and `availability` are not granted to `authenticated`.
+ * Read them for the caller's own row only, with the service role (same pattern
+ * as gamification private stats). Never used to read another user's profile.
+ */
+async function readOwnOnboardingPrivateFields(userId: string): Promise<OnboardingPrivateFields> {
+  const empty: OnboardingPrivateFields = { onboarding_step: null, availability: null }
+  try {
+    const admin = createAdminClient()
+    const withStep = await admin
+      .from("profiles")
+      .select("onboarding_step, availability")
+      .eq("id", userId)
+      .maybeSingle()
+
+    if (!withStep.error) {
+      const step = withStep.data?.onboarding_step
+      const availability = withStep.data?.availability
+      return {
+        onboarding_step: typeof step === "number" ? step : null,
+        availability: typeof availability === "string" ? availability : null,
+      }
+    }
+
+    if (isMissingColumnError(withStep.error, "onboarding_step")) {
+      const availabilityOnly = await admin
+        .from("profiles")
+        .select("availability")
+        .eq("id", userId)
+        .maybeSingle()
+      if (availabilityOnly.error) return empty
+      const availability = availabilityOnly.data?.availability
+      return {
+        onboarding_step: null,
+        availability: typeof availability === "string" ? availability : null,
+      }
+    }
+
+    console.error(
+      "[onboarding] private profile fields:",
+      withStep.error.code ?? "",
+      withStep.error.message ?? "",
+    )
+    return empty
+  } catch (err) {
+    console.error(
+      "[onboarding] private profile fields:",
+      err instanceof Error ? err.message : "unknown",
+    )
+    return empty
+  }
+}
+
 async function readExistingProfileForOnboarding(
   supabase: Awaited<ReturnType<typeof createClient>>,
   userId: string,
 ) {
-  const fullSelect =
-    "username, has_completed_onboarding, onboarding_step, role, engine, language, default_role, default_engine, default_language, main_role, experience, experience_level, jam_style, programming_languages, availability, bio, portfolio_link, portfolio_url"
-  const fallbackSelect =
-    "username, has_completed_onboarding, role, engine, language, default_role, default_engine, default_language, main_role, experience, experience_level, jam_style, availability, bio, portfolio_link, portfolio_url"
-
   const first = await supabase
     .from("profiles")
-    .select(fullSelect)
+    .select(ONBOARDING_PUBLIC_SELECT)
     .eq("id", userId)
     .maybeSingle()
 
-  if (
-    first.error &&
-    (isMissingColumnError(first.error, "onboarding_step") ||
-      isMissingColumnError(first.error, "programming_languages"))
-  ) {
-    return supabase
-      .from("profiles")
-      .select(fallbackSelect)
-      .eq("id", userId)
-      .maybeSingle()
+  const publicRes =
+    first.error && isMissingColumnError(first.error, "programming_languages")
+      ? await supabase
+          .from("profiles")
+          .select(ONBOARDING_PUBLIC_SELECT_FALLBACK)
+          .eq("id", userId)
+          .maybeSingle()
+      : first
+
+  if (publicRes.error) return publicRes
+
+  const privateFields = await readOwnOnboardingPrivateFields(userId)
+  if (!publicRes.data) {
+    return { data: null, error: null }
   }
 
-  return first
+  return {
+    data: {
+      ...(publicRes.data as Record<string, unknown>),
+      onboarding_step: privateFields.onboarding_step,
+      availability: privateFields.availability,
+    },
+    error: null,
+  }
 }
 
 /**
