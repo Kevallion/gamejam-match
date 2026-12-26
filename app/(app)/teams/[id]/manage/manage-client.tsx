@@ -55,11 +55,10 @@ import { IconTile } from "@/components/ui/app-icon"
 import { JamSearchSelector } from "@/components/jam-search-selector"
 import {
   notifyMemberDiscordLink,
-  notifyPlayerKicked,
   notifyTeamDiscordUpdated,
 } from "@/app/actions/team-actions"
 import { updateTeamDiscordLink } from "@/app/actions/team-discord-actions"
-import { acceptJoinApplication } from "@/app/actions/team-membership-actions"
+import { acceptJoinApplication, kickTeamMember } from "@/app/actions/team-membership-actions"
 import { markNotificationsReadForJoinRequest, notifyApplicantDeclined } from "@/app/actions/team-actions"
 import { claimTeamJamCompletedXp } from "@/app/actions/team-gamification-actions"
 import { updateTeamJamListing } from "@/app/actions/create-team-actions"
@@ -582,42 +581,22 @@ export default function TeamManageClient() {
   const handleRemoveMember = async (userId: string) => {
     setRemovingUserId(userId)
     try {
-      const { error: deleteError } = await supabase
-        .from("team_members")
-        .delete()
-        .eq("team_id", teamId)
-        .eq("user_id", userId)
-
-      if (deleteError) {
-        toast.error("Could not remove member.", { description: deleteError.message })
+      const result = await kickTeamMember(teamId, userId)
+      if (!result.success) {
+        toast.error("Could not remove member.", { description: result.error })
         return
-      }
-
-      const { error: updateError } = await supabase
-        .from("join_requests")
-        .update({ status: "rejected" })
-        .eq("team_id", teamId)
-        .eq("sender_id", userId)
-        .eq("type", "application")
-
-      if (updateError) {
-        toast.error("Member removed but status sync failed.", {
-          description: updateError.message,
-        })
       }
 
       setTeam((prev) =>
         prev ? { ...prev, members: prev.members.filter((m) => m.user_id !== userId) } : null
       )
 
-      void notifyPlayerKicked(teamId, userId)
-
       toast.success("Member removed.", {
         description: "The slot is now available for new applicants.",
       })
-    } catch (err) {
+    } catch {
       toast.error("An error occurred.", {
-        description: err instanceof Error ? err.message : "Please try again.",
+        description: "Please try again.",
       })
     } finally {
       setRemovingUserId(null)

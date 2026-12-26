@@ -1,6 +1,7 @@
 import "server-only"
 
-import { createAdminClient } from "@/lib/supabase/admin"
+import { saveExternalJam } from "@/lib/external-jams-store"
+import { slugFromJamUrl } from "@/lib/itch-jam-id"
 
 /**
  * Itch.io jam list sync (SEC-5). Not a server action: only the cron route
@@ -60,15 +61,6 @@ function normalizeItchJamsFromJson(data: unknown): JamRow[] {
     .filter((row) => row.itch_id > 0)
 }
 
-function hashSlug(slug: string): number {
-  let h = 0
-  for (let i = 0; i < slug.length; i++) {
-    h = ((h << 5) - h + slug.charCodeAt(i)) | 0
-  }
-  const n = Math.abs(h)
-  return n > 0 ? n : 1
-}
-
 function humanizeSlug(slug: string): string {
   return slug
     .replace(/-/g, " ")
@@ -86,7 +78,7 @@ function parseJamsFromHtml(html: string): JamRow[] {
     if (slug.length < 2 || seen.has(slug)) continue
     seen.add(slug)
     rows.push({
-      itch_id: hashSlug(slug),
+      itch_id: 0,
       title: humanizeSlug(slug),
       url: `https://itch.io/jam/${slug}`,
       thumbnail_url: null,
@@ -112,11 +104,16 @@ export async function runItchJamsSync(): Promise<{
       if (data != null) {
         const rows = normalizeItchJamsFromJson(data)
         if (rows.length > 0) {
-          const admin = createAdminClient()
-          const { error } = await admin
-            .from("external_jams")
-            .upsert(rows, { onConflict: "itch_id" })
-          if (error) return { success: false, error: error.message }
+          for (const row of rows) {
+            await saveExternalJam({
+              preferredItchId: row.itch_id,
+              slug: slugFromJamUrl(row.url),
+              title: row.title,
+              url: row.url,
+              thumbnail_url: row.thumbnail_url,
+              ends_at: row.ends_at,
+            })
+          }
           return { success: true, count: rows.length }
         }
       }
@@ -135,13 +132,14 @@ export async function runItchJamsSync(): Promise<{
       return { success: true, count: 0 }
     }
 
-    const admin = createAdminClient()
-    const { error } = await admin
-      .from("external_jams")
-      .upsert(rows, { onConflict: "itch_id" })
-
-    if (error) {
-      return { success: false, error: error.message }
+    for (const row of rows) {
+      await saveExternalJam({
+        slug: slugFromJamUrl(row.url),
+        title: row.title,
+        url: row.url,
+        thumbnail_url: row.thumbnail_url,
+        ends_at: row.ends_at,
+      })
     }
     return { success: true, count: rows.length }
   } catch (e) {

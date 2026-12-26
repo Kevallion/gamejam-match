@@ -77,7 +77,7 @@ for (const m of client.matchAll(/import\s*\{([^}]*)\}\s*from\s*"@\/app\/actions\
 }
 const audited = {
   "team-actions:notifyMemberDiscordLink": ["auth.getUser()", "authorizeMemberDiscordInvite("],
-  "team-actions:notifyPlayerKicked": ["getSessionUserId()", "Only the squad owner"],
+  "team-membership-actions:kickTeamMember": ["auth.getUser()", "team.user_id !== user.id", "Only the squad owner can remove a member."],
   "team-actions:notifyTeamDiscordUpdated": ["auth.getUser()", "authorizeDiscordUpdatedNotification("],
   "team-gamification-actions:claimTeamJamCompletedXp": ["auth.getUser()", "decideJamCompletionClaim(", '.eq("user_id", sessionUserId)'],
   "create-team-actions:updateTeamJamListing": ["auth.getUser()", "existing.user_id !== user.id", "Only the squad owner"],
