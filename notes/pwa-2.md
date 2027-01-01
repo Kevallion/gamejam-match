@@ -1,40 +1,26 @@
-﻿# PWA-2: service worker offline fallback and registration
+# PWA-2 & PWA-FIX: Offline Service Worker, Static Offline Page, and Push Status
 
-Branch: `feat/pwa-installable` (base `origin/feat/pwa-installable` `ca6f9af`, Sentinelle PWA-1).
-No Supabase access. Sentinelle PWA-1 files (`app/manifest.ts`, `app/offline/*`, `public/icons/*`) unchanged.
+## Summary of Changes
 
-## Changes
+### PWA-2 (base)
+- `components/pwa/service-worker-register.tsx`: client component mounted in `app/layout.tsx` that registers `/sw.js` with scope `/` in production on page load without requesting notification permission.
+- `next.config.ts`: added `Cache-Control: no-cache, no-store, must-revalidate`, `Content-Type: application/javascript; charset=utf-8`, and `Service-Worker-Allowed: /` headers for `/sw.js`.
 
-- `public/sw.js`
-  - `install`: precaches `/offline`, `/icons/icon-192.png`, `/icons/badge-96.png` into `gjc-offline-v1`, then `skipWaiting()`.
-  - `activate`: deletes caches whose name starts with `gjc-` and is not `gjc-offline-v1` or `gjc-static-v1`, then `clients.claim()`.
-  - `fetch`: only GET, same-origin, non-Supabase requests are considered.
-    - Page navigations (`request.mode === 'navigate'`): network first; on network failure, serve cached `/offline`. Navigation responses are never written to a cache.
-    - Excluded from the navigation fallback: `/api`, `/api/*`, `/auth`, `/auth/*`, requests with a `Next-Action` header (Server Actions), RSC requests (`RSC` header or `_rsc` query), non-GET (POST etc.), cross-origin and `*.supabase.co`.
-    - Static cache-first (`gjc-static-v1`): same-origin `/_next/static/*` and `/icons/*` only, storing only `ok` `basic` responses.
-    - Everything else: `respondWith` is not called (browser default).
-  - `push` / `notificationclick`: logic unchanged; `icon` is now `/icons/icon-192.png` and `badge` is `/icons/badge-96.png` (both exist on the branch).
-- `components/pwa/service-worker-register.tsx` (new): client component that registers `/sw.js` with scope `/` after `window` `load`, only when `'serviceWorker' in navigator` and `NODE_ENV === 'production'`. It never calls `Notification.requestPermission`.
-- `app/layout.tsx`: mounts `<ServiceWorkerRegister />` next to `BfcacheAuthGuard`.
-- `next.config.ts`: `/sw.js` headers `Cache-Control: no-cache, no-store, must-revalidate`, `Content-Type: application/javascript; charset=utf-8`, `Service-Worker-Allowed: /`. CSP unchanged: no `worker-src`, so workers fall back to `script-src 'self'`; `connect-src` unaffected.
-- `hooks/use-push-notifications.ts` unchanged: it still registers `/sw.js` (same script and scope) when the user enables push, so it reuses the registration created on load.
-
-## Registration before PWA-2
-
-`sw.js` was only registered inside `usePushNotifications().activate()`, after the user granted notification permission. Visitors who never enabled push had no service worker, so no offline fallback.
-
-## Checks
-
-- `node scripts/test-pwa-2.mjs`: 11/11 PASS
-- `node scripts/test-usage-2.mjs` (references `/sw.js` in proxy exclusions): PASS
-- `npx eslint` on touched files: 0 errors
-- `npx tsc --noEmit`: 0 errors
-- `npx next build --webpack`: PASS
-- Local `next start` (port 4317, placeholder env): `/sw.js` 200 with the three headers above, `/offline` 200, `/manifest.webmanifest` 200 `application/manifest+json`. Server stopped afterwards.
-
-## To verify on the Vercel preview
-
-- Service worker registers on first load without a permission prompt (Application tab).
-- Offline mode: navigating to a page shows `/offline`; Retry works once back online.
-- Push notifications still display with the new icon and badge.
-- A new deploy updates `sw.js` (no stale caching thanks to `no-cache`).
+### PWA-FIX (addressing QA findings on preview 4e028be)
+1. **Standalone static offline page (`public/offline.html`)**:
+   - Zero `<script>` tags, zero external JS or CSS chunks to precache, compatible with strict CSP (`style-src 'self' 'unsafe-inline'`).
+   - Inline CSS with Nunito + system sans-serif fallback, 16px base typography, 48px touch targets, dark and light themes via `prefers-color-scheme`, inline SVG icon.
+   - Plain HTML recovery links: `<a href="">Try again</a>` (reloads the current URL once network returns) and `<a href="/">Go to home page</a>`.
+   - Sentinelle's `app/offline/page.tsx` and `app/offline/retry-button.tsx` are kept untouched so `/offline` remains valid online; the Service Worker fallback serves `/offline.html`.
+   - `proxy.ts` skips `/offline.html` so static offline requests never trigger Supabase session refresh.
+2. **Service Worker (`public/sw.js`) v2 + RSC offline fallback**:
+   - Bumped cache versions to `gjc-offline-v2` and `gjc-static-v2`; `activate` purges older `gjc-*` caches (including `v1`).
+   - Precaches `/offline.html`, `/icons/icon-192.png`, and `/icons/badge-96.png`.
+   - Same-origin GET navigations (`mode === 'navigate'`): network-first, fallback to cached `/offline.html`.
+   - Same-origin GET RSC requests (`RSC: 1` header or `_rsc` query param, excluding `Next-Router-Prefetch`): network-first (never cached); when the network fails, returns `200 OK` with `Content-Type: text/html; charset=utf-8` (offline HTML). Because the content type is not `text/x-component`, Next.js App Router performs a full MPA navigation instead of throwing a client-side Application error, and the browser navigation then renders `/offline.html`.
+   - Exclusions preserved: non-GET, cross-origin, Supabase (`*.supabase.co`, `*.supabase.in`), `/api/*`, `/auth/*`, Server Actions (`Next-Action`).
+   - Push notifications continue to use `/icons/icon-192.png` and `/icons/badge-96.png`.
+3. **Settings > Notifications accurate subscription status**:
+   - `app/actions/push-actions.ts`: added read-only `hasPushSubscription(endpoint)` using existing `push_subscriptions_select_own` RLS policy (no DB writes, no migrations).
+   - `hooks/use-push-notifications.ts`: verifies both `registration.pushManager.getSubscription()` and `hasPushSubscription(endpoint)` before deriving `isSubscribed`. Reuses existing browser subscription on re-enable if present.
+   - `components/push-notification-manager.tsx`: shows "Notifications enabled" (disabled) only when `isSubscribed` is true. When permission is granted without an active subscription, shows "Re-enable notifications" and "Notifications are allowed but not active on this device."
