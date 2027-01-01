@@ -11,6 +11,7 @@ import { FeedbackButton } from '@/components/FeedbackButton'
 import { ConsentProvider } from '@/components/consent/consent-provider'
 import { SigningOutCover } from '@/components/auth/signing-out-cover'
 import { BfcacheAuthGuard } from '@/components/auth/bfcache-auth-guard'
+import { ServiceWorkerRegister } from '@/components/pwa/service-worker-register'
 import './globals.css'
 
 const nunito = localFont({
@@ -100,6 +101,7 @@ export default function RootLayout({
                 <Toaster richColors position="bottom-right" closeButton />
                 <SigningOutCover />
                 <BfcacheAuthGuard />
+                <ServiceWorkerRegister />
               </GamificationProvider>
             </AuthProvider>
           </ThemeProvider>
