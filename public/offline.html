@@ -3,37 +3,39 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#10111A" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F3ECDD">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#10111A">
+    <meta name="color-scheme" content="light dark">
     <title>You are offline | GameJamCrew</title>
     <style>
       :root {
-        color-scheme: dark light;
-        --bg: #10111a;
-        --card: #181a26;
-        --border: #2a2d3e;
-        --text: #f4f5fa;
-        --muted: #a6acc2;
-        --accent: #2dd4bf;
-        --accent-hover: #26bfa9;
-        --accent-text: #0b1716;
-        --secondary-bg: #222536;
-        --secondary-hover: #2b2f45;
-        --icon-bg: rgba(45, 212, 191, 0.14);
+        color-scheme: light dark;
+        --bg: #f3ecdd;
+        --card: #fffdf9;
+        --border: #d9cfbc;
+        --text: #181a26;
+        --muted: #52576e;
+        --accent: #0f766e;
+        --accent-hover: #0d635c;
+        --accent-text: #ffffff;
+        --secondary-bg: #ebe3d2;
+        --secondary-hover: #dfd5c0;
+        --icon-bg: rgba(15, 118, 110, 0.12);
       }
 
-      @media (prefers-color-scheme: light) {
+      @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #f3ecdd;
-          --card: #fffdf9;
-          --border: #d9cfbc;
-          --text: #181a26;
-          --muted: #52576e;
-          --accent: #0f766e;
-          --accent-hover: #0d635c;
-          --accent-text: #ffffff;
-          --secondary-bg: #ebe3d2;
-          --secondary-hover: #dfd5c0;
-          --icon-bg: rgba(15, 118, 110, 0.12);
+          --bg: #10111a;
+          --card: #181a26;
+          --border: #2a2d3e;
+          --text: #f4f5fa;
+          --muted: #a6acc2;
+          --accent: #2dd4bf;
+          --accent-hover: #26bfa9;
+          --accent-text: #0b1716;
+          --secondary-bg: #222536;
+          --secondary-hover: #2b2f45;
+          --icon-bg: rgba(45, 212, 191, 0.14);
         }
       }
 

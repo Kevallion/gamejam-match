@@ -24,3 +24,9 @@
    - `app/actions/push-actions.ts`: added read-only `hasPushSubscription(endpoint)` using existing `push_subscriptions_select_own` RLS policy (no DB writes, no migrations).
    - `hooks/use-push-notifications.ts`: verifies both `registration.pushManager.getSubscription()` and `hasPushSubscription(endpoint)` before deriving `isSubscribed`. Reuses existing browser subscription on re-enable if present.
    - `components/push-notification-manager.tsx`: shows "Notifications enabled" (disabled) only when `isSubscribed` is true. When permission is granted without an active subscription, shows "Re-enable notifications" and "Notifications are allowed but not active on this device."
+
+## PWA-THEME
+
+- `public/offline.html` declares separate `theme-color` metas for light (`#F3ECDD`) and dark (`#10111A`), matching `viewport.themeColor` in `app/layout.tsx`, plus `color-scheme` set to `light dark`.
+- Its inline CSS now uses the light palette by default and overrides it with the dark palette under `prefers-color-scheme: dark`.
+- Offline cache bumped to `gjc-offline-v3` so returning visitors get the updated page. The static cache remains `gjc-static-v2`. Activation still deletes older `gjc-*` caches.

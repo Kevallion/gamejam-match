@@ -18,7 +18,7 @@ const checks = [
     () => {
       assert.doesNotMatch(offlineHtml, /<script\b/i, 'offline.html must not contain any <script> tag')
       assert.match(offlineHtml, /<style>[\s\S]*<\/style>/)
-      assert.match(offlineHtml, /prefers-color-scheme:\s*light/)
+      assert.match(offlineHtml, /@media \(prefers-color-scheme:\s*dark\)/)
       assert.match(offlineHtml, /font-family:\s*"Nunito"/)
       assert.match(offlineHtml, /font-size:\s*16px/)
       assert.match(offlineHtml, /min-height:\s*48px/)
@@ -29,9 +29,9 @@ const checks = [
     },
   ],
   [
-    'Finding 1: sw.js precaches /offline.html in v2 cache and handles both navigate and RSC offline fallback',
+    'Finding 1: sw.js precaches /offline.html in v3 cache and handles both navigate and RSC offline fallback',
     () => {
-      assert.match(sw, /OFFLINE_CACHE\s*=\s*'gjc-offline-v2'/)
+      assert.match(sw, /OFFLINE_CACHE\s*=\s*'gjc-offline-v3'/)
       assert.match(sw, /STATIC_CACHE\s*=\s*'gjc-static-v2'/)
       assert.match(sw, /OFFLINE_URL\s*=\s*'\/offline\.html'/)
       assert.match(sw, /function isRscRequest\(request, url\)/)
@@ -81,6 +81,33 @@ const checks = [
       assert.match(pushManager, /Re-enable notifications/)
       assert.doesNotMatch(pushManager, /[\u2013\u2014]/)
       assert.doesNotMatch(pushManager, /Sparkles/)
+    },
+  ],
+  [
+    'offline.html declares light and dark theme colors, color scheme, and uses offline cache v3',
+    () => {
+      const layout = read('app/layout.tsx')
+      const themeMetas = offlineHtml.match(/<meta\s+name="theme-color"[^>]*>/gi) || []
+      assert.equal(themeMetas.length, 2)
+      const expected = [
+        ['light', '#F3ECDD'],
+        ['dark', '#10111A'],
+      ]
+      for (const [scheme, color] of expected) {
+        assert.ok(
+          themeMetas.includes('<meta name="theme-color" media="(prefers-color-scheme: ' + scheme + ')" content="' + color + '">'),
+          'missing theme color for ' + scheme,
+        )
+        assert.ok(layout.includes("{ media: '(prefers-color-scheme: " + scheme + ")', color: '" + color + "' }"))
+      }
+      assert.match(offlineHtml, /<meta name="color-scheme" content="light dark">/)
+      const css = offlineHtml.match(/<style>([\s\S]*?)<\/style>/)[1]
+      assert.match(css, /^\s*:root\s*\{\s*color-scheme:\s*light dark;\s*--bg:\s*#f3ecdd;/i)
+      assert.match(css, /@media \(prefers-color-scheme: dark\)\s*\{\s*:root\s*\{\s*--bg:\s*#10111a;[\s\S]*?--text:\s*#f4f5fa;/)
+      assert.match(sw, /OFFLINE_CACHE\s*=\s*'gjc-offline-v3'/)
+      assert.match(sw, /STATIC_CACHE\s*=\s*'gjc-static-v2'/)
+      assert.doesNotMatch(sw, /gjc-offline-v[12]/)
+      assert.match(sw, /caches\.delete\(key\)/)
     },
   ],
 ]

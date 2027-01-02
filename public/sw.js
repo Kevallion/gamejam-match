@@ -1,6 +1,6 @@
 // GameJamCrew service worker: PWA offline fallback, immutable static asset cache, and Web Push.
 
-const OFFLINE_CACHE = 'gjc-offline-v2'
+const OFFLINE_CACHE = 'gjc-offline-v3'
 const STATIC_CACHE = 'gjc-static-v2'
 const CACHE_PREFIX = 'gjc-'
 const OFFLINE_URL = '/offline.html'

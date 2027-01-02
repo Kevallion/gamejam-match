@@ -24,9 +24,9 @@ const checks = [
     },
   ],
   [
-    'sw.js install precaches /offline.html and PWA icons in v2 cache and calls skipWaiting',
+    'sw.js install precaches /offline.html and PWA icons in v3 cache and calls skipWaiting',
     () => {
-      assert.match(sw, /OFFLINE_CACHE\s*=\s*'gjc-offline-v2'/)
+      assert.match(sw, /OFFLINE_CACHE\s*=\s*'gjc-offline-v3'/)
       assert.match(sw, /STATIC_CACHE\s*=\s*'gjc-static-v2'/)
       assert.match(sw, /OFFLINE_URL\s*=\s*'\/offline\.html'/)
       assert.match(sw, /'\/icons\/icon-192\.png'/)
