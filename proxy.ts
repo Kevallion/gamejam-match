@@ -25,6 +25,6 @@ export async function proxy(request: NextRequest) {
  */
 export const config = {
   matcher: [
-    "/((?!_next/|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$|manifest\\.webmanifest$|sw\\.js$|api/admin|api/cron|api/webhooks/|api/unsubscribe|api/import-jam|api/jams/upcoming$|(?:legal|privacy|unsubscribe)$|auth/auth-code-error$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|bmp|woff2?|ttf|otf|eot|css|js|map|json|txt|xml|mp4|webm|mp3|pdf)$).*)",
+    "/((?!_next/|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$|manifest\\.webmanifest$|sw\\.js$|offline\\.html$|api/admin|api/cron|api/webhooks/|api/unsubscribe|api/import-jam|api/jams/upcoming$|(?:legal|privacy|unsubscribe)$|auth/auth-code-error$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|bmp|woff2?|ttf|otf|eot|css|js|map|json|txt|xml|mp4|webm|mp3|pdf)$).*)",
   ],
 }

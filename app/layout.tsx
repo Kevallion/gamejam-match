@@ -11,6 +11,7 @@ import { FeedbackButton } from '@/components/FeedbackButton'
 import { ConsentProvider } from '@/components/consent/consent-provider'
 import { SigningOutCover } from '@/components/auth/signing-out-cover'
 import { BfcacheAuthGuard } from '@/components/auth/bfcache-auth-guard'
+import { ServiceWorkerRegister } from '@/components/pwa/service-worker-register'
 import './globals.css'
 
 const nunito = localFont({
@@ -47,6 +48,19 @@ export const metadata: Metadata = {
   },
   generator: 'v0.app',
   /* Icônes : app/icon.svg (gamepad) et app/favicon.ico utilisés automatiquement par Next.js */
+  // PWA-1: installable app. The manifest is served at /manifest.webmanifest (app/manifest.ts).
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "GameJamCrew",
+    // "default": opaque status bar that follows the theme, so page content never sits under it.
+    statusBarStyle: "default",
+  },
+  icons: {
+    // Keeps the existing app/icon.svg favicon, which Next skips once metadata.icons is set.
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
 }
 
 export const viewport: Viewport = {
@@ -87,6 +101,7 @@ export default function RootLayout({
                 <Toaster richColors position="bottom-right" closeButton />
                 <SigningOutCover />
                 <BfcacheAuthGuard />
+                <ServiceWorkerRegister />
               </GamificationProvider>
             </AuthProvider>
           </ThemeProvider>
