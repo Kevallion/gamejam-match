@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server"
 import { loadGamificationSnapshot, type GamificationSnapshot } from "@/lib/gamification-snapshot"
 import { isMissingColumnError } from "@/lib/optional-column"
 import { parseProgrammingLanguages } from "@/lib/constants"
+import { PROFILE_STYLE_COLUMNS } from "@/lib/profile-style-schema"
 import type { ProfileSettingsProfile } from "@/components/profile-settings"
 import type { SmartMatchRoleInput } from "@/lib/queries"
 import type { KudosCounts } from "@/lib/kudos"
@@ -25,7 +26,18 @@ type ProfileRow = {
   xp?: number | null
   current_title?: string | null
   directory_visible?: boolean | null
+  banner_preset?: string | null
+  profile_accent?: string | null
+  profile_section_order?: string[] | null
   profile_roles?: SmartMatchRoleInput[] | null
+}
+
+function isMissingStyleColumn(error: { code?: string | null; message?: string | null } | null) {
+  return (
+    isMissingColumnError(error, "banner_preset") ||
+    isMissingColumnError(error, "profile_accent") ||
+    isMissingColumnError(error, "profile_section_order")
+  )
 }
 
 function mapProfile(row: ProfileRow): ProfileSettingsProfile {
@@ -50,6 +62,9 @@ function mapProfile(row: ProfileRow): ProfileSettingsProfile {
     xp: typeof row.xp === "number" ? row.xp : 0,
     current_title: row.current_title ?? null,
     directory_visible: row.directory_visible !== false,
+    banner_preset: row.banner_preset ?? null,
+    profile_accent: row.profile_accent ?? null,
+    profile_section_order: Array.isArray(row.profile_section_order) ? row.profile_section_order : null,
     email_preferences_available: false,
   }
 }
@@ -70,18 +85,46 @@ export async function loadDashboardBootstrap(userId: string): Promise<DashboardB
   try {
     const supabase = await createClient()
     const snapshotPromise = loadGamificationSnapshot(supabase, userId)
-    const withLanguages = await supabase
+    const withExtras = await supabase
       .from("profiles")
-      .select(`${PROFILE_SELECT}, programming_languages`)
+      .select(`${PROFILE_SELECT}, programming_languages, ${PROFILE_STYLE_COLUMNS}`)
       .eq("id", userId)
       .maybeSingle()
-    const profileRes =
-      withLanguages.error && isMissingColumnError(withLanguages.error, "programming_languages")
-        ? await supabase.from("profiles").select(PROFILE_SELECT).eq("id", userId).maybeSingle()
-        : withLanguages
 
-    let row = (profileRes.data ?? null) as ProfileRow | null
-    if (profileRes.error || !row) {
+    let profileData: unknown = withExtras.data
+    let profileError = withExtras.error
+    if (withExtras.error && isMissingColumnError(withExtras.error, "programming_languages")) {
+      const withStyle = await supabase
+        .from("profiles")
+        .select(`${PROFILE_SELECT}, ${PROFILE_STYLE_COLUMNS}`)
+        .eq("id", userId)
+        .maybeSingle()
+      if (withStyle.error && isMissingStyleColumn(withStyle.error)) {
+        const withoutExtras = await supabase.from("profiles").select(PROFILE_SELECT).eq("id", userId).maybeSingle()
+        profileData = withoutExtras.data
+        profileError = withoutExtras.error
+      } else {
+        profileData = withStyle.data
+        profileError = withStyle.error
+      }
+    } else if (withExtras.error && isMissingStyleColumn(withExtras.error)) {
+      const withLanguages = await supabase
+        .from("profiles")
+        .select(`${PROFILE_SELECT}, programming_languages`)
+        .eq("id", userId)
+        .maybeSingle()
+      if (withLanguages.error && isMissingColumnError(withLanguages.error, "programming_languages")) {
+        const withoutExtras = await supabase.from("profiles").select(PROFILE_SELECT).eq("id", userId).maybeSingle()
+        profileData = withoutExtras.data
+        profileError = withoutExtras.error
+      } else {
+        profileData = withLanguages.data
+        profileError = withLanguages.error
+      }
+    }
+
+    let row = (profileData ?? null) as ProfileRow | null
+    if (profileError || !row) {
       const fallback = await supabase
         .from("profiles")
         .select(
